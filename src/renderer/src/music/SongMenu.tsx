@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MusicTags } from '../../../shared/types'
-import { focus, SONG_MENU_EVENT, trap, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, MUSIC_PLAYLIST_EVENT, SONG_MENU_EVENT, trap, TRAP_CLOSE_EVENT } from '../input/focus'
 import { isLiked, startRadio, toggleDisliked, toggleLiked, useClaudeReady, useMusicFavorites } from './favorites'
 import { pickPlaylist } from './playlists'
 
@@ -17,8 +17,24 @@ export function SongMenu() {
   const [row, setRow] = useState<HTMLElement | null>(null)
   useEffect(() => {
     const onOpen = (event: Event): void => setRow((event as CustomEvent<HTMLElement>).detail)
+    // X on a song or an album: straight to the playlist picker, as X on a game or film is.
+    const onPlaylist = (event: Event): void => {
+      const el = (event as CustomEvent<HTMLElement>).detail
+      const path = el.dataset.songPath
+      if (path) return pickPlaylist({ paths: [path], name: el.dataset.title ?? 'this song', from: el })
+      const album = el.dataset.albumId
+      if (album) {
+        void window.steamtv.music.albumSongs(album).then((songs) => {
+          if (songs.length) pickPlaylist({ paths: songs.map((s) => s.path), name: el.dataset.title ?? 'this album', from: el })
+        })
+      }
+    }
     window.addEventListener(SONG_MENU_EVENT, onOpen)
-    return () => window.removeEventListener(SONG_MENU_EVENT, onOpen)
+    window.addEventListener(MUSIC_PLAYLIST_EVENT, onPlaylist)
+    return () => {
+      window.removeEventListener(SONG_MENU_EVENT, onOpen)
+      window.removeEventListener(MUSIC_PLAYLIST_EVENT, onPlaylist)
+    }
   }, [])
   return row ? <Menu row={row} onClose={() => setRow(null)} /> : null
 }

@@ -291,11 +291,23 @@ export function playlist(): void {
     window.dispatchEvent(new CustomEvent(MEDIA_PLAYLIST_EVENT, { detail: el }))
     return
   }
+  // A song (the Music tab's pages, the folder browser): add it to a playlist, as a game or film
+  // does. Its own menu, or a playlist picker already open, keeps the button.
+  if (el?.dataset.songPath && !open?.classList.contains('music-song-menu') && !grabbed()) {
+    window.steamtv.logInput(`playlist song ${el.dataset.title ?? el.dataset.songPath}`)
+    window.dispatchEvent(new CustomEvent(MUSIC_PLAYLIST_EVENT, { detail: el }))
+    return
+  }
   // Menus that hold the cursor stay put.
   if (open || grabbed()) return
   window.steamtv.logInput(`playlist ${el?.getAttribute('aria-label') ?? el?.dataset.itemId ?? 'nothing'}`)
+  // An album (the Music tab, the Music row on Home): all its songs, to a playlist.
+  if (el?.dataset.albumId) return void window.dispatchEvent(new CustomEvent(MUSIC_PLAYLIST_EVENT, { detail: el }))
   if (el?.dataset.itemId || el?.dataset.appId) window.dispatchEvent(new CustomEvent(PLAYLIST_EVENT, { detail: el }))
 }
+
+/** X on a song or an album: add it to a playlist. SongMenu listens; detail is the row or card. */
+export const MUSIC_PLAYLIST_EVENT = 'steamtv:music-playlist'
 
 /** R2 (by default), H on a keyboard: the buttons and what they do, along the bottom. ControlsGuide listens. */
 export const CONTROLS_GUIDE_EVENT = 'steamtv:controls-guide'
