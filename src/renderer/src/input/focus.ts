@@ -281,10 +281,17 @@ export const ARTWORK_EVENT = 'steamtv:artwork'
 /** X on a controller, the X key on a keyboard: the focused game's playlists. GameDialog listens. */
 export const PLAYLIST_EVENT = 'steamtv:playlist'
 
+/** X in search, over Claude's playlist before it's saved: takes the card out of it. SearchScreen listens; detail is the card. */
+export const SEARCH_PICK_EVENT = 'steamtv:search-pick'
+
 export function playlist(): void {
   const el = current()
   // A film, show or episode: its playlists, on a tab or over a show's page (itself a trap).
   const open = trap()
+  if (open?.classList.contains('search-app')) {
+    if (el?.dataset.itemId) window.dispatchEvent(new CustomEvent(SEARCH_PICK_EVENT, { detail: el }))
+    return
+  }
   // In the Claude app: stop speaking this reply.
   if (open?.classList.contains('claude-app')) return void window.dispatchEvent(new Event(CLAUDE_QUIET_EVENT))
   if (el?.dataset.mediaSource && (!open || open.classList.contains('media-show')) && !grabbed()) {

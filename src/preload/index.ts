@@ -167,6 +167,13 @@ const api: SteamTvApi = {
     forGame: (id) => ipcRenderer.invoke('gamePlaylists:forGame', id),
     create: (name, showOn, gameId) => ipcRenderer.invoke('gamePlaylists:create', name, showOn, gameId),
     createFrom: (name, items, request) => ipcRenderer.invoke('gamePlaylists:createFrom', name, items, request),
+    changeItems: (playlist, items, add) => ipcRenderer.invoke('gamePlaylists:changeItems', playlist, items, add),
+    setFresh: (playlist, on) => ipcRenderer.invoke('gamePlaylists:setFresh', playlist, on),
+    onChanged: (listener) => {
+      const handler = (): void => listener()
+      ipcRenderer.on('gamePlaylists:changed', handler)
+      return () => ipcRenderer.removeListener('gamePlaylists:changed', handler)
+    },
     setShowOn: (playlist, showOn) => ipcRenderer.invoke('gamePlaylists:showOn', playlist, showOn),
     toggle: (playlist, gameId) => ipcRenderer.invoke('gamePlaylists:toggle', playlist, gameId),
     rename: (playlist, name) => ipcRenderer.invoke('gamePlaylists:rename', playlist, name),
@@ -235,7 +242,7 @@ const api: SteamTvApi = {
     }
   },
   getSwitchTab: () => ipcRenderer.invoke('switch-tab:get'),
-  smartSearch: (heard, library) => ipcRenderer.invoke('search:smart', heard, library),
+  smartSearch: (heard, library, context) => ipcRenderer.invoke('search:smart', heard, library, context),
   getPs3Tab: () => ipcRenderer.invoke('ps3-tab:get'),
   getXbox360Tab: () => ipcRenderer.invoke('xbox360-tab:get'),
   getPs2Tab: () => ipcRenderer.invoke('ps2-tab:get'),

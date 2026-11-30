@@ -8,7 +8,8 @@ import { launchUrl, shortcutGameId } from '../launch'
 import { collectionGames, isSupported, readCollections } from './collections'
 import { loadRecents, pickRecent, toRecentItem } from './recents'
 import { loadSteamTab } from './steamTab'
-import { placesOf, withMoved, withNew, withShowOn, withToggled } from '../playlists'
+import { placesOf, withFresh, withItems, withMoved, withNew, withRemade, withShowOn, withToggled } from '../playlists'
+import { due, FRESH_MS } from '../playlistFresh'
 import { gameTab, newPlaylistPlace, playlistPlacesLabel, playlistTakes } from '../../shared/tabs'
 import { scanDreamcast } from './dreamcast'
 import { dreamcastContent } from './dreamcastTab'
@@ -368,9 +369,34 @@ describe('game playlists', () => {
 
   it("makes one whole from Claude's picks, games and films, remembering what was asked", () => {
     const lists = withNew([], 'Co-op Night', 'c', ['home'], ['steam:10', 'media:emby1:77', 'steam:10'], 'make a playlist of co-op games')
-    expect(lists[0]).toEqual({ id: 'c', name: 'Co-op Night', items: ['steam:10', 'media:emby1:77'], showOn: ['home'], request: 'make a playlist of co-op games' })
+    expect(lists[0]).toMatchObject({ id: 'c', name: 'Co-op Night', items: ['steam:10', 'media:emby1:77'], showOn: ['home'], request: 'make a playlist of co-op games' })
+    expect(lists[0].updated).toBeGreaterThan(0)
     // Made by hand: no request kept.
     expect('request' in withNew([], 'Racing', 'b', ['home'])[0]).toBe(false)
+  })
+
+  it('adds several or takes several out, counting the ones that changed', () => {
+    const lists = withNew([], 'Racing', 'r', ['home'], ['steam:1', 'steam:2'])
+    const added = withItems(lists, 'r', ['steam:2', 'media:e:9', 'media:e:9'], true)
+    expect(added.changed).toBe(1)
+    expect(added.next[0].items).toEqual(['steam:1', 'steam:2', 'media:e:9'])
+    const out = withItems(added.next, 'r', ['steam:1', 'snes:x'], false)
+    expect(out.changed).toBe(1)
+    expect(out.next[0].items).toEqual(['steam:2', 'media:e:9'])
+  })
+
+  it("keeps Claude's playlists fresh: only those with a request, once a day, not retried within the hour", () => {
+    let lists = withNew([], 'Co-op', 'c', ['home'], ['steam:1'], 'co-op games')
+    lists = withFresh(lists, 'c', true)
+    // Made by hand: can't be kept fresh.
+    expect(withFresh(withNew([], 'Mine', 'm', ['home']), 'm', true)[0].fresh).toBeUndefined()
+    const made = lists[0].updated!
+    expect(due(lists[0], made + 1000)).toBe(false)
+    expect(due(lists[0], made + FRESH_MS)).toBe(true)
+    expect(due(lists[0], made + FRESH_MS, made + FRESH_MS - 60_000)).toBe(false)
+    expect(due({ ...lists[0], fresh: false }, made + FRESH_MS)).toBe(false)
+    const remade = withRemade(lists, 'c', ['steam:5', 'steam:5', 'media:e:2'], made + FRESH_MS)
+    expect(remade[0]).toMatchObject({ items: ['steam:5', 'media:e:2'], updated: made + FRESH_MS, fresh: true, request: 'co-op games' })
   })
 
   it('shows each playlist on Home, a tab, or both', () => {

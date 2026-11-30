@@ -470,6 +470,12 @@ export function GamePlaylistsSettings() {
   )
 }
 
+/** "just now", "5 h ago", "2 d ago". */
+function madeAgo(at: number): string {
+  const hours = Math.round((Date.now() - at) / 3_600_000)
+  return hours < 1 ? 'just now' : hours < 24 ? `${hours} h ago` : `${Math.round(hours / 24)} d ago`
+}
+
 /** One playlist: its name, where it shows, its place in the order, its games (switch one off to take it out), and Delete. */
 function GamePlaylistDialog({
   playlist,
@@ -590,6 +596,23 @@ function GamePlaylistDialog({
               onFocus={reveal}
             />
           ))}
+          {playlist.request && (
+            <>
+              <h3 className="settings-heading display">Made by Claude</h3>
+              <ToggleRow
+                label="Keep it fresh"
+                detail={`Made again once a day from “${playlist.request}”, so new games and films can join. Games you add yourself may go.${
+                  playlist.fresh && playlist.updated ? ` Last made ${madeAgo(playlist.updated)}.` : ''
+                }`}
+                on={!!playlist.fresh}
+                onToggle={() => {
+                  api.setFresh(playlist.id, !playlist.fresh).then(onChanged)
+                  toast(playlist.fresh ? `${playlist.name} stays as it is` : `Claude will keep ${playlist.name} fresh`)
+                }}
+                onFocus={reveal}
+              />
+            </>
+          )}
           <h3 className="settings-heading display">Games</h3>
           {shown.length === 0 && <p className="settings-help">No games yet. Press Start on a game, then Playlists.</p>}
           {shown.map((item) => (

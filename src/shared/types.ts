@@ -219,8 +219,12 @@ export interface GamePlaylist {
   showOn?: PlaylistPlace[]
   /** How it shows on Home (Settings → Home): a carousel unless set. */
   homeStyle?: SectionStyle
-  /** What was asked of Claude to make it ("co-op games"), to make it again one day. */
+  /** What was asked of Claude to make it ("co-op games"), to make it again. */
   request?: string
+  /** Keep it fresh: Claude makes it again from `request` once a day (new games and films included). */
+  fresh?: boolean
+  /** When its games were last chosen by Claude (ms), for Keep it fresh. */
+  updated?: number
 }
 
 /** A game playlist with its games as cards (the ones vaporTV can find now). */
@@ -232,6 +236,10 @@ export interface PlaylistRow {
   showOn: PlaylistPlace[]
   /** How it shows on Home. */
   homeStyle: SectionStyle
+  /** Claude's (voice search): what was asked, whether it's kept fresh, and when it was last made (ms). */
+  request?: string
+  fresh?: boolean
+  updated?: number
 }
 
 /** A playlist as the game menu lists it: whether this game is in it. */
@@ -367,6 +375,16 @@ export interface SmartPicks {
   start: boolean
   /** Asked for a playlist: its name, the picks being what goes in it. */
   playlist?: string
+  /** Asked to add to one of their playlists, or take out of it (its number in the list sent): the picks are what. */
+  change?: { playlist: number; add: boolean }
+  /** Asked to show one of their playlists (its number in the list sent). */
+  open?: number
+}
+
+/** What voice search sends Claude beside what was heard: their playlists, and the line that was selected. */
+export interface SearchContext {
+  playlists?: string[]
+  selected?: number
 }
 
 /** Where the Music app starts: ~/Music, a network share (mounted under ~/Network) or a drive. */
@@ -1115,6 +1133,12 @@ export interface SteamTvApi {
     create(name: string, showOn: PlaylistPlace[], gameId?: string): Promise<string>
     /** A new Home playlist of these games, films and shows (Claude's, from voice search), remembering what was asked; resolves with its id. */
     createFrom(name: string, items: string[], request: string): Promise<string>
+    /** Puts these in the playlist (`add`), or takes them out; how many changed. */
+    changeItems(playlist: string, items: string[], add: boolean): Promise<number>
+    /** Keep it fresh on or off (Claude's playlists). */
+    setFresh(playlist: string, on: boolean): Promise<void>
+    /** Claude's playlists made again when due (Keep it fresh); calls back when one changed. */
+    onChanged(listener: () => void): () => void
     /** Where it shows; ignored if empty (a playlist always shows somewhere). */
     setShowOn(playlist: string, showOn: PlaylistPlace[]): Promise<void>
     /** Puts the game in the playlist or takes it out; whether it's in it now. */
@@ -1165,7 +1189,7 @@ export interface SteamTvApi {
   /** The Switch tab: Ryujinx games found on the ROM drive. */
   getSwitchTab(): Promise<LibraryTab>
   /** Voice search with Claude Code, when it's set up: which of `library` (one line each) was meant by what was heard; null without it. */
-  smartSearch(heard: string, library: string[]): Promise<SmartPicks | null>
+  smartSearch(heard: string, library: string[], context?: SearchContext): Promise<SmartPicks | null>
   /** The PS3 tab: RPCS3 games, installed and disc. */
   getPs3Tab(): Promise<LibraryTab>
   /** The Xbox 360 tab: Xenia disc images. */

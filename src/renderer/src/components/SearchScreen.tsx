@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AppItem, LibraryTab, MediaItem, RecentItem, VoiceState } from '../../../shared/types'
+import type { AppItem, LibraryTab, MediaItem, PlaylistRow, RecentItem, VoiceState } from '../../../shared/types'
 import { mediaKey } from '../../../shared/mediaKey'
+import { mediaLine } from '../../../shared/playlistLines'
 import { clearWinner, parseQuery, search } from '../../../shared/search'
 import { useTabArrangement } from '../availableTabs'
-import { focus, openSettings, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, openSettings, SEARCH_PICK_EVENT, TRAP_CLOSE_EVENT } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { AppTile } from './AppTile'
@@ -21,7 +22,9 @@ import { HOME_CHANGED_EVENT } from '../screens/Settings'
 // take the place of the name matches when they come: misheard titles, games described
 // rather than named, kinds of game. Without it, or if it has nothing, the name matches stand.
 // Films and shows from the media servers are searched too, and "make a playlist of…" has Claude
-// pick games, films and shows for one and name it; Save playlist puts it on Home.
+// pick games, films and shows for one and name it; X takes a pick out, Save playlist puts it on
+// Home. Claude's also told their playlists and what was selected when search opened, so "add
+// this to Co-op Night", "take Halo out of Racing" or "show my Saturday playlist" work.
 
 /** Opens the search screen (detail: the element to come back to). */
 export const SEARCH_EVENT = 'steamtv:search'
@@ -66,15 +69,15 @@ async function loadMedia(): Promise<RecentItem[]> {
   return items.map((m) => ({ id: mediaKey(m.source, m.id), title: m.title, platform: 'media', cover: m.cover, wide: m.wide, lastPlayed: m.lastPlayed, media: m }))
 }
 
-/** How a film or show reads to Claude: "(film, 1999)", "(show, 2008)". */
-function mediaLine(item: RecentItem): string {
-  const m = item.media
-  const year = m?.kind === 'movie' ? /\b(19|20)\d\d\b/.exec(m.subtitle)?.[0] : m?.released?.slice(0, 4)
-  return `${item.title} (${m?.kind === 'series' ? 'show' : 'film'}${year ? `, ${year}` : ''})`
-}
+/** "Make a playlist of…", "add this to…", "take it out of…": requests only Claude can answer. */
+const PLAYLIST_ASK = /\b(make|create|build|start|put together)\b.*\b(playlist|play list|list|collection)\b|\b(add|put)\b.*\b(to|in|into)\b|\b(remove|take)\b.*\b(from|out)\b/i
 
-/** "Make a playlist of…", "create a list of…": a request only Claude can answer. */
-const PLAYLIST_ASK = /\b(make|create|build|start|put together)\b.*\b(playlist|play list|list|collection)\b/i
+/** A card's playlist id: a game's own, or media:<account>:<item> for a film or show. */
+function cardId(el: HTMLElement | null | undefined): string | undefined {
+  const id = el?.dataset.itemId
+  if (!id) return undefined
+  return el.dataset.mediaSource ? mediaKey(el.dataset.mediaSource, id) : id
+}
 
 /** Every game in the tabs that show, once each, the recently played first (each tab lists those first). */
 async function loadGames(tabs: string[]): Promise<RecentItem[]> {
@@ -139,20 +142,29 @@ export function SearchScreen({ apps, logos }: { apps: AppItem[]; logos: Record<s
     })
   }, [])
 
-  return open ? <Search apps={apps} logos={logos} voice={voice} onClose={close} /> : null
+  return open ? <Search apps={apps} logos={logos} voice={voice} selected={from ?? null} onClose={close} /> : null
 }
 
 function Search({
   apps,
   logos,
   voice,
+  selected,
   onClose
 }: {
   apps: AppItem[]
   logos: Record<string, string>
   voice: VoiceState | null
+  /** What had the cursor when search opened: "this" in "add this to…". */
+  selected: HTMLElement | null
   onClose: () => void
 }) {
+  // Read once: the card's id (the element itself goes when the screen behind changes).
+  const [selectedId] = useState(() => cardId(selected))
+  const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
+  useEffect(() => {
+    void window.steamtv.gamePlaylists.list().then(setPlaylists, () => {})
+  }, [])
   const root = useRef<HTMLDivElement>(null)
   const arrangement = useTabArrangement()
   const [games, setGames] = useState<RecentItem[] | null>(null)
@@ -167,7 +179,8 @@ function Search({
   // Spoken (not typed): Claude's turn once the library's in, unless the name match already settled it.
   const askClaude = useRef(false)
   /** Claude's picks for a spoken query, in place of the name matches while that query stands. */
-  const [smart, setSmart] = useState<{ query: string; apps: AppItem[]; games: RecentItem[]; films: RecentItem[]; playlist?: string } | null>(null)
+  /** Claude's picks for a spoken query; `playlist`, a playlist it made (to save); `shown`, one of theirs it was asked for. */
+  const [smart, setSmart] = useState<{ query: string; apps: AppItem[]; games: RecentItem[]; films: RecentItem[]; playlist?: string; shown?: string } | null>(null)
   const [asking, setAsking] = useState(false)
   const asked = useRef(0)
 
@@ -218,6 +231,26 @@ function Search({
   const filmResults = useSmart ? smart.films.map((thing) => ({ thing, score: 100 })) : nameFilms
   const proposal = useSmart && smart.playlist && smart.games.length + smart.films.length > 0 ? smart : null
 
+  // X on a card of Claude's playlist, before it's saved: out of it (the cursor to its neighbour).
+  useEffect(() => {
+    if (!proposal) return
+    const onPick = (event: Event): void => {
+      const el = (event as CustomEvent<HTMLElement>).detail
+      const id = cardId(el)
+      const title = [...proposal.games, ...proposal.films].find((i) => i.id === id)?.title
+      if (!id || !title) return
+      const neighbour = (el.nextElementSibling ?? el.previousElementSibling) as HTMLElement | null
+      setSmart((s) => s && { ...s, games: s.games.filter((i) => i.id !== id), films: s.films.filter((i) => i.id !== id) })
+      play('move')
+      toast(`Took ${title} out of “${proposal.playlist}”`)
+      requestAnimationFrame(() => {
+        if (neighbour?.isConnected) focus(neighbour)
+      })
+    }
+    window.addEventListener(SEARCH_PICK_EVENT, onPick)
+    return () => window.removeEventListener(SEARCH_PICK_EVENT, onPick)
+  }, [proposal])
+
   // Save playlist: Claude's picks, games then films and shows as it ordered them, a row on Home.
   const savePlaylist = (): void => {
     if (!proposal || saving) return
@@ -258,20 +291,46 @@ function Search({
     const ask = ++asked.current
     const spoken = query
     // One line each, apps, games, then films and shows, in a steady order (so Claude's prompt cache serves the next search).
-    const library = [...apps.map((a) => `${a.name} (app)`), ...games.map((g) => `${g.title} (${g.platform})`), ...films.map(mediaLine)]
+    const library = [...apps.map((a) => `${a.name} (app)`), ...games.map((g) => `${g.title} (${g.platform})`), ...films.map((f) => mediaLine(f.media!))]
     const gamesFrom = apps.length
     const filmsFrom = apps.length + games.length
     const wantsPlaylist = PLAYLIST_ASK.test(spoken)
+    // The selected card's line, if it's a game, film or show in the list.
+    const selectedLine = selectedId ? [...games, ...films].findIndex((i) => i.id === selectedId) : -1
+    const context = { playlists: playlists.map((p) => p.name), selected: selectedLine >= 0 ? gamesFrom + selectedLine : undefined }
     setAsking(true)
     void window.steamtv
-      .smartSearch(spoken, library)
+      .smartSearch(spoken, library, context)
       .catch(() => null)
       .then((found) => {
         if (ask !== asked.current) return
         setAsking(false)
         // No Claude Code here (or no answer): a playlist can't be made from names alone.
-        if (!found && wantsPlaylist) return setNote('Making a playlist by voice needs Claude Code set up on this device')
+        if (!found && wantsPlaylist) return setNote('Playlists by voice need Claude Code set up on this device')
+        // "Show my Saturday playlist": its games, films and shows as the results.
+        if (found && found.open !== undefined) {
+          const p = playlists[found.open]
+          if (!p) return
+          setSmart({ query: spoken, apps: [], games: p.items.filter((i) => !i.media), films: p.items.filter((i) => !!i.media), shown: p.name })
+          return
+        }
         if (!found?.picks.length) return found?.playlist ? setNote(`Claude didn't find anything for “${found.playlist}”`) : undefined
+        // "Add this to Co-op Night", "take Halo out of Racing": done straight away, as said.
+        if (found.change) {
+          const p = playlists[found.change.playlist]
+          const add = found.change.add
+          const all = [...games, ...films]
+          const things = found.picks.filter((n) => n >= gamesFrom).map((n) => all[n - gamesFrom])
+          if (!p || !things.length) return setNote(`Claude couldn't tell what to ${add ? 'add' : 'take out'}`)
+          void window.steamtv.gamePlaylists.changeItems(p.id, things.map((t) => t.id), add).then((n) => {
+            const what = things.length === 1 ? things[0].title : `${things.length} things`
+            if (!n) return setNote(add ? `${what} ${things.length === 1 ? 'is' : 'are'} already in ${p.name}` : `${what} ${things.length === 1 ? "isn't" : "aren't"} in ${p.name}`)
+            toast(add ? `Added ${what} to ${p.name}` : `Took ${what} out of ${p.name}`)
+            window.dispatchEvent(new Event(HOME_CHANGED_EVENT))
+            onClose()
+          })
+          return
+        }
         const pickedApps = found.picks.filter((n) => n < gamesFrom).map((n) => apps[n])
         const pickedGames = found.picks.filter((n) => n >= gamesFrom && n < filmsFrom).map((n) => games[n - gamesFrom])
         const pickedFilms = found.picks.filter((n) => n >= filmsFrom).map((n) => films[n - filmsFrom])
@@ -315,8 +374,10 @@ function Search({
       : note
         ? note
         : proposal
-          ? `Claude made “${proposal.playlist}”: ${found} ${found === 1 ? 'pick' : 'picks'}`
-          : found
+          ? `Claude made “${proposal.playlist}”: ${found} ${found === 1 ? 'pick' : 'picks'}. X takes one out`
+          : useSmart && smart.shown
+            ? `${smart.shown}: ${found}`
+            : found
             ? `${found} ${found === 1 ? 'result' : 'results'}`
             : ' '
 

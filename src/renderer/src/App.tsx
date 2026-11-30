@@ -140,11 +140,14 @@ export function App() {
     window.addEventListener('focus', load)
     window.addEventListener(HOME_CHANGED_EVENT, load)
     const offArt = window.steamtv.onArtUpdated(load)
+    // A playlist Claude keeps fresh, made again: Home and Settings' lists follow.
+    const offPlaylists = window.steamtv.gamePlaylists.onChanged(() => window.dispatchEvent(new Event(HOME_CHANGED_EVENT)))
     return () => {
       clearInterval(timer)
       window.removeEventListener('focus', load)
       window.removeEventListener(HOME_CHANGED_EVENT, load)
       offArt()
+      offPlaylists()
     }
   }, [])
 

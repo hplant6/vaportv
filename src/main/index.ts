@@ -8,13 +8,15 @@ import type { ArcadeRow } from '../shared/arcade'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, type Combos, type Controls } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
+import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
 import { configPath, loadConfig, recentsLayout, saveConfig, type Config } from './config'
 import * as media from './media/servers'
 import { forgetGame, readHistory, readPlaytime, toggleFavorite } from './history'
 import {
   createPlaylist,
   createPlaylistFrom,
+  changePlaylistItems,
+  setPlaylistFresh,
   deletePlaylist,
   forgetInPlaylists,
   movePlaylist,
@@ -39,6 +41,7 @@ import { spotlightDetails } from './spotlight'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
 import { smartSearch } from './claudeSearch'
+import { freshenGamePlaylists } from './playlistFresh'
 import { startClaudeLogin, stopClaudeLogin } from './claudeLogin'
 import { makeBugReport } from './bugReport'
 import { captureForReport, registerDiagnostics, stopDiagnosticsPage } from './diagnostics'
@@ -198,7 +201,12 @@ const toWindow = (channel: string, ...args: unknown[]): void => {
 }
 setClaudeListeners((event) => toWindow('claude:event', event), logInput)
 setSpeechListeners((speaking) => toWindow('claude:speaking', speaking), logInput)
-ipcMain.handle('search:smart', (_event, heard: string, library: string[]) => smartSearch(String(heard), Array.isArray(library) ? library.map(String) : []))
+ipcMain.handle('search:smart', (_event, heard: string, library: string[], context?: SearchContext) =>
+  smartSearch(String(heard), Array.isArray(library) ? library.map(String) : [], {
+    playlists: Array.isArray(context?.playlists) ? context.playlists.map(String) : undefined,
+    selected: Number.isInteger(context?.selected) ? context!.selected : undefined
+  })
+)
 ipcMain.handle('claude:status', async () => ({ ...(await claudeStatus()), speak: (await loadConfig()).claudeSpeak !== false }))
 // Speak replies on or off: kept, and in effect at once (off stops what's being said).
 ipcMain.handle('claude:speak', async (_event, on: boolean) => {
@@ -509,6 +517,10 @@ const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
 
 ipcMain.handle('home:get', async (): Promise<HomeData> => {
   const config = await loadConfig()
+  // Claude's playlists kept fresh: made again in the background when due; Home reloads if one changed.
+  void freshenGamePlaylists()
+    .then((changed) => changed && win && !win.isDestroyed() && win.webContents.send('gamePlaylists:changed'))
+    .catch(() => {})
   fillArt()
   const recents = hasSteam(config) ? await loadRecents(config) : []
   const favorites = favoriteAppIds(config)
@@ -1146,6 +1158,10 @@ ipcMain.handle('gamePlaylists:forGame', async (_event, id: string): Promise<Play
   (await readPlaylists()).map((p) => ({ id: p.id, name: p.name, count: p.items.length, has: p.items.includes(id), showOn: placesOf(p) }))
 )
 ipcMain.handle('gamePlaylists:create', (_event, name: string, showOn: PlaylistPlace[], gameId?: string) => createPlaylist(name, showOn, gameId))
+ipcMain.handle('gamePlaylists:changeItems', (_event, playlist: string, items: string[], add: boolean) =>
+  changePlaylistItems(String(playlist), Array.isArray(items) ? items.map(String) : [], add === true)
+)
+ipcMain.handle('gamePlaylists:setFresh', (_event, playlist: string, on: boolean) => setPlaylistFresh(String(playlist), on === true))
 ipcMain.handle('gamePlaylists:createFrom', (_event, name: string, items: string[], request: string) =>
   createPlaylistFrom(String(name).trim() || 'Playlist', Array.isArray(items) ? items.map(String) : [], String(request ?? ''))
 )

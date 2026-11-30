@@ -47,7 +47,8 @@ export async function playlistRows(config: Config, playlists: GamePlaylist[]): P
       name: p.name,
       items: await Promise.all(p.items.flatMap((id) => cards.get(id) ?? [])),
       showOn: placesOf(p),
-      homeStyle: p.homeStyle ?? 'carousel'
+      homeStyle: p.homeStyle ?? 'carousel',
+      ...(p.request ? { request: p.request, fresh: !!p.fresh, updated: p.updated } : {})
     }))
   )
 }

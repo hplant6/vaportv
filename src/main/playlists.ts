@@ -47,7 +47,35 @@ export const showsOn = (playlist: GamePlaylist, place: PlaylistPlace): boolean =
 
 export function withNew(playlists: GamePlaylist[], name: string, id: string, showOn: PlaylistPlace[], item?: string | string[], request?: string): GamePlaylist[] {
   const items = [...new Set(item === undefined ? [] : Array.isArray(item) ? item : [item])]
-  return [...playlists, { id, name, items, showOn: showOn.length ? [...new Set(showOn)] : ['home'], ...(request ? { request } : {}) }]
+  return [...playlists, { id, name, items, showOn: showOn.length ? [...new Set(showOn)] : ['home'], ...(request ? { request, updated: Date.now() } : {}) }]
+}
+
+/** Several in (at the end, in order) or out at once; `changed` is how many weren't already so. */
+export function withItems(playlists: GamePlaylist[], playlist: string, items: string[], add: boolean): { next: GamePlaylist[]; changed: number } {
+  let changed = 0
+  const next = playlists.map((p) => {
+    if (p.id !== playlist) return p
+    const had = new Set(p.items)
+    if (add) {
+      const fresh = [...new Set(items)].filter((i) => !had.has(i))
+      changed = fresh.length
+      return { ...p, items: [...p.items, ...fresh] }
+    }
+    const out = new Set(items)
+    const kept = p.items.filter((i) => !out.has(i))
+    changed = p.items.length - kept.length
+    return { ...p, items: kept }
+  })
+  return { next, changed }
+}
+
+/** Made again by Claude (Keep it fresh): its games replaced, and when. */
+export function withRemade(playlists: GamePlaylist[], playlist: string, items: string[], at: number): GamePlaylist[] {
+  return playlists.map((p) => (p.id === playlist ? { ...p, items: [...new Set(items)], updated: at } : p))
+}
+
+export function withFresh(playlists: GamePlaylist[], playlist: string, on: boolean): GamePlaylist[] {
+  return playlists.map((p) => (p.id === playlist && p.request ? { ...p, fresh: on } : p))
 }
 
 /** Where it shows; nowhere, with `showOn` empty (kept, and still in Settings, to switch back on). */
@@ -133,6 +161,21 @@ export function movePlaylist(playlist: string, direction: 'up' | 'down'): Promis
 
 export function deletePlaylist(playlist: string): Promise<void> {
   return change((playlists) => ({ next: playlists.filter((p) => p.id !== playlist), result: undefined }))
+}
+
+export function changePlaylistItems(playlist: string, items: string[], add: boolean): Promise<number> {
+  return change((playlists) => {
+    const { next, changed } = withItems(playlists, playlist, items, add)
+    return { next, result: changed }
+  })
+}
+
+export function remakePlaylist(playlist: string, items: string[], at = Date.now()): Promise<void> {
+  return change((playlists) => ({ next: withRemade(playlists, playlist, items, at), result: undefined }))
+}
+
+export function setPlaylistFresh(playlist: string, on: boolean): Promise<void> {
+  return change((playlists) => ({ next: withFresh(playlists, playlist, on), result: undefined }))
 }
 
 /** A deleted game: out of every playlist. */
