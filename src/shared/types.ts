@@ -219,6 +219,8 @@ export interface GamePlaylist {
   showOn?: PlaylistPlace[]
   /** How it shows on Home (Settings → Home): a carousel unless set. */
   homeStyle?: SectionStyle
+  /** What was asked of Claude to make it ("co-op games"), to make it again one day. */
+  request?: string
 }
 
 /** A game playlist with its games as cards (the ones vaporTV can find now). */
@@ -363,6 +365,8 @@ export interface SmartPicks {
   picks: number[]
   /** Asked to play or open one thing, and the first pick is surely it. */
   start: boolean
+  /** Asked for a playlist: its name, the picks being what goes in it. */
+  playlist?: string
 }
 
 /** Where the Music app starts: ~/Music, a network share (mounted under ~/Network) or a drive. */
@@ -1074,6 +1078,8 @@ export interface SteamTvApi {
     lists(): Promise<MediaLists>
     /** Every server's libraries of films and shows (not music, books, photos or live TV). */
     libraries(): Promise<MediaLibrary[]>
+    /** Every film and show on every server, by name (voice search's playlists); kept a few minutes. */
+    catalog(): Promise<MediaItem[]>
     /** A show's page: details, seasons, the next episode. */
     show(source: string, seriesId: string): Promise<MediaShow>
     /** One film, show or episode with its summary and genres, for the details panel. */
@@ -1107,6 +1113,8 @@ export interface SteamTvApi {
     forGame(id: string): Promise<PlaylistChoice[]>
     /** A new playlist showing on `showOn`, with this game in it if one is given; resolves with its id. */
     create(name: string, showOn: PlaylistPlace[], gameId?: string): Promise<string>
+    /** A new Home playlist of these games, films and shows (Claude's, from voice search), remembering what was asked; resolves with its id. */
+    createFrom(name: string, items: string[], request: string): Promise<string>
     /** Where it shows; ignored if empty (a playlist always shows somewhere). */
     setShowOn(playlist: string, showOn: PlaylistPlace[]): Promise<void>
     /** Puts the game in the playlist or takes it out; whether it's in it now. */

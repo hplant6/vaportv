@@ -45,8 +45,9 @@ export const showsOn = (playlist: GamePlaylist, place: PlaylistPlace): boolean =
 
 // The edits themselves, kept apart from the file for tests.
 
-export function withNew(playlists: GamePlaylist[], name: string, id: string, showOn: PlaylistPlace[], item?: string): GamePlaylist[] {
-  return [...playlists, { id, name, items: item ? [item] : [], showOn: showOn.length ? [...new Set(showOn)] : ['home'] }]
+export function withNew(playlists: GamePlaylist[], name: string, id: string, showOn: PlaylistPlace[], item?: string | string[], request?: string): GamePlaylist[] {
+  const items = [...new Set(item === undefined ? [] : Array.isArray(item) ? item : [item])]
+  return [...playlists, { id, name, items, showOn: showOn.length ? [...new Set(showOn)] : ['home'], ...(request ? { request } : {}) }]
 }
 
 /** Where it shows; nowhere, with `showOn` empty (kept, and still in Settings, to switch back on). */
@@ -103,6 +104,12 @@ export function setPlaylistHomeStyle(playlist: string, style: SectionStyle): Pro
 export function createPlaylist(name: string, showOn: PlaylistPlace[], item?: string): Promise<string> {
   const id = `gp${Date.now().toString(36)}`
   return change((playlists) => ({ next: withNew(playlists, name, id, showOn, item), result: id }))
+}
+
+/** A Home playlist made whole (Claude's, from voice search), remembering what was asked. */
+export function createPlaylistFrom(name: string, items: string[], request: string): Promise<string> {
+  const id = `gp${Date.now().toString(36)}`
+  return change((playlists) => ({ next: withNew(playlists, name, id, ['home'], items, request), result: id }))
 }
 
 export function setPlaylistShowOn(playlist: string, showOn: PlaylistPlace[]): Promise<void> {

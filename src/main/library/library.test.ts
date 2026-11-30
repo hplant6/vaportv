@@ -366,6 +366,13 @@ describe('game playlists', () => {
     expect(withMoved(lists, 'a', 'up').map((p) => p.id)).toEqual(['a', 'b'])
   })
 
+  it("makes one whole from Claude's picks, games and films, remembering what was asked", () => {
+    const lists = withNew([], 'Co-op Night', 'c', ['home'], ['steam:10', 'media:emby1:77', 'steam:10'], 'make a playlist of co-op games')
+    expect(lists[0]).toEqual({ id: 'c', name: 'Co-op Night', items: ['steam:10', 'media:emby1:77'], showOn: ['home'], request: 'make a playlist of co-op games' })
+    // Made by hand: no request kept.
+    expect('request' in withNew([], 'Racing', 'b', ['home'])[0]).toBe(false)
+  })
+
   it('shows each playlist on Home, a tab, or both', () => {
     // Made before there was a choice: Home.
     expect(placesOf({ id: 'old', name: 'Old', items: [] })).toEqual(['home'])

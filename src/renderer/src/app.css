@@ -3249,6 +3249,23 @@ button {
   opacity: 0.75;
 }
 
+/* Claude's playlist, offered: Save playlist, and where it goes, under the status line. */
+.search-playlist {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin: 8px 0 8px 136px;
+}
+
+.search-save-playlist {
+  height: 88px;
+}
+
+.search-playlist-where {
+  font-size: var(--text-label);
+  opacity: 0.75;
+}
+
 /* All the results: scrolling, the cursor's row kept mid-way (SearchScreen's follow). Room
    round the edges for a selected card's grow, the scroll's edge fading out at the top. */
 .search-results {

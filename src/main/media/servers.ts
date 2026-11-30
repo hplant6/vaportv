@@ -155,6 +155,31 @@ export async function libraries(): Promise<MediaLibrary[]> {
   )
 }
 
+/** Most films or shows read from one library for the catalog. */
+const CATALOG_PER_LIBRARY = 5000
+const CATALOG_MS = 10 * 60_000
+let catalogCache: { at: number; items: Promise<MediaItem[]> } | null = null
+
+/**
+ * Every film and show on every server (not episodes), by name: what voice search gives Claude to
+ * make a playlist from. Kept ten minutes; a server that's off, or a library that fails, is left out.
+ */
+export function catalog(): Promise<MediaItem[]> {
+  if (catalogCache && Date.now() - catalogCache.at < CATALOG_MS) return catalogCache.items
+  const items = (async () => {
+    const libs = (await libraries()).filter((lib) => ['movies', 'tvshows', 'mixed', ''].includes(lib.type ?? ''))
+    const pages = await Promise.allSettled(libs.map((lib) => libraryPage(lib, 'name', false, 0, CATALOG_PER_LIBRARY)))
+    const seen = new Set<string>()
+    return pages
+      .flatMap((p) => (p.status === 'fulfilled' ? p.value.items : []))
+      .filter((item) => !seen.has(`${item.source}:${item.id}`) && seen.add(`${item.source}:${item.id}`))
+  })()
+  catalogCache = { at: Date.now(), items }
+  // A failure isn't kept: the next search asks again.
+  items.catch(() => (catalogCache = null))
+  return items
+}
+
 /** A page of one library, from its own server. */
 export async function libraryPage(library: Pick<MediaLibrary, 'source' | 'id' | 'type'>, sort: MediaSort, unwatched: boolean, start: number, limit: number): Promise<MediaPage> {
   const a = await account(library.source)

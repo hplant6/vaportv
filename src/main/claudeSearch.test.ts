@@ -23,4 +23,14 @@ describe('readPicks', () => {
     expect(readPicks('Sorry, I am not sure.', 5)).toBeNull()
     expect(readPicks('{"start":true}', 5)).toBeNull()
   })
+
+  it('reads a playlist: its name, its picks, never started', () => {
+    expect(readPicks('{"picks":[2,0],"start":true,"playlist":"Co-op Night"}', 5)).toEqual({ picks: [2, 0], start: false, playlist: 'Co-op Night' })
+    expect(readPicks('{"picks":[1],"start":false,"playlist":"\\"Movie Night\\""}', 5)).toEqual({ picks: [1], start: false, playlist: 'Movie Night' })
+  })
+
+  it('reads no playlist when it is null or blank', () => {
+    expect(readPicks('{"picks":[1],"start":false,"playlist":null}', 5)).toEqual({ picks: [1], start: false })
+    expect(readPicks('{"picks":[1],"start":true,"playlist":"  "}', 5)).toEqual({ picks: [1], start: true })
+  })
 })

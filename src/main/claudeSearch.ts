@@ -10,8 +10,10 @@ import type { SmartPicks } from '../shared/types'
 // Voice search, smarter with Claude: when Claude Code is on this box and signed in, what was
 // heard goes to it with the library (apps and games, one numbered line each), and it says
 // which lines were meant: a title half-heard or misheard, a game described ("the blue
-// hedgehog one"), or a kind of thing ("something to race in"). Without Claude Code, or if it
-// fails or takes too long, search works as it always has (the screen keeps its own results).
+// hedgehog one"), or a kind of thing ("something to race in"). Asked for a playlist ("make a
+// playlist of co-op games", "a Christmas movie night"), it picks for one and names it, and the
+// screen offers to save it. Without Claude Code, or if it fails or takes too long, search works
+// as it always has (the screen keeps its own results).
 
 /** The small, quick model: an answer in a few seconds. */
 const MODEL = 'haiku'
@@ -23,20 +25,24 @@ const PROMPT_FILE = join(homedir(), '.cache', 'steamtv', 'claude-search.txt')
 const INSTRUCTIONS = `You are the voice search of vaporTV, a TV front end for games and apps. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick what in the library below the person most likely means.
 - They may name a title loosely or partly, describe a game (a character, a series, a genre, "that racing one"), or ask for a kind of thing ("something co-op", "a fighting game").
 - Words like play, open, launch, start, find, show me are commands, not part of the title.
-- Reply with JSON only, nothing else: {"picks": [line numbers of every good match, best first, at most 60], "start": true or false}
+- Reply with JSON only, nothing else: {"picks": [line numbers of every good match, best first, at most 60], "start": true or false, "playlist": null}
 - "start": true only when they asked to play, open, start or launch one specific thing and your first pick is surely it.
-- Nothing fits: {"picks": [], "start": false}
+- Asked to make, create or build a playlist (or a list or collection) of something: "playlist" is a short name for it (2 to 5 words, no quotes or emoji), "start" is false, and "picks" is every line that belongs in it (games, films and shows alike, as they asked), in a good order. Otherwise "playlist" is null.
+- Nothing fits: {"picks": [], "start": false, "playlist": null}
 
-Library (line number, title, and in brackets its platform or "app"):
+Library (line number, title, and in brackets its platform, "app", "film" or "show", with a year where known):
 `
 
 /** Its reply's JSON, read leniently (a fence or a word around it). */
 export function readPicks(text: string, lines: number): SmartPicks | null {
   const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)
   try {
-    const parsed = JSON.parse(json) as { picks?: unknown; start?: unknown }
+    const parsed = JSON.parse(json) as { picks?: unknown; start?: unknown; playlist?: unknown }
     if (!Array.isArray(parsed.picks)) return null
     const picks = [...new Set(parsed.picks.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < lines))]
+    const playlist = typeof parsed.playlist === 'string' ? parsed.playlist.replace(/["“”]/g, '').trim().slice(0, 60) : ''
+    // A playlist is never started, only offered.
+    if (playlist) return { picks, start: false, playlist }
     return { picks, start: parsed.start === true && picks.length > 0 }
   } catch {
     return null

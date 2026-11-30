@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AppItem, LibraryTab, RecentItem, VoiceState } from '../../../shared/types'
+import type { AppItem, LibraryTab, MediaItem, RecentItem, VoiceState } from '../../../shared/types'
+import { mediaKey } from '../../../shared/mediaKey'
 import { clearWinner, parseQuery, search } from '../../../shared/search'
 import { useTabArrangement } from '../availableTabs'
 import { focus, openSettings, TRAP_CLOSE_EVENT } from '../input/focus'
@@ -10,6 +11,8 @@ import { MUSIC_HOLD_EVENT } from './MusicPreview'
 import { CollectionGrid } from './CollectionGrid'
 import { Spinner } from './LaunchOverlay'
 import { OnScreenKeyboard } from './Keyboard'
+import { toast } from './Toast'
+import { HOME_CHANGED_EVENT } from '../screens/Settings'
 
 // Search: every game in the tabs and every app, by name. A remote's Menu tapped opens it
 // listening (voice search); the mic here listens again, and Type opens the on-screen
@@ -17,6 +20,8 @@ import { OnScreenKeyboard } from './Keyboard'
 // Code set up on the box, what's heard also goes to Claude (claudeSearch.ts), whose picks
 // take the place of the name matches when they come: misheard titles, games described
 // rather than named, kinds of game. Without it, or if it has nothing, the name matches stand.
+// Films and shows from the media servers are searched too, and "make a playlist of…" has Claude
+// pick games, films and shows for one and name it; Save playlist puts it on Home.
 
 /** Opens the search screen (detail: the element to come back to). */
 export const SEARCH_EVENT = 'steamtv:search'
@@ -48,6 +53,28 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
 }
 
 let library: { games: RecentItem[]; at: number } | null = null
+
+/** Longest the films and shows are waited for (a server that's slow to answer): without them, games only. */
+const MEDIA_WAIT_MS = 4000
+
+/** Every film and show on the media servers, as cards that play or open as they do on the Media tab. */
+async function loadMedia(): Promise<RecentItem[]> {
+  const items = await Promise.race([
+    window.steamtv.media.catalog().catch((): MediaItem[] => []),
+    new Promise<MediaItem[]>((resolve) => setTimeout(() => resolve([]), MEDIA_WAIT_MS))
+  ])
+  return items.map((m) => ({ id: mediaKey(m.source, m.id), title: m.title, platform: 'media', cover: m.cover, wide: m.wide, lastPlayed: m.lastPlayed, media: m }))
+}
+
+/** How a film or show reads to Claude: "(film, 1999)", "(show, 2008)". */
+function mediaLine(item: RecentItem): string {
+  const m = item.media
+  const year = m?.kind === 'movie' ? /\b(19|20)\d\d\b/.exec(m.subtitle)?.[0] : m?.released?.slice(0, 4)
+  return `${item.title} (${m?.kind === 'series' ? 'show' : 'film'}${year ? `, ${year}` : ''})`
+}
+
+/** "Make a playlist of…", "create a list of…": a request only Claude can answer. */
+const PLAYLIST_ASK = /\b(make|create|build|start|put together)\b.*\b(playlist|play list|list|collection)\b/i
 
 /** Every game in the tabs that show, once each, the recently played first (each tab lists those first). */
 async function loadGames(tabs: string[]): Promise<RecentItem[]> {
@@ -129,6 +156,10 @@ function Search({
   const root = useRef<HTMLDivElement>(null)
   const arrangement = useTabArrangement()
   const [games, setGames] = useState<RecentItem[] | null>(null)
+  const [films, setFilms] = useState<RecentItem[] | null>(null)
+  /** Something to say about a request instead of results ("needs Claude Code"). */
+  const [note, setNote] = useState('')
+  const [saving, setSaving] = useState(false)
   const [query, setQuery] = useState('')
   const [typing, setTyping] = useState(false)
   // A spoken "play X" waits for the library, then starts X if it's a clear match.
@@ -136,7 +167,7 @@ function Search({
   // Spoken (not typed): Claude's turn once the library's in, unless the name match already settled it.
   const askClaude = useRef(false)
   /** Claude's picks for a spoken query, in place of the name matches while that query stands. */
-  const [smart, setSmart] = useState<{ query: string; apps: AppItem[]; games: RecentItem[] } | null>(null)
+  const [smart, setSmart] = useState<{ query: string; apps: AppItem[]; games: RecentItem[]; films: RecentItem[]; playlist?: string } | null>(null)
   const [asking, setAsking] = useState(false)
   const asked = useRef(0)
 
@@ -148,6 +179,10 @@ function Search({
   }, [arrangement, apps])
 
   useEffect(() => {
+    void loadMedia().then(setFilms)
+  }, [])
+
+  useEffect(() => {
     if (voice?.phase === 'listening') play('move')
     if (voice?.phase !== 'heard') return
     const heard = parseQuery(voice.text)
@@ -156,6 +191,7 @@ function Search({
     asked.current++
     setSmart(null)
     setAsking(false)
+    setNote('')
     setQuery(heard.query)
   }, [voice])
 
@@ -175,9 +211,27 @@ function Search({
 
   const nameApps = query ? search(query, apps, (a) => a.name) : []
   const nameGames = query && games ? search(query, games, (g) => g.title) : []
+  const nameFilms = query && films ? search(query, films, (f) => f.title) : []
   const useSmart = smart !== null && smart.query === query
   const appResults = useSmart ? smart.apps.map((thing) => ({ thing, score: 100 })) : nameApps
   const gameResults = useSmart ? smart.games.map((thing) => ({ thing, score: 100 })) : nameGames
+  const filmResults = useSmart ? smart.films.map((thing) => ({ thing, score: 100 })) : nameFilms
+  const proposal = useSmart && smart.playlist && smart.games.length + smart.films.length > 0 ? smart : null
+
+  // Save playlist: Claude's picks, games then films and shows as it ordered them, a row on Home.
+  const savePlaylist = (): void => {
+    if (!proposal || saving) return
+    setSaving(true)
+    const items = [...proposal.games, ...proposal.films].map((i) => i.id)
+    void window.steamtv.gamePlaylists
+      .createFrom(proposal.playlist!, items, proposal.query)
+      .then(() => {
+        toast(`Saved “${proposal.playlist}” to Home`)
+        window.dispatchEvent(new Event(HOME_CHANGED_EVENT))
+        onClose()
+      })
+      .catch(() => (setSaving(false), toast(`Couldn't save “${proposal.playlist}”`)))
+  }
 
   const startApp = (app: AppItem): void => startLaunch('app', app.id, app.name, `${app.name} isn't set up yet`)
   const startGame = (game: RecentItem): void => startLaunch('recent', game.id, game.title, `Can't launch ${game.title}`)
@@ -185,7 +239,7 @@ function Search({
   // Once the library's in: asked to start something, the best name match if nothing else comes
   // close. Spoken and not settled that way: Claude's turn (when it's set up on the box).
   useEffect(() => {
-    if (!games || !query) return
+    if (!games || !films || !query) return
     const start = startWhenFound.current
     startWhenFound.current = false
     if (start) {
@@ -203,8 +257,11 @@ function Search({
     askClaude.current = false
     const ask = ++asked.current
     const spoken = query
-    // One line each, apps then games, in a steady order (so Claude's prompt cache serves the next search).
-    const library = [...apps.map((a) => `${a.name} (app)`), ...games.map((g) => `${g.title} (${g.platform})`)]
+    // One line each, apps, games, then films and shows, in a steady order (so Claude's prompt cache serves the next search).
+    const library = [...apps.map((a) => `${a.name} (app)`), ...games.map((g) => `${g.title} (${g.platform})`), ...films.map(mediaLine)]
+    const gamesFrom = apps.length
+    const filmsFrom = apps.length + games.length
+    const wantsPlaylist = PLAYLIST_ASK.test(spoken)
     setAsking(true)
     void window.steamtv
       .smartSearch(spoken, library)
@@ -212,37 +269,56 @@ function Search({
       .then((found) => {
         if (ask !== asked.current) return
         setAsking(false)
-        if (!found?.picks.length) return
-        const pickedApps = found.picks.filter((n) => n < apps.length).map((n) => apps[n])
-        const pickedGames = found.picks.filter((n) => n >= apps.length).map((n) => games[n - apps.length])
-        if (start && found.start) {
+        // No Claude Code here (or no answer): a playlist can't be made from names alone.
+        if (!found && wantsPlaylist) return setNote('Making a playlist by voice needs Claude Code set up on this device')
+        if (!found?.picks.length) return found?.playlist ? setNote(`Claude didn't find anything for “${found.playlist}”`) : undefined
+        const pickedApps = found.picks.filter((n) => n < gamesFrom).map((n) => apps[n])
+        const pickedGames = found.picks.filter((n) => n >= gamesFrom && n < filmsFrom).map((n) => games[n - gamesFrom])
+        const pickedFilms = found.picks.filter((n) => n >= filmsFrom).map((n) => films[n - filmsFrom])
+        // A film or show isn't started from here (it may want its seasons, or Continue): it's shown.
+        if (start && found.start && found.picks[0] < filmsFrom) {
           const first = found.picks[0]
-          if (first < apps.length) startApp(apps[first])
-          else startGame(games[first - apps.length])
+          if (first < gamesFrom) startApp(apps[first])
+          else startGame(games[first - gamesFrom])
           onClose()
           return
         }
-        setSmart({ query: spoken, apps: pickedApps, games: pickedGames })
+        // A playlist is games, films and shows: apps aren't kept in one.
+        setSmart({ query: spoken, apps: found.playlist ? [] : pickedApps, games: pickedGames, films: pickedFilms, playlist: found.playlist })
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [games, query])
+  }, [games, films, query])
 
   // The cursor goes to the best result when results change, or the mic when there are none.
-  const resultKey = [...appResults.map((r) => r.thing.id), ...gameResults.map((r) => r.thing.id)].join('|')
+  const resultKey = [proposal?.playlist ?? '', ...appResults.map((r) => r.thing.id), ...gameResults.map((r) => r.thing.id), ...filmResults.map((r) => r.thing.id)].join('|')
   useEffect(() => {
     if (typing) return
-    const first = root.current?.querySelector<HTMLElement>('.search-results [data-focusable]') ?? root.current?.querySelector<HTMLElement>('.search-mic')
+    // A playlist offered: the cursor starts on Save playlist.
+    const first =
+      root.current?.querySelector<HTMLElement>('.search-save-playlist') ??
+      root.current?.querySelector<HTMLElement>('.search-results [data-focusable]') ??
+      root.current?.querySelector<HTMLElement>('.search-mic')
     if (first) focus(first)
   }, [resultKey, typing])
 
   const listening = voice && (voice.phase === 'starting' || voice.phase === 'preparing' || voice.phase === 'listening' || voice.phase === 'thinking')
   const status = voice?.phase === 'error' ? voice.message : voice ? STATUS[voice.phase] : ''
   // While Claude looks, nothing found by name isn't "nothing" yet.
-  const empty = query && games && !asking && !appResults.length && !gameResults.length
-  const found = appResults.length + gameResults.length
+  const empty = query && games && !asking && !note && !appResults.length && !gameResults.length && !filmResults.length
+  const found = appResults.length + gameResults.length + filmResults.length
   // Working it out (what was said, the library, or Claude): the loading animation, mid-screen.
   const loading = voice?.phase === 'thinking' || (!!query && (!games || asking))
-  const statusLine = query && status ? status : voice?.phase === 'error' && !query ? status : found ? `${found} ${found === 1 ? 'result' : 'results'}` : ' '
+  const statusLine = query && status
+    ? status
+    : voice?.phase === 'error' && !query
+      ? status
+      : note
+        ? note
+        : proposal
+          ? `Claude made “${proposal.playlist}”: ${found} ${found === 1 ? 'pick' : 'picks'}`
+          : found
+            ? `${found} ${found === 1 ? 'result' : 'results'}`
+            : ' '
 
   // The cursor doesn't scroll anything itself: the results follow it, its row in the middle.
   const results = useRef<HTMLDivElement>(null)
@@ -282,6 +358,14 @@ function Search({
           </button>
         </div>
         <p className="search-status">{statusLine}</p>
+        {proposal && (
+          <div className="search-playlist">
+            <button className="search-type search-save-playlist display" tabIndex={-1} data-focusable="" disabled={saving} onClick={savePlaylist}>
+              Save playlist
+            </button>
+            <span className="search-playlist-where">A row on Home, named “{proposal.playlist}”</span>
+          </div>
+        )}
         {/* Starting something from here closes search (the click reaches here after the card's own). */}
         <div className="search-results" ref={results} onClick={onClose} onFocus={follow}>
           {appResults.length > 0 && (
@@ -295,6 +379,9 @@ function Search({
             </section>
           )}
           {gameResults.length > 0 && <CollectionGrid title="Games" items={gameResults.map((r) => r.thing)} logos={logos} memoryKey="search" hasDefault={false} />}
+          {filmResults.length > 0 && (
+            <CollectionGrid title="Films & shows" items={filmResults.map((r) => r.thing)} logos={logos} memoryKey="search-media" hasDefault={false} />
+          )}
           {empty && <p className="empty-note">Nothing called “{query}”.</p>}
         </div>
       </div>

@@ -14,6 +14,7 @@ import * as media from './media/servers'
 import { forgetGame, readHistory, readPlaytime, toggleFavorite } from './history'
 import {
   createPlaylist,
+  createPlaylistFrom,
   deletePlaylist,
   forgetInPlaylists,
   movePlaylist,
@@ -1119,6 +1120,7 @@ ipcMain.handle('media:signOut', async (_event, key: string) => {
 ipcMain.handle('media:resume', () => media.resume())
 ipcMain.handle('media:lists', () => media.lists())
 ipcMain.handle('media:libraries', () => media.libraries())
+ipcMain.handle('media:catalog', () => media.catalog())
 ipcMain.handle('media:show', (_event, source: string, seriesId: string) => media.show(source, seriesId))
 ipcMain.handle('media:details', (_event, source: string, id: string) => media.details(source, id))
 ipcMain.handle('media:setFavorite', (_event, source: string, id: string, on: boolean) => media.setFavorite(source, id, on))
@@ -1144,6 +1146,9 @@ ipcMain.handle('gamePlaylists:forGame', async (_event, id: string): Promise<Play
   (await readPlaylists()).map((p) => ({ id: p.id, name: p.name, count: p.items.length, has: p.items.includes(id), showOn: placesOf(p) }))
 )
 ipcMain.handle('gamePlaylists:create', (_event, name: string, showOn: PlaylistPlace[], gameId?: string) => createPlaylist(name, showOn, gameId))
+ipcMain.handle('gamePlaylists:createFrom', (_event, name: string, items: string[], request: string) =>
+  createPlaylistFrom(String(name).trim() || 'Playlist', Array.isArray(items) ? items.map(String) : [], String(request ?? ''))
+)
 ipcMain.handle('gamePlaylists:showOn', (_event, playlist: string, showOn: PlaylistPlace[]) => setPlaylistShowOn(playlist, showOn))
 ipcMain.handle('gamePlaylists:toggle', (_event, playlist: string, gameId: string) => togglePlaylistItem(playlist, gameId))
 ipcMain.handle('gamePlaylists:rename', (_event, playlist: string, name: string) => renamePlaylist(playlist, name))
