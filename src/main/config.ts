@@ -200,7 +200,10 @@ export interface Config {
   ryujinx?: string
   /** Background music: a file in the music folder (relative), 'shuffle' for all of it at random, or unset for none. Set from Settings. */
   music?: string
+  /** Old (before one music volume): read once into musicLevel. */
   musicVolume?: MusicVolume
+  /** Music's one volume, 0–100 (shared/musicLevel.ts). */
+  musicLevel?: number
   /** The bar's second row (the song playing): 'auto' when unset. */
   musicBar?: MusicBar
   musicVisualizer?: VisualizerLook

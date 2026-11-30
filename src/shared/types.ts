@@ -776,6 +776,8 @@ export interface Settings {
   music: string | null
   ambience: string | null
   musicVolume: MusicVolume
+  /** Music's one volume, 0–100: background music and the songs you play alike (shared/musicLevel.ts). */
+  musicLevel: number
   ambienceVolume: MusicVolume
   musicBar: MusicBar
   musicVisualizer: VisualizerLook
@@ -1395,6 +1397,7 @@ export interface SteamTvApi {
   /** Saves every playlist (new, changed, or without the ones deleted). */
   setPlaylists(playlists: Playlist[]): Promise<void>
   setMusicVolume(kind: MusicKind, volume: MusicVolume): Promise<void>
+  setMusicLevel(level: number): Promise<void>
   setMusicBar(bar: MusicBar): Promise<void>
   setMusicVisualizer(look: VisualizerLook): Promise<void>
   setMusicCoverMotion(motion: CoverMotion): Promise<void>

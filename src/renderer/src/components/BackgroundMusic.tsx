@@ -8,18 +8,15 @@ import { isFront, onFrontChange } from '../front'
 import { registerDiagnostics } from '../diagnostics'
 import { trail } from '../trail'
 import { heldFactor, SOUND_HOLD_EVENT } from '../soundHold'
+import { MUSIC_CHANGED_EVENT } from '../music/musicEvents'
+import { isSoundOff, SOUND_TOGGLED_EVENT, toggleSoundOff } from '../music/soundOff'
+import { startMusic } from '../music/player'
 
-/** Settings fires this after changing a track or volume. */
-export const MUSIC_CHANGED_EVENT = 'steamtv:music-changed'
+export { MUSIC_CHANGED_EVENT }
 
 /** Now playing changed on a layer (detail: its kind). */
 export const NOW_PLAYING_EVENT = 'steamtv:now-playing'
 
-/** Background music's songs and where it is in them (Turn it up takes over from there; the bar's second row shows the time); null with nothing loaded. */
-let musicLayer: (() => { files: string[]; at: number; time: number; duration: number; playing: boolean } | null) | null = null
-export function backgroundNow(): { files: string[]; at: number; time: number; duration: number; playing: boolean } | null {
-  return musicLayer?.() ?? null
-}
 /** Settings asks a layer to move on, or back (detail: { kind, step }). */
 const SKIP_EVENT = 'steamtv:music-skip'
 
@@ -75,35 +72,16 @@ const HOLD_FADE_MS = 300
 const WATCH_MS = 3000
 
 /**
- * Sound off (both sticks clicked in, unless moved in Settings → Controller) turns vaporTV's sound off: the music and ambience fade out, and
- * whatever else is playing (a song or video in Files, a preview) stops. Again, and the
- * music and ambience come back. Until then, nothing starts them (coming back from a game).
+ * Background sound: music (Settings' choice, through the one music player, music/player.ts), with
+ * the ambience under it, played here as a layer of its own.
  */
-let soundOff = false
-
-function toggleSoundOff(): void {
-  soundOff = !soundOff
-  if (soundOff) {
-    // Everything with its own sound; a backdrop's video is muted, and stays playing.
-    for (const media of document.querySelectorAll<HTMLMediaElement>('audio, video')) if (!media.muted) media.pause()
-  }
-  toast(soundOff ? 'Sound off. Do the same again to turn it back on' : 'Sound on')
-  window.dispatchEvent(new Event(SOUND_TOGGLED_EVENT))
-}
-const SOUND_TOGGLED_EVENT = 'steamtv:sound-toggled'
-
-/** Background sound: the music chosen in Settings, with the ambience under it. */
 export function BackgroundMusic() {
   useEffect(() => {
+    startMusic()
     window.addEventListener(SOUND_OFF_EVENT, toggleSoundOff)
     return () => window.removeEventListener(SOUND_OFF_EVENT, toggleSoundOff)
   }, [])
-  return (
-    <>
-      <Layer kind="music" />
-      <Layer kind="ambience" />
-    </>
-  )
+  return <Layer kind="ambience" />
 }
 
 /**
@@ -181,7 +159,7 @@ function Layer({ kind }: { kind: MusicKind }) {
     /** The track that last wouldn't play (logged once). */
     let failed = ''
     const start = (): void => {
-      if (!introOver || held || soundOff || !el.src || !isFront()) return
+      if (!introOver || held || isSoundOff() || !el.src || !isFront()) return
       el.play()
         .then(() => {
           trail(`music ${kind}: playing`)
@@ -287,7 +265,7 @@ function Layer({ kind }: { kind: MusicKind }) {
       if (!el.paused) fadeTo(target.current)
     }
     window.addEventListener(SOUND_HOLD_EVENT, onSoundHold)
-    const onSoundToggled = (): void => (soundOff ? fadeTo(0, () => el.pause(), HOLD_FADE_MS) : start())
+    const onSoundToggled = (): void => (isSoundOff() ? fadeTo(0, () => el.pause(), HOLD_FADE_MS) : start())
     // Counted: the Music app can hold it while a video or Claude holds it too, and it comes back once all let go.
     let holders = 0
     const onHold = (event: Event): void => {
@@ -297,12 +275,6 @@ function Layer({ kind }: { kind: MusicKind }) {
       trail(`music ${kind}: ${(event as CustomEvent<boolean>).detail ? 'held' : 'let go'} (holders ${holders})`)
       if (held && !was) fadeTo(0, () => el.pause(), HOLD_FADE_MS)
       else if (!held && was) start()
-    }
-    if (kind === 'music') {
-      musicLayer = () => {
-        const at = playlist.indexOf(el.src)
-        return el.src && at >= 0 ? { files, at, time: el.currentTime, duration: Number.isFinite(el.duration) ? el.duration : 0, playing: !el.paused } : null
-      }
     }
     load()
     // Report a problem's snapshot: why it is or isn't sounding. The song only as its kind.
@@ -318,7 +290,7 @@ function Layer({ kind }: { kind: MusicKind }) {
         introOver,
         held,
         holders,
-        soundOff,
+        soundOff: isSoundOff(),
         front: isFront(),
         failedToPlay: failed !== '',
         readyState: el.readyState,
@@ -347,7 +319,6 @@ function Layer({ kind }: { kind: MusicKind }) {
     window.addEventListener(SOUND_TOGGLED_EVENT, onSoundToggled)
     return () => {
       window.removeEventListener(SOUND_HOLD_EVENT, onSoundHold)
-      if (kind === 'music') musicLayer = null
       window.removeEventListener(MUSIC_HOLD_EVENT, onHold)
       window.removeEventListener(SOUND_TOGGLED_EVENT, onSoundToggled)
       clearInterval(fade)

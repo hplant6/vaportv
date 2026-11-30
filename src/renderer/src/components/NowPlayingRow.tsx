@@ -1,14 +1,13 @@
-import { useEffect, useState, useSyncExternalStore, type ReactElement } from 'react'
+import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactElement } from 'react'
 import type { MusicBar, MusicTags } from '../../../shared/types'
-import { useBackgroundSong } from '../music/backgroundSong'
+import { openNowPlaying } from '../music/nowPlaying'
 import { current, next, playerState, previous, subscribe, toggle } from '../music/player'
-import { backgroundNow, skipTrack } from './BackgroundMusic'
 
 // The bar's second row: the song playing on the left (under Home); on the right, how far into it
-// you are, then Previous, Stop (Play when stopped) and Next as icons in a pill sitting between the
-// bar's two lines (ending under More), which the cursor moves between. The Music player's song when
-// it has one, else background music's (which can move back and on, but not stop: it fades in and
-// out with the screens by itself).
+// you are, then Previous, Stop (Play when stopped), Next and Now playing (the full-screen player
+// with its visualizer, for background music too: a screensaver) as icons in a pill sitting
+// between the bar's two lines (ending under More), which the cursor moves between. Whatever's
+// playing, background music or what you picked: it's all the one player (music/player.ts).
 //
 // When it shows is Settings → Music & sounds: 'auto' drops it down for a few seconds as each
 // song starts, and while the cursor's on its buttons (Down from the bar); 'always' keeps it
@@ -45,13 +44,7 @@ function subscribeSettings(listener: () => void): () => void {
 }
 const useMusicBar = (): MusicBar => useSyncExternalStore(subscribeSettings, () => bar)
 
-// ── The song: the Music player's, else background music's ──
-
-const useSong = (): MusicTags | null => {
-  const playing = useSyncExternalStore(subscribe, current)
-  const background = useBackgroundSong()
-  return playing ?? background.song
-}
+const useSong = (): MusicTags | null => useSyncExternalStore(subscribe, current)
 
 /** When the last song started, by its path: a new screen's bar carries on the same peek, not a new one. */
 let lastSong: string | null = null
@@ -94,22 +87,6 @@ function clock(seconds: number): string {
 /** The player's state, redrawn as it changes (the time, a few times a second). */
 const usePlayer = () => useSyncExternalStore(subscribe, playerState)
 
-/** Background music's time and length, looked at twice a second while `on` (it has no events of its own). */
-function useBackgroundTime(on: boolean): { time: number; duration: number } {
-  const [time, setTime] = useState({ time: 0, duration: 0 })
-  useEffect(() => {
-    if (!on) return
-    const look = (): void => {
-      const now = backgroundNow()
-      setTime(now ? { time: now.time, duration: now.duration } : { time: 0, duration: 0 })
-    }
-    look()
-    const timer = setInterval(look, 500)
-    return () => clearInterval(timer)
-  }, [on])
-  return time
-}
-
 /** The pill's icons, drawn in the text's colour (lit with it under the cursor). */
 const ICONS = {
   previous: (
@@ -133,17 +110,24 @@ const ICONS = {
     <svg className="nav-now-glyph" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M3 1.5v13L14.5 8z" />
     </svg>
+  ),
+  // Level bars: the full-screen player and its visualizer.
+  nowPlaying: (
+    <svg className="nav-now-glyph" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="1.5" y="7" width="2.5" height="7" rx="0.5" />
+      <rect x="5.25" y="2" width="2.5" height="12" rx="0.5" />
+      <rect x="9" y="5" width="2.5" height="9" rx="0.5" />
+      <rect x="12.75" y="9" width="2.5" height="5" rx="0.5" />
+    </svg>
   )
 }
 
 export function NowPlayingRow({ onFocusChange }: { onFocusChange: (focused: boolean) => void }) {
   const state = usePlayer()
   const song = useSong()
-  const queued = state.at >= 0
-  const background = useBackgroundTime(!queued && !!song)
   if (!song) return null
-  const { time, duration } = queued ? state : background
-  const button = (label: string, icon: ReactElement, onClick: () => void) => (
+  const { time, duration } = state
+  const button = (label: string, icon: ReactElement, onClick: (event: MouseEvent<HTMLButtonElement>) => void) => (
     <button className={`nav-now-icon ${NOW_PLAYING_BUTTON}`} tabIndex={-1} aria-label={label} data-focusable="" data-select-sound="move" onClick={onClick}>
       {icon}
     </button>
@@ -168,9 +152,11 @@ export function NowPlayingRow({ onFocusChange }: { onFocusChange: (focused: bool
           </span>
         )}
         <span className="nav-now-pill">
-          {button('Previous', ICONS.previous, () => (queued ? previous() : skipTrack('music', -1, true)))}
-          {queued && button(state.playing ? 'Stop' : 'Play', state.playing ? ICONS.stop : ICONS.play, toggle)}
-          {button('Next', ICONS.next, () => (queued ? void next() : skipTrack('music', 1, true)))}
+          {button('Previous', ICONS.previous, previous)}
+          {button(state.playing ? 'Stop' : 'Play', state.playing ? ICONS.stop : ICONS.play, toggle)}
+          {button('Next', ICONS.next, () => void next())}
+          {/* Back from Now playing comes back to this button. */}
+          {button('Now playing', ICONS.nowPlaying, (event) => openNowPlaying(event.currentTarget))}
         </span>
       </span>
     </div>

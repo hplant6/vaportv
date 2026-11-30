@@ -5,6 +5,7 @@ import type { MusicKind, MusicLayer, MusicTags, MusicTrack, MusicVolume, Playlis
 import { AUDIO, copyInto } from './browse'
 import type { Config } from './config'
 import { artUrl } from './library/art'
+import { loudnessGain, TARGET_LUFS } from '../shared/musicLevel'
 
 /** Volume levels for background music: quiet enough to sit under menu sounds. */
 export const MUSIC_VOLUME: Record<MusicVolume, number> = { low: 0.12, medium: 0.25, high: 0.45 }
@@ -15,13 +16,7 @@ export const MUSIC_VOLUME: Record<MusicVolume, number> = { low: 0.12, medium: 0.
  */
 const MUSIC_GAIN = 2
 
-/** The included music's loudness: every background song is evened out to it. */
-export const TARGET_LUFS = -16
-
-/** A song's volume against the included music (clamped: no song pushed far up or pushed to nothing). */
-export function loudnessGain(lufs: number): number {
-  return Math.min(2, Math.max(0.15, 10 ** ((TARGET_LUFS - lufs) / 20)))
-}
+export { loudnessGain, TARGET_LUFS }
 
 /** A saved choice that plays every track of its kind in random order. */
 export const SHUFFLE = 'shuffle'

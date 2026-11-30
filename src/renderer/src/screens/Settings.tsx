@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicTrack, MusicVolume, Playlist, Settings as SettingsData, SteamCollection, SteamLayout } from '../../../shared/types'
-import { MUSIC_CHANGED_EVENT, skipTrack, useNowPlaying } from '../components/BackgroundMusic'
+import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
+import { MusicVolumeSlider } from '../components/MusicVolumeSlider'
+import { current, next, playerState, previous, subscribe } from '../music/player'
 import { MUSIC_BAR_EVENT } from '../components/NowPlayingRow'
 import { AddMusicRow } from '../components/AddMusic'
 import { AddBackdropRow } from '../components/AddBackdrop'
@@ -313,11 +315,14 @@ const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }[] = [
   { id: 'night', name: 'Night' }
 ]
 
-/** The song music is on now, with buttons to go back a song or on to the next (when there's more than one). */
+/** The song music is on now (background music or what you picked: one player), with buttons to go back a song or on to the next. */
 function NowPlaying({ tracks }: { tracks: MusicTrack[] }) {
-  const now = useNowPlaying('music')
-  const track = tracks.find((t) => t.file === now.file)
-  if (!now.file) return null
+  const song = useSyncExternalStore(subscribe, current)
+  const player = useSyncExternalStore(subscribe, playerState)
+  if (!song) return null
+  // An included track's name and credit, as the list below shows them.
+  const track = tracks.find((t) => t.file === song.path)
+  const canSkip = player.order.length > 1
   const skipButton = (step: 1 | -1) => (
     <button
       className="song-preview"
@@ -325,21 +330,22 @@ function NowPlaying({ tracks }: { tracks: MusicTrack[] }) {
       aria-label={step === 1 ? 'Next song' : 'Previous song'}
       data-focusable=""
       data-select-sound="move"
-      onClick={() => skipTrack('music', step)}
+      onClick={() => (step === 1 ? void next() : previous())}
     >
       {step === 1 ? <NextIcon className="song-preview-icon" /> : <PreviousIcon className="song-preview-icon" />}
     </button>
   )
+  const line = [song.artist, song.album].filter(Boolean).join(' · ')
   return (
     <div className="settings-group">
       <h3 className="settings-heading display">Now playing</h3>
       <div className="setting-list" data-focus-memory="settings-now-playing">
         <div className="song-row now-playing">
           <div className="setting-row now-playing-info">
-            <RowLabel label={track?.name ?? now.file} subtitle={!now.playing ? 'Paused' : track ? <TrackLine track={track} /> : 'Playing'} />
+            <RowLabel label={track?.name ?? song.title} subtitle={!player.playing ? 'Paused' : track ? <TrackLine track={track} /> : line || 'Playing'} />
           </div>
-          {now.canSkip && skipButton(-1)}
-          {now.canSkip && skipButton(1)}
+          {canSkip && skipButton(-1)}
+          {canSkip && skipButton(1)}
         </div>
       </div>
     </div>
@@ -1054,22 +1060,21 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         {/* Music sources: the same screen as the Music tab's + Add music. */}
         <MusicSources />
 
-        {(['music', 'ambience'] as const).map((kind) => (
-          <div className="settings-group" key={kind}>
-            <h3 className="settings-heading display">{kind === 'music' ? 'Music volume' : 'Ambience volume'}</h3>
-            <div className="setting-list" data-focus-memory={`settings-volume-${kind}`}>
-              {settings &&
-                VOLUMES.map((v) => (
-                  <ChoiceRow
-                    key={v.id}
-                    label={v.name}
-                    selected={settings[kind === 'music' ? 'musicVolume' : 'ambienceVolume'] === v.id}
-                    onSelect={() => chooseVolume(kind, v.id)}
-                  />
-                ))}
-            </div>
+        <div className="settings-group">
+          <h3 className="settings-heading display">Music volume</h3>
+          <p className="settings-help">Background music and what you play, alike. Also on Now playing.</p>
+          <div className="setting-list" data-focus-memory="settings-volume-music">
+            <MusicVolumeSlider />
           </div>
-        ))}
+        </div>
+
+        <div className="settings-group">
+          <h3 className="settings-heading display">Ambience volume</h3>
+          <div className="setting-list" data-focus-memory="settings-volume-ambience">
+            {settings &&
+              VOLUMES.map((v) => <ChoiceRow key={v.id} label={v.name} selected={settings.ambienceVolume === v.id} onSelect={() => chooseVolume('ambience', v.id)} />)}
+          </div>
+        </div>
 
         <div className="settings-group">
           <h3 className="settings-heading display">Now playing bar</h3>

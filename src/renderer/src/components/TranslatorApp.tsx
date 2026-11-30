@@ -6,7 +6,6 @@ import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { errorText } from './GooglePhotos'
-import { MUSIC_HOLD_EVENT } from './MusicPreview'
 import { useSoundHold } from '../soundHold'
 
 // The translator (an extra, not in the public build): an English ⇄ Japanese conversation
@@ -240,10 +239,9 @@ function Translator({ onClose }: { onClose: () => void }) {
       })
   }
 
-  // Open: hold the music and the screensaver, start the Japanese voice, then choose who starts (or carry on).
+  // Open: hold the screensaver (the music goes well down: useSoundHold), start the Japanese voice, then choose who starts (or carry on).
   useEffect(() => {
     window.steamtv.translator.setOpen(true)
-    window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: true }))
     const holder = {}
     keepAwake(holder, true)
     window.steamtv.getSettings().then((s) => setControls(s.controls))
@@ -267,7 +265,6 @@ function Translator({ onClose }: { onClose: () => void }) {
       gen.current++
       window.steamtv.stopVoice()
       window.steamtv.translator.setOpen(false)
-      window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: false }))
       keepAwake(holder, false)
     }
   }, [])

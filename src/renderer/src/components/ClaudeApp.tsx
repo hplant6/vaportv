@@ -8,7 +8,6 @@ import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { errorText } from './GooglePhotos'
 import { Spinner } from './LaunchOverlay'
-import { MUSIC_HOLD_EVENT } from './MusicPreview'
 import { useSoundHold } from '../soundHold'
 
 // The Claude app (its tile is in Apps): a spoken conversation with Claude Code. It listens,
@@ -207,10 +206,9 @@ function Conversation({ onClose }: { onClose: () => void }) {
     if (talkButton.current) focus(talkButton.current)
   }
 
-  // Open: speak replies, hold the music and the screensaver, then start listening.
+  // Open: speak replies, hold the screensaver (the music goes well down: useSoundHold), then start listening.
   useEffect(() => {
     window.steamtv.claude.setOpen(true)
-    window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: true }))
     const holder = {}
     keepAwake(holder, true)
     window.steamtv.getSettings().then((s) => setControls(s.controls))
@@ -230,7 +228,6 @@ function Conversation({ onClose }: { onClose: () => void }) {
       window.steamtv.stopVoice()
       window.steamtv.claude.cancelSignIn()
       window.steamtv.claude.setOpen(false)
-      window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: false }))
       keepAwake(holder, false)
     }
   }, [listen, signIn])

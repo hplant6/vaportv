@@ -13,6 +13,12 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Settings → Home → Playlists on Home** lays out your playlists' rows on Home as a tab's Customize window does: move them (A on a name, then up and down), switch each on or off for Home, choose its style (Spotlight, Carousel or a grid, which goes at the bottom), and rename or delete it.
 - A remote's spare buttons can do more: F3 to F9 turn the sound off or on, skip back or forward a song, open Claude or Settings, or start a voice search (set them up in the remote's app).
 - **Now playing** on an album's, a playlist's or Liked songs' page, while music plays: back to its visualizer.
+- **Now playing** in the top bar's music row: a fourth button, after Next, opens the full-screen player and its visualizer from any screen. It works for background music too, so it can run as a screensaver.
+- A **volume slider** on Now playing (beside Settings) and in Settings → Music & sounds: press A to grab it, left and right to turn it down and up, A to let go (B puts it back).
+
+### Changed
+- **Background music and the Music player are one player now.** Background music has Now playing, the visualizer, Stop and the rest. When an album, playlist or station you play ends (or you stop it), background music comes back where it left off. Everything plays at the same volume, with every song evened out so a loud master and a quiet one sound alike. The old Low / Medium / High music setting carries over as the new volume.
+- What you play fades out behind a game or app and comes back when you return, like background music always did. Claude and Translate turn all music well down instead of stopping background music.
 
 ### Fixed
 - The selected card in a row above a **Spotlight** no longer slips under the Spotlight's picture.

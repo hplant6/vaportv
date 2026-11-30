@@ -16,6 +16,7 @@ import { errorText } from './GooglePhotos'
 import { toast } from './Toast'
 import { OnScreenKeyboard } from './Keyboard'
 import { ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
+import { MusicVolumeButton } from './MusicVolumeSlider'
 import { SortMenu } from './SideBar'
 
 // The Music app (its tile is in Apps): your own music from ~/Music, network shares (mounted
@@ -79,23 +80,32 @@ export function MusicApp() {
     window.addEventListener(MUSIC_EVENT, onOpen)
     return () => window.removeEventListener(MUSIC_EVENT, onOpen)
   }, [])
+  // Where the cursor goes back to on closing. Focused once the screen's actually gone (an effect,
+  // not the next frame): until then the page under Now playing is hidden, and focus can't land.
+  const returnTo = useRef<HTMLElement | null>(null)
   const close = useCallback(() => {
     setOpen((was) => {
-      const tile = was?.from
-      if (tile?.isConnected) requestAnimationFrame(() => focus(tile))
+      returnTo.current = was?.from ?? null
       return null
     })
   }, [])
+  useEffect(() => {
+    if (open) return
+    const tile = returnTo.current
+    returnTo.current = null
+    if (tile?.isConnected) focus(tile)
+  }, [open])
   return open ? <Music onClose={close} closeOnBack={open.closeOnBack} playing={open.playing} /> : null
 }
 
 function Music({ onClose, closeOnBack, playing }: { onClose: () => void; closeOnBack: boolean; playing: number }) {
   const player = usePlayer()
-  // Opening with music on: straight to Now playing.
+  // Opening with music you picked on: straight to Now playing (background music: the browser, unless asked for).
   const [view, setView] = useState<'browse' | 'playing'>(() => {
     const browse = browseNext
     browseNext = false
-    return playerState().at >= 0 && (closeOnBack || !browse) ? 'playing' : 'browse'
+    const now = playerState()
+    return now.at >= 0 && (closeOnBack || (!browse && !now.background)) ? 'playing' : 'browse'
   })
   useEffect(() => {
     if (playing) setView('playing')
@@ -1138,7 +1148,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
               <PlayerButton label={`On ${skipSeconds} seconds`} onClick={() => (showBar(), seekBy(skipSeconds))}>
                 {ICONS.on(skipSeconds)}
               </PlayerButton>
-              <PlayerButton label="Next" disabled={player.at + 1 >= player.order.length && player.repeat !== 'all'} onClick={() => (showBar(), void next())}>
+              <PlayerButton label="Next" disabled={player.at + 1 >= player.order.length && player.repeat !== 'all' && !player.background} onClick={() => (showBar(), void next())}>
                 {ICONS.next}
               </PlayerButton>
             </div>
@@ -1172,6 +1182,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
                   <path d="M4.5 9.5h15v9.5h-15zM7.5 9.5l9.5-4.5M8 14.25h4M15.5 14.25m-1.75 0a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0-3.5 0" />
                 </PlayerButton>
               )}
+              <MusicVolumeButton onUse={showBar} />
               <PlayerButton
                 label="Settings"
                 pressed={settingsOpen}

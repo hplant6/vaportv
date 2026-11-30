@@ -22,6 +22,7 @@ const api: SteamTvApi = {
   setMusic: (kind, choice) => ipcRenderer.invoke('settings:music', kind, choice),
   setPlaylists: (playlists) => ipcRenderer.invoke('settings:playlists', playlists),
   setMusicVolume: (kind, volume) => ipcRenderer.invoke('settings:musicVolume', kind, volume),
+  setMusicLevel: (level) => ipcRenderer.invoke('settings:musicLevel', level),
   setMusicBar: (bar) => ipcRenderer.invoke('settings:musicBar', bar),
   setMusicVisualizer: (look) => ipcRenderer.invoke('settings:musicVisualizer', look),
   setMusicCoverMotion: (motion) => ipcRenderer.invoke('settings:musicCoverMotion', motion),
