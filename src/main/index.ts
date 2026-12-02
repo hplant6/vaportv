@@ -79,6 +79,9 @@ import { atari7800Games, fillAtari7800Art, loadAtari7800Tab } from './library/at
 import { fillN3dsArt, loadN3dsTab, n3dsGames } from './library/n3dsTab'
 import { fillGameGearArt, gameGearGames, loadGameGearTab } from './library/gamegearTab'
 import { fillSegaCdArt, loadSegaCdTab, segaCdGames } from './library/segacdTab'
+import { fillTg16Art, loadTg16Tab, tg16Games } from './library/tg16Tab'
+import { fillMasterSystemArt, loadMasterSystemTab, masterSystemGames } from './library/mastersystemTab'
+import { fillJaguarArt, jaguarGames, loadJaguarTab } from './library/jaguarTab'
 import { fillPs4Art, loadPs4Tab, ps4Games } from './library/ps4Tab'
 import { fillVitaArt, loadVitaTab, vitaGames } from './library/vitaTab'
 import { fillWiiUArt, loadWiiUTab, wiiUGames } from './library/wiiuTab'
@@ -414,7 +417,7 @@ async function availableTabs(config: Config): Promise<Record<LayoutTab, boolean>
   if (tabsCache && Date.now() - tabsCache.at < TABS_TTL) return tabsCache.tabs
   const has = (load: (c: Config) => Promise<unknown[]>): Promise<boolean> =>
     load(config).then((games) => games.length > 0, () => false)
-  const [sw, ps2, psx, psp, ps3, xb, x360, gc, wii, wiiu, dc, sat, n64, nesHas, snesHas, genesisHas, sega32xHas, gbHas, gbcHas, gbaHas, lynxHas, ndsHas, n3dsHas, ggHas, segacdHas, a7800Has, ps4Has, vitaHas, neo, arc] = await Promise.all([switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, atari7800Games, ps4Games, vitaGames, neoGeoGames, arcadeTabGames].map(has))
+  const [sw, ps2, psx, psp, ps3, xb, x360, gc, wii, wiiu, dc, sat, n64, nesHas, snesHas, genesisHas, sega32xHas, gbHas, gbcHas, gbaHas, lynxHas, ndsHas, n3dsHas, ggHas, segacdHas, tg16Has, smsHas, jagHas, a7800Has, ps4Has, vitaHas, neo, arc] = await Promise.all([switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, neoGeoGames, arcadeTabGames].map(has))
   // A console tab needs its emulator as well as games.
   const tabs = {
     steam: hasSteam(config),
@@ -444,6 +447,9 @@ async function availableTabs(config: Config): Promise<Record<LayoutTab, boolean>
     n3ds: n3dsHas && emulatorInstalled(config, 'n3ds'),
     gamegear: ggHas && emulatorInstalled(config, 'gamegear'),
     segacd: segacdHas && emulatorInstalled(config, 'segacd'),
+    tg16: tg16Has && emulatorInstalled(config, 'tg16'),
+    mastersystem: smsHas && emulatorInstalled(config, 'mastersystem'),
+    jaguar: jagHas && emulatorInstalled(config, 'jaguar'),
     atari7800: a7800Has && emulatorInstalled(config, 'atari7800'),
     ps4: ps4Has && emulatorInstalled(config, 'ps4'),
     psvita: vitaHas && emulatorInstalled(config, 'psvita'),
@@ -476,7 +482,7 @@ async function setupRun(
 
 /** The console game behind a card id (Recents or a console tab), for the Artwork window. */
 async function emulatedGame(config: Config, id: string): Promise<EmulatedGame | undefined> {
-  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, atari7800Games, ps4Games, vitaGames, arcadeGames]
+  const loaders = [switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, arcadeGames]
   for (const load of loaders) {
     const game = (await load(config).catch(() => [])).find((g) => g.id === id)
     if (game) return game
@@ -522,6 +528,10 @@ const WEB_QUERY: Record<string, string> = {
   n3ds: 'Nintendo 3DS box art',
   gamegear: 'Game Gear box art',
   segacd: 'Sega CD box art',
+  tg16: 'TurboGrafx-16 box art',
+  tgcd: 'TurboGrafx-CD box art',
+  mastersystem: 'Sega Master System box art',
+  jaguar: 'Atari Jaguar box art',
   atari7800: 'Atari 7800 box art',
   ps4: 'PS4 box art',
   psvita: 'PS Vita box art',
@@ -545,7 +555,7 @@ function favoriteAppIds(config: Config): string[] {
   return config.favoriteApps ?? home.apps.map((app) => app.id)
 }
 
-const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'snes', 'genesis', 'sega32x', 'segacd', 'atari7800', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'arcade']
+const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari7800', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'arcade']
 
 /** RetroArch's footer icon (as the RetroArch platforms use in fixtures/home.json). */
 const RETROARCH_LOGO = 'fixtures/logos/retroarch.svg'
@@ -833,6 +843,9 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     n3dsLayout: config.n3dsLayout ?? 'rows',
     gamegearLayout: config.gamegearLayout ?? 'rows',
     segacdLayout: config.segacdLayout ?? 'rows',
+    tg16Layout: config.tg16Layout ?? 'rows',
+    mastersystemLayout: config.mastersystemLayout ?? 'rows',
+    jaguarLayout: config.jaguarLayout ?? 'rows',
     ps4Layout: config.ps4Layout ?? 'rows',
     psvitaLayout: config.psvitaLayout ?? 'rows',
     neogeoLayout: config.neogeoLayout ?? 'rows',
@@ -1142,7 +1155,7 @@ function fillArt(): void {
       const updated = (): void => {
         if (win && !win.isDestroyed()) win.webContents.send('art:updated')
       }
-      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt].forEach((fill) => fill(config, updated))
+      ;[fillSwitchArt, fillPs2Art, fillPs3Art, fillXboxArt, fillXbox360Art, fillGameCubeArt, fillWiiArt, fillDreamcastArt, fillSaturnArt, fillN64Art, fillNesArt, fillSnesArt, fillGenesisArt, fillSega32xArt, fillGbArt, fillGbcArt, fillGbaArt, fillLynxArt, fillNdsArt, fillAtari7800Art, fillN3dsArt, fillGameGearArt, fillSegaCdArt, fillTg16Art, fillMasterSystemArt, fillJaguarArt, fillPs4Art, fillVitaArt, fillWiiUArt, fillPsxArt, fillPspArt, fillArcadeArt].forEach((fill) => fill(config, updated))
       fillEmulatedArt('services', config.steamGridDbKey, async () => serviceArtGames(), updated)
       fillShortcutArt(config, updated)
     }
@@ -1368,6 +1381,9 @@ ipcMain.handle('atari7800-tab:get', async () => loadAtari7800Tab(await loadConfi
 ipcMain.handle('n3ds-tab:get', async () => loadN3dsTab(await loadConfig()))
 ipcMain.handle('gamegear-tab:get', async () => loadGameGearTab(await loadConfig()))
 ipcMain.handle('segacd-tab:get', async () => loadSegaCdTab(await loadConfig()))
+ipcMain.handle('tg16-tab:get', async () => loadTg16Tab(await loadConfig()))
+ipcMain.handle('mastersystem-tab:get', async () => loadMasterSystemTab(await loadConfig()))
+ipcMain.handle('jaguar-tab:get', async () => loadJaguarTab(await loadConfig()))
 ipcMain.handle('ps4-tab:get', async () => loadPs4Tab(await loadConfig()))
 ipcMain.handle('psvita-tab:get', async () => loadVitaTab(await loadConfig()))
 ipcMain.handle('neogeo-tab:get', async () => loadNeoGeoTab(await loadConfig()))

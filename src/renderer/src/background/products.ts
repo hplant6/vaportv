@@ -188,6 +188,19 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
   // the Genesis glb under its Empty.005, so the Genesis keeps its glb patches. Its framing and fixes too.
   // The Genesis on a Sega CD (Model 1): the Sega CD (AI-generated, decimated at export) added under the Genesis
   // glb's Empty.005 the same way as the 32X (glb-addon.mjs), darkened from Tripo's grey to black.
+  jaguar: {
+    // AI-generated (Tripo); its shell repainted solid black with Henry's Jaguar logo and front branding
+    // projected onto the texture (texture-logo / decal painter). The power button is his Red Glossy Plastic.
+    model: 'private/jaguar.vtm'
+  },
+  mastersystem: {
+    model: 'private/mastersystem.vtm'
+  },
+  tg16: {
+    // AI-generated (Tripo), decimated at export; its two badges repainted with the real TurboGrafx-16 logo
+    // (texture-logo.mjs), the repainted texture swapped into the glb.
+    model: 'private/tg16.vtm'
+  },
   segacd: {
     ...GENESIS,
     model: 'private/segacd.vtm',

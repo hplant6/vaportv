@@ -574,14 +574,14 @@ export interface SpotlightDetails {
 }
 
 /** Library tabs with their own layout setting. */
-export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'genesis' | 'sega32x' | 'segacd' | 'atari7800' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade'
+export type LayoutTab = 'steam' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade'
 /** Tabs that can be switched off in Settings (Home always shows). */
 export type HideableTab = LayoutTab | 'apps'
 /** Where the tabs go, in order: the top bar (after Home) and the More screen. */
 export type TabArrangement = { bar: HideableTab[]; more: HideableTab[] }
 
 /** Screens with a recently played row, which can be laid out apart from the rest. */
-export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'genesis' | 'sega32x' | 'segacd' | 'atari7800' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade'
+export type RecentsTab = 'home' | 'steam' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade'
 
 /** A library tab (Steam, Switch): sections of games and how to lay them out. */
 /** Select on a console game: the game options window. */
@@ -767,6 +767,9 @@ export interface Settings {
   n3dsLayout: SteamLayout
   gamegearLayout: SteamLayout
   segacdLayout: SteamLayout
+  tg16Layout: SteamLayout
+  mastersystemLayout: SteamLayout
+  jaguarLayout: SteamLayout
   ps4Layout: SteamLayout
   psvitaLayout: SteamLayout
   neogeoLayout: SteamLayout
@@ -1247,6 +1250,12 @@ export interface SteamTvApi {
   getGameGearTab(): Promise<LibraryTab>
   /** The Sega CD tab: games for Genesis Plus GX. */
   getSegaCdTab(): Promise<LibraryTab>
+  /** The TurboGrafx-16 tab: HuCards and CDs for Beetle PCE. */
+  getTg16Tab(): Promise<LibraryTab>
+  /** The Master System tab: games for Genesis Plus GX. */
+  getMasterSystemTab(): Promise<LibraryTab>
+  /** The Atari Jaguar tab: games for BigPEmu (or Virtual Jaguar). */
+  getJaguarTab(): Promise<LibraryTab>
   /** The PS4 tab: games for ShadPS4. */
   getPs4Tab(): Promise<LibraryTab>
   /** The PS Vita tab: games installed in Vita3K. */

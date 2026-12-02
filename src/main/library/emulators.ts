@@ -71,6 +71,22 @@ export function lynxCoreFile(config: Config): string {
   return config.lynxCore ?? LYNX_CORES.find((file) => existsSync(file)) ?? LYNX_CORES[0]
 }
 
+/** RetroArch cores for the TurboGrafx-16 tab, best first (Beetle PCE, else Beetle PCE Fast). */
+export const PCE_CORES = ['mednafen_pce', 'mednafen_pce_fast'].map((core) => join(CORES, `${core}_libretro.so`))
+
+/** The TurboGrafx-16 tab's core: set in config, else the first of PCE_CORES installed. */
+export function pceCoreFile(config: Config): string {
+  return config.pceCore ?? PCE_CORES.find((file) => existsSync(file)) ?? PCE_CORES[0]
+}
+
+export const VIRTUALJAGUAR_CORE = join(CORES, 'virtualjaguar_libretro.so')
+
+/** BigPEmu (Atari Jaguar), if installed: set in config, else where EmuDeck unpacks its Linux build. */
+export function jaguarEmulator(config: Config): string | undefined {
+  if (config.bigpemu) return config.bigpemu
+  return ['bigpemu', 'BigPEmu'].map((name) => join(homedir(), 'Applications', 'BigPEmu', name)).find((path) => existsSync(path))
+}
+
 export const PROSYSTEM_CORE = join(CORES, 'prosystem_libretro.so')
 export const MGBA_CORE = join(CORES, 'mgba_libretro.so')
 /** RetroArch cores for the Game Boy tab, best first (EmuDeck installs Gambatte; SameBoy and mGBA run both models too). */
@@ -160,11 +176,16 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.genesisPlusGxCore ?? GENESIS_PLUS_GX_CORE)
     case 'sega32x':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.picodriveCore ?? PICODRIVE_CORE)
+    case 'tg16':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(pceCoreFile(config))
+    case 'mastersystem':
     case 'segacd':
     case 'gamegear':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.genesisPlusGxCore ?? GENESIS_PLUS_GX_CORE)
     case 'n3ds':
       return canRun(n3dsEmulator(config))
+    case 'jaguar':
+      return !!jaguarEmulator(config) || (canRun(config.retroarch ?? RETROARCH) && existsSync(config.virtualJaguarCore ?? VIRTUALJAGUAR_CORE))
     case 'atari7800':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(config.prosystemCore ?? PROSYSTEM_CORE)
     case 'nds':

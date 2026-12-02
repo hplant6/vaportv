@@ -30,6 +30,9 @@ import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
 import { azaharCommand, loadN3dsGames } from './n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './gamegearTab'
 import { loadSegaCdGames, segaCdCommand } from './segacdTab'
+import { pceCommand, tg16Games } from './tg16Tab'
+import { loadMasterSystemGames, masterSystemCommand } from './mastersystemTab'
+import { jaguarCommand, loadJaguarGames } from './jaguarTab'
 import { loadPs4Games, shadps4Command } from './ps4Tab'
 import { vitaPrefPath } from './vita'
 import { loadVitaGames, vita3kCommand } from './vitaTab'
@@ -767,6 +770,54 @@ describe('game boy', () => {
       command: 'retroarch',
       args: ['-L', '/cores/gambatte_libretro.so', '-f', join(root, 'gb', 'Tetris (World) (Rev 1).gb')]
     })
+  })
+})
+
+describe('atari jaguar', () => {
+  it('lists roms/atarijaguar and opens them in BigPEmu, else Virtual Jaguar', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-jag-'))
+    await mkdir(join(root, 'atarijaguar'))
+    await writeFile(join(root, 'atarijaguar', 'Tempest 2000 (World).j64'), '')
+    const rom = join(root, 'atarijaguar', 'Tempest 2000 (World).j64')
+    const withBig = { romRoot: root, bigpemu: '/apps/BigPEmu/bigpemu' } as Config
+    const games = await loadJaguarGames(withBig)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['jaguar:Tempest 2000 (World).j64', 'Tempest 2000']])
+    expect(jaguarCommand(withBig, games[0])).toEqual({ command: '/apps/BigPEmu/bigpemu', args: [rom], emulator: 'BigPEmu' })
+    const without = { romRoot: root, retroarch: ['retroarch'], virtualJaguarCore: '/cores/virtualjaguar_libretro.so' } as Config
+    expect(jaguarCommand(without, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/virtualjaguar_libretro.so', '-f', rom], emulator: 'Virtual Jaguar' })
+    expect(gameTab(games[0].id)).toBe('jaguar')
+  })
+})
+
+describe('master system', () => {
+  it('lists roms/mastersystem and opens them in Genesis Plus GX', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-sms-'))
+    await mkdir(join(root, 'mastersystem'))
+    await writeFile(join(root, 'mastersystem', 'Alex Kidd in Miracle World (USA, Europe) (Rev 1).sms'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], genesisPlusGxCore: '/cores/genesis_plus_gx_libretro.so' } as Config
+    const games = await loadMasterSystemGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['mastersystem:Alex Kidd in Miracle World (USA, Europe) (Rev 1).sms', 'Alex Kidd in Miracle World']])
+    expect(masterSystemCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/genesis_plus_gx_libretro.so', '-f', join(root, 'mastersystem', 'Alex Kidd in Miracle World (USA, Europe) (Rev 1).sms')] })
+    expect(gameTab(games[0].id)).toBe('mastersystem')
+  })
+})
+
+describe('turbografx-16', () => {
+  it('lists HuCards from roms/tg16 and CDs from roms/tg-cd on one tab, opening them in Beetle PCE', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-tg16-'))
+    await mkdir(join(root, 'tg16'))
+    await mkdir(join(root, 'tg-cd'))
+    await writeFile(join(root, 'tg16', 'Bonk\'s Adventure (USA).pce'), '')
+    await writeFile(join(root, 'tg-cd', 'Ys Book I & II (USA).chd'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], pceCore: '/cores/mednafen_pce_libretro.so' } as Config
+    const games = await tg16Games(config)
+    expect(games.map((g) => [g.id, g.title, g.platform])).toEqual([
+      ["tg16:Bonk's Adventure (USA).pce", "Bonk's Adventure", 'tg16'],
+      ['tgcd:Ys Book I & II (USA).chd', 'Ys Book I & II', 'tgcd']
+    ])
+    expect(pceCommand(config, games[1].path!)).toEqual({ command: 'retroarch', args: ['-L', '/cores/mednafen_pce_libretro.so', '-f', join(root, 'tg-cd', 'Ys Book I & II (USA).chd')] })
+    expect(gameTab('tgcd:Ys Book I & II (USA).chd')).toBe('tg16')
+    expect(gameTab("tg16:Bonk's Adventure (USA).pce")).toBe('tg16')
   })
 })
 

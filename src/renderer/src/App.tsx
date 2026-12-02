@@ -567,6 +567,36 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'jaguar' && home && (
+        <Library
+          screen="jaguar"
+          load={window.steamtv.getJaguarTab}
+          empty="No Atari Jaguar games found. vaporTV looks in your EmuDeck roms/atarijaguar folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'mastersystem' && home && (
+        <Library
+          screen="mastersystem"
+          load={window.steamtv.getMasterSystemTab}
+          empty="No Master System games found. vaporTV looks in your EmuDeck roms/mastersystem folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'tg16' && home && (
+        <Library
+          screen="tg16"
+          load={window.steamtv.getTg16Tab}
+          empty="No TurboGrafx-16 games found. vaporTV looks in your EmuDeck roms/tg16 (HuCards) and roms/tg-cd (CDs) folders."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'segacd' && home && (
         <Library
           screen="segacd"

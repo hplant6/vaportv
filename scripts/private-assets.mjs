@@ -60,6 +60,9 @@ const ASSETS = [
   { from: 'models/gamegear.glb', to: 'gamegear.vtm', name: 'Game Gear model' },
   { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
   { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
+  { from: 'models/tg16.glb', to: 'tg16.vtm', name: 'TurboGrafx-16 model' },
+  { from: 'models/mastersystem.glb', to: 'mastersystem.vtm', name: 'Master System model' },
+  { from: 'models/jaguar.glb', to: 'jaguar.vtm', name: 'Atari Jaguar model' },
   { from: 'models/apps.glb', to: 'apps.vtm', name: 'VHS tapes model' },
   { from: 'models/music.glb', to: 'music.vtm', name: 'Turntable model' },
   // What the handhelds' screens show (their home screens), laid on the models' screens.

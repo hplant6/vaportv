@@ -9,6 +9,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Atari Jaguar tab**: games from EmuDeck's roms/atarijaguar open in BigPEmu (or RetroArch's Virtual Jaguar without it). A Jaguar turns in the left bar, under its logo.
+- **Master System tab**: games from EmuDeck's roms/mastersystem open in RetroArch (Genesis Plus GX). A Master System turns in the left bar, under its logo.
+- **TurboGrafx-16 tab**: HuCards from EmuDeck's roms/tg16 and CDs from roms/tg-cd, together, open in RetroArch (Beetle PCE; CDs need the System Card BIOS). A TurboGrafx-16 turns in the left bar, under its logo.
 - **Sega CD tab**: discs from EmuDeck's roms/segacd (.chd, .cue, .iso; multi-disc games as one) open in RetroArch (Genesis Plus GX, with the Sega CD BIOS in RetroArch's system folder). A Genesis on its Sega CD turns in the left bar, under the logo.
 - The **32X** tab's console is now a Genesis with a 32X in its cartridge slot, not the plain Genesis.
 - **Game Gear tab**: games from EmuDeck's roms/gamegear open in RetroArch (Genesis Plus GX). A Game Gear turns in the left bar, showing its boot screen, under its logo.

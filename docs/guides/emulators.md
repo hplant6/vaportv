@@ -48,10 +48,13 @@ New games show up the next time you open their tab, or when you come back to vap
 | N64 | n64 | RetroArch (Mupen64Plus-Next) | .z64, .n64, .v64, .zip, .7z |
 | NES | nes | RetroArch (Mesen) | .nes, .fds, .unf, .zip, .7z |
 | SNES | snes | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
+| Master System | mastersystem | RetroArch (Genesis Plus GX) | .sms, .zip, .7z |
 | Genesis | genesis | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |
 | 32X | sega32x | RetroArch (PicoDrive) | .32x, .bin, .zip, .7z |
 | Sega CD | segacd | RetroArch (Genesis Plus GX; needs bios_CD_U.bin / _E / _J in RetroArch's system folder) | .chd, .cue, .iso |
+| TurboGrafx-16 | tg16 (HuCards), tg-cd (CDs) | RetroArch (Beetle PCE, else Beetle PCE Fast; CDs need syscard3.pce in RetroArch's system folder) | .pce, .sgx, .zip, .7z; .chd, .cue, .ccd |
 | Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
+| Atari Jaguar | atarijaguar | BigPEmu (else RetroArch's Virtual Jaguar) | .j64, .jag, .rom, .abs, .cof, .bin, .zip |
 | Game Boy | gb | RetroArch (Gambatte, else SameBoy or mGBA) | .gb, .gbc, .sgb, .zip, .7z |
 | Game Boy Color | gbc | RetroArch (Gambatte, else SameBoy or mGBA) | .gbc, .gb, .zip, .7z |
 | Game Boy Advance | gba | RetroArch (mGBA) | .gba, .zip, .7z |

@@ -27,6 +27,9 @@ import { atari7800Root, loadAtari7800Games } from './atari7800Tab'
 import { loadN3dsGames, n3dsRoot } from './n3dsTab'
 import { gameGearRoot, loadGameGearGames } from './gamegearTab'
 import { loadSegaCdGames, segaCdRoot } from './segacdTab'
+import { loadTg16HuCards, loadTgCdGames, tg16Root, tgCdRoot } from './tg16Tab'
+import { loadMasterSystemGames, masterSystemRoot } from './mastersystemTab'
+import { jaguarRoot, loadJaguarGames } from './jaguarTab'
 import { loadSnesGames, snesRoot } from './snesTab'
 import { loadSwitchGames, switchRoot } from './switchTab'
 import { loadWiiGames, wiiRoot } from './wiiTab'
@@ -62,7 +65,11 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   atari7800: { load: loadAtari7800Games, root: atari7800Root },
   n3ds: { load: loadN3dsGames, root: n3dsRoot },
   gamegear: { load: loadGameGearGames, root: gameGearRoot },
-  segacd: { load: loadSegaCdGames, root: segaCdRoot }
+  segacd: { load: loadSegaCdGames, root: segaCdRoot },
+  tg16: { load: loadTg16HuCards, root: tg16Root },
+  tgcd: { load: loadTgCdGames, root: tgCdRoot },
+  mastersystem: { load: loadMasterSystemGames, root: masterSystemRoot },
+  jaguar: { load: loadJaguarGames, root: jaguarRoot }
 }
 
 /** What each console opens in unless a game is moved, and the RetroArch core that is, if it's one. */
@@ -94,7 +101,11 @@ const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   atari7800: { name: 'ProSystem', core: 'prosystem' },
   n3ds: { name: 'Azahar' },
   gamegear: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
-  segacd: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' }
+  segacd: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
+  tg16: { name: 'Beetle PCE', core: 'mednafen_pce' },
+  tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },
+  mastersystem: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
+  jaguar: { name: 'BigPEmu' }
 }
 
 const platformOf = (id: string): string => id.slice(0, id.indexOf(':'))

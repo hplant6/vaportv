@@ -31,10 +31,13 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'n64', label: 'N64' },
   { id: 'nes', label: 'NES' },
   { id: 'snes', label: 'SNES' },
+  { id: 'mastersystem', label: 'Master System' },
   { id: 'genesis', label: 'Genesis' },
   { id: 'sega32x', label: '32X' },
   { id: 'segacd', label: 'Sega CD' },
+  { id: 'tg16', label: 'TurboGrafx-16' },
   { id: 'atari7800', label: 'Atari 7800' },
+  { id: 'jaguar', label: 'Jaguar' },
   { id: 'gb', label: 'Game Boy' },
   { id: 'gbc', label: 'Game Boy Color' },
   { id: 'gba', label: 'Game Boy Advance' },
@@ -90,11 +93,11 @@ export function newPlaylistPlace(screen: string): PlaylistPlace {
 /**
  * The tab a game is listed on, for its own tab's playlists: by its id's prefix (snes:…,
  * steam:…). Non-Steam games are on Steam's; Neo Geo sets, kept as arcade:neogeo/…, on Neo
- * Geo's. Null for anything that isn't a game on a tab (an app, a streaming service).
+ * Geo's; TurboGrafx-CD games (tgcd:…) on the TurboGrafx-16's. Null for anything that isn't a game on a tab (an app, a streaming service).
  */
 export function gameTab(id: string): LayoutTab | null {
   const prefix = id.slice(0, id.indexOf(':'))
-  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix
+  const tab = prefix === 'shortcut' ? 'steam' : prefix === 'arcade' && id.startsWith('arcade:neogeo/') ? 'neogeo' : prefix === 'tgcd' ? 'tg16' : prefix
   return (PLAYLIST_TABS as string[]).includes(tab) ? (tab as LayoutTab) : null
 }
 

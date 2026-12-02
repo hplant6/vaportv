@@ -8,7 +8,7 @@ import { keepCursorInBar, takeBarCursor } from '../input/focus'
 import { MORE_LABEL, TAB_LIST } from '../../../shared/tabs'
 import { NOW_PLAYING_BUTTON, NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
 
-export type Screen = 'home' | 'steam' | 'apps' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'genesis' | 'sega32x' | 'segacd' | 'atari7800' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade' | 'more' | 'settings'
+export type Screen = 'home' | 'steam' | 'apps' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade' | 'more' | 'settings'
 
 /** Opens a screen by name (detail: the Screen): the Apps tab's Music tile opens the Music tab. App listens. */
 export const OPEN_SCREEN_EVENT = 'steamtv:open-screen'

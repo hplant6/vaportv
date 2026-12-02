@@ -170,6 +170,12 @@ export interface Config {
   gamegearLayout?: SteamLayout
   /** How the Sega CD tab lays out its games (default rows). Set from Settings. */
   segacdLayout?: SteamLayout
+  /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
+  tg16Layout?: SteamLayout
+  /** How the Master System tab lays out its games (default rows). Set from Settings. */
+  mastersystemLayout?: SteamLayout
+  /** How the Atari Jaguar tab lays out its games (default rows). Set from Settings. */
+  jaguarLayout?: SteamLayout
   /** How the Neo Geo tab lays out its games (default rows). Set from Settings. */
   neogeoLayout?: SteamLayout
   /** How the Wii U tab lays out its games (default rows). Set from Settings. */
@@ -231,6 +237,14 @@ export interface Config {
   gamegearTitles?: Record<string, string>
   /** Name overrides for Sega CD games, by file name (relative to roms/segacd). */
   segacdTitles?: Record<string, string>
+  /** Name overrides for TurboGrafx-16 HuCards, by file name (relative to roms/tg16). */
+  tg16Titles?: Record<string, string>
+  /** Name overrides for TurboGrafx-CD games, by file name (relative to roms/tg-cd). */
+  tgcdTitles?: Record<string, string>
+  /** Name overrides for Master System games, by file name (relative to roms/mastersystem). */
+  mastersystemTitles?: Record<string, string>
+  /** Name overrides for Atari Jaguar games, by file name (relative to roms/atarijaguar). */
+  jaguarTitles?: Record<string, string>
   /** Name overrides for Wii U games, by title folder name (in roms/wiiu). */
   wiiuTitles?: Record<string, string>
   /** Name overrides for PSX and PSP games, by file name (relative to roms/psx, roms/psp). */
@@ -262,6 +276,12 @@ export interface Config {
   melonds?: string[]
   /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
   prosystemCore?: string
+  /** RetroArch core for the TurboGrafx-16 tab (default Beetle PCE, else Beetle PCE Fast, from the Flatpak's cores folder). */
+  pceCore?: string
+  /** BigPEmu, for the Atari Jaguar tab (default ~/Applications/BigPEmu/bigpemu, as EmuDeck installs it). */
+  bigpemu?: string
+  /** RetroArch's Virtual Jaguar core, the Jaguar tab's fallback without BigPEmu (default: the Flatpak's cores folder). */
+  virtualJaguarCore?: string
   /** Command that runs the 3DS emulator (default Azahar's AppImage, else Lime3DS or Citra, AppImage or Flatpak). */
   azahar?: string[]
   /** Ryujinx launcher (default ~/Applications/publish/Ryujinx.sh). */

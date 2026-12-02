@@ -22,6 +22,9 @@ import { loadAtari7800Games, prosystemCommand } from './library/atari7800Tab'
 import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
 import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
+import { loadTg16Games, pceCommand, tg16Content } from './library/tg16Tab'
+import { loadMasterSystemGames, masterSystemCommand } from './library/mastersystemTab'
+import { jaguarCommand, loadJaguarGames } from './library/jaguarTab'
 import { loadPs4Games, shadps4Command } from './library/ps4Tab'
 import { loadVitaGames, vita3kCommand } from './library/vitaTab'
 import { cemuCommand, loadWiiUGames } from './library/wiiuTab'
@@ -373,6 +376,45 @@ async function launchPs4(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** Atari Jaguar games open in BigPEmu, else RetroArch's Virtual Jaguar core. */
+async function launchJaguar(config: Config, id: string): Promise<boolean> {
+  const game = (await loadJaguarGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args, emulator } = jaguarCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in ${emulator}`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Master System games open in RetroArch's Genesis Plus GX core. */
+async function launchMasterSystem(config: Config, id: string): Promise<boolean> {
+  const game = (await loadMasterSystemGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = masterSystemCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** TurboGrafx-16 HuCards and CDs open in RetroArch's Beetle PCE core (a multi-disc game as a disc list). */
+async function launchTg16(config: Config, id: string): Promise<boolean> {
+  const game = (await loadTg16Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = pceCommand(config, await tg16Content(game))
+  console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Sega CD games open in RetroArch's Genesis Plus GX core (a multi-disc game as a disc list). */
 async function launchSegaCd(config: Config, id: string): Promise<boolean> {
   const game = (await loadSegaCdGames(config)).find((g) => g.id === id)
@@ -601,6 +643,9 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('n3ds:')) return launchN3ds(config, id)
   if (id.startsWith('gamegear:')) return launchGameGear(config, id)
   if (id.startsWith('segacd:')) return launchSegaCd(config, id)
+  if (id.startsWith('tg16:') || id.startsWith('tgcd:')) return launchTg16(config, id)
+  if (id.startsWith('mastersystem:')) return launchMasterSystem(config, id)
+  if (id.startsWith('jaguar:')) return launchJaguar(config, id)
   if (id.startsWith('ps4:')) return launchPs4(config, id)
   if (id.startsWith('psvita:')) return launchVita(config, id)
   if (id.startsWith('wiiu:')) return launchWiiU(config, id)
