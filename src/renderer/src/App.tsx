@@ -1,15 +1,13 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { BackdropStyle, ConsoleBackdropQuality, CustomBackdrop } from '../../shared/types'
+import type { BackdropStyle, CustomBackdrop } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData } from '../../shared/types'
 import { DriftBackground } from './background/DriftBackground'
 import { StarTunnelBackground, type TunnelColors } from './background/StarTunnelBackground'
 import { ForestBackground } from './background/ForestBackground'
 import { CityRainBackground } from './background/CityRainBackground'
-import { ProductBackground } from './background/ProductBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
 import { describeElement, registerDiagnostics } from './diagnostics'
-import { PRODUCTS } from './background/products'
 import { AuroraBackground } from './background/AuroraBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
@@ -54,7 +52,6 @@ import { Library } from './screens/Library'
 import { More, pickedFromMore } from './screens/More'
 import { STAGE_W, stageHeight } from './stage'
 import { setCurrentScreen } from './currentScreen'
-import { hasSideBar } from '../../shared/tabs'
 import { DialogPanels } from './components/LivingPanels'
 
 /** Recents also reload whenever the window regains focus, e.g. on returning from a game. */
@@ -94,30 +91,20 @@ export function App() {
   const [backdrop, setBackdrop] = useState<BackdropStyle | null>(null)
   // Home's own backdrop (Settings → Backdrop → Home backdrop), or null for the same as the other screens.
   const [homeBackdrop, setHomeBackdrop] = useState<BackdropStyle | null>(null)
-  // Tabs backdrop → Consoles (the default): console tabs show their console, and screens without one Home's backdrop.
-  const [consolesOn, setConsolesOn] = useState(true)
-  const shownBackdrop = (screen === 'home' || consolesOn) && homeBackdrop ? homeBackdrop : backdrop
+  const shownBackdrop = screen === 'home' && homeBackdrop ? homeBackdrop : backdrop
   const [driftPreset, setDriftPreset] = useState('molten')
   const [driftDirection, setDriftDirection] = useState<'vertical' | 'horizontal'>('vertical')
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
-  const [productQuality, setProductQuality] = useState<ConsoleBackdropQuality>('high')
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
   // If another backdrop can't run, the sea stands in (on Home only, when it's Home's own that failed).
   const homeBackdropRef = useRef(homeBackdrop)
   homeBackdropRef.current = homeBackdrop
   const backdropUnavailable = useCallback(() => (screenRef.current === 'home' && homeBackdropRef.current ? setHomeBackdrop('sea') : setBackdrop('sea')), [])
-  // Apps has its own backdrop (PRODUCTS); one that can't run (or whose model isn't in this build) shows
-  // the usual one there too. A console's tab shows its console in its left bar instead (ConsoleSpin), over Home's backdrop.
-  const [productsDown, setProductsDown] = useState<string[]>([])
-  const product = !consolesOn || productsDown.includes(screen) || hasSideBar(screen) ? undefined : PRODUCTS[screen]
-  const productUnavailable = useCallback(() => setProductsDown((down) => [...down, screenRef.current]), [])
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, drift, driftDirection, tunnelColors, consoleBackdropQuality, consoleBackdrops, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, drift, driftDirection, tunnelColors, custom }) => {
         setTunnelColors(tunnelColors)
-        setProductQuality(consoleBackdropQuality)
-        setConsolesOn(consoleBackdrops)
         setCustom(custom)
         setBackdrop(style)
         setHomeBackdrop(homeStyle)
@@ -258,8 +245,8 @@ export function App() {
   const gpuGeneration = useGpuGeneration()
 
   // Report a problem's snapshot: the screen, what's drawn behind it, and where the cursor is.
-  const latest = useRef({ screen, shownBackdrop, product: !!product, webgl, consolesOn, productQuality, custom: !!custom })
-  latest.current = { screen, shownBackdrop, product: !!product, webgl, consolesOn, productQuality, custom: !!custom }
+  const latest = useRef({ screen, shownBackdrop, webgl, custom: !!custom })
+  latest.current = { screen, shownBackdrop, webgl, custom: !!custom }
   // Reports are opened from Settings, so the screens before it say where the trouble was.
   const visited = useRef<string[]>([])
   useEffect(() => {
@@ -288,9 +275,7 @@ export function App() {
       {/* Every modal's panel drawn in 3D, as Settings' and the tabs' are. */}
       <DialogPanels />
       <Fragment key={gpuGeneration}>
-        {product && webgl ? (
-          <ProductBackground key={screen} product={product} quality={productQuality} onUnavailable={productUnavailable} />
-        ) : shownBackdrop === 'custom' && custom ? (
+        {shownBackdrop === 'custom' && custom ? (
           // Your own picture or video needs no WebGL.
           <CustomBackground items={custom.items} start={custom.start} shuffle={custom.shuffle} />
         ) : !webgl ? (

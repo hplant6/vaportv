@@ -43,6 +43,18 @@ const MENU_ROOM = 320
 
 const styleName = (style: TabSection['style']): string => SECTION_STYLES.find((s) => s.id === style)?.name ?? style
 
+const RENAME_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+  </svg>
+)
+
+const DELETE_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
+  </svg>
+)
+
 export function TabCustomize({ tab, label, lists, sections, onSections, onPlaylistsChanged, onClose, options = [] }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
@@ -284,9 +296,7 @@ export function TabCustomize({ tab, label, lists, sections, onSections, onPlayli
                       onFocus={(e) => reveal(e.currentTarget)}
                       onClick={() => setNaming(playlist)}
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
-                      </svg>
+                      {RENAME_ICON}
                     </button>
                     <button
                       className={`customize-icon${confirming === playlist.id ? ' danger' : ''}`}
@@ -298,15 +308,19 @@ export function TabCustomize({ tab, label, lists, sections, onSections, onPlayli
                       onFocus={(e) => reveal(e.currentTarget)}
                       onClick={() => remove(playlist)}
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" />
-                      </svg>
+                      {DELETE_ICON}
                     </button>
                   </>
                 ) : (
+                  // Made by vaporTV or from the library: nothing to rename or delete, but the buttons
+                  // stay (dimmed, and the cursor passes them by) so every row lines up the same.
                   <>
-                    <span className="customize-spacer" />
-                    <span className="customize-spacer" />
+                    <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
+                      {RENAME_ICON}
+                    </button>
+                    <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
+                      {DELETE_ICON}
+                    </button>
                   </>
                 )}
               </div>

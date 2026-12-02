@@ -65,8 +65,8 @@ export const SETTINGS_PANELS: PanelSet[] = [
   { selector: '.settings-pane .settings-group', fade: { of: '.settings-pane', from: 73, to: 101 } }
 ]
 
-/** The tabs' left column (SideBar): darker than Settings' (its options read over a bright backdrop), and darker again while the cursor's in it. */
-export const SIDE_BAR_PANELS: PanelSet[] = [{ selector: '.side-bar-panel', focusIn: '.side-bar', shadowOnlyMoving: true, fill: [16, 12, 9, 0.55], focusFill: [16, 12, 9, 0.72] }]
+/** The tabs' left column (SideBar): a warm grey that lifts it to about the empty cards' brightness, a little less of it (darker) while the cursor's in it. */
+export const SIDE_BAR_PANELS: PanelSet[] = [{ selector: '.side-bar-panel', focusIn: '.side-bar', shadowOnlyMoving: true, fill: [122, 106, 92, 0.3], focusFill: [122, 106, 92, 0.2] }]
 
 /** Modals (DialogPanels, below): their warm glass, blurring what's behind as their CSS did. */
 export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel', fill: [53, 41, 31, 0.5], blur: 30 }]

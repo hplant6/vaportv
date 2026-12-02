@@ -30,14 +30,9 @@ Some backdrops have their own settings, which appear under the lists while that 
 
 ### Consoles
 
-**Consoles** is the first choice under **Tabs backdrop**. With it on:
+Each console's tab shows that console in 3D, turning slowly in its list on the left, over the Tabs backdrop.
 
-- **Apps** shows a plasma TV on a walnut stand, the vaporTV logo on its screen and a figure holding a controller beside it, in 3D.
-- The console tabs (and Steam, Arcade, Video and Music), More and Settings show Home's backdrop.
-
-Choose any other Tabs backdrop to show that on every tab instead.
-
-**Console backdrops** sets how sharp the 3D consoles are drawn (the Apps TV, and the Consoles screensaver):
+**Console backdrops** sets how sharp the 3D consoles are drawn in the Consoles screensaver:
 
 | Choice | What it means |
 |---|---|

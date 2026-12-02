@@ -26,6 +26,15 @@
   --color-card-footer: #060408;
   /* A card with no art yet: a warm-black fade behind its title. */
   --gradient-empty: linear-gradient(to bottom, #140e05, #09070b);
+  /* Frosted glass (Figma: the empty card, node 234:927): a card with no art, its title over it.
+     --frost-fill: a faint warm-brown tint, the glass mostly the blur of what's behind (--frost-blur).
+     --frost-stroke: its 1px edge, light at the top-left and bottom-right corners, clear between.
+     --frost-shadow: a soft, warm drop shadow. */
+  --frost-fill: linear-gradient(rgba(157, 103, 57, 0.09), rgba(157, 103, 57, 0.09)),
+    linear-gradient(-37deg, rgba(67, 40, 18, 0.2) 9%, rgba(134, 110, 90, 0.2) 96%);
+  --frost-blur: blur(17px);
+  --frost-stroke: linear-gradient(148deg, rgba(209, 196, 185, 0.25) 0%, rgba(130, 117, 107, 0) 33%, rgba(130, 117, 107, 0) 71%, rgba(209, 196, 185, 0.25) 100%);
+  --frost-shadow: 0 10px 37.5px 0 rgba(52, 35, 21, 0.31);
   /* Settings' panels: a faint warm tint, a warm hairline, and the amber tint under the cursor. */
   --color-panel: rgba(190, 147, 111, 0.08);
   --color-panel-line: rgba(255, 226, 183, 0.18);
@@ -58,22 +67,36 @@
   --shadow-card: 0 10px 37.5px 0 #000;
   /* Cards in rows and grids (recents, wide cards, app tiles, album covers): a soft shadow at
      rest, falling a little lower when selected. Tune them here. */
-  --tile-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.45);
-  --tile-shadow-drop: 22px;
-  --tile-shadow-blur: 40px;
-  --tile-shadow-color: rgba(0, 0, 0, 0.38);
+  --tile-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.28);
+  --tile-shadow-drop: 12px;
+  --tile-shadow-blur: 28px;
+  --tile-shadow-color: rgba(0, 0, 0, 0.3);
   --shadow-tile-focus: 0 var(--tile-shadow-drop) var(--tile-shadow-blur) 0 var(--tile-shadow-color);
 
   --card-w: 253.56px;
   --card-art-h: 348.74px;
   --card-footer-h: 61px;
-  --card-gap: 36px;
-  --card-radius: 11px;
+  /* Between cards, in carousels and grids alike: tight, so a row reads as one shelf. */
+  --card-gap: 20px;
+  /* Between a grid's rows (a card's title is inside it, so this is just air). */
+  --grid-row-gap: 32px;
+  /* Between a page's sections (Home's Recents, Favorite Apps, playlists...). */
+  --section-gap: 48px;
+  /* Where a tab's grids and carousels start beside its left bar: one gutter (36px) past the bar's
+     panel, which ends at 435px, as the page starts 36px from the screen's edge. */
+  --side-grid-left: 471px;
+  /* The width they have there. */
+  --side-grid-w: calc(var(--stage-w) - var(--side-grid-left) - 36px);
+  --card-radius: 20px;
 
   --tile-w: 426px;
   --tile-h: 239px;
-  --tile-radius: 22px;
-  --focus-scale: 1.2;
+  --tile-radius: 26px;
+  /* Large panels (a tab's left bar) and controls (Sort): soft panels, pill-shaped buttons. */
+  --panel-radius: 28px;
+  --control-radius: 28px;
+  /* How much a selected card grows: a nudge, not a leap (the cards sit only --card-gap apart). */
+  --focus-scale: 1.08;
 
   --ease-focus: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-focus: 280ms;

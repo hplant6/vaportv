@@ -10,7 +10,7 @@ import { DEFAULT_COMBOS, resolveCombos, resolveControls, type Combos, type Contr
 import { sunTimes, type SunTimes } from '../shared/sun'
 import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
-import { configPath, loadConfig, recentsLayout, saveConfig, type Config } from './config'
+import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
 import { forgetGame, readHistory, readPlaytime, toggleFavorite } from './history'
 import {
@@ -877,7 +877,6 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     driftDirection: config.driftDirection ?? 'vertical',
     tunnelColors: config.tunnelColors ?? 'nebula',
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
-    consoleBackdrops: config.consoleBackdrops ?? true,
     spinningConsoles: config.spinningConsoles ?? true,
     musicFolder: musicFolder(config).replace(homedir(), '~'),
     sleepOnControllerOff: config.sleepOnControllerOff ?? false,
@@ -1076,7 +1075,6 @@ ipcMain.handle('settings:homeBackdrop', (_event, style: BackdropStyle | null) =>
 ipcMain.handle('settings:driftPreset', (_event, name: string) => saveConfig({ driftPreset: name }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
 ipcMain.handle('settings:consoleBackdropQuality', (_event, quality: ConsoleBackdropQuality) => saveConfig({ consoleBackdropQuality: quality }))
-ipcMain.handle('settings:consoleBackdrops', (_event, on: boolean) => saveConfig({ consoleBackdrops: on }))
 ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig({ spinningConsoles: on }))
 ipcMain.handle('settings:driftDirection', (_event, direction: 'vertical' | 'horizontal') => saveConfig({ driftDirection: direction }))
 ipcMain.handle('backdrop:get', async () => {
@@ -1084,7 +1082,7 @@ ipcMain.handle('backdrop:get', async () => {
   const main = await backdropChoice(config)
   const home = config.homeBackdrop ? await backdropChoice(config, config.homeBackdrop) : null
   const custom = main.custom ?? home?.custom ?? null
-  return { style: main.style, homeStyle: home?.style ?? null, custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', consoleBackdropQuality: config.consoleBackdropQuality ?? 'high', consoleBackdrops: config.consoleBackdrops ?? true }
+  return { style: main.style, homeStyle: home?.style ?? null, custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
 })
 ipcMain.handle('music:get', async () => {
   const config = await loadConfig()
@@ -1433,7 +1431,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'consoleBackdrops', 'spinningConsoles',
+    'backdrop', 'homeBackdrop', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
@@ -1457,6 +1455,8 @@ function settingsSummary(c: Config): Record<string, unknown> {
 const FRONT_CHECK_MS = 2000
 
 app.whenReady().then(async () => {
+  const retired = retireConsoleBackdrops(await loadConfig())
+  if (retired) await saveConfig(retired)
   // Waking from sleep resets the GPU, which can leave the page's WebGL backdrops drawing
   // nothing (black): the page starts them again (gpuRecovery.ts).
   powerMonitor.on('suspend', () => {

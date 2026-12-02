@@ -77,11 +77,12 @@ button {
   z-index: 1;
 }
 
-/* Keeps white text readable over the brightest (midday) sky. */
+/* Keeps white text readable over the brightest (midday) sky, and puts the animated backdrop well
+   behind the cards: it sets the mood, the cards are what you read. */
 .stage-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.25) 30%, rgba(0, 0, 0, 0.2) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.5) 100%);
 }
 
 .page {
@@ -89,12 +90,34 @@ button {
   inset: 0;
 }
 
-/* The top bar stays; what's below it scrolls inside the viewport, fading out as it
-   passes under the bar (clear below the bar's line, gone by the line itself). */
+/* The top bar stays; what's below it scrolls inside the viewport and is cut off at the bar's
+   line, softened by a short blur so it doesn't end in a hard edge. A clip rather than a mask: a mask would
+   stop the cards' frosted glass from blurring the background behind them. The viewport starts
+   at the line, and its content is pulled back up by as much, so it sits where it always did. */
 .page-viewport {
+  --viewport-cut: 96px;
   position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(to bottom, transparent 0, transparent 84px, #000 112px);
+  inset: var(--viewport-cut) 0 0 0;
+  overflow: hidden;
+}
+
+.page-viewport > * {
+  margin-top: calc(-1 * var(--viewport-cut));
+}
+
+.page-viewport::after {
+  content: '';
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  pointer-events: none;
+  /* Blurs, not shades: a shade would draw a dark line across the backdrop too. The blur fades
+     out downward (its own mask: it's the band's, not the cards'). */
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, #000, transparent);
 }
 
 .page-scroll {
@@ -385,13 +408,11 @@ button {
 }
 
 /* Previous, Stop and Next: icons in a warm pill that sits between the bar's two lines. */
+/* The transport buttons, straight on the bar (no container behind them). */
 .nav-now-pill {
   display: flex;
   align-items: center;
   height: 30px;
-  padding: 0 11px;
-  border-radius: 15px;
-  background: rgba(190, 147, 111, 0.16);
 }
 
 .nav-now-icon {
@@ -621,8 +642,43 @@ button {
   font-size: var(--text-label);
   text-align: center;
   overflow-wrap: anywhere;
-  /* No art yet: the title over a dark fade. */
-  background: var(--gradient-empty);
+}
+
+/* Frosted glass's edge: a 1px gradient line (--frost-stroke) round the inside, drawn by a layer of
+   its own whose middle is masked out (the mask is the layer's alone, so the blur still works). */
+.recent-card:has(.recent-no-art)::after,
+.app-tile-name::after,
+.wide-card-title::after,
+.music-no-cover::after,
+.music-cover-none::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--frost-stroke);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* No art yet: the whole card is frosted glass, its title over the art's place and its footer on
+   the same glass, so it reads as glass rather than a black hole. */
+.recent-card:has(.recent-no-art) {
+  position: relative;
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  box-shadow: var(--frost-shadow);
+}
+
+.recent-card:has(.recent-no-art):focus {
+  box-shadow: var(--shadow-tile-focus);
+}
+
+.recent-card:has(.recent-no-art) .recent-art,
+.recent-card:has(.recent-no-art) .recent-footer {
+  background: transparent;
 }
 
 /* No art: the title straight on the fade, kept clear of the card's edges. */
@@ -719,8 +775,8 @@ button {
 .favorites {
   position: absolute;
   left: 36px;
-  /* Figma has 620; moved down so an enlarged Recents card clears the label. */
-  top: 650px;
+  /* The Figma's 620: a selected Recents card (grown --focus-scale) still clears the label. */
+  top: 620px;
   width: 1865.14px;
 }
 
@@ -733,11 +789,11 @@ button {
 .home-lower {
   position: absolute;
   left: 36px;
-  top: 650px;
+  top: 620px;
   width: 1865.14px;
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: var(--section-gap);
   padding-bottom: 45px;
 }
 
@@ -757,7 +813,7 @@ button {
   top: 118px;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: var(--section-gap);
   padding-bottom: 45px;
 }
 
@@ -765,12 +821,17 @@ button {
   position: static;
 }
 
+/* Apps, Home's favourites and More: four wide tiles filling the row, the card gap apart
+   (the tiles grow to fill it, keeping their shape). */
 .favorites-grid {
   margin-top: 16px;
   display: grid;
+  --tile-w: calc((1848px - 3 * var(--card-gap)) / 4);
+  --tile-h: calc(var(--tile-w) * 239 / 426);
   grid-template-columns: repeat(4, var(--tile-w));
   justify-content: space-between;
-  row-gap: 48px;
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
 }
 
 .app-tile {
@@ -1113,9 +1174,20 @@ button {
 .wide-grid {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(4, 426px);
-  justify-content: space-between;
-  row-gap: 48px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
+}
+
+/* In a grid, wide cards fill their column, keeping their shape (Steam's header art; 16:9 for films). */
+.wide-grid .wide-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 426 / 199;
+}
+
+.wide-grid .watch-card {
+  aspect-ratio: 16 / 9;
 }
 
 .wide-card {
@@ -1316,7 +1388,10 @@ button {
   height: 100%;
   font-size: var(--text-title);
   text-align: center;
-  background: var(--gradient-empty);
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  position: relative;
+  border-radius: inherit;
 }
 
 .wide-card-title {
@@ -1327,7 +1402,15 @@ button {
   width: 100%;
   font-size: var(--text-label);
   text-align: center;
-  background: var(--gradient-empty);
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  position: relative;
+  border-radius: inherit;
+}
+
+/* A wide card with only its title: no black behind the glass. */
+.wide-card-art:has(> .wide-card-title) {
+  background: transparent;
 }
 
 .setting-input {
@@ -2315,7 +2398,7 @@ button {
 .favorites-track {
   margin-top: 16px;
   display: flex;
-  gap: 54px;
+  gap: var(--card-gap);
   transition: transform var(--dur-focus) var(--ease-focus);
 }
 
@@ -3354,8 +3437,8 @@ button {
 .search-apps {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 54px;
-  row-gap: 48px;
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
   padding: 24px 0 48px;
 }
 
@@ -3742,15 +3825,16 @@ button {
   right: -43px;
   top: -16px;
   bottom: -26px;
-  border-radius: 18px;
-  background: rgba(16, 12, 9, 0.55);
+  border-radius: var(--panel-radius);
+  /* As LivingPanels' SIDE_BAR_PANELS, for when it can't draw. */
+  background: rgba(122, 106, 92, 0.3);
   backdrop-filter: blur(12px);
   pointer-events: none;
   transition: background-color var(--dur-focus) var(--ease-focus);
 }
 
 .side-bar:focus-within .side-bar-panel {
-  background: rgba(16, 12, 9, 0.72);
+  background: rgba(122, 106, 92, 0.2);
 }
 
 /* While LivingPanels draws it (its colours are in LivingPanels.tsx), only its blur stays, turned with the drawing. */
@@ -3762,7 +3846,7 @@ button {
 .side-bar.living .living-blur {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
+  border-radius: var(--panel-radius);
   backdrop-filter: blur(12px);
   transform-origin: 0 0;
 }
@@ -3805,7 +3889,7 @@ button {
 .side-grid {
   pointer-events: auto;
   position: absolute;
-  left: 504px;
+  left: var(--side-grid-left);
   right: 36px;
   top: 118px;
   padding-bottom: 45px;
@@ -3820,15 +3904,14 @@ button {
 }
 
 .side-grid .wide-grid {
-  grid-template-columns: repeat(auto-fill, 426px);
-  column-gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* Beside the bar, four portrait cards fill the width a little larger than the carousels'
-   (same shape); without it, they're the carousels' size, six across. */
+/* Beside the bar, five portrait cards fill the width at about the carousels' size (same shape),
+   the card gap apart; without the bar, they're the carousels' size, six across. */
 .side-layout:not(.closed) .poster-grid {
-  --card-w: 298px;
-  --card-art-h: 409.86px;
+  --card-w: calc((var(--side-grid-w) - 4 * var(--card-gap)) / 5);
+  --card-art-h: calc(var(--card-w) * 1.3754);
 }
 
 /* The carousels' portrait cards, as many across as fit. */
@@ -3837,8 +3920,8 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--card-w));
   justify-content: space-between;
-  column-gap: 36px;
-  row-gap: 72px;
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
 }
 
 /* ── Sort (the left bar's drop-down; SideBar.tsx) ──
@@ -3858,7 +3941,7 @@ button {
   width: 100%;
   height: 55px;
   padding: 0 24px;
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   font-size: 24px;
   letter-spacing: 0.04em;
   text-transform: capitalize;
@@ -3897,7 +3980,7 @@ button {
   gap: 7px;
   width: 100%;
   padding: 24px;
-  border-radius: 12px;
+  border-radius: 20px;
   background: rgba(238, 150, 13, 0.15);
   /* Blurs the lists it opens over, so its own options read. */
   backdrop-filter: blur(24px);
@@ -4343,8 +4426,18 @@ button {
   mask-image: linear-gradient(to bottom, #000 30%, transparent);
 }
 
+/* A show's page runs up under the bar (its art behind it): no cut. */
 .media-show .page-viewport {
-  mask-image: none;
+  inset: 0;
+  overflow: visible;
+}
+
+.media-show .page-viewport > * {
+  margin-top: 0;
+}
+
+.media-show .page-viewport::after {
+  content: none;
 }
 
 .media-show-content {
@@ -4425,9 +4518,7 @@ button {
 }
 
 .media-episodes {
-  grid-template-columns: repeat(4, 426px);
-  column-gap: 24px;
-  row-gap: 36px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* A media card's favourite star: top left, as the top right holds its watched tick or count. */
@@ -5511,7 +5602,9 @@ button {
   display: grid;
   place-items: center;
   font-size: 96px;
-  background: var(--gradient-empty);
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  position: relative;
 }
 
 .music-album-text {
@@ -5855,7 +5948,9 @@ button {
   display: grid;
   place-items: center;
   font-size: 220px;
-  background: var(--gradient-empty);
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  position: relative;
 }
 
 @keyframes music-cover-in {
@@ -6084,13 +6179,14 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--card-w));
   justify-content: space-between;
-  column-gap: 36px;
-  row-gap: 72px;
+  column-gap: var(--card-gap);
+  row-gap: var(--grid-row-gap);
   --card-art-h: var(--card-w);
 }
 
+/* Beside the bar, five square covers, as the game covers. */
 .side-layout:not(.closed) .album-grid {
-  --card-w: 298px;
+  --card-w: calc((var(--side-grid-w) - 4 * var(--card-gap)) / 5);
 }
 
 .album-card .recent-footer {
@@ -6137,6 +6233,21 @@ button {
   position: relative;
   flex: 1;
   min-height: 0;
+}
+
+/* In the music page's column, below its header: fades out at its own top edge, as before. */
+.music-page .page-viewport {
+  inset: auto;
+  overflow: visible;
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 84px, #000 112px);
+}
+
+.music-page .page-viewport > * {
+  margin-top: 0;
+}
+
+.music-page .page-viewport::after {
+  content: none;
 }
 
 .music-page .page-scroll {
@@ -6710,11 +6821,12 @@ button {
   height: var(--spotlight-h);
 }
 
-/* Its picture: from the left bar's panel to the screen's right edge (the grid starts 504 px in;
-   the bar's see-through panel ends at 435 px, and the picture would show through it), the whole
-   width with the bar hidden; a little above and below the section, with hard edges top and bottom. */
+/* Its picture: from the left bar's panel to the screen's right edge (the grid starts
+   --side-grid-left in; the bar's see-through panel ends at 435 px, and the picture would show
+   through it), the whole width with the bar hidden; a little above and below the section, with hard
+   edges top and bottom. */
 .spotlight .spotlight-backdrop {
-  inset: -24px -36px -16px -69px;
+  inset: -24px -36px -16px calc(435px - var(--side-grid-left));
   z-index: -1;
 }
 
@@ -6806,17 +6918,21 @@ button {
 
 /* A carousel beside the left bar is cut off at its own left edge as it scrolls, short of the bar
    (the focused card grows a little past it, and freely up, down and to the right). */
-.side-grid .card-row {
-  clip-path: inset(-160px -40px -160px -28px);
+.side-grid .card-row,
+.spotlight-row {
+  /* An overflow clip, not a clip-path: a clip-path would keep the cards' frosted glass from
+     blurring the background. 34px past the edges: inside the 36px gap to the bar, out to the
+     screen's right edge, and room up and down for the focused card (it grows ~16px). */
+  overflow: clip;
+  overflow-clip-margin: 34px;
 }
 
 .spotlight-row {
   flex: none;
   margin-top: auto;
   /* Cards scrolled past the row's left edge are cut off there, short of the left bar when it's out
-     (the row starts beside it); with the bar hidden the row is the screen's width. The focused
-     card grows a little past the edge, and up, down and to the right it's free to. */
-  clip-path: inset(-160px -40px -160px -28px);
+     (the row starts beside it); with the bar hidden the row is the screen's width. The clip is
+     with .side-grid .card-row's, above. */
 }
 
 /* A game tab's sections, stacked down the page under its toolbar (Sort, Genre). */
@@ -7166,6 +7282,12 @@ button {
   border-color: var(--color-accent-line);
   background: var(--color-focus-tint);
   box-shadow: var(--shadow-card);
+}
+
+/* An automatic section's Rename and Delete: there, so the rows line up, but not to be pressed. */
+.customize-icon:disabled {
+  opacity: 0.3;
+  pointer-events: none;
 }
 
 .customize-icon.danger {

@@ -322,7 +322,8 @@ export interface Config {
   tunnelColors?: 'nebula' | 'starlight' | 'ice' | 'ember'
   /** The consoles' own tab backdrops: how sharp, and how much work (default high). */
   consoleBackdropQuality?: ConsoleBackdropQuality
-  /** Tabs backdrop → Consoles: each console tab shows its console in 3D (default on). Off, every tab shows `backdrop`. */
+  /** Retired: Tabs backdrop → Consoles, which left the tabs showing Home's backdrop. false once
+      retireConsoleBackdrops has made that the tabs' own (so it runs once). */
   consoleBackdrops?: boolean
   /** A console tab's left bar shows its console turning slowly (default on); off, just its logo, for slower machines. */
   spinningConsoles?: boolean
@@ -391,6 +392,16 @@ export async function loadConfig(): Promise<Config> {
 }
 
 let saving: Promise<void> = Promise.resolve()
+
+/**
+ * Tabs backdrop → Consoles is gone (each console turns in its tab's left bar now). It was the
+ * default, and left the tabs showing Home's backdrop: that becomes the tabs backdrop, once, so
+ * nothing on screen changes. Null when it's been done.
+ */
+export function retireConsoleBackdrops(config: Config): Partial<Config> | null {
+  if (config.consoleBackdrops === false) return null
+  return { consoleBackdrops: false, ...(config.homeBackdrop ? { backdrop: config.homeBackdrop } : {}) }
+}
 
 /**
  * Merges `patch` into config.json, keeping everything else in the file as it was. One save

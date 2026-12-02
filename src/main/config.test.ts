@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { saveConfig, type Config } from './config'
+import { retireConsoleBackdrops, saveConfig, type Config } from './config'
 
 // config.json lives under the home Electron reports; here, a folder of the test's own.
 vi.mock('electron', () => ({ app: { getPath: () => process.env.VAPORTV_TEST_HOME } }))
@@ -35,5 +35,20 @@ describe('config', () => {
     await saveConfig({ welcomeSeen: true })
     const { mode } = await stat(join(process.env.VAPORTV_TEST_HOME!, '.config', 'steamtv', 'config.json'))
     expect(mode & 0o777).toBe(0o600)
+  })
+})
+
+describe('retireConsoleBackdrops', () => {
+  it('makes the backdrop the tabs showed under Consoles (Home’s) the tabs backdrop', () => {
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest' })).toEqual({ consoleBackdrops: false, backdrop: 'forest' })
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest', consoleBackdrops: true })).toEqual({ consoleBackdrops: false, backdrop: 'forest' })
+  })
+
+  it('leaves the tabs backdrop when Home had none of its own', () => {
+    expect(retireConsoleBackdrops({ backdrop: 'sea' })).toEqual({ consoleBackdrops: false })
+  })
+
+  it('runs once, and not at all for someone who had already picked a tabs backdrop', () => {
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest', consoleBackdrops: false })).toBeNull()
   })
 })

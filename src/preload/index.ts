@@ -51,7 +51,6 @@ const api: SteamTvApi = {
   setHomeBackdrop: (style) => ipcRenderer.invoke('settings:homeBackdrop', style),
   setTunnelColors: (colors) => ipcRenderer.invoke('settings:tunnelColors', colors),
   setConsoleBackdropQuality: (quality) => ipcRenderer.invoke('settings:consoleBackdropQuality', quality),
-  setConsoleBackdrops: (on) => ipcRenderer.invoke('settings:consoleBackdrops', on),
   setSpinningConsoles: (on) => ipcRenderer.invoke('settings:spinningConsoles', on),
   setDriftDirection: (direction) => ipcRenderer.invoke('settings:driftDirection', direction),
   setDriftPreset: (name) => ipcRenderer.invoke('settings:driftPreset', name),
