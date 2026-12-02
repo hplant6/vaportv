@@ -1,7 +1,7 @@
 // The Arcade tab's systems, in its left bar's order (under Systems). Each can be hidden from
 // the bar in Settings → Consoles. (Neo Geo sets are found alongside them but have a tab of their own.)
 
-export type ArcadeList = 'atomiswave' | 'naomi' | 'naomi2' | 'cps1' | 'cps2' | 'cps3' | 'arcade'
+export type ArcadeList = 'model2' | 'model3' | 'atomiswave' | 'naomi' | 'naomi2' | 'cps1' | 'cps2' | 'cps3' | 'arcade'
 
 /**
  * What Settings saves as hidden: the lists, and what older versions saved there ('recent' and
@@ -10,6 +10,8 @@ export type ArcadeList = 'atomiswave' | 'naomi' | 'naomi2' | 'cps1' | 'cps2' | '
 export type ArcadeRow = ArcadeList | 'recent' | 'favorites' | 'cps'
 
 export const ARCADE_LISTS: { id: ArcadeList; name: string }[] = [
+  { id: 'model2', name: 'Model 2' },
+  { id: 'model3', name: 'Model 3' },
   { id: 'atomiswave', name: 'Atomiswave' },
   { id: 'naomi', name: 'NAOMI' },
   { id: 'naomi2', name: 'NAOMI 2' },

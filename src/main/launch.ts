@@ -6,7 +6,7 @@ import type { Config } from './config'
 import { addPlaytime, recordPlay } from './history'
 import { steamRoot } from './library/recents'
 import { activeUserDir, isServiceName } from './library/steam'
-import { arcadeCommand, arcadeGames } from './library/arcade'
+import { arcadeCommand, arcadeEmulatorName, arcadeGames } from './library/arcade'
 import { dreamcastContent, flycastCommand, loadDreamcastGames } from './library/dreamcastTab'
 import { loadN64Games, mupen64Command } from './library/n64Tab'
 import { kronosCommand, loadSaturnGames, saturnContent } from './library/saturnTab'
@@ -14,6 +14,16 @@ import { loadNesGames, mesenCommand } from './library/nesTab'
 import { loadSnesGames, snes9xCommand } from './library/snesTab'
 import { loadGenesisGames, genesisPlusGxCommand } from './library/genesisTab'
 import { loadSega32xGames, picodriveCommand } from './library/sega32xTab'
+import { gameBoyCommand, loadGbcGames, loadGbGames } from './library/gameboyTab'
+import { loadGbaGames, mgbaCommand } from './library/gbaTab'
+import { loadLynxGames, lynxCommand } from './library/lynxTab'
+import { loadNdsGames, melondsCommand } from './library/ndsTab'
+import { loadAtari7800Games, prosystemCommand } from './library/atari7800Tab'
+import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
+import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
+import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
+import { loadPs4Games, shadps4Command } from './library/ps4Tab'
+import { loadVitaGames, vita3kCommand } from './library/vitaTab'
 import { cemuCommand, loadWiiUGames } from './library/wiiuTab'
 import { duckstationCommand, loadPsxGames } from './library/psxTab'
 import { discContent } from './library/discs'
@@ -160,8 +170,12 @@ function appIdOf(url: string): number | null {
  * long it runs. Timed on the monotonic clock, which stops while the box sleeps, so a game
  * left open overnight in sleep doesn't count the night.
  */
-function run(command: string, args: string[], { env = {}, played }: { env?: Record<string, string>; played?: string } = {}): void {
-  const child = spawn(command, args, { detached: true, stdio: 'ignore', env: { ...process.env, ...env } })
+function run(
+  command: string,
+  args: string[],
+  { env = {}, cwd, played }: { env?: Record<string, string>; cwd?: string; played?: string } = {}
+): void {
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', cwd, env: { ...process.env, ...env } })
   child.on('error', (err) => console.error(`steamtv: could not run ${command}:`, err))
   if (played) {
     const started = performance.now()
@@ -320,6 +334,136 @@ async function launchGenesis(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** Game Boy and Game Boy Color games open in RetroArch's Game Boy core. */
+async function launchGameBoy(config: Config, id: string): Promise<boolean> {
+  const game = (await (id.startsWith('gbc:') ? loadGbcGames : loadGbGames)(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = gameBoyCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** PS Vita games open in Vita3K, by title id. */
+async function launchVita(config: Config, id: string): Promise<boolean> {
+  const game = (await loadVitaGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = vita3kCommand(config, game)
+  console.log(`steamtv: launching ${game.titleId} in Vita3K`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** PS4 games open in ShadPS4, straight into the game. */
+async function launchPs4(config: Config, id: string): Promise<boolean> {
+  const game = (await loadPs4Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = shadps4Command(config, game)
+  console.log(`steamtv: launching ${game.eboot} in ShadPS4`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Sega CD games open in RetroArch's Genesis Plus GX core (a multi-disc game as a disc list). */
+async function launchSegaCd(config: Config, id: string): Promise<boolean> {
+  const game = (await loadSegaCdGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = segaCdCommand(config, await segaCdContent(game))
+  console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Game Gear games open in RetroArch's Genesis Plus GX core. */
+async function launchGameGear(config: Config, id: string): Promise<boolean> {
+  const game = (await loadGameGearGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = gameGearCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in Genesis Plus GX`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Nintendo 3DS games open in Azahar. */
+async function launchN3ds(config: Config, id: string): Promise<boolean> {
+  const game = (await loadN3dsGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = azaharCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in ${command}`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Atari 7800 games open in RetroArch's ProSystem core. */
+async function launchAtari7800(config: Config, id: string): Promise<boolean> {
+  const game = (await loadAtari7800Games(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = prosystemCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in ProSystem`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Nintendo DS games open in melonDS. */
+async function launchNds(config: Config, id: string): Promise<boolean> {
+  const game = (await loadNdsGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = melondsCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in melonDS`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Atari Lynx games open in RetroArch's Lynx core. */
+async function launchLynx(config: Config, id: string): Promise<boolean> {
+  const game = (await loadLynxGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = lynxCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in RetroArch (${args[args.indexOf('-L') + 1]})`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
+/** Game Boy Advance games open in RetroArch's mGBA core. */
+async function launchGba(config: Config, id: string): Promise<boolean> {
+  const game = (await loadGbaGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = mgbaCommand(config, game)
+  console.log(`steamtv: launching ${game.path} in mGBA`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** 32X games open in RetroArch's PicoDrive core. */
 async function launchSega32x(config: Config, id: string): Promise<boolean> {
   const game = (await loadSega32xGames(config)).find((g) => g.id === id)
@@ -399,13 +543,14 @@ async function launchN64(config: Config, id: string): Promise<boolean> {
   return true
 }
 
-/** Arcade games open in RetroArch with their board's core (Flycast, FBNeo or MAME). */
+/** Arcade games open in RetroArch with their board's core (Flycast, FBNeo or MAME); Model 2 and 3 sets in their own emulators. */
 async function launchArcade(config: Config, id: string): Promise<boolean> {
   const game = (await arcadeGames(config)).find((g) => g.id === id)
   if (!game) return false
-  const { command, args } = arcadeCommand(config, game)
-  console.log(`steamtv: launching ${game.path} in RetroArch (${game.core})`)
-  run(command, args, { played: id })
+  const { command, args, env, cwd } = arcadeCommand(config, game)
+  if (env?.STEAM_COMPAT_DATA_PATH) await mkdir(env.STEAM_COMPAT_DATA_PATH, { recursive: true })
+  console.log(`steamtv: launching ${game.path} in ${arcadeEmulatorName(game)}`)
+  run(command, args, { env, cwd, played: id })
   emulatorGame = game.title
   directIsApp = false
   await recordPlay(id)
@@ -448,6 +593,16 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('snes:')) return launchSnes(config, id)
   if (id.startsWith('genesis:')) return launchGenesis(config, id)
   if (id.startsWith('sega32x:')) return launchSega32x(config, id)
+  if (id.startsWith('gb:') || id.startsWith('gbc:')) return launchGameBoy(config, id)
+  if (id.startsWith('gba:')) return launchGba(config, id)
+  if (id.startsWith('lynx:')) return launchLynx(config, id)
+  if (id.startsWith('nds:')) return launchNds(config, id)
+  if (id.startsWith('atari7800:')) return launchAtari7800(config, id)
+  if (id.startsWith('n3ds:')) return launchN3ds(config, id)
+  if (id.startsWith('gamegear:')) return launchGameGear(config, id)
+  if (id.startsWith('segacd:')) return launchSegaCd(config, id)
+  if (id.startsWith('ps4:')) return launchPs4(config, id)
+  if (id.startsWith('psvita:')) return launchVita(config, id)
   if (id.startsWith('wiiu:')) return launchWiiU(config, id)
   if (id.startsWith('psx:')) return launchPsx(config, id)
   if (id.startsWith('psp:')) return launchPsp(config, id)

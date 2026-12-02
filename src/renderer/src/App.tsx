@@ -497,6 +497,116 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'gb' && home && (
+        <Library
+          screen="gb"
+          load={window.steamtv.getGbTab}
+          empty="No Game Boy games found. vaporTV looks in your EmuDeck roms/gb folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gbc' && home && (
+        <Library
+          screen="gbc"
+          load={window.steamtv.getGbcTab}
+          empty="No Game Boy Color games found. vaporTV looks in your EmuDeck roms/gbc folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'psvita' && home && (
+        <Library
+          screen="psvita"
+          load={window.steamtv.getVitaTab}
+          empty="No PS Vita games found. vaporTV lists the games installed in Vita3K: install them there in Desktop Mode (File → Install .pkg or .zip)."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'ps4' && home && (
+        <Library
+          screen="ps4"
+          load={window.steamtv.getPs4Tab}
+          empty="No PS4 games found. vaporTV looks in your EmuDeck roms/ps4 folder for game folders (each with eboot.bin and sce_sys inside)."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'atari7800' && home && (
+        <Library
+          screen="atari7800"
+          load={window.steamtv.getAtari7800Tab}
+          empty="No Atari 7800 games found. vaporTV looks in your EmuDeck roms/atari7800 folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'n3ds' && home && (
+        <Library
+          screen="n3ds"
+          load={window.steamtv.getN3dsTab}
+          empty="No Nintendo 3DS games found. vaporTV looks in your EmuDeck roms/n3ds folder for decrypted .3ds, .cci, .cxi and .3dsx files."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'nds' && home && (
+        <Library
+          screen="nds"
+          load={window.steamtv.getNdsTab}
+          empty="No Nintendo DS games found. vaporTV looks in your EmuDeck roms/nds folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'segacd' && home && (
+        <Library
+          screen="segacd"
+          load={window.steamtv.getSegaCdTab}
+          empty="No Sega CD games found. vaporTV looks in your EmuDeck roms/segacd folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gamegear' && home && (
+        <Library
+          screen="gamegear"
+          load={window.steamtv.getGameGearTab}
+          empty="No Game Gear games found. vaporTV looks in your EmuDeck roms/gamegear folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'lynx' && home && (
+        <Library
+          screen="lynx"
+          load={window.steamtv.getLynxTab}
+          empty="No Atari Lynx games found. vaporTV looks in your EmuDeck roms/atarilynx folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
+      {screen === 'gba' && home && (
+        <Library
+          screen="gba"
+          load={window.steamtv.getGbaTab}
+          empty="No Game Boy Advance games found. vaporTV looks in your EmuDeck roms/gba folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'neogeo' && home && (
         <Library
           screen="neogeo"
@@ -511,7 +621,7 @@ export function App() {
         <Library
           screen="arcade"
           load={window.steamtv.getArcadeTab}
-          empty="No arcade games to show. vaporTV looks in your EmuDeck roms folders (atomiswave, naomi, naomi2, cps and arcade), and shows the carousels turned on in Settings → Consoles."
+          empty="No arcade games to show. vaporTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the carousels turned on in Settings → Consoles."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

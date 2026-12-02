@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { readdir, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { homedir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
 import { ARCADE_LISTS, arcadeListHidden, arcadeListName, type ArcadeList } from '../../shared/arcade'
 import type { CollectionRow, LibraryTab } from '../../shared/types'
 import { recentsLayout, type Config } from '../config'
@@ -8,22 +9,37 @@ import { readFavorites, readHistory, readPlaytime } from '../history'
 import { emulatedItem, emulatedTab, fillEmulatedArt, withNames, type EmulatedGame } from './emulated'
 import { romRoot } from './emudeck'
 import { gameFacts } from './esde'
-import { arcadeCoreFile, RETROARCH, type ArcadeCore as Core } from './emulators'
+import { arcadeCoreFile, model2Installed, model2Path, protonPath, RETROARCH, steamDir, SUPERMODEL, supermodelInstalled, type ArcadeCore } from './emulators'
 
 // The Arcade tab gathers several boards' folders: each game is a MAME-style ROM set
 // (sf2.zip), named from MAME's list, and opens in RetroArch with that board's core.
+// Sega's Model 2 and Model 3 sets are the exception: they open in their own emulators
+// (Model 2 Emulator under Proton, Supermodel), and only when those are installed.
 // Neo Geo sets are found the same way (ids stay arcade:neogeo/<set>, so history,
 // favourites and chosen cores carry over) but have a tab of their own.
 
 export interface ArcadeSystem {
-  id: 'atomiswave' | 'naomi' | 'naomi2' | 'cps' | 'neogeo' | 'arcade'
+  id: 'model2' | 'model3' | 'atomiswave' | 'naomi' | 'naomi2' | 'cps' | 'neogeo' | 'arcade'
   name: string
   /** Folders under the ROM root (EmuDeck's names), and the core each one's sets are for. */
   folders: { dir: string; core: Core }[]
 }
 
+/** What a board's sets open in: a RetroArch core, or a standalone emulator. */
+type Core = ArcadeCore | 'model2' | 'supermodel'
+
+const STANDALONE: Record<'model2' | 'supermodel', { name: string; installed: (config: Config) => boolean }> = {
+  model2: { name: 'Model 2 Emulator', installed: model2Installed },
+  supermodel: { name: 'Supermodel', installed: supermodelInstalled }
+}
+
+const isStandalone = (core: string): core is keyof typeof STANDALONE => core in STANDALONE
+
 /** The tab's rows after Recently played and Favorites, in this order. */
 export const ARCADE_SYSTEMS: ArcadeSystem[] = [
+  // EmuDeck's Model 2 folder holds the emulator itself, sets in roms/ beside it (or loose).
+  { id: 'model2', name: 'Model 2', folders: [{ dir: 'model2', core: 'model2' }, { dir: 'model2/roms', core: 'model2' }] },
+  { id: 'model3', name: 'Model 3', folders: [{ dir: 'model3', core: 'supermodel' }] },
   { id: 'atomiswave', name: 'Atomiswave', folders: [{ dir: 'atomiswave', core: 'flycast' }] },
   { id: 'naomi', name: 'NAOMI', folders: [{ dir: 'naomi', core: 'flycast' }, { dir: 'naomigd', core: 'flycast' }] },
   { id: 'naomi2', name: 'NAOMI 2', folders: [{ dir: 'naomi2', core: 'flycast' }] },
@@ -119,8 +135,9 @@ const ARCADE_CORES: { id: string; name: string; boards: ArcadeSystem['id'][] }[]
 ]
 
 
-/** The cores installed that can run this game's board, its board's own first. */
+/** The cores installed that can run this game's board, its board's own first (none for Model 2 and 3). */
 export function arcadeCoreChoices(config: Config, game: ArcadeGame): { id: string; name: string }[] {
+  if (isStandalone(game.defaultCore)) return []
   return ARCADE_CORES.filter((core) => core.boards.includes(game.system) && existsSync(arcadeCoreFile(config, core.id)))
     .sort((a, b) => Number(b.id === game.defaultCore) - Number(a.id === game.defaultCore))
     .map(({ id, name }) => ({ id, name }))
@@ -133,20 +150,28 @@ export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
   const root = process.env.STEAMTV_ARCADE_ROMS ?? romRoot(config)
   const titles = config.arcadeTitles ?? {}
   const found: ArcadeGame[] = []
+  const seen = new Set<string>()
   for (const system of ARCADE_SYSTEMS) {
     for (const { dir, core } of system.folders) {
+      // A Model 2 or 3 set is only listed when there's something to open it in.
+      if (isStandalone(core) && !STANDALONE[core].installed(config)) continue
       const files = await readdir(join(root, dir)).catch(() => [] as string[])
+      // Ids name the system's folder (model2/roms/daytona.zip is arcade:model2/daytona).
+      const idDir = dir.split('/')[0]
       for (const file of files) {
         if (!ROM_SET.test(file)) continue
         const set = file.replace(ROM_SET, '')
         if (skip.has(set) || OLD_BIOS.has(set)) continue
+        const id = `arcade:${idDir}/${set}`
+        if (seen.has(id)) continue
+        seen.add(id)
         const entry = known[set]
         const parent = entry?.[2]
         const description = titles[set] ?? entry?.[0] ?? OLD_SET_TITLES[set] ?? set
         // Clones share their parent's art: one search for sf2, sf2ce, sf2hf...
         const artTitle = parent && known[parent] ? arcadeTitle(known[parent][0]) : arcadeTitle(description)
         found.push({
-          id: `arcade:${dir}/${set}`,
+          id,
           title: arcadeTitle(description),
           platform: system.id,
           artKey: `arcade:${artTitle}`,
@@ -158,7 +183,8 @@ export async function arcadeGames(config: Config): Promise<ArcadeGame[]> {
           board: cps[set] ?? (parent ? cps[parent] : undefined) ?? (system.id === 'cps' ? ((Number(dir.slice(3)) || 1) as 1 | 2 | 3) : undefined),
           year: Number(entry?.[1]) || undefined,
           path: join(root, dir, file),
-          core: config.arcadeGameCores?.[`arcade:${dir}/${set}`] ?? core,
+          // A standalone emulator's sets have no other core to choose.
+          core: (!isStandalone(core) && config.arcadeGameCores?.[id]) || core,
           defaultCore: core
         })
       }
@@ -245,8 +271,42 @@ export function fillArcadeArt(config: Config, onUpdate: () => void): void {
   fillEmulatedArt('arcade', config.steamGridDbKey, () => arcadeGames(config), onUpdate)
 }
 
-/** RetroArch with the set's core, full-screen. */
-export function arcadeCommand(config: Config, game: ArcadeGame): { command: string; args: string[] } {
+/** What a set opens in, by name, for the log. */
+export function arcadeEmulatorName(game: ArcadeGame): string {
+  return isStandalone(game.core) ? STANDALONE[game.core].name : `RetroArch (${game.core})`
+}
+
+export interface ArcadeCommand {
+  command: string
+  args: string[]
+  env?: Record<string, string>
+  cwd?: string
+}
+
+/**
+ * RetroArch with the set's core, full-screen; a Model 3 set in Supermodel; a Model 2 set
+ * in Model 2 Emulator under Proton. That one is given the set's name, not its path: it
+ * finds sets through the folders in its EMULATOR.INI (EmuDeck points them at its roms),
+ * and reads that from the folder it's started in.
+ */
+export function arcadeCommand(config: Config, game: ArcadeGame): ArcadeCommand {
+  if (game.core === 'supermodel') {
+    const [command, ...args] = config.supermodel ?? SUPERMODEL
+    return { command, args: [...args, '-fullscreen', game.path] }
+  }
+  if (game.core === 'model2') {
+    const exe = model2Path(config)
+    const steam = steamDir(config)
+    return {
+      command: protonPath(config),
+      args: ['run', exe, basename(game.path).replace(ROM_SET, '')],
+      cwd: dirname(exe),
+      env: {
+        STEAM_COMPAT_DATA_PATH: config.model2Prefix ?? join(homedir(), '.local', 'share', 'steamtv', 'proton', 'model2'),
+        STEAM_COMPAT_CLIENT_INSTALL_PATH: steam
+      }
+    }
+  }
   const [command, ...args] = config.retroarch ?? RETROARCH
   return { command, args: [...args, '-L', arcadeCoreFile(config, game.core), '-f', game.path] }
 }

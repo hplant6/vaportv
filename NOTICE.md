@@ -11,6 +11,7 @@ either version 3 of the License, or (at your option) any later version. See
 
 | What | Where | Author | Licence |
 |---|---|---|---|
+| "Atari Lynx Mk1" 3D model (the Lynx tab's console), laid flat, textures resized and compressed, a game screenshot laid on its screen | `models/lynx.glb`, shipped encrypted as `private/lynx.vtm` | Prix Studios, [sketchfab.com/3d-models/atari-lynx-mk1-19163d8c9a464eda85977f245b3e6525](https://sketchfab.com/3d-models/atari-lynx-mk1-19163d8c9a464eda85977f245b3e6525) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Console logos (each console tab's left bar) | `src/renderer/src/assets/logos/` | From the media of the Alpha theme for ES-DE | Trademarks of their owners, used only to name each console |
 | D-pad left and right icon (the video player's Scrub hint) | `src/renderer/src/assets/buttons/dpad_leftright.svg` | From the help icons of the Alpha theme for ES-DE | As the theme's own |
 | EZ-Tree (Forest backdrop: tree generation, bark and leaf textures; via npm `@dgreenheck/ez-tree`) and its demo's grass, flowers, ground textures and wind/ground shaders, reworked for instancing | `src/renderer/src/background/forest/`, `src/renderer/public/backdrops/forest/` | Daniel Greenheck | MIT (`forest/LICENSE`) |

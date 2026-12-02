@@ -13,6 +13,16 @@ import { nesGames } from './nesTab'
 import { snesGames } from './snesTab'
 import { genesisGames } from './genesisTab'
 import { sega32xGames } from './sega32xTab'
+import { gbcGames, gbGames } from './gameboyTab'
+import { gbaGames } from './gbaTab'
+import { lynxGames } from './lynxTab'
+import { ndsGames } from './ndsTab'
+import { atari7800Games } from './atari7800Tab'
+import { n3dsGames } from './n3dsTab'
+import { gameGearGames } from './gamegearTab'
+import { segaCdGames } from './segacdTab'
+import { ps4Games } from './ps4Tab'
+import { vitaGames } from './vitaTab'
 import { wiiUGames } from './wiiuTab'
 import { psxGames } from './psxTab'
 import { pspGames } from './pspTab'
@@ -144,6 +154,17 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await snesGames(config)),
     ...(await genesisGames(config)),
     ...(await sega32xGames(config)),
+    ...(await gbGames(config)),
+    ...(await gbcGames(config)),
+    ...(await gbaGames(config)),
+    ...(await lynxGames(config)),
+    ...(await ndsGames(config)),
+    ...(await atari7800Games(config)),
+    ...(await n3dsGames(config)),
+    ...(await gameGearGames(config)),
+    ...(await segaCdGames(config)),
+    ...(await ps4Games(config)),
+    ...(await vitaGames(config)),
     ...(await wiiUGames(config)),
     ...(await psxGames(config)),
     ...(await pspGames(config)),

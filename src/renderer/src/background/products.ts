@@ -22,8 +22,8 @@ export interface Product {
   exposure?: number
   /** False to leave out the glow round its brightest light (on by default at High and Medium quality). */
   bloom?: boolean
-  /** A handheld's screen showing its home screen (an image laid flat across the model's screen, lit). */
-  screen?: Screen
+  /** A handheld's screen showing its home screen (an image laid flat across the model's screen, lit); a DS's two, a list. */
+  screen?: Screen | Screen[]
   /**
    * The left bar's turning view (spin.ts), for a console that comes out small in it (a tall,
    * thin arcade cabinet): the camera this many degrees above it (default 18), the room left
@@ -50,6 +50,8 @@ export interface Screen {
   node?: string
   flipX?: boolean
   flipY?: boolean
+  /** Across the screen is its second-longest side, not its longest (a near-square screen mapped the wrong way round). */
+  swapAxes?: boolean
   modelUv?: boolean
 }
 
@@ -117,6 +119,23 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
       if (material.name === 'ps_icon') material.color.setScalar(0.8)
     }
   },
+  psvita: {
+    // One textured mesh (its screen is in the texture), exported lying on its back like the PSP.
+    model: 'private/psvita.vtm',
+    spinTilt: 45
+  },
+  ps4: {
+    // The launch PS4, simplified at export from a 1.7M-triangle body (glb-simplify.mjs, error 0.0005).
+    model: 'private/ps4.vtm',
+    // The lid's piano-black third mixes a tiled logo image over near-black in Blender; glTF kept only the
+    // image, so it came out white. Plain gloss black instead (the material's name has a trailing space).
+    fix: (material) => {
+      if (material.name.trim() !== 'glossy plastic') return
+      material.map = null
+      material.color.setScalar(0.01)
+      material.roughness = 0.08
+    }
+  },
   switch: {
     model: 'private/switch.vtm',
     zoom: 1.25,
@@ -165,7 +184,27 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
   },
   genesis: GENESIS,
   // No 32X model: it sat on top of a Genesis anyway.
-  sega32x: GENESIS,
+  // The Genesis with a 32X in its cartridge slot: the 32X (an AI-generated mesh, decimated at export) added to
+  // the Genesis glb under its Empty.005, so the Genesis keeps its glb patches. Its framing and fixes too.
+  // The Genesis on a Sega CD (Model 1): the Sega CD (AI-generated, decimated at export) added under the Genesis
+  // glb's Empty.005 the same way as the 32X (glb-addon.mjs), darkened from Tripo's grey to black.
+  segacd: {
+    ...GENESIS,
+    model: 'private/segacd.vtm',
+    fix: (material) => {
+      GENESIS.fix?.(material)
+      if (material.name.startsWith('tripo_mat')) material.color.setScalar(0.35)
+    }
+  },
+  sega32x: {
+    ...GENESIS,
+    model: 'private/sega32x.vtm',
+    fix: (material) => {
+      GENESIS.fix?.(material)
+      // Tripo textured the 32X mid-grey; darkened to the Genesis's black plastic, keeping its texture's detail.
+      if (material.name.startsWith('tripo_mat')) material.color.setScalar(0.3)
+    }
+  },
   arcade: {
     // A Taito Egret 29 cabinet (the stool left out), the Taito logo on its CRT (1.12:1).
     model: 'private/arcade.vtm',
@@ -216,6 +255,72 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
       material.roughnessMap = null
       material.roughness = material.name === 'Screen' ? 0.05 : 0.3
     }
+  },
+  gb: {
+    model: 'private/gameboy.vtm',
+    spinTilt: 45,
+    // Light grey plastic, like the NES.
+    white: 0.35,
+    exposure: 0.75,
+    // The boot screen on the LCD (Material.004, a wave pattern in Blender). Its cover glass ('sccreen 001')
+    // came out opaque white over it, so it's dropped from the glb (glb-drop.cjs; redo after a re-export).
+    screen: { image: 'private/screen-gameboy.jpg', material: 'Material.004', flipY: true }
+  },
+  lynx: {
+    // "Atari Lynx Mk1" by Prix Studios (CC BY 4.0, see NOTICE.md). Laid on its back at conversion (it was modelled standing).
+    model: 'private/lynx.vtm',
+    spinTilt: 45,
+    // Every part shares one material: the screen is the Screen_geo node's.
+    screen: { image: 'private/screen-lynx.jpg', material: 'AtariLynx_mat', node: 'Screen_geo_AtariLynx_mat_0' }
+  },
+  atari7800: {
+    model: 'private/atari7800.vtm'
+  },
+  gamegear: {
+    // Modelled standing up, laid on its back at conversion. Its LCD is painted into the shell's texture: a
+    // screen panel (GG_LCD) was added over it for the export only, and the glass pane over it left out.
+    model: 'private/gamegear.vtm',
+    spinTilt: 45,
+    screen: { image: 'private/screen-gamegear.jpg', material: 'GG_LCD' }
+  },
+  n3ds: {
+    // A Nintendo 3DS, opened: on its base with its screens up, so no tilt. Turned to face the camera at export;
+    // its screens' Glass (Blender glass, opaque white in glTF) dropped from the glb (glb-drop.cjs).
+    model: 'private/3ds.vtm',
+    screen: [
+      { image: 'private/screen-3ds-top.jpg', material: 'Screen', node: 'Top_Screen', flipX: true, flipY: true },
+      { image: 'private/screen-3ds-bottom.jpg', material: 'Screen', node: 'Bottom_Screen', swapAxes: true, flipX: true }
+    ]
+  },
+  nds: {
+    // A Nintendo DS Lite, opened (posed by its rig): it sits on its base with its screens up, so no tilt.
+    model: 'private/nds.vtm',
+    // Both LCDs share one material: each is its own node's (Blender's object names, as three.js spells them).
+    screen: [
+      { image: 'private/screen-nds-top.jpg', material: 'Screen.002', node: 'LCD_Top_Screen' },
+      { image: 'private/screen-nds-bottom.jpg', material: 'Screen.002', node: 'LCD_Bottom_Screen', flipY: true }
+    ],
+    // A black DS Lite, but its plastics are Blender node groups glTF can't carry: the textured ones came out
+    // as their bare (white) albedo, and the lid's dark-navy glitter as a white mirror. Their colours back.
+    fix: (material) => {
+      if (/^(Black (Rough|Shiny) Plastic TEXTURE|Dark Grey Plastic)/.test(material.name)) material.color.setScalar(material.name.startsWith('Dark') ? 0.06 : 0.02)
+      if (material.name.startsWith('Glittery Plastic')) {
+        material.color.setRGB(0.01, 0.01, 0.05)
+        material.metalness = 0.3
+        material.roughness = 0.25
+      }
+    }
+  },
+  gba: {
+    // A Game Boy Advance SP, opened: it sits on its base with its screen already up, so no tilt.
+    model: 'private/gba.vtm',
+    screen: { image: 'private/screen-gba.jpg', material: 'Screen' }
+  },
+  gbc: {
+    model: 'private/gameboycolor.vtm',
+    spinTilt: 45,
+    // The boot screen; the screen's glass is a separate dark part (M_Screen) inside its printed border (M_Border).
+    screen: { image: 'private/screen-gameboycolor.jpg', material: 'M_Screen', flipY: true }
   },
   saturn: {
     model: 'private/saturn.vtm',

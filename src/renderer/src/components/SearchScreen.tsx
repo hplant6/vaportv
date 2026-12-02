@@ -51,6 +51,17 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   snes: () => window.steamtv.getSnesTab(),
   genesis: () => window.steamtv.getGenesisTab(),
   sega32x: () => window.steamtv.getSega32xTab(),
+  gb: () => window.steamtv.getGbTab(),
+  gbc: () => window.steamtv.getGbcTab(),
+  gba: () => window.steamtv.getGbaTab(),
+  lynx: () => window.steamtv.getLynxTab(),
+  nds: () => window.steamtv.getNdsTab(),
+  atari7800: () => window.steamtv.getAtari7800Tab(),
+  n3ds: () => window.steamtv.getN3dsTab(),
+  gamegear: () => window.steamtv.getGameGearTab(),
+  segacd: () => window.steamtv.getSegaCdTab(),
+  ps4: () => window.steamtv.getPs4Tab(),
+  psvita: () => window.steamtv.getVitaTab(),
   neogeo: () => window.steamtv.getNeoGeoTab(),
   arcade: () => window.steamtv.getArcadeTab()
 }

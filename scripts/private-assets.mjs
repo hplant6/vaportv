@@ -48,6 +48,18 @@ const ASSETS = [
   { from: 'models/arcade.glb', to: 'arcade.vtm', name: 'Arcade cabinet model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
+  { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
+  { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
+  { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
+  { from: 'models/ps4.glb', to: 'ps4.vtm', name: 'PS4 model' },
+  { from: 'models/psvita.glb', to: 'psvita.vtm', name: 'PS Vita model' },
+  { from: 'models/lynx.glb', to: 'lynx.vtm', name: 'Atari Lynx model' },
+  { from: 'models/nds.glb', to: 'nds.vtm', name: 'Nintendo DS Lite model' },
+  { from: 'models/atari7800.glb', to: 'atari7800.vtm', name: 'Atari 7800 model' },
+  { from: 'models/3ds.glb', to: '3ds.vtm', name: 'Nintendo 3DS model' },
+  { from: 'models/gamegear.glb', to: 'gamegear.vtm', name: 'Game Gear model' },
+  { from: 'models/sega32x.glb', to: 'sega32x.vtm', name: 'Genesis + 32X model' },
+  { from: 'models/segacd.glb', to: 'segacd.vtm', name: 'Genesis + Sega CD model' },
   { from: 'models/apps.glb', to: 'apps.vtm', name: 'VHS tapes model' },
   { from: 'models/music.glb', to: 'music.vtm', name: 'Turntable model' },
   // What the handhelds' screens show (their home screens), laid on the models' screens.
@@ -55,7 +67,16 @@ const ASSETS = [
   { from: 'screens/steamdeck.jpg', to: 'screen-steamdeck.jpg', name: 'Steam Deck screen' },
   { from: 'screens/switch.jpg', to: 'screen-switch.jpg', name: 'Switch screen' },
   { from: 'screens/arcade.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },
-  { from: 'screens/apps.jpg', to: 'screen-apps.jpg', name: 'Apps TV screen' }
+  { from: 'screens/apps.jpg', to: 'screen-apps.jpg', name: 'Apps TV screen' },
+  { from: 'screens/gameboy.jpg', to: 'screen-gameboy.jpg', name: 'Game Boy screen' },
+  { from: 'screens/gameboycolor.jpg', to: 'screen-gameboycolor.jpg', name: 'Game Boy Color screen' },
+  { from: 'screens/gba.jpg', to: 'screen-gba.jpg', name: 'Game Boy Advance screen' },
+  { from: 'screens/lynx.jpg', to: 'screen-lynx.jpg', name: 'Atari Lynx screen' },
+  { from: 'screens/nds-top.jpg', to: 'screen-nds-top.jpg', name: 'Nintendo DS top screen' },
+  { from: 'screens/nds-bottom.jpg', to: 'screen-nds-bottom.jpg', name: 'Nintendo DS bottom screen' },
+  { from: 'screens/3ds-top.jpg', to: 'screen-3ds-top.jpg', name: 'Nintendo 3DS top screen' },
+  { from: 'screens/3ds-bottom.jpg', to: 'screen-3ds-bottom.jpg', name: 'Nintendo 3DS bottom screen' },
+  { from: 'screens/gamegear.jpg', to: 'screen-gamegear.jpg', name: 'Game Gear screen' }
 ]
 
 const KEY_FILE = join(SOURCE, 'model-key')

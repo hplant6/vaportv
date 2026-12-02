@@ -171,7 +171,9 @@ async function loadConsole(product: Product): Promise<THREE.Object3D> {
       if (m.isMesh) for (const material of [m.material].flat()) product.fix!(material as THREE.MeshStandardMaterial)
     })
   }
-  if (product.screen) await showScreen(model, product.screen).catch((err) => console.error(`steamtv: ${product.screen?.image}:`, err))
+  for (const screen of [product.screen ?? []].flat()) {
+    await showScreen(model, screen).catch((err) => console.error(`steamtv: ${screen.image}:`, err))
+  }
   return model
 }
 
@@ -260,6 +262,12 @@ export async function borrowConsole(scene: THREE.Object3D, product: Product): Pr
  * two directions, the image cropped to its shape (centred, as CSS's cover). It glows a little,
  * as a lit screen does, and keeps a glossy finish for the lights' reflections.
  */
+/** Whether `object` is the one named `name`, or inside it. */
+function within(object: THREE.Object3D, name: string): boolean {
+  for (let o: THREE.Object3D | null = object; o; o = o.parent) if (o.name === name) return true
+  return false
+}
+
 async function showScreen(model: THREE.Object3D, screen: Screen): Promise<void> {
   const texture = await new THREE.TextureLoader().loadAsync(screen.image)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -268,8 +276,9 @@ async function showScreen(model: THREE.Object3D, screen: Screen): Promise<void> 
   model.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh || [mesh.material].flat()[0]?.name !== screen.material) return
-    // Three splits a glTF mesh into a child per material: the node's name is on it or its parent.
-    if (screen.node && mesh.name !== screen.node && mesh.parent?.name !== screen.node) return
+    // Three splits a glTF mesh into a child per material: the node's name is on it or an ancestor (a parent,
+    // or further up when the node's mesh sits in an unnamed group, as the 3DS's do).
+    if (screen.node && !within(mesh, screen.node)) return
     parts.push(mesh)
   })
   for (const mesh of parts) {
@@ -277,7 +286,7 @@ async function showScreen(model: THREE.Object3D, screen: Screen): Promise<void> 
       // glTF's texture coordinates run top-down.
       const map = texture.clone()
       map.flipY = false
-      mesh.material = screenMaterial(screen, map)
+      mesh.material = screenMaterial(screen, map, [mesh.material].flat()[0].side)
       continue
     }
     const geometry = mesh.geometry
@@ -285,7 +294,8 @@ async function showScreen(model: THREE.Object3D, screen: Screen): Promise<void> 
     const box = geometry.boundingBox!
     const size = box.getSize(new THREE.Vector3())
     // Across the screen, then up it: its two longest sides.
-    const [u, v] = ([0, 1, 2] as const).slice().sort((a, b) => size.getComponent(b) - size.getComponent(a))
+    const [long, second] = ([0, 1, 2] as const).slice().sort((a, b) => size.getComponent(b) - size.getComponent(a))
+    const [u, v] = screen.swapAxes ? [second, long] : [long, second]
     const position = geometry.getAttribute('position')
     const uv = new Float32Array(position.count * 2)
     for (let i = 0; i < position.count; i++) {
@@ -306,14 +316,16 @@ async function showScreen(model: THREE.Object3D, screen: Screen): Promise<void> 
       map.repeat.set(1, imageAspect / screenAspect)
       map.offset.set(0, (1 - map.repeat.y) / 2)
     }
-    mesh.material = screenMaterial(screen, map)
+    mesh.material = screenMaterial(screen, map, [mesh.material].flat()[0].side)
   }
 }
 
 /** A lit screen: the image glowing, with a glossy finish for the lights' reflections. */
-function screenMaterial(screen: Screen, map: THREE.Texture): THREE.MeshStandardMaterial {
+/** `side`: the model's own material's, so a screen modelled facing inwards (drawn from both sides) still shows. */
+function screenMaterial(screen: Screen, map: THREE.Texture, side: THREE.Side): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     name: screen.material,
+    side,
     color: 0x000000,
     emissive: 0xffffff,
     emissiveMap: map,

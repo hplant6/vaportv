@@ -88,6 +88,26 @@ export interface Config {
   xenia?: string
   /** Proton prefix for Xenia (default: EmuDeck's Xenia prefix, or vaporTV's own). */
   xeniaPrefix?: string
+  /** Model 2 Emulator's Windows exe (default romRoot/model2/emulator_multicpu.exe). */
+  model2?: string
+  /** Proton prefix for Model 2 Emulator (default ~/.local/share/steamtv/proton/model2). */
+  model2Prefix?: string
+  /** Command that runs Supermodel, for Model 3 sets (default its Flatpak). */
+  supermodel?: string[]
+  /** Vita3K, for the PS Vita tab (default ~/Applications/Vita3K/Vita3K, as EmuDeck installs it). */
+  vita3k?: string
+  /** Vita3K's ux0 folder (default: from Vita3K's config.yml pref-path, else ~/.local/share/Vita3K/Vita3K/ux0). */
+  vitaUx0?: string
+  /** How the PS Vita tab lays out its games (default rows). Set from Settings. */
+  psvitaLayout?: SteamLayout
+  /** Name overrides for Vita games, by title id (e.g. PCSE00120). */
+  vitaTitles?: Record<string, string>
+  /** ShadPS4's AppImage, for the PS4 tab (default ~/Applications/Shadps4-qt.AppImage, as EmuDeck installs it). */
+  shadps4?: string
+  /** How the PS4 tab lays out its games (default rows). Set from Settings. */
+  ps4Layout?: SteamLayout
+  /** Name overrides for PS4 games, by title id (e.g. CUSA00900). */
+  ps4Titles?: Record<string, string>
   /** Proton used to run Xenia (default Steam's "Proton - Experimental"). */
   proton?: string
   /** How the Xbox tab lays out its games (default rows). Set from Settings. */
@@ -132,6 +152,24 @@ export interface Config {
   genesisLayout?: SteamLayout
   /** How the 32X tab lays out its games (default rows). Set from Settings. */
   sega32xLayout?: SteamLayout
+  /** How the Game Boy tab lays out its games (default rows). Set from Settings. */
+  gbLayout?: SteamLayout
+  /** How the Game Boy Color tab lays out its games (default rows). Set from Settings. */
+  gbcLayout?: SteamLayout
+  /** How the Game Boy Advance tab lays out its games (default rows). Set from Settings. */
+  gbaLayout?: SteamLayout
+  /** How the Atari Lynx tab lays out its games (default rows). Set from Settings. */
+  lynxLayout?: SteamLayout
+  /** How the Nintendo DS tab lays out its games (default rows). Set from Settings. */
+  ndsLayout?: SteamLayout
+  /** How the Atari 7800 tab lays out its games (default rows). Set from Settings. */
+  atari7800Layout?: SteamLayout
+  /** How the Nintendo 3DS tab lays out its games (default rows). Set from Settings. */
+  n3dsLayout?: SteamLayout
+  /** How the Game Gear tab lays out its games (default rows). Set from Settings. */
+  gamegearLayout?: SteamLayout
+  /** How the Sega CD tab lays out its games (default rows). Set from Settings. */
+  segacdLayout?: SteamLayout
   /** How the Neo Geo tab lays out its games (default rows). Set from Settings. */
   neogeoLayout?: SteamLayout
   /** How the Wii U tab lays out its games (default rows). Set from Settings. */
@@ -175,6 +213,24 @@ export interface Config {
   genesisTitles?: Record<string, string>
   /** Name overrides for 32X games, by file name (relative to roms/sega32x). */
   sega32xTitles?: Record<string, string>
+  /** Name overrides for Game Boy games, by file name (relative to roms/gb). */
+  gbTitles?: Record<string, string>
+  /** Name overrides for Game Boy Color games, by file name (relative to roms/gbc). */
+  gbcTitles?: Record<string, string>
+  /** Name overrides for Game Boy Advance games, by file name (relative to roms/gba). */
+  gbaTitles?: Record<string, string>
+  /** Name overrides for Atari Lynx games, by file name (relative to roms/atarilynx). */
+  lynxTitles?: Record<string, string>
+  /** Name overrides for Nintendo DS games, by file name (relative to roms/nds). */
+  ndsTitles?: Record<string, string>
+  /** Name overrides for Atari 7800 games, by file name (relative to roms/atari7800). */
+  atari7800Titles?: Record<string, string>
+  /** Name overrides for Nintendo 3DS games, by file name (relative to roms/n3ds). */
+  n3dsTitles?: Record<string, string>
+  /** Name overrides for Game Gear games, by file name (relative to roms/gamegear). */
+  gamegearTitles?: Record<string, string>
+  /** Name overrides for Sega CD games, by file name (relative to roms/segacd). */
+  segacdTitles?: Record<string, string>
   /** Name overrides for Wii U games, by title folder name (in roms/wiiu). */
   wiiuTitles?: Record<string, string>
   /** Name overrides for PSX and PSP games, by file name (relative to roms/psx, roms/psp). */
@@ -196,6 +252,18 @@ export interface Config {
   genesisPlusGxCore?: string
   /** RetroArch's PicoDrive core for the 32X tab (default: the Flatpak's cores folder). */
   picodriveCore?: string
+  /** RetroArch core for the Game Boy and Game Boy Color tabs (default Gambatte, else SameBoy or mGBA, from the Flatpak's cores folder). */
+  gameboyCore?: string
+  /** RetroArch's mGBA core for the Game Boy Advance tab (default: the Flatpak's cores folder). */
+  mgbaCore?: string
+  /** RetroArch core for the Atari Lynx tab (default Handy, else Beetle Lynx, from the Flatpak's cores folder). */
+  lynxCore?: string
+  /** Command that runs melonDS, for the Nintendo DS tab (default its Flatpak). */
+  melonds?: string[]
+  /** RetroArch's ProSystem core for the Atari 7800 tab (default: the Flatpak's cores folder). */
+  prosystemCore?: string
+  /** Command that runs the 3DS emulator (default Azahar's AppImage, else Lime3DS or Citra, AppImage or Flatpak). */
+  azahar?: string[]
   /** Ryujinx launcher (default ~/Applications/publish/Ryujinx.sh). */
   ryujinx?: string
   /** Background music: a file in the music folder (relative), 'shuffle' for all of it at random, or unset for none. Set from Settings. */

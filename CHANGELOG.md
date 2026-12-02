@@ -9,6 +9,17 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Sega CD tab**: discs from EmuDeck's roms/segacd (.chd, .cue, .iso; multi-disc games as one) open in RetroArch (Genesis Plus GX, with the Sega CD BIOS in RetroArch's system folder). A Genesis on its Sega CD turns in the left bar, under the logo.
+- The **32X** tab's console is now a Genesis with a 32X in its cartridge slot, not the plain Genesis.
+- **Game Gear tab**: games from EmuDeck's roms/gamegear open in RetroArch (Genesis Plus GX). A Game Gear turns in the left bar, showing its boot screen, under its logo.
+- **3DS tab**: Nintendo 3DS games from EmuDeck's roms/n3ds (decrypted .3ds, .cci, .cxi, .3dsx) open full-screen in Azahar (or the Lime3DS or Citra it replaced). An opened 3DS turns in the left bar, its screens showing the HOME Menu, under its logo.
+- **Atari 7800 tab**: games from EmuDeck's roms/atari7800 open in RetroArch's ProSystem core. A 7800 turns in the left bar, under its logo.
+- **DS tab**: Nintendo DS games from EmuDeck's roms/nds open full-screen in melonDS. An opened DS Lite turns in the left bar, its two screens showing the DS menu and calendar, under its logo.
+- **Atari Lynx tab**: games from EmuDeck's roms/atarilynx open in RetroArch (Handy, or Beetle Lynx). An Atari Lynx turns in the left bar, playing Batman Returns, under its logo.
+- **PS Vita tab**: the games installed in Vita3K (install them there from Desktop Mode) open straight into the game. A PS Vita turns in the left bar, under its logo.
+- **PS4 tab**: PS4 game folders in EmuDeck's roms/ps4 (each with eboot.bin and sce_sys inside, named from the game's own param.sfo) open straight into the game in ShadPS4. Updates and add-ons aren't listed as games of their own. A launch PS4 turns in the left bar, under its logo.
+- **Game Boy, Game Boy Color and Game Boy Advance tabs**: games from EmuDeck's roms/gb, roms/gbc and roms/gba open in RetroArch (Gambatte, or SameBoy or mGBA if that's what you have; mGBA for the Advance). Each tab has its console turning in the left bar, showing its boot screen (the Advance's is an SP, opened), and its logo.
+- **Sega Model 2 and Model 3 on the Arcade tab**, each with its own list and logo: Model 3 sets (roms/model3) open in Supermodel, Model 2 sets (roms/model2) in Model 2 Emulator under Proton. They show once the emulator is installed.
 - **Cover** in a film's or show's details (Start on it, in the Video tab) finds it a poster: those your media server's sources have, or any picture from a web search. It's saved on your server, so its own apps show it too. For files the server couldn't identify, whose cover was a frame of the video.
 - **Settings → Home → Playlists on Home** lays out your playlists' rows on Home as a tab's Customize window does: move them (A on a name, then up and down), switch each on or off for Home, choose its style (Spotlight, Carousel or a grid, which goes at the bottom), and rename or delete it.
 - A remote's spare buttons can do more: F3 to F9 turn the sound off or on, skip back or forward a song, open Claude or Settings, or start a voice search (set them up in the remote's app).

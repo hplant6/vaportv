@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { dirname, join, normalize } from 'node:path'
 import type { Config } from './config'
 import { artUrl } from './library/art'
-import { duckstationPath } from './library/emulators'
+import { duckstationPath, n3dsEmulator, shadps4Path } from './library/emulators'
 import { ART_CACHE } from './library/steamgriddb'
 
 // Emulator icons for the card footers, for the emulators whose icons don't ship with vaporTV
@@ -31,6 +31,22 @@ const SOURCES: Record<string, IconSource> = {
     flatpak: 'org.duckstation.DuckStation',
     appImage: duckstationPath,
     emudeck: ['icons/DuckStation.png', 'configs/steam-input/Icons/EmuDeck_DuckStation.png']
+  },
+  melonds: {
+    platforms: ['nds'],
+    flatpak: 'net.kuribo64.melonDS',
+    emudeck: ['icons/melonDS.png', 'configs/steam-input/Icons/EmuDeck_melonDS.png']
+  },
+  azahar: {
+    platforms: ['n3ds'],
+    flatpak: 'org.azahar_emu.Azahar',
+    appImage: (config) => n3dsEmulator(config)[0],
+    emudeck: ['icons/Azahar.png', 'icons/Lime3DS.png', 'configs/steam-input/Icons/EmuDeck_Azahar.png']
+  },
+  shadps4: {
+    platforms: ['ps4'],
+    appImage: shadps4Path,
+    emudeck: ['icons/ShadPS4.png', 'icons/shadPS4.png', 'configs/steam-input/Icons/EmuDeck_ShadPS4.png']
   }
 }
 

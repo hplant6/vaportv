@@ -19,6 +19,14 @@ import { loadPspGames, pspRoot } from './pspTab'
 import { loadPsxGames, psxRoot } from './psxTab'
 import { loadSaturnGames, saturnRoot } from './saturnTab'
 import { loadSega32xGames, sega32xRoot } from './sega32xTab'
+import { gbcRoot, gbRoot, loadGbcGames, loadGbGames } from './gameboyTab'
+import { gbaRoot, loadGbaGames } from './gbaTab'
+import { loadLynxGames, lynxRoot } from './lynxTab'
+import { loadNdsGames, ndsRoot } from './ndsTab'
+import { atari7800Root, loadAtari7800Games } from './atari7800Tab'
+import { loadN3dsGames, n3dsRoot } from './n3dsTab'
+import { gameGearRoot, loadGameGearGames } from './gamegearTab'
+import { loadSegaCdGames, segaCdRoot } from './segacdTab'
 import { loadSnesGames, snesRoot } from './snesTab'
 import { loadSwitchGames, switchRoot } from './switchTab'
 import { loadWiiGames, wiiRoot } from './wiiTab'
@@ -45,13 +53,24 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   nes: { load: loadNesGames, root: nesRoot },
   snes: { load: loadSnesGames, root: snesRoot },
   genesis: { load: loadGenesisGames, root: genesisRoot },
-  sega32x: { load: loadSega32xGames, root: sega32xRoot }
+  sega32x: { load: loadSega32xGames, root: sega32xRoot },
+  gb: { load: loadGbGames, root: gbRoot },
+  gbc: { load: loadGbcGames, root: gbcRoot },
+  gba: { load: loadGbaGames, root: gbaRoot },
+  lynx: { load: loadLynxGames, root: lynxRoot },
+  nds: { load: loadNdsGames, root: ndsRoot },
+  atari7800: { load: loadAtari7800Games, root: atari7800Root },
+  n3ds: { load: loadN3dsGames, root: n3dsRoot },
+  gamegear: { load: loadGameGearGames, root: gameGearRoot },
+  segacd: { load: loadSegaCdGames, root: segaCdRoot }
 }
 
 /** What each console opens in unless a game is moved, and the RetroArch core that is, if it's one. */
 const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   switch: { name: 'Ryujinx' },
   ps3: { name: 'RPCS3' },
+  ps4: { name: 'ShadPS4' },
+  psvita: { name: 'Vita3K' },
   xbox: { name: 'xemu' },
   xbox360: { name: 'Xenia' },
   ps2: { name: 'PCSX2' },
@@ -66,7 +85,16 @@ const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   nes: { name: 'Mesen', core: 'mesen' },
   snes: { name: 'Snes9x', core: 'snes9x' },
   genesis: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
-  sega32x: { name: 'PicoDrive', core: 'picodrive' }
+  sega32x: { name: 'PicoDrive', core: 'picodrive' },
+  gb: { name: 'Gambatte', core: 'gambatte' },
+  gbc: { name: 'Gambatte', core: 'gambatte' },
+  gba: { name: 'mGBA', core: 'mgba' },
+  lynx: { name: 'Handy', core: 'handy' },
+  nds: { name: 'melonDS' },
+  atari7800: { name: 'ProSystem', core: 'prosystem' },
+  n3ds: { name: 'Azahar' },
+  gamegear: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
+  segacd: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' }
 }
 
 const platformOf = (id: string): string => id.slice(0, id.indexOf(':'))

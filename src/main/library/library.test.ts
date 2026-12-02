@@ -23,7 +23,18 @@ import { cleanXbox360Title, scanXbox360 } from './xbox360'
 import { activeUserDir, playedShortcuts, playedSteamGames, type Played } from './steam'
 import { parseWpctlVolume } from '../volume'
 import { assignButton, DEFAULT_CONTROLS, resolveControls } from '../../shared/controls'
-import { arcadeGames, arcadeTitle, loadArcadeTab, loadNeoGeoTab } from './arcade'
+import { gbaGames, loadGbaGames, mgbaCommand } from './gbaTab'
+import { loadLynxGames, lynxCommand } from './lynxTab'
+import { loadNdsGames, melondsCommand } from './ndsTab'
+import { loadAtari7800Games, prosystemCommand } from './atari7800Tab'
+import { azaharCommand, loadN3dsGames } from './n3dsTab'
+import { gameGearCommand, loadGameGearGames } from './gamegearTab'
+import { loadSegaCdGames, segaCdCommand } from './segacdTab'
+import { loadPs4Games, shadps4Command } from './ps4Tab'
+import { vitaPrefPath } from './vita'
+import { loadVitaGames, vita3kCommand } from './vitaTab'
+import { gameBoyCommand, gbcGames, gbGames, loadGbGames } from './gameboyTab'
+import { arcadeCommand, arcadeCoreChoices, arcadeGames, arcadeTitle, loadArcadeTab, loadNeoGeoTab } from './arcade'
 import type { Config } from '../config'
 import { dumpName } from './discs'
 import { libretroCover, libretroCovers, thumbnailName } from './libretroThumbnails'
@@ -425,6 +436,9 @@ describe('game playlists', () => {
     expect(gameTab('shortcut:2829431797')).toBe('steam')
     expect(gameTab('arcade:neogeo/mslug')).toBe('neogeo')
     expect(gameTab('arcade:cps2/sfa3')).toBe('arcade')
+    expect(gameTab('gb:Tetris (World).gb')).toBe('gb')
+    expect(gameTab('gbc:Pokemon - Crystal Version (USA).gbc')).toBe('gbc')
+    expect(gameTab('gba:Metroid Fusion (USA).gba')).toBe('gba')
     expect(gameTab('service:netflix')).toBeNull()
     expect(playlistTakes(['home'], 'snes')).toBe(true)
     expect(playlistTakes(['snes'], 'snes')).toBe(true)
@@ -733,11 +747,239 @@ describe('controls', () => {
   })
 })
 
+describe('game boy', () => {
+  it('lists roms/gb on the Game Boy tab and roms/gbc on the Game Boy Color tab', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-gb-'))
+    await mkdir(join(root, 'gb'))
+    await mkdir(join(root, 'gbc'))
+    await writeFile(join(root, 'gb', 'Tetris (World) (Rev 1).gb'), '')
+    await writeFile(join(root, 'gb', 'readme.txt'), '')
+    await writeFile(join(root, 'gbc', 'Pokemon - Crystal Version (USA, Europe) (Rev 1).gbc'), '')
+    await writeFile(join(root, 'gbc', "Link's Awakening DX (USA).zip"), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], gameboyCore: '/cores/gambatte_libretro.so' } as Config
+    expect((await gbGames(config)).map((g) => [g.id, g.title, g.platform])).toEqual([['gb:Tetris (World) (Rev 1).gb', 'Tetris', 'gb']])
+    expect((await gbcGames(config)).map((g) => [g.id, g.title, g.platform])).toEqual([
+      ["gbc:Link's Awakening DX (USA).zip", "Link's Awakening DX", 'gbc'],
+      ['gbc:Pokemon - Crystal Version (USA, Europe) (Rev 1).gbc', 'Pokemon - Crystal Version', 'gbc']
+    ])
+    const [tetris] = await loadGbGames(config)
+    expect(gameBoyCommand(config, tetris)).toEqual({
+      command: 'retroarch',
+      args: ['-L', '/cores/gambatte_libretro.so', '-f', join(root, 'gb', 'Tetris (World) (Rev 1).gb')]
+    })
+  })
+})
+
+describe('sega cd', () => {
+  it('lists roms/segacd discs, a multi-disc game as one, and opens them in Genesis Plus GX', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-segacd-'))
+    await mkdir(join(root, 'segacd'))
+    await writeFile(join(root, 'segacd', 'Sonic CD (USA).chd'), '')
+    await writeFile(join(root, 'segacd', 'Night Trap (USA) (Disc 1).chd'), '')
+    await writeFile(join(root, 'segacd', 'Night Trap (USA) (Disc 2).chd'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], genesisPlusGxCore: '/cores/genesis_plus_gx_libretro.so' } as Config
+    const games = await loadSegaCdGames(config)
+    expect(games.map((g) => [g.title, g.discs.length])).toEqual([
+      ['Night Trap', 2],
+      ['Sonic CD', 1]
+    ])
+    expect(segaCdCommand(config, games[1].path)).toEqual({ command: 'retroarch', args: ['-L', '/cores/genesis_plus_gx_libretro.so', '-f', join(root, 'segacd', 'Sonic CD (USA).chd')] })
+    expect(gameTab(games[1].id)).toBe('segacd')
+  })
+})
+
+describe('game gear', () => {
+  it('lists roms/gamegear and opens them in Genesis Plus GX', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-gg-'))
+    await mkdir(join(root, 'gamegear'))
+    await writeFile(join(root, 'gamegear', 'Sonic the Hedgehog (World).gg'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], genesisPlusGxCore: '/cores/genesis_plus_gx_libretro.so' } as Config
+    const games = await loadGameGearGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['gamegear:Sonic the Hedgehog (World).gg', 'Sonic the Hedgehog']])
+    expect(gameGearCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/genesis_plus_gx_libretro.so', '-f', join(root, 'gamegear', 'Sonic the Hedgehog (World).gg')] })
+    expect(gameTab(games[0].id)).toBe('gamegear')
+  })
+})
+
+describe('nintendo 3ds', () => {
+  it('lists roms/n3ds (but not installable .cia files) and opens them full-screen in Azahar', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-3ds-'))
+    await mkdir(join(root, 'n3ds'))
+    await writeFile(join(root, 'n3ds', 'Mario Kart 7 (USA) (En,Fr,Es).3ds'), '')
+    await writeFile(join(root, 'n3ds', 'Some Update (USA).cia'), '')
+    const config = { romRoot: root, azahar: ['/apps/azahar.AppImage'] } as Config
+    const games = await loadN3dsGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['n3ds:Mario Kart 7 (USA) (En,Fr,Es).3ds', 'Mario Kart 7']])
+    expect(azaharCommand(config, games[0])).toEqual({ command: '/apps/azahar.AppImage', args: ['-f', join(root, 'n3ds', 'Mario Kart 7 (USA) (En,Fr,Es).3ds')] })
+    expect(gameTab(games[0].id)).toBe('n3ds')
+  })
+})
+
+describe('atari 7800', () => {
+  it('lists roms/atari7800 and opens them in ProSystem', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-7800-'))
+    await mkdir(join(root, 'atari7800'))
+    await writeFile(join(root, 'atari7800', 'Ms. Pac-Man (USA).a78'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], prosystemCore: '/cores/prosystem_libretro.so' } as Config
+    const games = await loadAtari7800Games(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['atari7800:Ms. Pac-Man (USA).a78', 'Ms. Pac-Man']])
+    expect(prosystemCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/prosystem_libretro.so', '-f', join(root, 'atari7800', 'Ms. Pac-Man (USA).a78')] })
+    expect(gameTab(games[0].id)).toBe('atari7800')
+  })
+})
+
+describe('nintendo ds', () => {
+  it('lists roms/nds and opens them full-screen in melonDS', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-nds-'))
+    await mkdir(join(root, 'nds'))
+    await writeFile(join(root, 'nds', 'Mario Kart DS (USA, Australia) (En,Fr,Es).nds'), '')
+    await writeFile(join(root, 'nds', 'bios7.bin'), '')
+    const config = { romRoot: root, melonds: ['melonDS'] } as Config
+    const games = await loadNdsGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['nds:Mario Kart DS (USA, Australia) (En,Fr,Es).nds', 'Mario Kart DS']])
+    expect(melondsCommand(config, games[0])).toEqual({ command: 'melonDS', args: ['-f', join(root, 'nds', 'Mario Kart DS (USA, Australia) (En,Fr,Es).nds')] })
+    expect(gameTab(games[0].id)).toBe('nds')
+  })
+})
+
+describe('atari lynx', () => {
+  it('lists roms/atarilynx and opens them in the Lynx core', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-lynx-'))
+    await mkdir(join(root, 'atarilynx'))
+    await writeFile(join(root, 'atarilynx', 'Batman Returns (USA, Europe).lnx'), '')
+    await writeFile(join(root, 'atarilynx', 'lynxboot.img'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], lynxCore: '/cores/handy_libretro.so' } as Config
+    const games = await loadLynxGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([['lynx:Batman Returns (USA, Europe).lnx', 'Batman Returns']])
+    expect(lynxCommand(config, games[0])).toEqual({ command: 'retroarch', args: ['-L', '/cores/handy_libretro.so', '-f', join(root, 'atarilynx', 'Batman Returns (USA, Europe).lnx')] })
+    expect(gameTab(games[0].id)).toBe('lynx')
+  })
+})
+
+describe('ps vita', () => {
+  it("lists the games installed in Vita3K's ux0, and runs them by title id", async () => {
+    const ux0 = await mkdtemp(join(tmpdir(), 'steamtv-vita-'))
+    const app = async (id: string, values: Record<string, string>): Promise<void> => {
+      await mkdir(join(ux0, 'app', id, 'sce_sys'), { recursive: true })
+      await writeFile(join(ux0, 'app', id, 'sce_sys', 'param.sfo'), sfo(values))
+    }
+    await app('PCSE00120', { TITLE: 'Persona 4 Golden', TITLE_ID: 'PCSE00120', CATEGORY: 'gd' })
+    await app('PCSB00245', { TITLE: 'Gravity Rush™', TITLE_ID: 'PCSB00245', CATEGORY: 'gdc' })
+    // Not games: a system app.
+    await app('NPXS10007', { TITLE: 'Welcome Park', TITLE_ID: 'NPXS10007', CATEGORY: 'ms' })
+    const config = { vitaUx0: ux0, vita3k: '/apps/Vita3K/Vita3K' } as Config
+    const games = await loadVitaGames(config)
+    expect(games.map((g) => [g.id, g.title])).toEqual([
+      ['psvita:PCSB00245', 'Gravity Rush'],
+      ['psvita:PCSE00120', 'Persona 4 Golden']
+    ])
+    expect(vita3kCommand(config, games[1])).toEqual({ command: '/apps/Vita3K/Vita3K', args: ['-F', '-r', 'PCSE00120'] })
+    expect(vitaPrefPath("pref-path: '/run/media/deck/SD/Emulation/storage/Vita3K/'\nother: 1")).toBe('/run/media/deck/SD/Emulation/storage/Vita3K/')
+    expect(vitaPrefPath('other: 1')).toBeUndefined()
+    expect(gameTab('psvita:PCSE00120')).toBe('psvita')
+  })
+})
+
+describe('ps4', () => {
+  it('lists dumped game folders by their param.sfo, leaving updates and add-ons out, and boots eboot.bin in ShadPS4', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-ps4-'))
+    const game = async (folder: string, values: Record<string, string>, picture = false): Promise<void> => {
+      await mkdir(join(root, folder, 'sce_sys'), { recursive: true })
+      await writeFile(join(root, folder, 'eboot.bin'), '')
+      await writeFile(join(root, folder, 'sce_sys', 'param.sfo'), sfo(values))
+      if (picture) await writeFile(join(root, folder, 'sce_sys', 'pic1.png'), '')
+    }
+    await game('CUSA00900', { TITLE: 'Bloodborne™', TITLE_ID: 'CUSA00900', CATEGORY: 'gd' }, true)
+    // Dumped into a folder of its own.
+    await game('Gravity Rush/CUSA01113', { TITLE: 'Gravity Rush™ Remastered', TITLE_ID: 'CUSA01113', CATEGORY: 'gd' })
+    await game('CUSA00900-UPDATE', { TITLE: 'Bloodborne™', TITLE_ID: 'CUSA00900', CATEGORY: 'gp' })
+    await game('CUSA00900-DLC', { TITLE: 'The Old Hunters', TITLE_ID: 'CUSA00900', CATEGORY: 'ac' })
+    await mkdir(join(root, 'not a game'))
+    const config = { romRoot: root, shadps4: '/apps/Shadps4-qt.AppImage' } as Config
+    process.env.STEAMTV_PS4_ROMS = root
+    try {
+      const games = await loadPs4Games(config)
+      expect(games.map((g) => [g.id, g.title])).toEqual([
+        ['ps4:CUSA00900', 'Bloodborne'],
+        ['ps4:CUSA01113', 'Gravity Rush Remastered']
+      ])
+      expect(games[0].picture).toBe(join(root, 'CUSA00900', 'sce_sys', 'pic1.png'))
+      expect(shadps4Command(config, games[1])).toEqual({
+        command: '/apps/Shadps4-qt.AppImage',
+        args: ['-g', join(root, 'Gravity Rush', 'CUSA01113', 'eboot.bin'), '-f', 'true']
+      })
+      expect(gameTab('ps4:CUSA00900')).toBe('ps4')
+    } finally {
+      delete process.env.STEAMTV_PS4_ROMS
+    }
+  })
+})
+
+describe('game boy advance', () => {
+  it('lists roms/gba and opens them in mGBA', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-gba-'))
+    await mkdir(join(root, 'gba'))
+    await writeFile(join(root, 'gba', 'Metroid Fusion (USA).gba'), '')
+    await writeFile(join(root, 'gba', 'Advance Wars (USA) (Rev 1).zip'), '')
+    await writeFile(join(root, 'gba', 'gba_bios.bin'), '')
+    const config = { romRoot: root, retroarch: ['retroarch'], mgbaCore: '/cores/mgba_libretro.so' } as Config
+    expect((await gbaGames(config)).map((g) => [g.id, g.title, g.platform])).toEqual([
+      ['gba:Advance Wars (USA) (Rev 1).zip', 'Advance Wars', 'gba'],
+      ['gba:Metroid Fusion (USA).gba', 'Metroid Fusion', 'gba']
+    ])
+    const [, fusion] = await loadGbaGames(config)
+    expect(mgbaCommand(config, fusion)).toEqual({ command: 'retroarch', args: ['-L', '/cores/mgba_libretro.so', '-f', join(root, 'gba', 'Metroid Fusion (USA).gba')] })
+  })
+})
+
 describe('arcade', () => {
   it('shortens MAME names to the game', () => {
     expect(arcadeTitle('Street Fighter II: The World Warrior (World 910522)')).toBe('Street Fighter II: The World Warrior')
     expect(arcadeTitle('Metal Slug - Super Vehicle-001')).toBe('Metal Slug - Super Vehicle-001')
     expect(arcadeTitle('Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen')).toBe('Samurai Shodown II')
+  })
+
+  it('lists Model 2 and 3 sets only when their emulators are installed, and opens them there', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'steamtv-arcade-model-'))
+    await mkdir(join(root, 'model2', 'roms'), { recursive: true })
+    await mkdir(join(root, 'model3'), { recursive: true })
+    await writeFile(join(root, 'model2', 'emulator_multicpu.exe'), '')
+    await writeFile(join(root, 'model2', 'roms', 'daytona.zip'), '')
+    await writeFile(join(root, 'model2', 'vf2.zip'), '')
+    await writeFile(join(root, 'model3', 'scud.zip'), '')
+    const proton = join(root, 'proton')
+    await writeFile(proton, '')
+    process.env.STEAMTV_ARCADE_ROMS = root
+    try {
+      // Neither emulator: nothing listed (no Proton for Model 2; Supermodel's Flatpak isn't here).
+      expect(await arcadeGames({ romRoot: root, proton: join(root, 'none') } as Config)).toEqual([])
+
+      const config = { romRoot: root, proton, supermodel: ['supermodel'], arcadeGameCores: { 'arcade:model3/scud': 'mame' } } as Config
+      const games = await arcadeGames(config)
+      const byId = Object.fromEntries(games.map((g) => [g.id, g]))
+      expect(Object.keys(byId).sort()).toEqual(['arcade:model2/daytona', 'arcade:model2/vf2', 'arcade:model3/scud'])
+      expect(byId['arcade:model2/daytona']).toMatchObject({ system: 'model2', core: 'model2', title: 'Daytona USA' })
+      // A chosen RetroArch core doesn't apply to a standalone emulator's set, and there's none to choose.
+      expect(byId['arcade:model3/scud']).toMatchObject({ system: 'model3', core: 'supermodel', title: 'Scud Race' })
+      expect(arcadeCoreChoices(config, byId['arcade:model3/scud'])).toEqual([])
+
+      expect(arcadeCommand(config, byId['arcade:model3/scud'])).toEqual({
+        command: 'supermodel',
+        args: ['-fullscreen', join(root, 'model3', 'scud.zip')]
+      })
+      const model2 = arcadeCommand(config, byId['arcade:model2/daytona'])
+      expect(model2).toMatchObject({ command: proton, args: ['run', join(root, 'model2', 'emulator_multicpu.exe'), 'daytona'], cwd: join(root, 'model2') })
+      expect(model2.env?.STEAM_COMPAT_DATA_PATH).toMatch(/steamtv\/proton\/model2$/)
+
+      const tab = await loadArcadeTab(config)
+      expect(tab.rows.map((row) => [row.id, row.items.length])).toEqual([
+        ['model2', 2],
+        ['model3', 1],
+        ['all', 3]
+      ])
+    } finally {
+      delete process.env.STEAMTV_ARCADE_ROMS
+    }
   })
 
   it('finds sets across the boards, names them and leaves BIOS out', async () => {

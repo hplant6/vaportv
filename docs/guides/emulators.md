@@ -33,11 +33,13 @@ New games show up the next time you open their tab, or when you come back to vap
 |---|---|---|---|
 | Switch | switch | Ryujinx | .nsp, .nsz, .xci, .xcz |
 | PS3 | (in RPCS3) | RPCS3 | installed games and disc folders |
+| PS4 | ps4 | ShadPS4 | game folders (eboot.bin and sce_sys inside) |
 | Xbox | xbox | xemu | .iso |
 | Xbox 360 | xbox360/roms | Xenia | .iso, .xex, .zar |
 | PS2 | ps2 | PCSX2 | .iso, .chd, .cso, .zso, .gz, .cue, .bin |
 | PSX | psx | DuckStation | .cue, .ccd, .chd, .pbp, .ecm |
 | PSP | psp | PPSSPP | .iso, .cso, .chd, .pbp |
+| PS Vita | (in Vita3K) | Vita3K | games installed in Vita3K (.pkg or .zip, from Desktop Mode) |
 | GameCube | gc | Dolphin | .rvz, .iso, .gcm, .gcz, .ciso, .wia |
 | Wii | wii | Dolphin | .rvz, .wbfs, .iso, .wia, .gcz, .ciso |
 | Wii U | wiiu | Cemu | game folders (with a .rpx inside) |
@@ -48,8 +50,19 @@ New games show up the next time you open their tab, or when you come back to vap
 | SNES | snes | RetroArch (Snes9x) | .sfc, .smc, .fig, .swc, .bs, .zip, .7z |
 | Genesis | genesis | RetroArch (Genesis Plus GX) | .md, .gen, .smd, .bin, .zip, .7z |
 | 32X | sega32x | RetroArch (PicoDrive) | .32x, .bin, .zip, .7z |
+| Sega CD | segacd | RetroArch (Genesis Plus GX; needs bios_CD_U.bin / _E / _J in RetroArch's system folder) | .chd, .cue, .iso |
+| Atari 7800 | atari7800 | RetroArch (ProSystem) | .a78, .bin, .zip, .7z |
+| Game Boy | gb | RetroArch (Gambatte, else SameBoy or mGBA) | .gb, .gbc, .sgb, .zip, .7z |
+| Game Boy Color | gbc | RetroArch (Gambatte, else SameBoy or mGBA) | .gbc, .gb, .zip, .7z |
+| Game Boy Advance | gba | RetroArch (mGBA) | .gba, .zip, .7z |
+| Nintendo DS | nds | melonDS | .nds, .dsi, .zip, .7z |
+| Nintendo 3DS | n3ds | Azahar (else Lime3DS or Citra) | decrypted .3ds, .cci, .cxi, .3dsx (install .cia files in Azahar) |
+| Game Gear | gamegear | RetroArch (Genesis Plus GX) | .gg, .zip, .7z |
+| Atari Lynx | atarilynx | RetroArch (Handy, else Beetle Lynx; both need lynxboot.img in RetroArch's system folder) | .lnx, .lyx, .o, .zip, .7z |
 | Neo Geo | neogeo | RetroArch (FinalBurn Neo, MAME) | .zip, .7z |
 | Arcade | atomiswave, naomi, naomigd, naomi2, cps, cps1–3, arcade, mame, fbneo | RetroArch (Flycast, FinalBurn Neo, MAME) | .zip, .7z |
+| Arcade: Sega Model 2 | model2 (or model2/roms) | Model 2 Emulator, under Proton | .zip |
+| Arcade: Sega Model 3 | model3 | Supermodel | .zip |
 
 On a TV, this table is easier to read on your phone: scan the QR code beside this guide.
 
