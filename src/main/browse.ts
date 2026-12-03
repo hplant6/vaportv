@@ -19,6 +19,7 @@ export const VIDEO = /\.(mp4|webm|mkv|mov|m4v)$/i
 const SHOWS: Record<BrowseKind, (name: string) => boolean> = {
   audio: (name) => AUDIO.test(name),
   backdrop: (name) => IMAGE.test(name) || VIDEO.test(name),
+  video: (name) => VIDEO.test(name),
   all: () => true
 }
 

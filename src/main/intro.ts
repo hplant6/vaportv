@@ -1,12 +1,14 @@
-import { readdir } from 'node:fs/promises'
+import { readdir, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { extname, join } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import type { IntroSettings } from '../shared/types'
 import type { Config } from './config'
+import { copyInto, VIDEO as VIDEO_FILE } from './browse'
 import { artUrl } from './library/art'
 
 // The intro video played as vaporTV opens: vaporTV's own (shipped in the page's public
-// folder), any video in INTRO_FOLDER, or none. Chosen in Settings → General.
+// folder), any video in INTRO_FOLDER (added from Settings → General or put there by hand),
+// or none. Chosen in Settings → General.
 
 export const INTRO_FOLDER = join(homedir(), 'Videos', 'vaporTV Intros')
 /** The page-relative path of vaporTV's own intro. */
@@ -34,4 +36,18 @@ export async function introSettings(config: Config): Promise<IntroSettings> {
     ],
     folder: INTRO_FOLDER.replace(homedir(), '~')
   }
+}
+
+/** Copies a video into the intro folder; returns its file name there (its choice id). */
+export async function addIntro(source: string): Promise<string> {
+  if (!VIDEO_FILE.test(source)) throw new Error("That isn't a video vaporTV can play")
+  const target = await copyInto(source, INTRO_FOLDER)
+  return basename(target)
+}
+
+/** Deletes one of your intros from the folder (by its file name there). */
+export async function removeIntro(file: string): Promise<void> {
+  // Only a name in the folder, never a path elsewhere.
+  if (basename(file) !== file || !(await folderVideos()).includes(file)) throw new Error('No such intro')
+  await unlink(join(INTRO_FOLDER, file))
 }

@@ -56,7 +56,7 @@ import { EXTENSION_SITES, stageNetflixExtension } from './netflixExtension'
 import { ensureChromeFlags } from './chromeFlags'
 import { canUpdate, checkForUpdate, installUpdate, restartAfterUpdate } from './updater'
 import { installSystemUpdates, listSystemUpdates } from './systemUpdates'
-import { INTRO_FOLDER, introSettings } from './intro'
+import { addIntro, INTRO_FOLDER, introSettings, removeIntro } from './intro'
 import { bootVideoSelected, refreshBootVideo, steamJustStarted } from './bootVideo'
 import { systemBattery } from './battery'
 import { systemStats } from './systemStats'
@@ -699,6 +699,12 @@ ipcMain.handle('intro:get', async () => {
   return screenshot ? { ...settings, url: null } : settings
 })
 ipcMain.handle('intro:set', (_event, choice: string) => saveConfig({ introVideo: choice }))
+ipcMain.handle('intro:add', (_event, path: string) => addIntro(path))
+ipcMain.handle('intro:remove', async (_event, file: string) => {
+  await removeIntro(file)
+  // Removing the one that's chosen puts vaporTV's own back.
+  if ((await loadConfig()).introVideo === file) await saveConfig({ introVideo: 'default' })
+})
 // As vaporTV opens: not straight after Steam played the same intro as its startup movie.
 ipcMain.handle('intro:opening', async () => {
   const config = await loadConfig()
@@ -938,7 +944,7 @@ ipcMain.handle('settings:musicVolume', (_event, kind: MusicKind, volume: MusicVo
 )
 // Adding your own: the browser leaves out vaporTV's own folders (files there are already in).
 ipcMain.handle('files:browse', async (_event, dir: string | null, kind: BrowseKind) =>
-  browseFiles(dir, kind, kind === 'all' ? [] : [musicFolder(await loadConfig()), BACKDROP_FOLDER])
+  browseFiles(dir, kind, kind === 'all' ? [] : [musicFolder(await loadConfig()), BACKDROP_FOLDER, INTRO_FOLDER])
 )
 ipcMain.handle('files:open', (_event, path: string) => openFile(path))
 ipcMain.handle('music:places', () => {

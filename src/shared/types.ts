@@ -708,7 +708,7 @@ export interface Playlist {
 }
 
 /** What a file browser shows besides folders: audio (music), pictures and videos (backdrops), or everything (the Files app). */
-export type BrowseKind = 'audio' | 'backdrop' | 'all'
+export type BrowseKind = 'audio' | 'backdrop' | 'video' | 'all'
 
 /** A place in the file browser (adding your own music or backdrops): a home folder, a drive, a subfolder, or a file. */
 export interface BrowseEntry {
@@ -1531,6 +1531,10 @@ export interface SteamTvApi {
     /** What to play as vaporTV opens: none just after Steam has played it as its startup movie. */
     opening(): Promise<string | null>
     set(choice: string): Promise<void>
+    /** Copies a video into the intro folder; returns its choice id (its file name there). */
+    add(path: string): Promise<string>
+    /** Deletes one of your intros from the folder (by its choice id). */
+    remove(file: string): Promise<void>
   }
   /** Updates from GitHub Releases. */
   updates: {

@@ -6,18 +6,39 @@ import { toast } from './Toast'
 
 /** A row that removes one of your backdrops, after asking: the file is deleted from the folder. */
 export function RemoveBackdropRow({ backdrop, onRemoved }: { backdrop: CustomBackdrop; onRemoved: () => void }) {
+  return (
+    <RemoveFileRow
+      name={backdrop.name}
+      what={backdrop.kind === 'video' ? 'video' : 'picture'}
+      folder="~/Pictures/vaporTV Backdrops"
+      remove={() => window.steamtv.removeBackdrop(backdrop.file)}
+      onRemoved={onRemoved}
+    />
+  )
+}
+
+/** What a remove-after-asking row needs: the file's title, what it is, its folder (for the message) and how to delete it. */
+interface RemovableFile {
+  name: string
+  what: string
+  folder: string
+  remove: () => Promise<void>
+}
+
+/** A row that removes one of your files (a backdrop, an intro), after asking: the file is deleted from its folder. */
+export function RemoveFileRow({ onRemoved, ...file }: RemovableFile & { onRemoved: () => void }) {
   const [asking, setAsking] = useState(false)
   const row = useRef<HTMLButtonElement>(null)
   return (
     <>
       <button ref={row} className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => setAsking(true)}>
-        <span className="setting-name display">{backdrop.name}</span>
+        <span className="setting-name display">{file.name}</span>
         <span className="setting-detail">A to remove</span>
       </button>
       {asking && (
         <OverStage>
           <Confirm
-            backdrop={backdrop}
+            file={file}
             onClose={(removed) => {
               setAsking(false)
               if (removed) onRemoved()
@@ -30,7 +51,7 @@ export function RemoveBackdropRow({ backdrop, onRemoved }: { backdrop: CustomBac
   )
 }
 
-function Confirm({ backdrop, onClose }: { backdrop: CustomBackdrop; onClose: (removed: boolean) => void }) {
+function Confirm({ file, onClose }: { file: RemovableFile; onClose: (removed: boolean) => void }) {
   const panel = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,10 +68,10 @@ function Confirm({ backdrop, onClose }: { backdrop: CustomBackdrop; onClose: (re
   }, [onClose])
 
   const remove = (): void => {
-    window.steamtv
-      .removeBackdrop(backdrop.file)
+    file
+      .remove()
       .then(() => {
-        toast(`Removed ${backdrop.name}`)
+        toast(`Removed ${file.name}`)
         onClose(true)
       })
       .catch((err: unknown) => setError(errorText(err)))
@@ -59,8 +80,8 @@ function Confirm({ backdrop, onClose }: { backdrop: CustomBackdrop; onClose: (re
   return (
     <div className="dialog-backdrop">
       <div className="dialog-panel artwork-panel" ref={panel} data-focus-trap="">
-        <h2 className="section-label display">Remove {backdrop.kind === 'video' ? 'video' : 'picture'}</h2>
-        <p className="dialog-message">Remove “{backdrop.name}”? It's deleted from ~/Pictures/vaporTV Backdrops.</p>
+        <h2 className="section-label display">Remove {file.what}</h2>
+        <p className="dialog-message">Remove “{file.name}”? It's deleted from {file.folder}.</p>
         {error && <p className="dialog-message">{error}</p>}
         <div className="artwork-list browse-list">
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" data-keep="" onClick={() => onClose(false)}>

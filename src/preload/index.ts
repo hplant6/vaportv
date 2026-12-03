@@ -84,7 +84,9 @@ const api: SteamTvApi = {
   intro: {
     get: () => ipcRenderer.invoke('intro:get'),
     opening: () => ipcRenderer.invoke('intro:opening'),
-    set: (choice) => ipcRenderer.invoke('intro:set', choice)
+    set: (choice) => ipcRenderer.invoke('intro:set', choice),
+    add: (path) => ipcRenderer.invoke('intro:add', path),
+    remove: (file) => ipcRenderer.invoke('intro:remove', file)
   },
   updates: {
     get: () => ipcRenderer.invoke('update:get'),

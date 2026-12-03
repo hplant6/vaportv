@@ -5,6 +5,10 @@ import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
 import { PLAY_INTRO_EVENT } from './Intro'
 import { MediaServerSettings } from './MediaServerSettings'
+import { FilePicker } from './FilePicker'
+import { RemoveFileRow } from './RemoveBackdrop'
+import { toast } from './Toast'
+import { focus } from '../input/focus'
 
 const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
   { id: 'auto', name: 'Automatic', detail: 'By country' },
@@ -41,6 +45,14 @@ export function GeneralSettings() {
     setIntro({ ...intro, choice })
     window.steamtv.intro.set(choice)
   }
+  // Your own intro, like your own backdrop: pick a video from this machine, a USB drive or an
+  // SD card; it's copied into the intro folder and chosen.
+  const [addingIntro, setAddingIntro] = useState(false)
+  const closeAddIntro = useCallback(() => {
+    setAddingIntro(false)
+    document.querySelector<HTMLElement>('#settings-add-intro')?.focus()
+  }, [])
+  const yourIntros = intro?.choices.filter((c) => c.id !== 'off' && c.id !== 'default') ?? []
 
   const [updates, setUpdates] = useState<UpdateState | null>(null)
   const [checking, setChecking] = useState(false)
@@ -192,11 +204,59 @@ export function GeneralSettings() {
             onClick={() => window.dispatchEvent(new Event(PLAY_INTRO_EVENT))}
           >
             <span className="setting-name display">Play now</span>
-            <span className="setting-detail">
-              {intro?.choice === 'off' ? 'Choose an intro first' : `Your own: put a video in ${intro?.folder ?? 'the intro folder'}`}
-            </span>
+            <span className="setting-detail">{intro?.choice === 'off' ? 'Choose an intro first' : 'The one chosen above'}</span>
           </button>
         </div>
+      </div>
+
+      <div className="settings-group">
+        <h3 className="settings-heading display">Your own intro</h3>
+        <p className="settings-help">Copies a video into {intro?.folder ?? 'the intro folder'} and plays it as vaporTV opens.</p>
+        <div className="setting-list" data-focus-memory="settings-intro-add">
+          <button id="settings-add-intro" className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => setAddingIntro(true)}>
+            <span className="setting-name display">Add a video</span>
+            <span className="setting-detail">From a USB drive, SD card or this machine</span>
+          </button>
+        </div>
+        {yourIntros.length > 0 && (
+          <div className="setting-list" data-focus-memory="settings-intro-remove">
+            {yourIntros.map((c) => (
+              <RemoveFileRow
+                key={c.id}
+                name={c.name}
+                what="intro"
+                folder={intro?.folder ?? 'the intro folder'}
+                remove={() => window.steamtv.intro.remove(c.id)}
+                onRemoved={() =>
+                  window.steamtv.intro.get().then((next) => {
+                    setIntro(next)
+                    // The row it was on has gone: back to Add a video.
+                    requestAnimationFrame(() => {
+                      const add = document.querySelector<HTMLElement>('#settings-add-intro')
+                      if (add) focus(add)
+                    })
+                  })
+                }
+              />
+            ))}
+          </div>
+        )}
+        {addingIntro && (
+          <OverStage>
+            <FilePicker
+              title="Add an intro"
+              kind="video"
+              add={async (entry) => {
+                const file = await window.steamtv.intro.add(entry.path)
+                await window.steamtv.intro.set(file)
+                setIntro(await window.steamtv.intro.get())
+                toast(`Added ${entry.name.replace(/\.[^.]+$/, '')} as your intro`)
+                closeAddIntro()
+              }}
+              onClose={closeAddIntro}
+            />
+          </OverStage>
+        )}
       </div>
 
       <div className="settings-group">
