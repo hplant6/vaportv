@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { TranslatorSettings, TranslatorStatus, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
-import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, focus, OWN_DIRECTION_EVENT, TRAP_CLOSE_EVENT, type Direction } from '../input/focus'
+import { CLAUDE_QUIET_EVENT, CLAUDE_TALK_EVENT, type Direction, focus, OWN_DIRECTION_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
@@ -318,6 +318,7 @@ function Translator({ onClose }: { onClose: () => void }) {
   }, [talk, quiet, translateHeard])
 
   // B closes (or closes the settings); up and down scroll (or move through the settings), left and right move between buttons.
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const onBack = (): void => (showSettings ? setShowSettings(false) : onClose())
     const onDirection = (event: Event): void => {
@@ -336,10 +337,10 @@ function Translator({ onClose }: { onClose: () => void }) {
         focus(next)
       }
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
+    closeSlot.current = onBack
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => {
-      window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
+      closeSlot.current = null
       window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
     }
   }, [onClose, showSettings])

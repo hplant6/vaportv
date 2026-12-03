@@ -11,6 +11,7 @@ import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
+import { useBackdropQuality } from './performanceLook'
 import { BACK_EVENT, FAVORITE_EVENT, focus, focusDefault, keepCursorInBar, SETTINGS_EVENT, TAB_EVENT } from './input/focus'
 import { play } from './input/sounds'
 import { HOME_CHANGED_EVENT } from './screens/Settings'
@@ -251,6 +252,7 @@ export function App() {
 
   // After the GPU's reset (waking from sleep), the backdrop starts again on a fresh canvas.
   const gpuGeneration = useGpuGeneration()
+  const backdropQuality = useBackdropQuality()
 
   // Report a problem's snapshot: the screen, what's drawn behind it, and where the cursor is.
   const latest = useRef({ screen, shownBackdrop, webgl, custom: !!custom })
@@ -282,7 +284,8 @@ export function App() {
     <div className="stage" style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})`, ['--stage-h' as string]: `${fit.height}px` }}>
       {/* Every modal's panel drawn in 3D, as Settings' and the tabs' are. */}
       <DialogPanels />
-      <Fragment key={gpuGeneration}>
+      {/* Started again when the GPU resets, or Performance changes how they're drawn. */}
+      <Fragment key={`${gpuGeneration}:${backdropQuality}`}>
         {shownBackdrop === 'custom' && custom ? (
           // Your own picture or video needs no WebGL.
           <CustomBackground items={custom.items} start={custom.start} shuffle={custom.shuffle} />

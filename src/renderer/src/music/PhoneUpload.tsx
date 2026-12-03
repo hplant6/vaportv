@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 import { useEffect, useRef, useState } from 'react'
-import { focus, trap, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 
 // Send from your phone: a code to scan, the page it opens taking songs from the phone, and
@@ -27,16 +27,12 @@ export function PhoneUpload({ onClose }: { onClose: () => void }) {
     window.steamtv.music.phone(true)
     const done = box.current?.querySelector<HTMLElement>('[data-focusable]')
     if (done) focus(done)
-    const onBack = (): void => {
-      if (trap() === box.current) onClose()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
     return () => {
       off()
       window.steamtv.music.phone(false)
-      window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
     }
   }, [])
+  useTrapClose(onClose)
 
   return (
     <div className="dialog-backdrop music-picker-backdrop">

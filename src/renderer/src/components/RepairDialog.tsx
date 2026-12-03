@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SetupDamage } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
@@ -58,10 +58,7 @@ function Repair({ damage, onClose }: { damage: SetupDamage; onClose: () => void 
     onClose()
   }, [phase.kind, damage, onClose])
 
-  useEffect(() => {
-    window.addEventListener(TRAP_CLOSE_EVENT, later)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, later)
-  }, [later])
+  useTrapClose(later)
 
   // The cursor starts on Repair (or OK), and comes back to it after the keyboard.
   useEffect(() => {

@@ -59,7 +59,7 @@ export function ControlsGuide() {
     [icon(c.controlsGuide), 'Help'],
     [icon(c.settings), 'Settings'],
     [icon(c.voiceSearch), 'Voice search'],
-    [icon(c.nextSong), 'Next song'],
+    [icon(c.musicBar), 'Music'],
     [both(...combos.soundOff), 'Sound off'],
     [both(...combos.closeApp), 'Close game (hold)'],
     [both(...combos.report), 'Report a problem (hold)']

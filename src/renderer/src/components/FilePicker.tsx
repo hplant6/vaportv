@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BrowseEntry, BrowseKind } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { errorText } from './GooglePhotos'
 
 // Adding your own files (music, backdrops): find one in a home folder or on a USB drive or SD
@@ -65,19 +65,15 @@ export function FilePicker({
     cameFrom.current = null
   }, [entries, picked, copying])
 
-  useEffect(() => {
-    const onBack = (): void => {
-      if (copying) return
-      if (picked) return setPicked(null)
-      if (here) {
-        cameFrom.current = here.path
-        return setTrail((t) => t.slice(0, -1))
-      }
-      onClose()
+  useTrapClose(() => {
+    if (copying) return
+    if (picked) return setPicked(null)
+    if (here) {
+      cameFrom.current = here.path
+      return setTrail((t) => t.slice(0, -1))
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
-  }, [picked, here, copying, onClose])
+    onClose()
+  })
 
   const finish = (entry: BrowseEntry, choice: string | null): void => {
     setPicked(entry)

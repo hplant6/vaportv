@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
+import { focus, lastWindowFocus, noteWindowFocus } from '../input/focus'
+import { usePanelEffects } from '../performanceLook'
 import { STAGE_W, stageHeight } from '../stage'
 
 // Panels as flat cards in 3D: the tinted shapes behind a screen's lists (Settings' sidebar and
@@ -413,6 +415,8 @@ function Canvas({ panels }: { panels: PanelSet[] }) {
 /** Put first inside the element holding the panels (positioned, stage-sized); it gets `.living` while drawing them. */
 export function LivingPanels({ panels }: { panels: PanelSet[] }) {
   const generation = useGpuGeneration()
+  // Simple panel effects (Settings → Performance): the panels keep their flat backgrounds, as when WebGL can't start.
+  if (usePanelEffects() === 'simple') return null
   return <Canvas key={generation} panels={panels} />
 }
 
@@ -431,14 +435,34 @@ function backdropKey(backdrop: Element): string {
 export function DialogPanels() {
   const [backdrops, setBackdrops] = useState<Element[]>([])
   useEffect(() => {
+    // A pointer's clicks too, besides focus() (which notes every cursor move).
+    const onFocusIn = (event: FocusEvent): void => {
+      if (event.target instanceof HTMLElement) noteWindowFocus(event.target)
+    }
+    document.addEventListener('focusin', onFocusIn, true)
     const update = (): void => {
       const now = [...document.querySelectorAll('.dialog-backdrop')]
+      // One window at a time: a window opened from another (Customize → Sources → Copy music)
+      // covers it, and the one under it hides until it's on top again. The last in the page is
+      // the newest (portals add to the end; a window drawn inside another comes after it too).
+      now.forEach((el, i) => {
+        const wasCovered = el.classList.contains('covered')
+        el.classList.toggle('covered', i < now.length - 1)
+        // On top again: the cursor back where it was in it, unless something's put it there already.
+        if (wasCovered && i === now.length - 1 && !el.contains(document.activeElement)) {
+          const back = lastWindowFocus(el)
+          if (back) setTimeout(() => !el.contains(document.activeElement) && focus(back))
+        }
+      })
       setBackdrops((was) => (was.length === now.length && was.every((el, i) => el === now[i]) ? was : now))
     }
     update()
     const observer = new MutationObserver(update)
     observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('focusin', onFocusIn, true)
+    }
   }, [])
   return (
     <>

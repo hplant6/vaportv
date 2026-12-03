@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LIBRARY_SORTS } from '../../../shared/librarySort'
 import type { RecentItem } from '../../../shared/types'
 import { ConsoleSpin } from '../background/ConsoleSpin'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { LivingPanels, SIDE_BAR_PANELS } from './LivingPanels'
 
 /** Each console's logo (white, from the ES-DE Alpha theme's media), by tab id (the More screen's tiles use them too). */
@@ -301,13 +301,11 @@ export function SortMenu({ sort, sorts, buttonId, onPick, onClose }: { sort: str
   useEffect(() => {
     const now = menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')
     if (now) focus(now)
-    const close = (): void => {
-      onClose()
-      back()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
   }, [])
+  useTrapClose(() => {
+    onClose()
+    back()
+  })
 
   return (
     <div className="side-bar-sort-menu" role="menu" ref={menu} data-focus-trap="">

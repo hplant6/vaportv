@@ -1,13 +1,14 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { pauseExternal } from './media/externalPlayer'
 import { appendFile, chmod, mkdir, rename, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { cpus, homedir, totalmem } from 'node:os'
+import { classifyMachine, PERFORMANCE_KEYS, PRESETS, type BackdropQuality, type PanelEffects, type PerformanceTier } from '../shared/performance'
 import { join, resolve } from 'node:path'
 import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
+import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
@@ -855,7 +856,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     musicVolume: config.musicVolume ?? 'medium',
     musicLevel: clampLevel(config.musicLevel ?? LEVEL_FROM_VOLUME[config.musicVolume ?? 'medium']),
     ambienceVolume: config.ambienceVolume ?? 'medium',
-    musicBar: config.musicBar ?? 'auto',
+    ambienceLevel: clampLevel(config.ambienceLevel ?? LEVEL_FROM_VOLUME[config.ambienceVolume ?? 'medium']),
     musicVisualizer: config.musicVisualizer ?? 'orb',
     musicCoverMotion: config.musicCoverMotion ?? 'lots',
     musicVisualizerPower: config.musicVisualizerPower ?? 'fast',
@@ -871,7 +872,9 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     tunnelColors: config.tunnelColors ?? 'nebula',
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
-    tabSpin: config.tabSpin ?? {},
+    backdropQuality: config.backdropQuality ?? 'full',
+    panelEffects: config.panelEffects ?? 'full',
+    performanceDetected: config.performanceDetected ?? null,
     musicFolder: musicFolder(config).replace(homedir(), '~'),
     sleepOnControllerOff: config.sleepOnControllerOff ?? false,
     sleepWarning: config.sleepWarning ?? true,
@@ -922,11 +925,11 @@ ipcMain.handle('settings:playlists', async (_event, lists: Playlist[]) => {
     return { playlists: lists, builtinPlaylists: BUILT_IN_PLAYLIST_IDS, ...(playing ? { music: undefined } : {}) }
   })
 })
-ipcMain.handle('settings:musicBar', (_event, bar: MusicBar) => saveConfig({ musicBar: bar }))
 ipcMain.handle('settings:musicVisualizer', (_event, look: VisualizerLook) => saveConfig({ musicVisualizer: look }))
 ipcMain.handle('settings:musicCoverMotion', (_event, motion: CoverMotion) => saveConfig({ musicCoverMotion: motion }))
 ipcMain.handle('settings:musicVisualizerPower', (_event, power: VisualizerPower) => saveConfig({ musicVisualizerPower: power }))
 ipcMain.handle('settings:musicLevel', (_event, level: number) => saveConfig({ musicLevel: clampLevel(Number(level)) }))
+ipcMain.handle('settings:ambienceLevel', (_event, level: number) => saveConfig({ ambienceLevel: clampLevel(Number(level)) }))
 ipcMain.handle('settings:musicVolume', (_event, kind: MusicKind, volume: MusicVolume) =>
   saveConfig(kind === 'music' ? { musicVolume: volume } : { ambienceVolume: volume })
 )
@@ -1077,7 +1080,10 @@ ipcMain.handle('settings:tabBackdrop', (_event, tab: string, style: BackdropStyl
 ipcMain.handle('settings:driftPreset', (_event, name: string) => saveConfig({ driftPreset: name }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
 ipcMain.handle('settings:consoleBackdropQuality', (_event, quality: ConsoleBackdropQuality) => saveConfig({ consoleBackdropQuality: quality }))
-ipcMain.handle('settings:tabSpin', (_event, tab: string, on: boolean) => saveConfig((current) => ({ tabSpin: { ...current.tabSpin, [tab]: on } })))
+ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig({ spinningConsoles: on }))
+ipcMain.handle('settings:backdropQuality', (_event, quality: BackdropQuality) => saveConfig({ backdropQuality: quality }))
+ipcMain.handle('settings:panelEffects', (_event, effects: PanelEffects) => saveConfig({ panelEffects: effects }))
+ipcMain.handle('settings:performancePreset', (_event, tier: PerformanceTier) => saveConfig({ ...PRESETS[tier] }))
 ipcMain.handle('settings:driftDirection', (_event, direction: 'vertical' | 'horizontal') => saveConfig({ driftDirection: direction }))
 ipcMain.handle('backdrop:get', async () => {
   const config = await loadConfig()
@@ -1434,8 +1440,8 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles', 'tabSpin',
-    'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
+    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
+    'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
@@ -1457,9 +1463,31 @@ function settingsSummary(c: Config): Record<string, unknown> {
 /** How often gamescope's asked whether vaporTV is on screen. */
 const FRONT_CHECK_MS = 2000
 
+/**
+ * First run: picks a Performance preset for this machine (from its GPU, CPU threads and memory)
+ * and fills in whichever of its controls aren't set yet, so choices already made stay. Once only.
+ */
+async function detectPerformance(): Promise<void> {
+  const config = await loadConfig()
+  if (config.performanceDetected) return
+  let renderer = ''
+  try {
+    const info = (await app.getGPUInfo('complete')) as { auxAttributes?: { glRenderer?: string }; gpuDevice?: { deviceString?: string; active?: boolean }[] }
+    renderer = info.auxAttributes?.glRenderer || info.gpuDevice?.find((d) => d.active)?.deviceString || ''
+  } catch (err) {
+    console.error('steamtv: GPU info unavailable:', err)
+  }
+  const tier = classifyMachine({ renderer, cores: cpus().length, memoryGB: totalmem() / 1024 ** 3 })
+  logInput(`performance: first run, ${tier} (${renderer || 'GPU unknown'}, ${cpus().length} threads, ${Math.round(totalmem() / 1024 ** 3)} GB)`)
+  const fill: Partial<typeof config> = { performanceDetected: tier }
+  for (const key of PERFORMANCE_KEYS) if (config[key] === undefined) (fill as Record<string, unknown>)[key] = PRESETS[tier][key]
+  await saveConfig(fill)
+}
+
 app.whenReady().then(async () => {
   const retired = retireConsoleBackdrops(await loadConfig())
   if (retired) await saveConfig(retired)
+  await detectPerformance()
   // Waking from sleep resets the GPU, which can leave the page's WebGL backdrops drawing
   // nothing (black): the page starts them again (gpuRecovery.ts).
   powerMonitor.on('suspend', () => {

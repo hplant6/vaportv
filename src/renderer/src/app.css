@@ -339,7 +339,9 @@ button {
 .nav-line-lower path {
   d: path('M0 9.48108H239.76C252.43 9.48108 264.681 14.0203 274.293 22.276L298.344 42.9346C307.956 51.1904 320.207 55.7296 332.878 55.7296H1508.67C1521.45 55.7296 1533.81 51.1099 1543.45 42.7219L1566.72 22.4888C1576.36 14.1007 1588.71 9.48108 1601.5 9.48108H1846.43');
   /* Closing: the row fades first, then the line rises. */
-  transition: d var(--dur-more) var(--ease-focus) var(--dur-more-fade);
+  transition:
+    d var(--dur-more) var(--ease-focus) var(--dur-more-fade),
+    stroke-opacity var(--dur-focus) var(--ease-focus);
 }
 
 .nav.more-open .nav-line-lower path {
@@ -375,8 +377,28 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 32px;
-  width: 100%;
+  box-sizing: border-box;
+  /* A little wider than the tabs above, so the lit band (below) has room round the words. */
+  width: calc(100% + 36px);
   height: 100%;
+  margin-left: -18px;
+  padding: 0 18px;
+  border-radius: 16px;
+  transition:
+    background-color var(--dur-focus) var(--ease-focus),
+    box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+/* The music button (R3) took the cursor here: the row lights as a warm band (the pill the
+   controls once sat in, run the row's length) with an accent edge, and the bar's lower line
+   glows, so it's plain the buttons in it are what you're on. */
+.nav.music-selecting .nav-now {
+  background: rgba(190, 147, 111, 0.2);
+  box-shadow: inset 0 0 0 2px rgba(252, 161, 15, 0.55);
+}
+
+.nav.music-selecting .nav-line-lower path {
+  stroke-opacity: 0.45;
 }
 
 /* Now playing and the song, against the left; the song gives way (…) before the controls do. */
@@ -398,7 +420,7 @@ button {
 .nav-now-song {
   min-width: 0;
   font-family: var(--font-body);
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   color: var(--color-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2389,6 +2411,11 @@ button {
   white-space: pre;
 }
 
+/* Ambience's while it's set to None: nothing to hear, so dimmed and passed by. */
+.volume-row.off {
+  opacity: 0.4;
+}
+
 .settings-pane .volume-row.grabbed {
   background: var(--color-focus-tint);
   box-shadow: inset 0 0 0 2px var(--color-accent);
@@ -2912,6 +2939,80 @@ button {
 
 /* Settings → Backdrop: a backdrop's row is its choice (the radio and name, taking the room) and
    its own options as drop-downs at the end; the cursor goes to a part, the row tints around it. */
+/* A name and a drop-down at its end (Settings → Performance, Customize → Look). */
+.select-row {
+  gap: 12px;
+  padding-right: 14px;
+}
+
+.select-row:focus-within {
+  background: var(--color-focus-tint);
+}
+
+.select-row .row-select {
+  width: 340px;
+}
+
+.select-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.select-row-text .setting-detail {
+  margin-left: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Performance's pick for this machine. */
+.setting-badge {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-accent);
+  background: var(--color-focus-tint);
+}
+
+/* Customize's own pages (Music's Player and Sources): settings groups, flat inside the window. */
+.customize-own-page .settings-group {
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.customize-own-page .setting-row {
+  flex: none;
+}
+
+/* Its groups' titles as the Lists page's (white, label size), the gaps as there: 41px between groups. */
+.customize-own-page .settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customize-own-page .settings-group + .settings-group {
+  margin-top: 31px;
+}
+
+.customize-own-page .settings-heading {
+  font-size: var(--text-label);
+  color: #fff;
+}
+
+.customize-panel .customize-own-page .settings-help {
+  margin: 0 0 4px;
+}
+
 .settings-pane .backdrop-row {
   gap: 12px;
   padding-right: 14px;
@@ -7310,9 +7411,21 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 240px;
-  padding: 6px 24px 6px 0;
-  border-right: 2px solid var(--color-panel-line);
+  width: 260px;
+  padding: 10px;
+  border-radius: 24px;
+  background: var(--color-panel);
+  transition: background-color var(--dur-focus) var(--ease-focus);
+}
+
+/* The cursor's in the box (Left from the page): the box lifts, so it's plain which column you're in. */
+.customize-nav:focus-within {
+  background: rgba(190, 147, 111, 0.2);
+}
+
+/* Only there for its data-nav-left-out (TabCustomize): the page lays out as if it weren't. */
+.customize-main {
+  display: contents;
 }
 
 .customize-nav-item {
@@ -7613,4 +7726,24 @@ button {
 .customize-icon.danger {
   color: #ff8a7a !important;
   border-color: rgba(255, 138, 122, 0.6) !important;
+}
+
+/* Settings → Performance → Panel effects: Simple. No frosted-glass blur anywhere (the lit 3D
+   panels are left out by LivingPanels, so panels keep their flat backgrounds). */
+.effects-simple *,
+.effects-simple *::before,
+.effects-simple *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Modals never stack: a window opened from another hides the one under it until it closes
+   (DialogPanels marks it). Visibility, not opacity, so a window drawn inside the covered one's
+   markup can still show itself. */
+.dialog-backdrop.covered {
+  visibility: hidden;
+}
+
+.dialog-backdrop:not(.covered) {
+  visibility: visible;
 }

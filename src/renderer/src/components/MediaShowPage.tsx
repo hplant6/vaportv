@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MediaItem, MediaShow } from '../../../shared/types'
-import { focus, trap, TRAP_CLOSE_EVENT, TRAP_TAB_EVENT } from '../input/focus'
+import { focus, trap, TRAP_TAB_EVENT, useTrapCloseSlot } from '../input/focus'
 import { play } from '../input/sounds'
 import { usePageScroll } from '../screens/usePageScroll'
 import { MEDIA_CHANGED_EVENT, MEDIA_PLAY_EVENT, MEDIA_WATCHED_EVENT } from './ContinueWatching'
@@ -96,6 +96,7 @@ export function MediaShowPage({ source, id, title, onBack }: { source: string; i
   }, [loadShow, loadEpisodes])
 
   // B goes back; L1 and R1 step through the seasons. Not while something's open over it (the player).
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const ours = (): boolean => trap() === root.current
     const back = (): void => {
@@ -110,10 +111,10 @@ export function MediaShowPage({ source, id, title, onBack }: { source: string; i
       take.current = true
       setSeason(next.id)
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, back)
+    closeSlot.current = back
     window.addEventListener(TRAP_TAB_EVENT, step)
     return () => {
-      window.removeEventListener(TRAP_CLOSE_EVENT, back)
+      closeSlot.current = null
       window.removeEventListener(TRAP_TAB_EVENT, step)
     }
   }, [onBack, show, season])

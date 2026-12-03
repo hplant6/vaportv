@@ -4,7 +4,7 @@ import { mediaKey } from '../../../shared/mediaKey'
 import { mediaLine } from '../../../shared/playlistLines'
 import { clearWinner, parseQuery, search } from '../../../shared/search'
 import { useTabArrangement } from '../availableTabs'
-import { focus, openSettings, SEARCH_PICK_EVENT, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, openSettings, SEARCH_PICK_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { AppTile } from './AppTile'
@@ -229,12 +229,7 @@ function Search({
   }, [])
 
   // B closes search, but not while the keyboard is up (B there closes just the keyboard).
-  useEffect(() => {
-    if (typing) return
-    const onBack = (): void => onClose()
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
-  }, [onClose, typing])
+  useTrapClose(() => onClose(), !typing)
 
   const nameApps = query ? search(query, apps, (a) => a.name) : []
   const nameGames = query && games ? search(query, games, (g) => g.title) : []

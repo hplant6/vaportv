@@ -29,7 +29,7 @@ const SLIDE_OUT_MS = 400
 function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string; isDefault: boolean; onOpen: () => void }) {
   const logo = LOGOS[id]
   const hasModel = !!PRODUCTS[id]
-  const spinning = useSpinningConsoles(id)
+  const spinning = useSpinningConsoles()
   const [focused, setFocused] = useState(false)
   const picked = focused && hasModel && !!spinning
   // The turning view is there (it lingers while it slides away)…

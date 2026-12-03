@@ -18,8 +18,8 @@ This guide uses Xbox names. vaporTV shows your own controller's buttons on scree
 | **L1 / R1** | Previous or next tab |
 | **L2** | Show or hide a tab's list on the left |
 | **R2** | Show what each button does, along the bottom of the screen (press again to hide) |
-| **L3** (click the left stick) | Next song |
-| **R3** (click the right stick) | Voice search |
+| **L3** (click the left stick) | Voice search |
+| **R3** (click the right stick) | The music controls under the top bar |
 | **Both sticks clicked in** | Sound off, or back on |
 | **Hold Select + Start** | Close the game or app in front and come back to vaporTV |
 | **Hold R3 + RT** (right stick in, right trigger) | Report a problem, from wherever you are |
@@ -27,8 +27,8 @@ This guide uses Xbox names. vaporTV shows your own controller's buttons on scree
 
 A few notes on these:
 
-- **L3** skips the song you're hearing: the Music tab's when it's playing an album or playlist, otherwise the background music. The song's name comes up at the bottom.
-- A button that's part of a two-button press (**L3**, **R3**, **Select**, **Start** and **RT** at first) acts as you let go, not as you press. That's so pressing a pair doesn't also do what each button does alone: clicking both sticks turns the sound off without also skipping a song or starting voice search.
+- **R3** drops down the music row under the top bar with the cursor on **Next**, so **R3** then **A** skips the song. Left and right reach Previous, Stop and Now playing. **R3** again, or **B**, puts the cursor back where it was. Moving about the page never opens the row; it only shows by itself for a few seconds as each song starts.
+- A button that's part of a two-button press (**L3**, **R3**, **Select**, **Start** and **RT** at first) acts as you let go, not as you press. That's so pressing a pair doesn't also do what each button does alone: clicking both sticks turns the sound off without also opening the music controls or starting voice search.
 - **Both sticks** turn off the background music and ambience, and anything playing in Files. Do it again to bring the music back.
 - **Hold Select + Start** for about a second. It works whatever is in front: a game, a streaming app or an emulator.
 - **R2** shows your buttons as they're set now, so a button you've moved shows in its new place.
@@ -77,7 +77,7 @@ These stay on the same buttons even if you've moved others in **Settings → Con
 
 ### Voice search
 
-**R3** opens voice search: say a game or app ("Metroid Prime"), or "play Halo 2" to start it straight away. It's different in two places:
+**L3** opens voice search: say a game or app ("Metroid Prime"), or "play Halo 2" to start it straight away. It's different in two places:
 
 - On the **Music** tab, it searches your music instead.
 - In the **Claude** app, it talks to Claude. **X** stops Claude speaking.
@@ -88,7 +88,7 @@ Films and shows have their own controls: **A** plays and pauses, **L2 / R2** go 
 
 ### Music
 
-**L2** hides the Music screen's list of places, **Start** on a song opens its menu (Like, Start radio), and **R3** searches your music. See [Music](music.md).
+**L2** hides the Music screen's list of places, **Start** on a song opens its menu (Like, Start radio), and **L3** searches your music. See [Music](music.md).
 
 ## Moving buttons
 
@@ -99,7 +99,7 @@ You can put most actions on another button in **Settings → Controller**, under
 
 That's it. If another action had that button, the two swap, and a note at the bottom says where the other one went. Each action always has a button, and no button has two.
 
-What can be moved: **Select**, **Back**, **Favorite**, **Playlist**, **Game options**, **Previous tab**, **Next tab**, **Voice search**, **Next song**, **Left bar**, **Show the buttons** and **Settings**. They can go on A, B, X, Y, L1, R1, L2, R2, Select, Start, L3 or R3.
+What can be moved: **Select**, **Back**, **Favorite**, **Playlist**, **Game options**, **Previous tab**, **Next tab**, **Voice search**, **Music controls**, **Left bar**, **Show the buttons** and **Settings**. They can go on A, B, X, Y, L1, R1, L2, R2, Select, Start, L3 or R3.
 
 The two-button presses are at the end of **Controls**: **Close a game or app**, **Sound off or on** and **Report a problem**. Choose one, then hold the two buttons you want together. A pair that another of them already has is refused, with a note saying which. Close and Report still need holding for about a second; Sound off is a press.
 

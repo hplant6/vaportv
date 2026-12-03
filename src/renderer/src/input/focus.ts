@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { play } from './sounds'
 
 export type Direction = 'up' | 'down' | 'left' | 'right'
@@ -22,7 +23,24 @@ function memoryGroup(el: HTMLElement): string | undefined {
 export function focus(el: HTMLElement): void {
   const group = memoryGroup(el)
   if (group) remembered.set(group, el)
+  noteWindowFocus(el)
   el.focus({ preventScroll: true })
+}
+
+// Where the cursor was last in each window (a .dialog-backdrop), to put it back when a window
+// opened over it closes. Not while it's covered: the cursor passing through it then isn't where
+// it was left.
+const windowFocus = new WeakMap<Element, HTMLElement>()
+
+export function noteWindowFocus(el: HTMLElement): void {
+  const owner = el.closest('.dialog-backdrop')
+  if (owner && !owner.classList.contains('covered')) windowFocus.set(owner, el)
+}
+
+/** Where the cursor was last in this window, if it's still there. */
+export function lastWindowFocus(owner: Element): HTMLElement | null {
+  const el = windowFocus.get(owner)
+  return el?.isConnected && owner.contains(el) ? el : null
 }
 
 /**
@@ -220,8 +238,48 @@ export function move(direction: Direction, source: InputSource): void {
 
 /** B on a controller; Escape, Backspace or Back (a remote's) on a keyboard. Screens listen for this. */
 export const BACK_EVENT = 'steamtv:back'
-/** B while a focus trap (e.g. the power menu) is open: it closes instead of going back. */
+/** B while a focus trap (e.g. the power menu) is open: it closes instead of going back. Windows take it through useTrapClose. */
 export const TRAP_CLOSE_EVENT = 'steamtv:close-trap'
+
+// B goes to one window: the newest open. Each window says what B does in it with useTrapClose,
+// registered as it opens, so they stack in the order they opened; B runs only the newest (one
+// can step out, `enabled` false, while its keyboard is up, say). So a window opened from another
+// (Customize → Sources → Copy music) closes alone.
+interface Closer {
+  run: () => void
+}
+const closers: Closer[] = []
+
+/**
+ * What B does in a window while it's open: close it, or step back within it. `handler` is the
+ * latest each time (no stale state); `enabled` false passes B to the window under it instead.
+ */
+/**
+ * useTrapClose for B set up inside an effect, alongside other listeners: the effect puts its
+ * handler in the slot (and null on cleanup). The slot keeps its place in the stack while the
+ * effect re-runs, which re-adding a listener wouldn't.
+ */
+export function useTrapCloseSlot(enabled = true): { current: (() => void) | null } {
+  const slot = useRef<(() => void) | null>(null)
+  useTrapClose(() => slot.current?.(), enabled)
+  return slot
+}
+
+export function useTrapClose(handler: () => void, enabled = true): void {
+  const closer = useRef<Closer>({ run: handler })
+  closer.current.run = handler
+  // Taking B from the moment it's enabled: a window that's always there and shows when it's
+  // needed (the sleep countdown) goes on top as it shows; one back from its keyboard, likewise.
+  useEffect(() => {
+    if (!enabled) return
+    const c = closer.current
+    closers.push(c)
+    return () => {
+      const at = closers.indexOf(c)
+      if (at >= 0) closers.splice(at, 1)
+    }
+  }, [enabled])
+}
 
 /** An open menu that keeps the cursor inside it until closed. */
 export function trap(): HTMLElement | null {
@@ -245,7 +303,12 @@ function grabbed(): HTMLElement | null {
 export function back(): void {
   window.steamtv.logInput('back')
   play('move')
-  window.dispatchEvent(new Event(grabbed() ? GRAB_CANCEL_EVENT : trap() ? TRAP_CLOSE_EVENT : BACK_EVENT))
+  if (grabbed()) return void window.dispatchEvent(new Event(GRAB_CANCEL_EVENT))
+  if (!trap()) return void window.dispatchEvent(new Event(BACK_EVENT))
+  // Only the newest window (useTrapClose). The event still goes out for anything not using it.
+  const top = closers.at(-1)
+  if (top) top.run()
+  else window.dispatchEvent(new Event(TRAP_CLOSE_EVENT))
 }
 
 /** L1/R1 on a controller, PageUp/PageDown on a keyboard: the previous or next tab (detail: -1 or 1). */

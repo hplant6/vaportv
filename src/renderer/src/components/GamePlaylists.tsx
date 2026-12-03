@@ -5,7 +5,7 @@ import { isGrid, SECTION_STYLES, type SectionStyle } from '../../../shared/tabSe
 import { SortMenu } from './SideBar'
 import { useTabArrangement } from '../availableTabs'
 import { currentScreen } from '../currentScreen'
-import { focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, TRAP_CLOSE_EVENT, type Direction } from '../input/focus'
+import { type Direction, focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, useTrapClose } from '../input/focus'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { ActionRow, OverStage } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
@@ -502,11 +502,7 @@ function GamePlaylistDialog({
   const showing = new Set<string>([...arrangement.bar, ...arrangement.more, ...playlist.showOn])
   const places: PlaylistPlace[] = ['home', ...PLAYLIST_TABS.filter((tab) => showing.has(tab))]
 
-  useEffect(() => {
-    if (naming) return
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
-  }, [naming, onClose])
+  useTrapClose(onClose, !naming)
 
   useEffect(() => {
     if (naming) return

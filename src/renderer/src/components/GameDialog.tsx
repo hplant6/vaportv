@@ -5,7 +5,7 @@ import clock from '../assets/clock.svg'
 import drive from '../assets/drive.svg'
 import trophy from '../assets/trophy.svg'
 import program from '../assets/window.svg'
-import { ARTWORK_EVENT, FAVORITE_EVENT, focus, GAME_MENU_CLOSE_EVENT, GAME_MENU_EVENT, PLAYLIST_EVENT, TRAP_CLOSE_EVENT } from '../input/focus'
+import { ARTWORK_EVENT, FAVORITE_EVENT, focus, GAME_MENU_CLOSE_EVENT, GAME_MENU_EVENT, PLAYLIST_EVENT, useTrapClose } from '../input/focus'
 import { NewPlaylistButtons, NewPlaylistKeyboard, PlaylistChoices, usePlaylistCount } from './GamePlaylists'
 import { OnScreenKeyboard } from './Keyboard'
 import { formatPlaytime } from './RecentCard'
@@ -130,16 +130,12 @@ function playlistsRow(count: number | null, open: () => void) {
 
 /** B and Start close it (B on a step goes back to the menu first, through `back`). Off while the keyboard has B. */
 export function useCloseKeys(onClose: () => void, back?: () => void, off = false): void {
+  useTrapClose(() => (back ?? onClose)(), !off)
   useEffect(() => {
     if (off) return
-    const close = back ?? onClose
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
     window.addEventListener(GAME_MENU_CLOSE_EVENT, onClose)
-    return () => {
-      window.removeEventListener(TRAP_CLOSE_EVENT, close)
-      window.removeEventListener(GAME_MENU_CLOSE_EVENT, onClose)
-    }
-  }, [onClose, back, off])
+    return () => window.removeEventListener(GAME_MENU_CLOSE_EVENT, onClose)
+  }, [onClose, off])
 }
 
 /** Where the panel opens: its menu (Start), or its Playlists (X). */

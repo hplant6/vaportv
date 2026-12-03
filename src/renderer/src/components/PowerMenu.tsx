@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PowerAction } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { requestSleep } from './SleepPrompt'
 import { toast } from './Toast'
 
@@ -34,9 +34,8 @@ export function PowerMenu({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const first = menu.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
   }, [])
+  useTrapClose(close)
 
   useEffect(() => {
     if (!confirming) return

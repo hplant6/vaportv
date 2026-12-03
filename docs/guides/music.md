@@ -10,7 +10,7 @@ The library looks for new music when the Music tab opens, and every so often. Tw
 
 ## 1. Add your music
 
-Choose **+ Add music** at the bottom of the Music tab's list, or open **Settings → Music & sounds**. Both are the same screen.
+Choose **+ Add music** at the bottom of the Music tab's list, or the tab's **Customize → Sources** (Settings → Audio → **Music sources** opens it). Both are the same screen.
 
 | Where | How |
 |---|---|
@@ -101,11 +101,11 @@ These need **Claude Code** set up on the box, and some music of your own (the in
 
 - **Radio:** choose **Start radio** from a song's menu, or the radio button in Now playing. Claude picks songs from your library that sound like it. Press the radio button again to see the station's songs.
 - **Thumbs down** skips a song and keeps it off stations for good. New stations also take into account what you've liked.
-- **Ask for music:** on the Music tab, press **R3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Claude plays, shuffles or shows the albums it picks. Without Claude, vaporTV just searches the names.
+- **Ask for music:** on the Music tab, press **L3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Claude plays, shuffles or shows the albums it picks. Without Claude, vaporTV just searches the names.
 
 ## Background music
 
-**Settings → Music & sounds → Background music** chooses what plays quietly while you browse:
+**Settings → Audio → Background music** chooses what plays quietly while you browse:
 
 - **None**
 - **Shuffle my library**: every song, in random order
@@ -115,24 +115,26 @@ These need **Claude Code** set up on the box, and some music of your own (the in
 
 Any album or playlist on the Music tab can also be **Set as background music**.
 
-It pauses during games, and steps aside when you play something on the Music tab, coming back when that ends. Songs are evened out in loudness, so a loud one doesn't jump out. Under the music, **Ambience** adds sounds of a place, like rain or ocean waves. **Music volume** and **Ambience volume** are set further down.
+It pauses during games, and steps aside when you play something on the Music tab, coming back when that ends. Songs are evened out in loudness, so a loud one doesn't jump out. Under the music, **Ambience** adds sounds of a place, like rain or ocean waves. Their volumes are sliders at the top of **Settings → Audio**.
 
 ## The now-playing bar
 
-As each song starts, a row drops down under the top bar for a few seconds with what's playing and how far in it is. Press **Down** from the top bar to bring it back. Its buttons sit in a small pill:
+As each song starts, a row drops down under the top bar for a few seconds with what's playing and how far in it is. Press **R3** to bring it down and use it: the row lights up and the cursor lands on **Next**. **R3** again or **B** puts the cursor back where it was. Moving up and down the page doesn't open it. Its buttons:
 
 - **Previous** and **Next**
 - **Stop** (or **Play**), only for music you're playing from the Music tab. Background music can go back and on, but not stop.
 
-**Settings → Music & sounds → Now playing bar** chooses **Shows as each song starts**, **Always open** or **Never**.
+## How it looks
+
+The Music tab's **Customize → Look** has two groups. **Albums**: **Plastic sleeves** (where there are any) and **Show hidden albums**. **Now playing**: the **Visualizer** (Orb, Wave, Ring, Mix or None) and **Album movement** (how much the cover dances). How hard the visualizer works is **Settings → Performance → Visualizer**.
 
 ## Controller shortcuts
 
 | Button | What it does |
 |---|---|
-| **L3** (click the left stick) | Next song, for whatever you're hearing |
+| **R3** (click the right stick) | The music controls under the top bar (the cursor on Next) |
 | **Both sticks** | vaporTV's sound off, then on again |
-| **R3** on the Music tab | Ask for music |
+| **L3** on the Music tab | Ask for music |
 
 Change them in **Settings → Controller**.
 

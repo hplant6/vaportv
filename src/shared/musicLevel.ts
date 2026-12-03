@@ -1,5 +1,5 @@
 // Music's one volume: background music and the songs you play sound at the same level, set by
-// Settings → Music & sounds or Now playing's volume slider. 0–100, on a curve (gain = 2 × level²),
+// Settings → Audio or Now playing's volume slider. 0–100, on a curve (gain = 2 × level²),
 // so the slider's steps sound even. 50 is the old Medium background volume; 100 is twice it again.
 // Every song is evened out to the included music's loudness first (loudnessGain).
 

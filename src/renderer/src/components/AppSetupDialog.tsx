@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AppItem } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { toast } from './Toast'
 
@@ -47,13 +47,9 @@ function Setup({ app, otherSites, onClose }: { app: AppItem; otherSites: AppItem
   useEffect(() => window.steamtv.appSetup.onProgress(setProgress), [])
 
   // B closes, except mid-install.
-  useEffect(() => {
-    const back = (): void => {
-      if (phase !== 'working' && phase !== 'restarting') onClose()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, back)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, back)
-  }, [phase, onClose])
+  useTrapClose(() => {
+    if (phase !== 'working' && phase !== 'restarting') onClose()
+  })
 
   useEffect(() => {
     const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')

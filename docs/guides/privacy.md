@@ -71,7 +71,7 @@ The same folders hold files vaporTV needs to run (its Steam shortcut, the Netfli
 Some things are removed from inside vaporTV:
 
 - **A media server:** open **Settings → General → Connect your media library** and press **A** on the server to sign out. vaporTV forgets its sign-in and tells the server to forget it too.
-- **A network share:** open **+ Add music** on the Music tab (or **Settings → Music & sounds**), and under **Network shares** choose **Remove** *share* **on** *computer*, then again when it says **Press again to remove**. vaporTV disconnects it and deletes its sign-in.
+- **A network share:** open **+ Add music** on the Music tab (or its **Customize → Sources**), and under **Network shares** choose **Remove** *share* **on** *computer*, then again when it says **Press again to remove**. vaporTV disconnects it and deletes its sign-in.
 
 To sign Claude Code out, and delete its conversations (all of Claude Code's, not only vaporTV's), switch to Desktop Mode, open **Konsole**, and run:
 

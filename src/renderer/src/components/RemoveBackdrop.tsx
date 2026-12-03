@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CustomBackdrop } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { errorText, OverStage } from './GooglePhotos'
 import { toast } from './Toast'
 
@@ -61,11 +61,7 @@ function Confirm({ file, onClose }: { file: RemovableFile; onClose: (removed: bo
     if (keep) focus(keep)
   }, [])
 
-  useEffect(() => {
-    const onBack = (): void => onClose(false)
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
-  }, [onClose])
+  useTrapClose(() => onClose(false))
 
   const remove = (): void => {
     file

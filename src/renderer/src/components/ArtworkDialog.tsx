@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ARTWORK_EVENT, focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { ARTWORK_EVENT, focus, useTrapClose } from '../input/focus'
 import { TextRow } from './TextRow'
 import { toast } from './Toast'
 
@@ -121,18 +121,13 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
   }
 
   // B: from a picture step back to the first; from the first, close.
-  useEffect(() => {
-    const back = (): void => {
-      if (saving) return
-      if (step.kind !== 'matches') {
-        setError(null)
-        setStep({ kind: 'matches' })
-      } else onClose()
-    }
-    if (typing) return
-    window.addEventListener(TRAP_CLOSE_EVENT, back)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, back)
-  }, [step, saving, onClose, typing])
+  useTrapClose(() => {
+    if (saving) return
+    if (step.kind !== 'matches') {
+      setError(null)
+      setStep({ kind: 'matches' })
+    } else onClose()
+  }, !typing)
 
   // The cursor starts on the first choice of each step, once it has loaded (on a picture
   // step, the first picture, so the search box doesn't take it).

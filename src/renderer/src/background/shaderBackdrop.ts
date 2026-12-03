@@ -5,6 +5,7 @@ import { BACKDROP_CHANGED_EVENT } from './SeaBackground'
 import { heldMinutes, minutesOfDay, pinnedMinutes, sceneAt } from './timeOfDay'
 import { stageHeight } from '../stage'
 import { pacer } from './pace'
+import { backdropNative, backdropScale } from '../performanceLook'
 import { markReleased } from './gpuRecovery'
 
 // Runs a backdrop that is one full-screen fragment shader (Northern Lights):
@@ -145,7 +146,8 @@ export function startShaderBackdrop(
   gl.enableVertexAttribArray(position)
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
 
-  const pixels = native ? (window.innerWidth * window.devicePixelRatio) / WIDTH : scale
+  // The screen's own pixels only at Full backdrop quality (Settings → Performance); Light at 720p.
+  const pixels = native && backdropNative() ? (window.innerWidth * window.devicePixelRatio) / WIDTH : scale * backdropScale()
   canvas.width = Math.round(WIDTH * pixels)
   canvas.height = Math.round(HEIGHT * pixels)
   gl.viewport(0, 0, canvas.width, canvas.height)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PlaceMatch } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { TextRow } from './TextRow'
 import { toast } from './Toast'
 
@@ -20,11 +20,7 @@ export function LocationDialog({ onClose }: { onClose: () => void }) {
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (typing) return
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
-  }, [onClose, typing])
+  useTrapClose(onClose, !typing)
 
   // The search row first; once places are found, the first of them.
   useEffect(() => {

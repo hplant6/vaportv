@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicTrack, MusicVolume, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
 import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
+import { PerformanceSettings } from '../components/PerformanceSettings'
 import { RowSelect } from '../components/RowSelect'
-import { MusicVolumeSlider } from '../components/MusicVolumeSlider'
-import { current, next, playerState, previous, subscribe } from '../music/player'
-import { MUSIC_BAR_EVENT } from '../components/NowPlayingRow'
+import { AmbienceVolumeSlider, MusicVolumeSlider } from '../components/MusicVolumeSlider'
 import { AddMusicRow } from '../components/AddMusic'
 import { AddBackdropRow } from '../components/AddBackdrop'
 import { RemoveBackdropRow } from '../components/RemoveBackdrop'
@@ -37,8 +36,7 @@ import { LivingPanels, SETTINGS_PANELS } from '../components/LivingPanels'
 import { GamePlaylistsSettings, HomePlaylistsSettings } from '../components/GamePlaylists'
 import { ChevronIcon, NextIcon, PlayIcon, PreviousIcon, StopIcon } from '../components/icons'
 import { ActionRow, OverStage } from '../components/GooglePhotos'
-import { MusicSources } from '../music/MusicSources'
-import { COVER_MOTIONS, VISUALIZER_POWERS, VISUALIZERS } from '../music/choices'
+import { openMusicCustomize } from '../music/musicCustomize'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
 
@@ -139,18 +137,8 @@ function RecentsChoice({
 }
 
 /** Where a game tab's look is set now. */
-const MUSIC_BARS: { id: MusicBar; name: string; detail: string }[] = [
-  { id: 'auto', name: 'Shows as each song starts', detail: 'Drops down for a few seconds, then folds away. Down from the top bar brings it back' },
-  { id: 'always', name: 'Always open', detail: 'Stays down under the top bar while music plays' },
-  { id: 'off', name: 'Never', detail: "Doesn't show" }
-]
 
 
-const VOLUMES: { id: MusicVolume; name: string }[] = [
-  { id: 'low', name: 'Low' },
-  { id: 'medium', name: 'Medium' },
-  { id: 'high', name: 'High' }
-]
 
 /** Fired after a setting that changes Home, so it reloads. */
 export const HOME_CHANGED_EVENT = 'steamtv:home-changed'
@@ -163,15 +151,16 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'tabs' | 'home' | 'backdrop' | 'music' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'tabs' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'home', name: 'Home' },
   { id: 'backdrop', name: 'Backdrop' },
-  { id: 'music', name: 'Music & sounds' },
+  { id: 'sounds', name: 'Audio' },
   { id: 'screensaver', name: 'Screensaver' },
+  { id: 'performance', name: 'Performance' },
   { id: 'controller', name: 'Controller' },
   { id: 'wifi', name: 'Wi-Fi' },
   { id: 'bluetooth', name: 'Bluetooth' },
@@ -227,48 +216,6 @@ const SCREENSAVER_DELAYS: { minutes: number; name: string }[] = [
   { minutes: 30, name: 'After 30 minutes' }
 ]
 
-const CONSOLE_BACKDROP_QUALITIES: { id: SettingsData['consoleBackdropQuality']; name: string; detail: string }[] = [
-  { id: 'high', name: 'High', detail: 'Sharp, at the full resolution of your screen' },
-  { id: 'medium', name: 'Medium', detail: 'Drawn at 1080p and scaled up: less work on a 4K TV' },
-  { id: 'low', name: 'Low', detail: 'Softer, and at most 30 frames a second: least work' }
-]
-
-/** The song music is on now (background music or what you picked: one player), with buttons to go back a song or on to the next. */
-function NowPlaying({ tracks }: { tracks: MusicTrack[] }) {
-  const song = useSyncExternalStore(subscribe, current)
-  const player = useSyncExternalStore(subscribe, playerState)
-  if (!song) return null
-  // An included track's name and credit, as the list below shows them.
-  const track = tracks.find((t) => t.file === song.path)
-  const canSkip = player.order.length > 1
-  const skipButton = (step: 1 | -1) => (
-    <button
-      className="song-preview"
-      tabIndex={-1}
-      aria-label={step === 1 ? 'Next song' : 'Previous song'}
-      data-focusable=""
-      data-select-sound="move"
-      onClick={() => (step === 1 ? void next() : previous())}
-    >
-      {step === 1 ? <NextIcon className="song-preview-icon" /> : <PreviousIcon className="song-preview-icon" />}
-    </button>
-  )
-  const line = [song.artist, song.album].filter(Boolean).join(' · ')
-  return (
-    <div className="settings-group">
-      <h3 className="settings-heading display">Now playing</h3>
-      <div className="setting-list" data-focus-memory="settings-now-playing">
-        <div className="song-row now-playing">
-          <div className="setting-row now-playing-info">
-            <RowLabel label={track?.name ?? song.title} subtitle={!player.playing ? 'Paused' : track ? <TrackLine track={track} /> : line || 'Playing'} />
-          </div>
-          {canSkip && skipButton(-1)}
-          {canSkip && skipButton(1)}
-        </div>
-      </div>
-    </div>
-  )
-}
 
 /** One single-choice row (a radio), styled like the layout options. */
 /**
@@ -380,34 +327,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setMusic(kind, choice).then(() => window.dispatchEvent(new Event(MUSIC_CHANGED_EVENT)))
   }
 
-  const chooseMusicBar = (bar: MusicBar): void => {
-    if (!settings || settings.musicBar === bar) return
-    setSettings({ ...settings, musicBar: bar })
-    window.steamtv.setMusicBar(bar).then(() => window.dispatchEvent(new Event(MUSIC_BAR_EVENT)))
-  }
 
-  const chooseVisualizer = (look: VisualizerLook): void => {
-    if (!settings || settings.musicVisualizer === look) return
-    setSettings({ ...settings, musicVisualizer: look })
-    void window.steamtv.setMusicVisualizer(look)
-  }
-  const chooseVisualizerPower = (power: VisualizerPower): void => {
-    if (!settings || settings.musicVisualizerPower === power) return
-    setSettings({ ...settings, musicVisualizerPower: power })
-    void window.steamtv.setMusicVisualizerPower(power)
-  }
-  const chooseCoverMotion = (motion: CoverMotion): void => {
-    if (!settings || settings.musicCoverMotion === motion) return
-    setSettings({ ...settings, musicCoverMotion: motion })
-    void window.steamtv.setMusicCoverMotion(motion)
-  }
 
-  const chooseVolume = (kind: MusicKind, volume: MusicVolume): void => {
-    const field = kind === 'music' ? 'musicVolume' : 'ambienceVolume'
-    if (!settings || settings[field] === volume) return
-    setSettings({ ...settings, [field]: volume })
-    window.steamtv.setMusicVolume(kind, volume).then(() => window.dispatchEvent(new Event(MUSIC_CHANGED_EVENT)))
-  }
 
   /** The single song music is set to, if it is (an older choice: shown, selected). */
   const playingSong = settings?.musicTracks.music.find((t) => t.file === settings.music)
@@ -579,11 +500,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setTunnelColors(colors).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
-  const chooseConsoleBackdropQuality = (quality: SettingsData['consoleBackdropQuality']): void => {
-    if (!settings || settings.consoleBackdropQuality === quality) return
-    setSettings({ ...settings, consoleBackdropQuality: quality })
-    window.steamtv.setConsoleBackdropQuality(quality).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
-  }
 
   const chooseDriftDirection = (direction: 'vertical' | 'horizontal'): void => {
     if (!settings || settings.driftDirection === direction) return
@@ -749,104 +665,45 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         </div>
       </>
     ),
-    music: (
+    sounds: (
       <>
-        {settings && <NowPlaying tracks={settings.musicTracks.music} />}
+        <div className="settings-group">
+          <h3 className="settings-heading display">Volume</h3>
+          <p className="settings-help">A on one picks it up: left and right to set it, A to put it down.</p>
+          <div className="setting-list" data-focus-memory="settings-volume">
+            <MusicVolumeSlider />
+            {settings && <AmbienceVolumeSlider off={!settings.ambience} />}
+          </div>
+        </div>
 
         <div className="settings-group">
           <h3 className="settings-heading display">Background music</h3>
           <p className="settings-help">Your music, played quietly while you browse; it pauses during games and steps aside when you play something in the Music tab. Any album or playlist there can be set as background music too.</p>
           <div className="setting-list" data-focus-memory="settings-music">
             {musicChoices('music')}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Playlists</h3>
-          <p className="settings-help">Playlists live in the Music tab now, with your music: make and edit them there, then choose one above to play in the background.</p>
-          <div className="setting-list" data-focus-memory="settings-playlists">
-            <ActionRow label="Open the Music tab" detail={`${settings?.playlists.length ?? 0} playlists`} onSelect={() => onNavigate('music')} />
+            {/* Where the library comes from: the Music tab's Customize → Sources. */}
+            <ActionRow
+              label="Music sources"
+              detail="Music tab → Customize → Sources"
+              onSelect={() => {
+                openMusicCustomize('sources')
+                onNavigate('music')
+              }}
+            />
           </div>
         </div>
 
         <div className="settings-group">
           <h3 className="settings-heading display">Ambience</h3>
-          <p className="settings-help">Sounds of a place, under the music.</p>
+          <p className="settings-help">Sounds of a place, under the music. Add a sound copies an audio file into {settings?.musicFolder ?? '~/Music'}/Ambience, to choose here.</p>
           <div className="setting-list" data-focus-memory="settings-ambience">
             {musicChoices('ambience')}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Add a sound</h3>
-          <p className="settings-help">Copies an audio file into {settings?.musicFolder ?? '~/Music'}/Ambience, to choose under Ambience.</p>
-          <div className="setting-list" data-focus-memory="settings-music-add">
             <AddMusicRow kind="ambience" onAdded={() => window.steamtv.getSettings().then(setSettings)} />
-          </div>
-        </div>
-
-        {/* Music sources: the same screen as the Music tab's + Add music. */}
-        <MusicSources />
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Music volume</h3>
-          <p className="settings-help">Background music and what you play, alike. Also on Now playing.</p>
-          <div className="setting-list" data-focus-memory="settings-volume-music">
-            <MusicVolumeSlider />
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Ambience volume</h3>
-          <div className="setting-list" data-focus-memory="settings-volume-ambience">
-            {settings &&
-              VOLUMES.map((v) => <ChoiceRow key={v.id} label={v.name} selected={settings.ambienceVolume === v.id} onSelect={() => chooseVolume('ambience', v.id)} />)}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Now playing bar</h3>
-          <p className="settings-help">The song playing and what's up next, in a row under the top bar.</p>
-          <div className="setting-list" data-focus-memory="settings-music-bar">
-            {settings &&
-              MUSIC_BARS.map((b) => (
-                <ChoiceRow key={b.id} label={b.name} subtitle={b.detail} selected={settings.musicBar === b.id} onSelect={() => chooseMusicBar(b.id)} />
-              ))}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Visualizer</h3>
-          <p className="settings-help">Moves with the music beside the cover while a song plays.</p>
-          <div className="setting-list" data-focus-memory="settings-music-visualizer">
-            {settings &&
-              VISUALIZERS.map((v) => (
-                <ChoiceRow key={v.id} label={v.name} subtitle={v.detail} selected={settings.musicVisualizer === v.id} onSelect={() => chooseVisualizer(v.id)} />
-              ))}
-          </div>
-        </div>
-        <div className="settings-group">
-          <h3 className="settings-heading display">Visualizer performance</h3>
-          <p className="settings-help">For a slower machine: a lighter visualizer, or none.</p>
-          <div className="setting-list" data-focus-memory="settings-music-visualizer-power">
-            {settings &&
-              VISUALIZER_POWERS.map((p) => (
-                <ChoiceRow key={p.id} label={p.name} subtitle={p.detail} selected={settings.musicVisualizerPower === p.id} onSelect={() => chooseVisualizerPower(p.id)} />
-              ))}
-          </div>
-        </div>
-        <div className="settings-group">
-          <h3 className="settings-heading display">Album movement</h3>
-          <p className="settings-help">How much the cover dances while a song plays.</p>
-          <div className="setting-list" data-focus-memory="settings-music-cover-motion">
-            {settings &&
-              COVER_MOTIONS.map((m) => (
-                <ChoiceRow key={m.id} label={m.name} subtitle={m.detail} selected={settings.musicCoverMotion === m.id} onSelect={() => chooseCoverMotion(m.id)} />
-              ))}
           </div>
         </div>
       </>
     ),
+    performance: <PerformanceSettings />,
     screensaver: (
       <>
         <div className="settings-group">
@@ -945,22 +802,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
         <GooglePhotosSettings />
 
-        <div className="settings-group">
-          <h3 className="settings-heading display">Consoles sharpness</h3>
-          <p className="settings-help">The Consoles screensaver shows every console turning. How sharp they’re drawn:</p>
-          <div className="setting-list" data-focus-memory="settings-console-backdrop">
-            {settings &&
-              CONSOLE_BACKDROP_QUALITIES.map((q) => (
-                <ChoiceRow
-                  key={q.id}
-                  label={q.name}
-                  detail={q.detail}
-                  selected={settings.consoleBackdropQuality === q.id}
-                  onSelect={() => chooseConsoleBackdropQuality(q.id)}
-                />
-              ))}
-          </div>
-        </div>
       </>
     ),
     controller: (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MediaCoverChoice, MediaItem } from '../../../shared/types'
 import { coverQuery } from './coverQuery'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { TextRow } from './TextRow'
 
 // A film's or show's poster, chosen by hand (Cover, in its details): one of the posters its
@@ -61,18 +61,13 @@ export function MediaCover({ item, source, onDone, onBack }: { item: MediaItem; 
   }, [source, item.id])
 
   // B: from the web search back to the server's posters (if there were any), else back to the details.
-  useEffect(() => {
-    const back = (): void => {
-      if (saving) return
-      if (web && choices?.length) {
-        setError(null)
-        setWeb(false)
-      } else onBack()
-    }
-    if (typing) return
-    window.addEventListener(TRAP_CLOSE_EVENT, back)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, back)
-  }, [web, choices, saving, onBack, typing])
+  useTrapClose(() => {
+    if (saving) return
+    if (web && choices?.length) {
+      setError(null)
+      setWeb(false)
+    } else onBack()
+  }, !typing)
 
   // The cursor on the first picture once they're in (on the web step, so the search box doesn't take it).
   const loaded = web ? pictures !== null : choices !== null

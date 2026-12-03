@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { focus, focusDefault, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, focusDefault, useTrapCloseSlot } from '../input/focus'
 
 // The intro video as vaporTV opens (Settings → General → Intro). It covers the page while
 // the library loads, any button skips it, and it fades out into Home. Background music
@@ -58,15 +58,16 @@ function Player({ url, onDone }: { url: string; onDone: () => void }) {
   // A (or OK) presses the hidden Skip button; B closes the trap, as any dialog's. Home
   // loading underneath moves the cursor to its first card: it comes straight back, so
   // a press never reaches a card hidden behind the video.
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     if (skip.current) focus(skip.current)
     const keep = (event: FocusEvent): void => {
       if (skip.current && event.target !== skip.current) skip.current.focus({ preventScroll: true })
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, end)
+    closeSlot.current = end
     document.addEventListener('focusin', keep)
     return () => {
-      window.removeEventListener(TRAP_CLOSE_EVENT, end)
+      closeSlot.current = null
       document.removeEventListener('focusin', keep)
     }
   }, [end])

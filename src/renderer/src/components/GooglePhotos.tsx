@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { DriveFolder, GoogleDriveStatus, GooglePhotosProgress, GooglePhotosStatus } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { toast } from './Toast'
 
 export function ActionRow({ label, detail, onSelect }: { label: string; detail?: string; onSelect: () => void }) {
@@ -205,9 +205,8 @@ function FolderPicker({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
   }, [folders === null])
+  useTrapClose(onClose)
 
   const choose = (folder: DriveFolder | null): void => {
     onClose()
@@ -282,9 +281,8 @@ function PhotoPicker({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const button = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (button) focus(button)
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
   })
+  useTrapClose(close)
 
   const message = error
     ? `Couldn't start: ${error}`

@@ -17,7 +17,7 @@ export type ControlAction =
   | 'previousTab'
   | 'nextTab'
   | 'voiceSearch'
-  | 'nextSong'
+  | 'musicBar'
 
 /** Action → standard-mapping button index. */
 export type Controls = Record<ControlAction, number>
@@ -31,7 +31,7 @@ export const CONTROL_ACTIONS: { id: ControlAction; name: string; detail: string 
   { id: 'previousTab', name: 'Previous tab', detail: '' },
   { id: 'nextTab', name: 'Next tab', detail: '' },
   { id: 'voiceSearch', name: 'Voice search', detail: 'Say a game or app' },
-  { id: 'nextSong', name: 'Next song', detail: 'Skip to the next music track' },
+  { id: 'musicBar', name: 'Music controls', detail: 'The music under the top bar: next, stop, Now playing' },
   { id: 'sideBar', name: 'Left bar', detail: 'Show or hide a tab’s list' },
   { id: 'controlsGuide', name: 'Show the buttons', detail: 'What each button does, along the bottom' },
   { id: 'settings', name: 'Settings', detail: '' }
@@ -48,8 +48,8 @@ export const DEFAULT_CONTROLS: Controls = {
   gameMenu: 9,
   previousTab: 4,
   nextTab: 5,
-  voiceSearch: 11,
-  nextSong: 10
+  voiceSearch: 10,
+  musicBar: 11
 }
 
 /** Buttons an action can be given: face, shoulders, triggers, Select/Start, stick clicks. Not the D-pad or Home (Steam's). */
@@ -73,7 +73,9 @@ export function buttonName(index: number, family: ControllerFamily = 'xbox'): st
 /** Actions since renamed or replaced: a button saved for the old one goes to the new. */
 const RENAMED: Record<string, ControlAction> = {
   // X opened the Artwork window until it became the Playlist button (Artwork is in Game options).
-  options: 'playlist'
+  options: 'playlist',
+  // Next song (L3 by default) became the music controls under the bar (R3 by default), Next among them.
+  nextSong: 'musicBar'
 }
 
 /** The other action on `button`, if there is one. */
@@ -194,7 +196,7 @@ export const DEFAULT_KEYS: KeyBinds = {
   previousTab: 'PageUp',
   nextTab: 'PageDown',
   voiceSearch: '',
-  nextSong: '',
+  musicBar: '',
   sideBar: 'l',
   controlsGuide: 'h',
   settings: 'ContextMenu',
@@ -237,7 +239,8 @@ export function keyName(key: string): string {
 export function resolveKeys(saved: Partial<Record<string, unknown>> | undefined): KeyBinds {
   const keys = { ...DEFAULT_KEYS }
   for (const id of KEY_TARGETS) {
-    const value = saved?.[id]
+    // A key saved for Next song now opens the music controls (Next is among them).
+    const value = saved?.[id] ?? (id === 'musicBar' ? saved?.nextSong : undefined)
     if (typeof value === 'string' && (value === '' || !RESERVED_KEYS.has(value))) keys[id] = normalizeKey(value)
   }
   const seen = new Set<string>()

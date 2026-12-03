@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import type { BrowseEntry } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
-import { focus, OWN_DIRECTION_EVENT, TRAP_CLOSE_EVENT, TRAP_TAB_EVENT, type Direction } from '../input/focus'
+import { type Direction, focus, OWN_DIRECTION_EVENT, TRAP_TAB_EVENT, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
@@ -206,6 +206,7 @@ function FilesBrowser({ onClose }: { onClose: () => void }) {
     if (row) focus(row)
   }
 
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const onBack = (): void => {
       // The viewer's shortcuts panel closes first.
@@ -236,10 +237,10 @@ function FilesBrowser({ onClose }: { onClose: () => void }) {
         play('move')
       }
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
+    closeSlot.current = onBack
     window.addEventListener(TRAP_TAB_EVENT, onPage)
     return () => {
-      window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
+      closeSlot.current = null
       window.removeEventListener(TRAP_TAB_EVENT, onPage)
     }
   })

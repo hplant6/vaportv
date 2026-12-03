@@ -6,6 +6,7 @@ import { heldMinutes, minutesOfDay, pinnedMinutes, sceneAt } from './timeOfDay'
 import type { BackdropTime } from '../../../shared/types'
 import { stageHeight } from '../stage'
 import { pacer } from './pace'
+import { backdropScale } from '../performanceLook'
 import { markReleased } from './gpuRecovery'
 
 /** Fired by Settings after the backdrop time changes. */
@@ -80,7 +81,9 @@ function start(canvas: HTMLCanvasElement): () => void {
   const uStars = uniform('uStars')
   const uStorm = uniform('uStorm')
 
-  let quality = QUALITY_MAX
+  // Light (Settings → Performance) tops it out at 720p.
+  const qualityMax = QUALITY_MAX * backdropScale()
+  let quality = qualityMax
   const resize = (): void => {
     canvas.width = Math.round(WIDTH * quality)
     canvas.height = Math.round(HEIGHT * quality)
@@ -104,7 +107,7 @@ function start(canvas: HTMLCanvasElement): () => void {
 
     let next = quality
     if (lowTime >= FPS_LOW_GRACE) next = Math.max(QUALITY_MIN, quality - QUALITY_STEP_DOWN)
-    else if (highTime >= FPS_HIGH_GRACE) next = Math.min(QUALITY_MAX, quality + QUALITY_STEP_UP)
+    else if (highTime >= FPS_HIGH_GRACE) next = Math.min(qualityMax, quality + QUALITY_STEP_UP)
     if (next !== quality) {
       quality = next
       lowTime = highTime = 0

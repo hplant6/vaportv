@@ -2,7 +2,7 @@ import QRCode from 'qrcode'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Block, Inline } from '../../../shared/markdown'
 import { GUIDES, guideImage } from '../guides'
-import { focus, OWN_DIRECTION_EVENT, TRAP_CLOSE_EVENT, TRAP_TAB_EVENT, type Direction } from '../input/focus'
+import { type Direction, focus, OWN_DIRECTION_EVENT, TRAP_TAB_EVENT, useTrapCloseSlot } from '../input/focus'
 import { play } from '../input/sounds'
 import { OverStage } from './GooglePhotos'
 
@@ -64,6 +64,7 @@ function Reader({ index, onStep, onClose }: { index: number; onStep: (step: numb
       .catch(() => setQr(null))
   }, [guide.url, guide.qr?.url])
 
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
@@ -82,11 +83,11 @@ function Reader({ index, onStep, onClose }: { index: number; onStep: (step: numb
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     window.addEventListener(TRAP_TAB_EVENT, onTab)
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
+    closeSlot.current = onClose
     return () => {
       window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
       window.removeEventListener(TRAP_TAB_EVENT, onTab)
-      window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
+      closeSlot.current = null
     }
   }, [onStep, onClose])
 

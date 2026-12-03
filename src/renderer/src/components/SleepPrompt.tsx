@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapCloseSlot } from '../input/focus'
 import { isSwitchOff } from '../../../shared/controllers'
 import { toast } from './Toast'
 
@@ -100,6 +100,7 @@ export function SleepPrompt() {
     }
   }, [])
 
+  const closeSlot = useTrapCloseSlot(!!mode)
   useEffect(() => {
     if (!mode) return
     let done = false
@@ -130,14 +131,14 @@ export function SleepPrompt() {
     const onConnect = mode === 'auto' ? cancel : undefined
     if (onDisconnect) window.addEventListener('gamepaddisconnected', onDisconnect)
     if (onConnect) window.addEventListener('gamepadconnected', onConnect)
-    window.addEventListener(TRAP_CLOSE_EVENT, cancel)
+    closeSlot.current = cancel
     const button = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (button) focus(button)
     return () => {
       clearInterval(timer)
       if (onDisconnect) window.removeEventListener('gamepaddisconnected', onDisconnect)
       if (onConnect) window.removeEventListener('gamepadconnected', onConnect)
-      window.removeEventListener(TRAP_CLOSE_EVENT, cancel)
+      closeSlot.current = null
     }
   }, [mode])
 
@@ -158,7 +159,7 @@ export function SleepPrompt() {
           tabIndex={-1}
           data-focusable=""
           data-select-sound="move"
-          onClick={() => window.dispatchEvent(new Event(TRAP_CLOSE_EVENT))}
+          onClick={() => closeSlot.current?.()}
         >
           Cancel
         </button>

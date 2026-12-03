@@ -9,6 +9,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Settings → Performance**: one choice, **Made for** a fast, average or slow computer, sets how hard vaporTV works: backdrop quality (full, 1080p, or 720p at 30 fps), panel effects (full or simple), the consoles' sharpness, the visualizer, and whether the consoles spin. It's picked for your machine the first time, and changing any one control on its own makes it Custom.
+- **Settings → Audio** (was Sounds): Music and Ambience volume sliders together at the top (Ambience greys out when it's off), with **Music sources** at the end of Background music and **Add a sound** at the end of Ambience.
+- The Music tab's **Customize** has **Look** (Albums: plastic sleeves, hidden albums; Now playing: visualizer and album movement) and **Sources** pages.
+- **R3 opens the music controls** under the top bar, with the cursor on Next (R3 then A skips a song, as R3 did before). The row lights up while you're in it; R3 again or B goes back where you were.
 - **Atari Jaguar tab**: games from EmuDeck's roms/atarijaguar open in BigPEmu (or RetroArch's Virtual Jaguar without it). A Jaguar turns in the left bar, under its logo.
 - **Master System tab**: games from EmuDeck's roms/mastersystem open in RetroArch (Genesis Plus GX). A Master System turns in the left bar, under its logo.
 - **TurboGrafx-16 tab**: HuCards from EmuDeck's roms/tg16 and CDs from roms/tg-cd, together, open in RetroArch (Beetle PCE; CDs need the System Card BIOS). A TurboGrafx-16 turns in the left bar, under its logo.
@@ -31,12 +35,18 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A **volume slider** on Now playing (beside Settings) and in Settings → Music & sounds: press A to grab it, left and right to turn it down and up, A to let go (B puts it back).
 
 ### Changed
+- **Voice search is on L3** (and Ask for music, on the Music tab), as R3 now opens the music controls. A button you'd chosen for Next song goes to the music controls. Change either in Settings → Controller.
+- The music row under the top bar no longer opens when you move Down from the bar: it shows by itself for four seconds as each song starts, or on R3. The song's name is a size smaller.
+- **Windows don't stack**: one opened from another hides it until it closes, and B closes only the one on top, with the cursor back where you left it underneath.
+- A Customize window's pages sit in their own box on the left, which lights while the cursor's in it; Left from anywhere on a page goes to that page's name.
+- Spinning consoles is one switch in Settings → Performance again, rather than one per tab. The now-playing bar setting is gone (the row is part of the bar).
 - A more contemporary look: cards in every grid and carousel (games, apps, Steam, Video, Home) sit closer together, five covers across beside the left bar; a selected card grows less, and cards' shadows are softer. Corners are rounder (cards, tiles, the left bar's panel), Sort is a pill, and a tab's games start closer to its left bar. A card with no art yet (a game, an app, an album) is frosted glass with its name on it (the background blurred behind it), not a black tile, and the music buttons in the top bar have no box behind them. The animated background sits further back, under a darker shade, so the cards stand out. A console tab's left bar is a lighter, warm grey glass, as bright as the cards beside it.
 - The Apps tab no longer shows the TV-on-a-stand scene behind it; it has the same backdrop as the other tabs. Settings → Backdrop no longer has Consoles as a Tabs backdrop (each console turns in its tab's left bar); if you had it, the tabs keep showing what they showed. In a tab's Customize window, the automatic sections show Rename and Delete dimmed, so every row lines up.
 - **Background music and the Music player are one player now.** Background music has Now playing, the visualizer, Stop and the rest. When an album, playlist or station you play ends (or you stop it), background music comes back where it left off. Everything plays at the same volume, with every song evened out so a loud master and a quiet one sound alike. The old Low / Medium / High music setting carries over as the new volume.
 - What you play fades out behind a game or app and comes back when you return, like background music always did. Claude and Translate turn all music well down instead of stopping background music.
 
 ### Fixed
+- A Customize page longer than the window (Sources, Look, Backdrop) scrolls to keep the cursor in view, so its last row isn't cut off.
 - The selected card in a row above a **Spotlight** no longer slips under the Spotlight's picture.
 - Back from **Now playing** goes back to the album (or playlist) it was started from, rather than into a list of other albums.
 

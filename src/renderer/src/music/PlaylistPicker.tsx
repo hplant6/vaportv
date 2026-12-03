@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { focus, trap, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { addToPlaylist, newPlaylist, PLAYLIST_PICK_EVENT, useMusicPlaylists, type PlaylistPick } from './playlists'
 
 // Add to playlist (a song's menu, an album's page): a new playlist named after what's being
@@ -26,12 +26,8 @@ function Picker({ pick, onClose }: { pick: PlaylistPick; onClose: () => void }) 
   useEffect(() => {
     const first = box.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    const onBack = (): void => {
-      if (trap() === box.current) close()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
   }, [])
+  useTrapClose(close)
   const count = `${pick.paths.length} ${pick.paths.length === 1 ? 'song' : 'songs'}`
   return (
     <div className="dialog-backdrop music-picker-backdrop">

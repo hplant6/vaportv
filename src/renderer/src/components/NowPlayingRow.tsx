@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactElement } from 'react'
-import type { MusicBar, MusicTags } from '../../../shared/types'
+import type { MusicTags } from '../../../shared/types'
 import { openNowPlaying } from '../music/nowPlaying'
 import { current, next, playerState, previous, subscribe, toggle } from '../music/player'
 
@@ -9,40 +9,15 @@ import { current, next, playerState, previous, subscribe, toggle } from '../musi
 // between the bar's two lines (ending under More), which the cursor moves between. Whatever's
 // playing, background music or what you picked: it's all the one player (music/player.ts).
 //
-// When it shows is Settings → Music & sounds: 'auto' drops it down for a few seconds as each
-// song starts, and while the cursor's on its buttons (Down from the bar); 'always' keeps it
-// down while music plays; 'off' never shows it.
+// It drops down for a few seconds as each song starts, showing what's on, and while the cursor's
+// on its buttons. Only the music button (R3 by default) puts the cursor there: moving about the
+// page never opens it. (It used to be a setting, with Always and Never; it's part of the bar now.)
 
-/** How long the row stays down after a song starts (auto). */
-const PEEK_MS = 3000
+/** How long the row stays down after a song starts. */
+const PEEK_MS = 4000
 
-/** Settings fires this after changing when the row shows. */
-export const MUSIC_BAR_EVENT = 'steamtv:music-bar'
-
-/** The row's buttons: Down from the bar steps to the nearest. */
+/** The row's buttons (the cursor reaches them only by the music button). */
 export const NOW_PLAYING_BUTTON = 'nav-now-button'
-
-// ── When it shows: from Settings, shared by every screen's bar ──
-
-let bar: MusicBar = 'auto'
-const settingsListeners = new Set<() => void>()
-function loadSettings(): void {
-  window.steamtv.getSettings().then((s) => {
-    bar = s.musicBar
-    for (const listener of settingsListeners) listener()
-  })
-}
-let settingsStarted = false
-function subscribeSettings(listener: () => void): () => void {
-  if (!settingsStarted) {
-    settingsStarted = true
-    loadSettings()
-    window.addEventListener(MUSIC_BAR_EVENT, loadSettings)
-  }
-  settingsListeners.add(listener)
-  return () => void settingsListeners.delete(listener)
-}
-const useMusicBar = (): MusicBar => useSyncExternalStore(subscribeSettings, () => bar)
 
 const useSong = (): MusicTags | null => useSyncExternalStore(subscribe, current)
 
@@ -51,12 +26,11 @@ let lastSong: string | null = null
 let peekUntil = 0
 
 /**
- * Whether the bar opens its second row, and whether Down from the bar can reach it. Open while
- * music plays ('always'), for a few seconds as each song starts ('auto'), or never ('off').
+ * Whether the bar opens its second row, and whether there's a song for it. Open for a few seconds
+ * as each song starts, and while the cursor's in it.
  * `focused`: the cursor's on the row's buttons (auto keeps it down meanwhile).
  */
 export function useNowPlayingOpen(focused: boolean): { open: boolean; reachable: boolean } {
-  const mode = useMusicBar()
   const song = useSong()
   const [, redraw] = useState(0)
   useEffect(() => {
@@ -71,8 +45,8 @@ export function useNowPlayingOpen(focused: boolean): { open: boolean; reachable:
     const timer = setTimeout(() => redraw((n) => n + 1), peekUntil - Date.now() + 20)
     return () => clearTimeout(timer)
   }, [peeking])
-  const reachable = !!song && mode !== 'off'
-  const open = reachable && (mode === 'always' || peeking || focused)
+  const reachable = !!song
+  const open = reachable && (peeking || focused)
   return { open, reachable }
 }
 
@@ -122,13 +96,14 @@ const ICONS = {
   )
 }
 
-export function NowPlayingRow({ onFocusChange }: { onFocusChange: (focused: boolean) => void }) {
+export function NowPlayingRow({ selectable, onFocusChange }: { selectable: boolean; onFocusChange: (focused: boolean) => void }) {
   const state = usePlayer()
   const song = useSong()
   if (!song) return null
   const { time, duration } = state
   const button = (label: string, icon: ReactElement, onClick: (event: MouseEvent<HTMLButtonElement>) => void) => (
-    <button className={`nav-now-icon ${NOW_PLAYING_BUTTON}`} tabIndex={-1} aria-label={label} data-focusable="" data-select-sound="move" onClick={onClick}>
+    // The cursor only gets here by the music button, so it's not in the way while moving about.
+    <button className={`nav-now-icon ${NOW_PLAYING_BUTTON}`} tabIndex={-1} aria-label={label} {...(selectable ? { 'data-focusable': '' } : {})} data-select-sound="move" onClick={onClick}>
       {icon}
     </button>
   )

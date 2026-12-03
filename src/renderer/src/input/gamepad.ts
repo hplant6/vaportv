@@ -1,4 +1,4 @@
-import { nextSong } from './songs'
+import { toggleMusicBar } from './songs'
 import { activate, back, controlsGuide, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
 import { keepAwake, noteActivity, noteInput } from './idle'
 import { ASSIGNABLE_BUTTONS, comboButtons, CONTROL_ACTIONS, CONTROL_COMBOS, DEFAULT_COMBOS, DEFAULT_CONTROLS, type Combos, type ControlAction, type ControlCombo, type Controls } from '../../../shared/controls'
@@ -52,9 +52,9 @@ export const ON_PRESS: Partial<Record<ControlAction, () => void>> = {
   settings: openSettings,
   gameMenu,
   voiceSearch,
-  nextSong: () => {
-    window.steamtv.logInput('next song (controller)')
-    nextSong()
+  musicBar: () => {
+    window.steamtv.logInput('music controls (controller)')
+    toggleMusicBar()
   },
   previousTab: () => switchTab(-1),
   nextTab: () => switchTab(1)

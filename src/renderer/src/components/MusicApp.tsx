@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MusicEntry, MusicFolder, MusicPlace, MusicTags, VisualizerLook, CoverMotion, VisualizerPower, VoiceState } from '../../../shared/types'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
-import { focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, trap, TRAP_CLOSE_EVENT, TRAP_SIDE_BAR_EVENT, TRAP_TAB_EVENT, type Direction } from '../input/focus'
+import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, trap, TRAP_SIDE_BAR_EVENT, TRAP_TAB_EVENT, useTrapClose, useTrapCloseSlot } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { cycleRepeat, current, next, playAt, playerState, playQueue, previous, seekBy, skipSeconds, stopMusic, subscribe, toggle, toggleShuffle, updateTags, type PlayerState } from '../music/player'
@@ -491,6 +491,7 @@ function Browser({
   // B: a menu over it closes itself; then the search clears, then up a folder, then from the
   // top of a place to its name on the left (when the column's showing), then it closes (the
   // music carries on).
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const onBack = (): void => {
       if (trap() !== root.current) return
@@ -508,8 +509,8 @@ function Browser({
       if (barOpen && list.current?.contains(document.activeElement) && place) return focus(place)
       onClose()
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
+    closeSlot.current = onBack
+    return () => void (closeSlot.current = null)
   })
 
   // L2: the places column hides (the grid widens) or comes back, remembered.
@@ -871,14 +872,11 @@ function GenreMenu({ genre, genres, onPick, onClose }: { genre: string | null; g
   useEffect(() => {
     const now = menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')
     if (now) focus(now)
-    const close = (): void => {
-      if (trap() !== menu.current) return
-      onClose()
-      back()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
   }, [])
+  useTrapClose(() => {
+    onClose()
+    back()
+  })
 
   const options: { id: string | null; name: string }[] = [{ id: null, name: 'All' }, ...genres.map((g) => ({ id: g, name: g }))]
   return (
@@ -994,6 +992,7 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
   }, [player.playing])
 
   // B: the shortcuts panel, then back to browsing (the music carries on).
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const onClose = (): void => {
       if (settingsOpenRef.current) {
@@ -1011,8 +1010,8 @@ function NowPlaying({ player, onBack }: { player: PlayerState; onBack: () => voi
       if (keysShown) setKeysShown(false)
       else onBack()
     }
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
+    closeSlot.current = onClose
+    return () => void (closeSlot.current = null)
   }, [keysShown, onBack, stationOpen, showBar])
 
   // On the seek bar: left and right skip 10 seconds, down to the buttons. On the buttons: along them, up back.

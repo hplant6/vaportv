@@ -1,3 +1,4 @@
+import type { BackdropQuality, PanelEffects, PerformanceTier } from '../shared/performance'
 import { app } from 'electron'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -294,7 +295,7 @@ export interface Config {
   musicVolume?: MusicVolume
   /** Music's one volume, 0–100 (shared/musicLevel.ts). */
   musicLevel?: number
-  /** The bar's second row (the song playing): 'auto' when unset. */
+  /** Was when the bar's second row (the song playing) showed; no longer set: it peeks as each song starts. */
   musicBar?: MusicBar
   musicVisualizer?: VisualizerLook
   /** How much Now playing's cover dances: 'lots' when unset. */
@@ -307,7 +308,10 @@ export interface Config {
   musicVisualizerPower?: VisualizerPower
   /** Ambience, the layer under the music: as `music`, from the Ambience folder and the built-in rain. */
   ambience?: string
+  /** Old (before the ambience slider): read into ambienceLevel until that's set. */
   ambienceVolume?: MusicVolume
+  /** Ambience's volume, 0–100, as music's (shared/musicLevel.ts): half music's gain at the same level. */
+  ambienceLevel?: number
   backdrop?: BackdropStyle
   /** Home's own backdrop; without one, Home shows `backdrop` like the other screens. */
   homeBackdrop?: BackdropStyle
@@ -329,10 +333,16 @@ export interface Config {
   /** Retired: Tabs backdrop → Consoles, which left the tabs showing Home's backdrop. false once
       retireConsoleBackdrops has made that the tabs' own (so it runs once). */
   consoleBackdrops?: boolean
-  /** Was Settings → Backdrop → Spinning consoles, for every tab; no longer set. Each tab's starting value for `tabSpin`. */
+  /** Settings → Performance → Spinning consoles: each console's tab shows it turning slowly in its left bar (and on its More tile); off, just its logo. */
   spinningConsoles?: boolean
-  /** Customize → Backdrop → Spinning console, per tab: its console turning slowly in its left bar (and its More tile); off, just its logo. Unset: `spinningConsoles`, or on. */
+  /** Was Customize → Backdrop → Spinning console, per tab (briefly, in ca3ad0a); no longer read. */
   tabSpin?: Record<string, boolean>
+  /** Settings → Performance → Backdrop quality (default full). */
+  backdropQuality?: BackdropQuality
+  /** Settings → Performance → Panel effects (default full). */
+  panelEffects?: PanelEffects
+  /** The preset vaporTV picked for this machine on its first run (unset until then: picking one fills in Performance's unset controls). */
+  performanceDetected?: PerformanceTier
   /** Where background music is read from (default ~/Music). */
   musicFolder?: string
   /** steamgriddb.com API key, for emulated games' art. Set from Settings. */

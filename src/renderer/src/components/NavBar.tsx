@@ -4,9 +4,10 @@ import navLine from '../assets/nav-line.svg'
 import { GearIcon, PowerIcon } from './icons'
 import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
-import { keepCursorInBar, takeBarCursor } from '../input/focus'
+import { focus, keepCursorInBar, takeBarCursor } from '../input/focus'
+import { MUSIC_BAR_EVENT } from '../input/songs'
 import { MORE_LABEL, TAB_LIST } from '../../../shared/tabs'
-import { NOW_PLAYING_BUTTON, NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
+import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
 
 export type Screen = 'home' | 'steam' | 'apps' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade' | 'more' | 'settings'
 
@@ -20,8 +21,8 @@ export const TABS = TAB_LIST as { id: Screen; label: string }[]
 /** Whether the last bar had its second row open, for the next screen's bar to start from. */
 let rowWasOpen = false
 
-/** Down from the bar (a tab, Settings or power) goes to the second row's button nearest it, which opens the row. */
-const INTO_SECOND_ROW = `nearest:.${NOW_PLAYING_BUTTON}`
+/** Marks where the cursor was when the music button took it to the row: B (or the button again) goes back there. */
+const MUSIC_RETURN = 'data-music-return'
 
 export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (screen: Screen) => void }) {
   const [powerOpen, setPowerOpen] = useState(false)
@@ -33,8 +34,8 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   const bar = ['home' as const, ...arrangement.bar].map(label)
   if (arrangement.more.length) bar.push({ id: 'more', label: MORE_LABEL })
   const lit: Screen = inMore(active) ? 'more' : active
-  // The second row: the song playing, when Settings → Music & sounds says (as each song starts,
-  // always, or never), and while the cursor's on it. Each screen has its own bar, so a new one
+  // The second row: the song playing, for a few seconds as each song starts, and while the
+  // cursor's on it. Each screen has its own bar, so a new one
   // starts as the last was, then opens or closes (animating the line).
   const [rowFocused, setRowFocused] = useState(false)
   const { open: shown, reachable } = useNowPlayingOpen(rowFocused)
@@ -42,6 +43,44 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
   useEffect(() => {
     if (!reachable) setRowFocused(false)
   }, [reachable])
+  // The music button (R3): the cursor onto Next (the button it used to be), the row down and lit;
+  // pressed again, back where it was. Moving off the row (Up to the tabs, Down to the page) leaves
+  // it too, and the row's buttons stop being somewhere the cursor can go.
+  const navRef = useRef<HTMLElement>(null)
+  const [selecting, setSelecting] = useState(false)
+  const [returnMarked, setReturnMarked] = useState(false)
+  useEffect(() => {
+    if (rowFocused) return
+    setSelecting(false)
+    setReturnMarked(false)
+    document.querySelectorAll(`[${MUSIC_RETURN}]`).forEach((el) => el.removeAttribute(MUSIC_RETURN))
+  }, [rowFocused])
+  useEffect(() => {
+    const onMusicBar = (): void => {
+      const nav = navRef.current
+      // Each screen has its own bar: the one showing answers.
+      if (!nav?.getClientRects().length) return
+      if (nav.querySelector('.nav-now')?.contains(document.activeElement)) {
+        const back = document.querySelector<HTMLElement>(`[${MUSIC_RETURN}]`)
+        focus(back ?? nav.querySelector<HTMLElement>('.nav-tab-list .nav-tab.active') ?? nav.querySelector<HTMLElement>('.nav-tab')!)
+        return
+      }
+      document.querySelectorAll(`[${MUSIC_RETURN}]`).forEach((el) => el.removeAttribute(MUSIC_RETURN))
+      const was = document.activeElement
+      const mark = was instanceof HTMLElement && was !== document.body && !nav.contains(was)
+      if (mark) was.setAttribute(MUSIC_RETURN, '')
+      setReturnMarked(mark)
+      setSelecting(true)
+    }
+    window.addEventListener(MUSIC_BAR_EVENT, onMusicBar)
+    return () => window.removeEventListener(MUSIC_BAR_EVENT, onMusicBar)
+  }, [])
+  // Once the row's buttons can take it: onto Next.
+  useEffect(() => {
+    if (!selecting) return
+    const next = navRef.current?.querySelector<HTMLElement>('.nav-now-icon[aria-label="Next"]')
+    if (next && !navRef.current?.querySelector('.nav-now')?.contains(document.activeElement)) focus(next)
+  }, [selecting])
   const [open, setOpen] = useState(rowWasOpen)
   useEffect(() => {
     // Two frames, so the starting state is drawn before the change.
@@ -82,9 +121,6 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     onNavigate(id)
   }
 
-  // While music plays, Down from the bar steps onto the second row (opening it).
-  const down = reachable ? { 'data-nav-down': INTO_SECOND_ROW } : {}
-
   const tab = (id: Screen, content: React.ReactNode, label: string, icon = false) => (
     <button
       key={id}
@@ -93,7 +129,6 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       aria-label={label}
       data-focusable=""
       data-select-sound="move"
-      {...down}
       onClick={() => pick(id)}
     >
       {content}
@@ -105,7 +140,7 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     <>
       <ClockCorner side="left" />
       {/* Up from the second row goes to the tab above it. */}
-      <nav className={`nav${open ? ' more-open' : ''}`} data-focus-direct="">
+      <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}`} data-focus-direct="">
         <img className="nav-line" src={navLine} alt="" />
         {/* The lower line, drawn here so it can drop down to make room for the second row. */}
         <svg className="nav-line-lower" width="1848" height="96" viewBox="0 0 1848 96" fill="none" aria-hidden="true">
@@ -133,7 +168,6 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
               aria-expanded={powerOpen}
               data-focusable=""
               data-select-sound="move"
-              {...down}
               onClick={() => setPowerOpen(true)}
             >
               <PowerIcon />
@@ -147,10 +181,11 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
           className="nav-more-list"
           style={rowSpan ? { left: rowSpan.left, width: rowSpan.width } : undefined}
           data-focus-memory="nav-more"
-          data-back-focus=".nav-tab-list .nav-tab.active"
+          // B from the row: back where the music button was pressed, else the tab you're on.
+          data-back-focus={returnMarked ? `[${MUSIC_RETURN}]` : '.nav-tab-list .nav-tab.active'}
           aria-hidden={!open}
         >
-          {reachable && <NowPlayingRow onFocusChange={setRowFocused} />}
+          {reachable && <NowPlayingRow selectable={selecting} onFocusChange={setRowFocused} />}
         </div>
       </nav>
       <ClockCorner side="right" />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { hookButtons } from '../input/gamepad'
 import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
@@ -90,10 +90,8 @@ export function OnScreenKeyboard({
   useEffect(() => {
     const q = panel.current?.querySelector<HTMLElement>('[data-key="q"]')
     if (q) focus(q)
-    const close = (): void => leave.current(() => cancel.current())
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
   }, [])
+  useTrapClose(() => leave.current(() => cancel.current()))
 
   // A real keyboard types straight in (arrows and Enter still move and press keys here).
   // A remote's Backspace deletes, and with nothing left to delete, cancels, as Back.

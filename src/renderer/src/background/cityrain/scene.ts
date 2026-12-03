@@ -3,6 +3,7 @@ import { compileScene } from '../compileScene'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { stageHeight } from '../../stage'
 import { pacer } from '../pace'
+import { backdropScale } from '../../performanceLook'
 import { GROUND_COLOUR, GROUND_LIGHT, GROUND_NORMALS, GROUND_PARS, GROUND_ROUGHNESS, MIST_FRAGMENT, MIST_VERTEX, RAIN_FRAGMENT, RAIN_VERTEX } from './shaders'
 import { markReleased } from '../gpuRecovery'
 
@@ -130,7 +131,8 @@ function buildMist(scene: THREE.Scene, centre: { value: THREE.Vector3 }): void {
 /** Starts City Rain on `canvas`; onReady once its first frame is drawn. Returns a stop function. */
 export function startCityRain(canvas: HTMLCanvasElement, onReady: () => void, onError: (err: unknown) => void): () => void {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(1)
+  // 720p at Light backdrop quality (Settings → Performance).
+  renderer.setPixelRatio(backdropScale())
   renderer.setSize(WIDTH, HEIGHT, false)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.0

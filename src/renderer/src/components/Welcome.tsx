@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { buttonName, DEFAULT_CONTROLS, type ControlAction, type Controls, DEFAULT_COMBOS, type Combos } from '../../../shared/controls'
 import type { LocationSettings } from '../../../shared/types'
-import { focus, focusDefault, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, focusDefault, useTrapClose } from '../input/focus'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { introDone } from './Intro'
@@ -125,12 +125,7 @@ function Tour({ onClose }: { onClose: () => void }) {
   const last = step === steps.length - 1
 
   // B: back a step; on the first, close.
-  useEffect(() => {
-    if (picking) return
-    const back = (): void => (step === 0 ? onClose() : setStep(step - 1))
-    window.addEventListener(TRAP_CLOSE_EVENT, back)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, back)
-  }, [step, picking, onClose])
+  useTrapClose(() => (step === 0 ? onClose() : setStep(step - 1)), !picking)
 
   useEffect(() => {
     if (picking) return

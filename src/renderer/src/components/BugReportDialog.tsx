@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BugReport } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { OverStage } from './GooglePhotos'
 import { collectDiagnostics } from '../diagnostics'
 
@@ -74,10 +74,7 @@ function Report({ onClose }: { onClose: () => void }) {
     return () => window.steamtv.closeBugReport()
   }, [])
 
-  useEffect(() => {
-    window.addEventListener(TRAP_CLOSE_EVENT, onClose)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onClose)
-  }, [onClose])
+  useTrapClose(onClose)
 
   // The cursor on each step's first button (Add details on the first, once it's there).
   const canAddDetails = !!report?.detailsQr

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MusicTags } from '../../../shared/types'
-import { focus, MUSIC_PLAYLIST_EVENT, SONG_MENU_EVENT, trap, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, MUSIC_PLAYLIST_EVENT, SONG_MENU_EVENT, useTrapClose } from '../input/focus'
 import { isLiked, startRadio, toggleDisliked, toggleLiked, useClaudeReady, useMusicFavorites } from './favorites'
 import { pickPlaylist } from './playlists'
 
@@ -55,12 +55,8 @@ function Menu({ row, onClose }: { row: HTMLElement; onClose: () => void }) {
   useEffect(() => {
     const first = menu.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    const onBack = (): void => {
-      if (trap() === menu.current) close()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
   }, [])
+  useTrapClose(close)
 
   // Beside the row: under it, or over it near the screen's foot.
   const rect = row.getBoundingClientRect()

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TextRow } from '../components/TextRow'
 import { toast } from '../components/Toast'
-import { focus, trap, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 
 // Add a network share (Music sources): the computer's name or address, a username and
@@ -22,13 +22,9 @@ export function AddShare({ onClose }: { onClose: (added: boolean) => void }) {
     const first = box.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
   }, [])
-  useEffect(() => {
-    const onBack = (): void => {
-      if (trap() === box.current && !busy) onClose(false)
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
-  }, [busy, onClose])
+  useTrapClose(() => {
+    if (!busy) onClose(false)
+  })
   useEffect(() => {
     const first = box.current?.querySelector<HTMLElement>('.add-share-list [data-focusable]')
     if (first) focus(first)

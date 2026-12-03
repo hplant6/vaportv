@@ -33,19 +33,29 @@ Some backdrops have their own options, as drop-downs at the end of their row in 
 
 Each console's tab shows that console in 3D, turning slowly in its list on the left, over the tab's backdrop.
 
-**Settings → Screensaver → Consoles sharpness** sets how sharp the 3D consoles are drawn in the Consoles screensaver:
+Each tab with a list down its left shows its own console turning slowly at the top of the list: a Steam Deck on Steam, a Taito Egret 29 cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too. **Spinning consoles** in [Performance](#performance) switches them off, leaving just each console's logo.
 
-| Choice | What it means |
+## Performance
+
+**Settings → Performance** sets how hard vaporTV works your machine, like a game's graphics settings. At the top, **Made for** picks everything below it at once:
+
+| Preset | For | Sets |
+|---|---|---|
+| **Fast computer** | A gaming PC with its own graphics card | Everything at its best |
+| **Average computer** | A Steam Deck, a mini PC | Backdrops at 1080p, consoles a little softer |
+| **Slow computer** | Older or low-power machines | Lighter backdrops, flat panels, consoles still |
+
+On its first run, vaporTV looks at the machine (its graphics, processor and memory), picks one and marks it **Recommended**. Change any setting below by hand and the preset shows **Custom**; pick a preset to go back to it.
+
+| Setting | Choices |
 |---|---|
-| **High** | Sharp, at the full resolution of your screen |
-| **Medium** | Drawn at 1080p and scaled up: less work on a 4K TV |
-| **Low** | Softer, and at most 30 frames a second: least work |
+| **Backdrop quality** | **Full** (a 4K screen drawn at 4K where a backdrop can), **1080p**, or **720p, 30 fps** |
+| **Panel effects** | **Full** (lit 3D panels and frosted glass) or **Simple** (flat panels) |
+| **Consoles sharpness** | How sharp the Consoles screensaver draws them: **High** (full resolution), **Medium** (1080p), **Low** (softer, 30 fps) |
+| **Visualizer** | Now playing's visualizer: **Fast machine**, **Slow machine** (half the resolution, 30 fps) or **Off** |
+| **Spinning consoles** | On, or just each console's logo |
 
-### Spinning consoles
-
-Each tab with a list down its left shows its own console turning slowly at the top of the list: a Steam Deck on Steam, a Taito Egret 29 cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too.
-
-On a slower machine, switch it off in that tab's **Customize → Backdrop → Spinning console**. The list then shows just the console's logo (and so does its tile on More).
+On battery (a Steam Deck in your hands), backdrops draw at most 30 frames a second whatever's set.
 
 ## Your own videos and pictures
 
@@ -130,23 +140,22 @@ The weather's place and unit are in **Settings → General → Weather**. **Loca
 
 ## Sound
 
-Background sound plays in two layers: music, with **ambience** under it. Both are in **Settings → Music & sounds**.
+Background sound plays in two layers: music, with **ambience** under it. Both are in **Settings → Audio**.
 
 - **Ambience**: the sounds of a place under the music. Four come with vaporTV: **Rain**, **Crickets**, **Ocean waves** and **Birdsong**. Choose one, **Shuffle** for all of them, or **None**.
 - **Add a sound** copies an audio file from a USB drive, SD card or the box into the `Ambience` folder of your music (`~/Music/Ambience`), to choose under Ambience.
-- **Music volume** and **Ambience volume** are each **Low**, **Medium** or **High**.
-- **Now playing bar**: the row under the top bar with the song playing. **Shows as each song starts**, **Always open**, or **Never**.
-
-For background music itself, see [The Music tab](music.md).
+- **Volume**, at the top, has a slider for **Music** and one for **Ambience** (0 to 100: A picks one up, left and right set it). Ambience's is dimmed while it's set to **None**.
+- **Background music** is there too: see [The Music tab](music.md).
+- **Music sources**, at the bottom of Background music, opens the Music tab's **Customize** on **Sources**: where your music comes from.
 
 ## The intro
 
-**Settings → General → Intro** chooses the short video that plays as vaporTV starts: **vaporTV**, **Off**, or one of your own. Put a video in `~/Videos/vaporTV Intros` and it's listed there too. **Play now** shows it.
+**Settings → General → Intro** chooses the short video that plays as vaporTV starts: **vaporTV**, **Off**, or one of your own. Put a video in `~/Videos/vaporTV Intros` and it's listed there too.
 
 ## If something's wrong
 
-- **A setting described here isn't there:** some only show while they apply. A backdrop's own settings appear only while it's chosen, **Clock position** only for styles other than Slideshow, and **Your videos** only once you've added one.
-- **The backdrop or consoles are slow or stutter:** set **Consoles sharpness** (Settings → Screensaver) to **Medium** or **Low**, switch off a tab's **Spinning console** (its Customize → Backdrop), or pick a lighter backdrop such as City Rain.
+- **A setting described here isn't there:** some only show while they apply. **Clock position** only for styles other than Slideshow, and **Your videos** only once you've added one.
+- **The backdrop or consoles are slow or stutter:** in **Settings → Performance**, pick **Average computer** or **Slow computer**, or turn down one setting at a time.
 - **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so vaporTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.
 - **Your photos aren't in the slideshow:** check they're in `~/Pictures/Screensaver` and **Your photos** is on under **Slideshow pictures**.

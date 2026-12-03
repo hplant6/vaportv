@@ -10,6 +10,7 @@ import { BACKDROP_CHANGED_EVENT } from '../SeaBackground'
 import { heldMinutes, minutesOfDay, pinnedMinutes, sceneAt } from '../timeOfDay'
 import { stageHeight } from '../../stage'
 import { pacer } from '../pace'
+import { backdropScale } from '../../performanceLook'
 import { simplex2d } from './noise'
 import { GROUND_FRAGMENT, SKY_FRAGMENT, SKY_VERTEX, WIND_NOISE } from './shaders'
 import { markReleased } from '../gpuRecovery'
@@ -420,7 +421,8 @@ async function buildGround(scene: THREE.Scene, glow: THREE.MeshPhongMaterial[]):
 /** Starts the forest on `canvas`; onReady once its first frame is drawn. Returns a stop function. */
 export function startForest(canvas: HTMLCanvasElement, onReady: () => void, onError: (err: unknown) => void): () => void {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(1)
+  // 720p at Light backdrop quality (Settings → Performance).
+  renderer.setPixelRatio(backdropScale())
   renderer.setSize(WIDTH, HEIGHT, false)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap

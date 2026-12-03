@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type Hls from 'hls.js'
 import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
 import type { MediaChoice, MediaPlayback } from '../../../shared/types'
-import { focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, TRAP_CLOSE_EVENT, type Direction } from '../input/focus'
+import { type Direction, focus, OWN_DIRECTION_EVENT, PLAYER_SKIP_EVENT, PLAYER_TRACKS_EVENT, useTrapClose } from '../input/focus'
 import { keepAwake } from '../input/idle'
 import { play as playSound } from '../input/sounds'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
@@ -290,16 +290,12 @@ function MediaPlayer({ source, itemId, fromStart, onClose }: { source: string; i
   useEffect(() => window.steamtv.onCloseCombo(stop), [stop])
 
   // B closes Audio & subtitles, or stops; the music waits and the screensaver stays off while it's open.
-  useEffect(() => {
-    const onBack = (): void => {
-      if (keysShown) return setKeysShown(false)
-      if (!menu) return stop()
-      setMenu(false)
-      setTimeout(toSeekBar)
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
-  }, [stop, menu, keysShown, toSeekBar])
+  useTrapClose(() => {
+    if (keysShown) return setKeysShown(false)
+    if (!menu) return stop()
+    setMenu(false)
+    setTimeout(toSeekBar)
+  })
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: true }))
     return () => void window.dispatchEvent(new CustomEvent(MUSIC_HOLD_EVENT, { detail: false }))

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { WifiNetwork, WifiStatus } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { ActionRow, errorText, OverStage } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
@@ -170,10 +170,8 @@ function NetworkDialog({
   useEffect(() => {
     const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    const onBack = (): void => close.current()
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
   }, [])
+  useTrapClose(() => close.current())
 
   const then = (action: () => void) => () => {
     onClose()

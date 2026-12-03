@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { UpdateState } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { toast } from './Toast'
 
 // A newer vaporTV: what changed in each release since this one, then Update now (download,
@@ -64,10 +64,7 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
     onClose()
   }, [busy, update.version, onClose])
 
-  useEffect(() => {
-    window.addEventListener(TRAP_CLOSE_EVENT, later)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, later)
-  }, [later])
+  useTrapClose(later)
 
   useEffect(() => window.steamtv.updates.onProgress((percent) => setPhase({ kind: 'downloading', percent })), [])
 

@@ -4,7 +4,7 @@ import { toast } from '../components/Toast'
 import { play } from '../input/sounds'
 
 // Background music's choice, for the Music tab's Set as background music buttons and
-// Settings → Music & sounds: the same setting from both, kept up to date.
+// Settings → Audio: the same setting from both, kept up to date.
 
 let choice: string | null | undefined
 const listeners = new Set<(c: string | null) => void>()

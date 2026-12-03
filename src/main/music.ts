@@ -5,7 +5,7 @@ import type { MusicKind, MusicLayer, MusicTags, MusicTrack, MusicVolume, Playlis
 import { AUDIO, copyInto } from './browse'
 import type { Config } from './config'
 import { artUrl } from './library/art'
-import { loudnessGain, TARGET_LUFS } from '../shared/musicLevel'
+import { clampLevel, LEVEL_FROM_VOLUME, levelGain, loudnessGain, TARGET_LUFS } from '../shared/musicLevel'
 
 /** Volume levels for background music: quiet enough to sit under menu sounds. */
 export const MUSIC_VOLUME: Record<MusicVolume, number> = { low: 0.12, medium: 0.25, high: 0.45 }
@@ -223,7 +223,10 @@ export async function currentMusic(
     const names = chosen.map((file) => tracks[kind].find((t) => t.file === file)?.name ?? file)
     return { urls: chosen.map(url), files: chosen, names, shuffle: choice === SHUFFLE || !!list?.shuffle, volume: Math.min(1, MUSIC_VOLUME[volume ?? 'medium'] * (kind === 'music' ? MUSIC_GAIN : 1)) }
   }
-  return { music: layer('music', config.musicVolume), ambience: layer('ambience', config.ambienceVolume) }
+  const ambience = layer('ambience', config.ambienceVolume)
+  // The ambience slider (Settings → Audio → Volume): its level, at half music's gain (50 is the old Medium).
+  const ambienceLevel = clampLevel(config.ambienceLevel ?? LEVEL_FROM_VOLUME[config.ambienceVolume ?? 'medium'])
+  return { music: layer('music', config.musicVolume), ambience: { ...ambience, volume: Math.min(1, levelGain(ambienceLevel) / 2) } }
 }
 
 /** Copies an audio file into the music folder's Music or Ambience folder; returns its saved name (relative). */

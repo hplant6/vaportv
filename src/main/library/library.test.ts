@@ -727,24 +727,28 @@ describe('controls', () => {
     expect(next.back).toBe(0)
   })
   it('takes a free button without touching the others', () => {
-    // L3 is Next song's: it takes Favorite's old Y in the swap.
-    const next = assignButton(DEFAULT_CONTROLS, 'favorite', 10)
-    expect(next).toEqual({ ...DEFAULT_CONTROLS, favorite: 10, nextSong: 3 })
+    // R3 is the music controls': they take Favorite's old Y in the swap.
+    const next = assignButton(DEFAULT_CONTROLS, 'favorite', 11)
+    expect(next).toEqual({ ...DEFAULT_CONTROLS, favorite: 11, musicBar: 3 })
   })
   it('fills saved choices over the defaults and drops unusable ones', () => {
     // Back took Select, so Settings (Select by default) takes the free B.
     expect(resolveControls({ back: 8, select: 16 } as never)).toEqual({ ...DEFAULT_CONTROLS, back: 8, settings: 1 })
     expect(resolveControls(undefined)).toEqual(DEFAULT_CONTROLS)
   })
-  it('gives buttons saved before voice search its R3', () => {
+  it('gives buttons saved before voice search its L3', () => {
     const { voiceSearch: _, ...before } = DEFAULT_CONTROLS
-    expect(resolveControls(before as never).voiceSearch).toBe(11)
+    expect(resolveControls(before as never).voiceSearch).toBe(10)
   })
-  it('gives buttons saved before Next song its L3, or the one button left if L3 was taken', () => {
-    const { nextSong: _, ...before } = DEFAULT_CONTROLS
-    expect(resolveControls(before as never).nextSong).toBe(10)
-    // Favorite was moved to L3 before Next song existed: Next song gets the free Y.
-    expect(resolveControls({ ...before, favorite: 10 } as never).nextSong).toBe(3)
+  it('gives buttons saved before the music controls R3, or the one button left if R3 was taken', () => {
+    const { musicBar: _, ...before } = DEFAULT_CONTROLS
+    expect(resolveControls(before as never).musicBar).toBe(11)
+    // Favorite was moved to R3 first: the music controls get the free Y.
+    expect(resolveControls({ ...before, favorite: 11 } as never).musicBar).toBe(3)
+  })
+  it('keeps the button saved for Next song for the music controls', () => {
+    const { musicBar: _, ...before } = DEFAULT_CONTROLS
+    expect(resolveControls({ ...before, voiceSearch: 11, nextSong: 10 } as never)).toMatchObject({ musicBar: 10, voiceSearch: 11 })
   })
 })
 

@@ -12,12 +12,14 @@ describe('keyboard keys', () => {
   })
 
   it('drops reserved keys and a key saved twice', () => {
-    const keys = resolveKeys({ favorite: 'ArrowUp', playlist: 'F5', nextSong: 'n', voiceSearch: 'N' })
+    const keys = resolveKeys({ favorite: 'ArrowUp', playlist: 'F5', musicBar: 'n', voiceSearch: 'N' })
     expect(keys.favorite).toBe(DEFAULT_KEYS.favorite)
     expect(keys.playlist).toBe(DEFAULT_KEYS.playlist)
-    // Voice search is listed before Next song, so it keeps the key.
+    // Voice search is listed before the music controls, so it keeps the key.
     expect(keys.voiceSearch).toBe('n')
-    expect(keys.nextSong).toBe('')
+    expect(keys.musicBar).toBe('')
+    // A key saved for Next song goes to the music controls.
+    expect(resolveKeys({ nextSong: 'm' }).musicBar).toBe('m')
   })
 
   it('a taken key swaps, and a key can be cleared', () => {

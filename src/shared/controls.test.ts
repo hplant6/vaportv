@@ -31,10 +31,10 @@ describe('resolveControls', () => {
   })
 
   it('keeps a button saved for Artwork (the old X action) for Playlist', () => {
-    // Artwork had been moved to L3, so Next song (L3 by default) had taken X.
+    // Artwork had been moved to L3, so Next song (now the music controls) had taken X.
     const controls = resolveControls({ ...(OLD_SAVED as object), nextSong: 2, options: 10 } as never)
     expect(controls.playlist).toBe(10)
-    expect(controls.nextSong).toBe(2)
+    expect(controls.musicBar).toBe(2)
   })
 
   it('prefers a saved Playlist button over an old Artwork one', () => {

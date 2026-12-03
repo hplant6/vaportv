@@ -1,3 +1,4 @@
+import type { BackdropQuality, PanelEffects, PerformanceTier } from './performance'
 import type { SectionStyle } from './tabSections'
 import type { Combos, Controls, KeyBinds } from './controls'
 import type { SunTimes } from './sun'
@@ -780,7 +781,8 @@ export interface Settings {
   /** Music's one volume, 0–100: background music and the songs you play alike (shared/musicLevel.ts). */
   musicLevel: number
   ambienceVolume: MusicVolume
-  musicBar: MusicBar
+  /** Ambience's volume, 0–100 (Settings → Audio → Volume). */
+  ambienceLevel: number
   musicVisualizer: VisualizerLook
   musicCoverMotion: CoverMotion
   musicVisualizerPower: VisualizerPower
@@ -802,11 +804,12 @@ export interface Settings {
   /** Star Tunnel's colours. */
   tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
   consoleBackdropQuality: ConsoleBackdropQuality
-  /** A console tab's left bar shows its console turning slowly; off, just its logo. */
-  /** Every tab's spinning console's starting value (no longer set). */
+  /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
-  /** Customize → Backdrop → Spinning console, per tab; a tab not in it follows `spinningConsoles`. */
-  tabSpin: Record<string, boolean>
+  backdropQuality: BackdropQuality
+  panelEffects: PanelEffects
+  /** The preset picked for this machine on its first run (Performance marks it Recommended). */
+  performanceDetected: PerformanceTier | null
   /** Where music is read from, for the hint in Settings. */
   musicFolder: string
   /** Switching the controller off puts the box to sleep (while vaporTV is on screen). */
@@ -1431,7 +1434,7 @@ export interface SteamTvApi {
   setPlaylists(playlists: Playlist[]): Promise<void>
   setMusicVolume(kind: MusicKind, volume: MusicVolume): Promise<void>
   setMusicLevel(level: number): Promise<void>
-  setMusicBar(bar: MusicBar): Promise<void>
+  setAmbienceLevel(level: number): Promise<void>
   setMusicVisualizer(look: VisualizerLook): Promise<void>
   setMusicCoverMotion(motion: CoverMotion): Promise<void>
   setMusicVisualizerPower(power: VisualizerPower): Promise<void>
@@ -1481,7 +1484,11 @@ export interface SteamTvApi {
   setDriftDirection(direction: 'vertical' | 'horizontal'): Promise<void>
   setTunnelColors(colors: 'nebula' | 'starlight' | 'ice' | 'ember'): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
-  setTabSpin(tab: string, on: boolean): Promise<void>
+  setSpinningConsoles(on: boolean): Promise<void>
+  setBackdropQuality(quality: BackdropQuality): Promise<void>
+  setPanelEffects(effects: PanelEffects): Promise<void>
+  /** Sets every Performance control to the preset's. */
+  setPerformancePreset(tier: PerformanceTier): Promise<void>
   setBackdropTime(time: BackdropTime): Promise<void>
   /** The background track to play (null for none) and its volume. */
   getMusic(): Promise<Record<MusicKind, MusicLayer>>

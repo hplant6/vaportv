@@ -11,7 +11,7 @@ import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
 import { NavBar, type Screen } from '../components/NavBar'
 import { SideBar, sideListId, type SideList } from '../components/SideBar'
-import { ALBUM_MENU_EVENT, focus, focusContentDefault, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, trap, TRAP_CLOSE_EVENT, type Direction } from '../input/focus'
+import { ALBUM_MENU_EVENT, type Direction, focus, focusContentDefault, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, trap, useTrapClose, useTrapCloseSlot } from '../input/focus'
 import calendar from '../assets/calendar.svg'
 import clockIcon from '../assets/clock.svg'
 import { GamePanel, row, useCloseKeys, type Fact } from '../components/GameDialog'
@@ -19,6 +19,8 @@ import { sleeveFor, useSleeveList } from '../music/sleeves'
 import { playNow, toggleFavoriteAlbum, useMusicFavorites } from '../music/favorites'
 import { newPlaylist, pickPlaylist, reloadPlaylists, useMusicPlaylists } from '../music/playlists'
 import { MusicSources } from '../music/MusicSources'
+import { askedMusicCustomize, clearMusicCustomize } from '../music/musicCustomize'
+import { LookOptions } from '../music/LookOptions'
 import { setBackground, useBackgroundChoice } from '../music/background'
 import { BG_ALBUM, BG_LIKED } from '../../../shared/backgroundMusic'
 import { PLAYLIST_SONG_EVENT } from '../music/SongMenu'
@@ -153,7 +155,10 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const playlists = useMusicPlaylists()
   /** The tab's sections as saved in Customize (undefined: never changed). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(undefined)
-  const [customizing, setCustomizing] = useState(false)
+  // Settings → Audio → Music sources opens the tab with Customize on Sources.
+  const [customizing, setCustomizing] = useState(() => askedMusicCustomize() !== null)
+  const [customizePage] = useState(() => askedMusicCustomize() ?? undefined)
+  useEffect(() => clearMusicCustomize(), [])
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
@@ -481,18 +486,30 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           }}
           onPlaylistsChanged={() => void reloadPlaylists()}
           onClose={() => setCustomizing(false)}
-          options={[
-            // Only where there are sleeves (Henry's box: a public build has none).
-            ...(sleeveNames.length
-              ? [{ id: 'sleeves', label: 'Plastic sleeves', detail: 'Albums wrapped as new records, their corners all but square', on: tabOptions.sleeves, onToggle: () => setOption('sleeves', !tabOptions.sleeves) }]
-              : []),
+          startPage={customizePage}
+          pages={[
             {
-              id: 'showHidden',
-              label: 'Show hidden albums',
-              detail: tabOptions.hidden.size ? `${tabOptions.hidden.size} hidden (Start on one to bring it back)` : 'None hidden: Start on an album to hide it',
-              on: tabOptions.showHidden,
-              onToggle: () => setOption('showHidden', !tabOptions.showHidden)
-            }
+              id: 'look',
+              name: 'Look',
+              content: (
+                <LookOptions
+                  switches={[
+                    // Only where there are sleeves (Henry's box: a public build has none).
+                    ...(sleeveNames.length
+                      ? [{ id: 'sleeves', label: 'Plastic sleeves', on: tabOptions.sleeves, onToggle: () => setOption('sleeves', !tabOptions.sleeves) }]
+                      : []),
+                    {
+                      id: 'showHidden',
+                      label: 'Show hidden albums',
+                      detail: tabOptions.hidden.size ? `${tabOptions.hidden.size} hidden (Start on one to bring it back)` : 'None hidden: Start on an album to hide it',
+                      on: tabOptions.showHidden,
+                      onToggle: () => setOption('showHidden', !tabOptions.showHidden)
+                    }
+                  ]}
+                />
+              )
+            },
+            { id: 'sources', name: 'Sources', content: <MusicSources /> }
           ]}
         />
       )}
@@ -921,15 +938,9 @@ function SourcesPage({ onBack }: { onBack: () => void }) {
 
 /** B over a page opened on the tab: back, when it's the page on top. */
 function useBack(root: React.RefObject<HTMLDivElement | null>, onBack: () => void): void {
-  const back = useRef(onBack)
-  back.current = onBack
-  useEffect(() => {
-    const close = (): void => {
-      if (trap() === root.current) back.current()
-    }
-    window.addEventListener(TRAP_CLOSE_EVENT, close)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, close)
-  }, [root])
+  useTrapClose(() => {
+    if (trap() === root.current) onBack()
+  })
 }
 
 /** An artist's albums over the tab, in the tab's order. */
@@ -1355,6 +1366,7 @@ function RenameDialog({ name, onDone }: { name: string; onDone: (name: string | 
   const box = useRef<HTMLDivElement>(null)
   const [typing, setTyping] = useState(false)
   const [status, setStatus] = useState('')
+  const closeSlot = useTrapCloseSlot()
   useEffect(() => {
     const first = box.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
@@ -1373,10 +1385,10 @@ function RenameDialog({ name, onDone }: { name: string; onDone: (name: string | 
       } else if (state.phase === 'error') setStatus(state.message)
       else setStatus(state.phase === 'listening' ? 'Listening… say the new name' : 'Getting ready…')
     })
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
+    closeSlot.current = onBack
     return () => {
       off()
-      window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
+      closeSlot.current = null
     }
   }, [])
   return (
@@ -1399,7 +1411,7 @@ function RenameDialog({ name, onDone }: { name: string; onDone: (name: string | 
   )
 }
 
-/** Set as background music: this album, playlist or Liked songs plays quietly under the menus (Settings → Music & sounds shows the same). */
+/** Set as background music: this album, playlist or Liked songs plays quietly under the menus (Settings → Audio shows the same). */
 function BackgroundButton({ choice, name }: { choice: string; name: string }) {
   const now = useBackgroundChoice()
   const on = now === choice

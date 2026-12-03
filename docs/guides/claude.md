@@ -87,7 +87,7 @@ Once Claude Code is installed and signed in, it helps in other places too:
 - **Music** voice search, on the Music tab: ask for music by kind as well as by name ("play all my vintage Japanese music").
 - **Radio:** **Start radio (Claude picks songs like it)** in a song's menu, or Now playing's radio button, plays a station of songs like it from your library. **Thumbs down** keeps a song off stations for good, and each new station hears what you've liked and turned down.
 - **Playlists** made from a spoken request: "make me a playlist of late-night city pop". Claude chooses the songs and names it.
-- **Background music** can be **A station from your likes**, in **Settings → Music & sounds**.
+- **Background music** can be **A station from your likes**, in **Settings → Audio**.
 
 The music guide, [The Music tab](music.md), has the details.
 

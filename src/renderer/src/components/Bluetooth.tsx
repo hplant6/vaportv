@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BluetoothDevice, BluetoothStatus } from '../../../shared/types'
-import { focus, TRAP_CLOSE_EVENT } from '../input/focus'
+import { focus, useTrapClose } from '../input/focus'
 import { ActionRow, errorText, OverStage } from './GooglePhotos'
 import { toast } from './Toast'
 
@@ -154,10 +154,8 @@ function DeviceDialog({ device, onAct, onClose }: { device: BluetoothDevice; onA
   useEffect(() => {
     const first = panel.current?.querySelector<HTMLElement>('[data-focusable]')
     if (first) focus(first)
-    const onBack = (): void => close.current()
-    window.addEventListener(TRAP_CLOSE_EVENT, onBack)
-    return () => window.removeEventListener(TRAP_CLOSE_EVENT, onBack)
   }, [])
+  useTrapClose(() => close.current())
 
   const run = (work: Promise<void>, done?: string): void => {
     onAct(work, done)
