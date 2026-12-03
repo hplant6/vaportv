@@ -3,7 +3,6 @@ import type { IntroSettings, LocationSettings, SystemUpdate, TemperatureUnit, Up
 import { OverStage } from './GooglePhotos'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
-import { PLAY_INTRO_EVENT } from './Intro'
 import { MediaServerSettings } from './MediaServerSettings'
 import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
@@ -196,29 +195,18 @@ export function GeneralSettings() {
               {c.id === 'default' && <span className="setting-detail">Default</span>}
             </button>
           ))}
-          <button
-            className="setting-row"
-            tabIndex={-1}
-            data-focusable=""
-            data-select-sound="move"
-            onClick={() => window.dispatchEvent(new Event(PLAY_INTRO_EVENT))}
-          >
-            <span className="setting-name display">Play now</span>
-            <span className="setting-detail">{intro?.choice === 'off' ? 'Choose an intro first' : 'The one chosen above'}</span>
+          {/* Your own intro, copied into the intro folder and chosen. */}
+          <button id="settings-add-intro" className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => setAddingIntro(true)}>
+            <span className="setting-name display">Add your own video</span>
+            <span className="setting-detail">From a USB drive, SD card or this machine</span>
           </button>
         </div>
       </div>
 
-      <div className="settings-group">
-        <h3 className="settings-heading display">Your own intro</h3>
-        <p className="settings-help">Copies a video into {intro?.folder ?? 'the intro folder'} and plays it as vaporTV opens.</p>
-        <div className="setting-list" data-focus-memory="settings-intro-add">
-          <button id="settings-add-intro" className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={() => setAddingIntro(true)}>
-            <span className="setting-name display">Add a video</span>
-            <span className="setting-detail">From a USB drive, SD card or this machine</span>
-          </button>
-        </div>
-        {yourIntros.length > 0 && (
+      {yourIntros.length > 0 && (
+        <div className="settings-group">
+          <h3 className="settings-heading display">Your own intros</h3>
+          <p className="settings-help">Videos you’ve added, in {intro?.folder ?? 'the intro folder'}. Removing one deletes it from there.</p>
           <div className="setting-list" data-focus-memory="settings-intro-remove">
             {yourIntros.map((c) => (
               <RemoveFileRow
@@ -230,7 +218,7 @@ export function GeneralSettings() {
                 onRemoved={() =>
                   window.steamtv.intro.get().then((next) => {
                     setIntro(next)
-                    // The row it was on has gone: back to Add a video.
+                    // The row it was on has gone: back to Add your own video.
                     requestAnimationFrame(() => {
                       const add = document.querySelector<HTMLElement>('#settings-add-intro')
                       if (add) focus(add)
@@ -240,24 +228,24 @@ export function GeneralSettings() {
               />
             ))}
           </div>
-        )}
-        {addingIntro && (
-          <OverStage>
-            <FilePicker
-              title="Add an intro"
-              kind="video"
-              add={async (entry) => {
-                const file = await window.steamtv.intro.add(entry.path)
-                await window.steamtv.intro.set(file)
-                setIntro(await window.steamtv.intro.get())
-                toast(`Added ${entry.name.replace(/\.[^.]+$/, '')} as your intro`)
-                closeAddIntro()
-              }}
-              onClose={closeAddIntro}
-            />
-          </OverStage>
-        )}
-      </div>
+        </div>
+      )}
+      {addingIntro && (
+        <OverStage>
+          <FilePicker
+            title="Add an intro"
+            kind="video"
+            add={async (entry) => {
+              const file = await window.steamtv.intro.add(entry.path)
+              await window.steamtv.intro.set(file)
+              setIntro(await window.steamtv.intro.get())
+              toast(`Added ${entry.name.replace(/\.[^.]+$/, '')} as your intro`)
+              closeAddIntro()
+            }}
+            onClose={closeAddIntro}
+          />
+        </OverStage>
+      )}
 
       <div className="settings-group">
         <h3 className="settings-heading display">Updates</h3>

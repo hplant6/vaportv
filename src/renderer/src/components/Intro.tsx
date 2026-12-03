@@ -5,9 +5,6 @@ import { focus, focusDefault, TRAP_CLOSE_EVENT } from '../input/focus'
 // the library loads, any button skips it, and it fades out into Home. Background music
 // and the welcome tour wait for it (introDone).
 
-/** Settings → General → Intro: Play now. */
-export const PLAY_INTRO_EVENT = 'steamtv:play-intro'
-
 const FADE_MS = 600
 
 let finish: () => void = () => {}
@@ -29,11 +26,6 @@ export function Intro() {
       })
       .catch(() => finish())
       .finally(() => setDeciding(false))
-    const playNow = (): void => {
-      window.steamtv.intro.get().then((intro) => intro.url && setUrl(intro.url))
-    }
-    window.addEventListener(PLAY_INTRO_EVENT, playNow)
-    return () => window.removeEventListener(PLAY_INTRO_EVENT, playNow)
   }, [])
 
   const done = useCallback(() => {
@@ -49,7 +41,7 @@ function Player({ url, onDone }: { url: string; onDone: () => void }) {
   const skip = useRef<HTMLButtonElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [leaving, setLeaving] = useState(false)
-  // The cursor goes back where it was when a preview (Play now) ends; at startup, to Home's first card.
+  // The cursor goes back where it was when the video ends, or to Home's first card.
   const before = useRef<Element | null>(document.activeElement)
 
   const end = useCallback(() => {

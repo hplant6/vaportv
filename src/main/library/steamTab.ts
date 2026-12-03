@@ -82,8 +82,8 @@ export function fillShortcutArt(config: Config, onUpdate: () => void): void {
 
 /**
  * Once: the games in Steam's Favorites collection become vaporTV favourites, and that
- * collection comes off the tab (it would be a second Favorites row). It stays in
- * Settings for anyone who wants Steam's row back.
+ * collection starts hidden on the tab (it would be a second Favorites row). The tab's Customize
+ * can show it for anyone who wants Steam's row back.
  */
 export async function adoptSteamFavorites(config: Config): Promise<void> {
   if (config.steamFavoritesAdopted) return
@@ -99,7 +99,8 @@ export async function adoptSteamFavorites(config: Config): Promise<void> {
 
 /**
  * Favorites (vaporTV's own, Y on a game) and Recently played first, then one row per
- * Steam collection chosen in Settings, in the Settings order, then the non-Steam games
+ * Steam collection vaporTV can show (Customize shows or hides each; the ones not chosen back
+ * when Settings did start hidden), then the non-Steam games
  * added to Steam (Heroic's, Lutris's...), then every installed game A–Z. Collection rows hold their installed games, most recently played first,
  * then by name. `favorites` is for tests; it's read from disk otherwise.
  */
@@ -110,7 +111,7 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
   const userDir = await activeUserDir(root)
   if (!userDir) return { layout, recentsLayout: recents, rows: [] }
   const chosen = new Set(config.steamCollections ?? DEFAULT_STEAM_COLLECTIONS)
-  const collections = (await readCollections(userDir)).filter((c) => chosen.has(c.id) && isSupported(c))
+  const collections = (await readCollections(userDir)).filter(isSupported)
 
   const games = await steamGames(root, userDir)
   const shortcuts = await shortcutTabGames(config, userDir)
@@ -139,6 +140,7 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
         name: collection.name,
         // Dynamic collections only ever cover installed games here.
         notInstalled: collection.dynamic ? 0 : collection.appids.length - installed.length,
+        ...(chosen.has(collection.id) ? {} : { startsHidden: true }),
         items: await Promise.all(installed.map((game) => steamItem(root, userDir, game, favs)))
       }
     })

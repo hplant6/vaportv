@@ -45,7 +45,7 @@ const AIM_ABOVE = -0.035
 const SHIFT_DOWN = 0.1
 
 /**
- * Settings → Backdrop → Console backdrops. `pixels`: drawn at this many pixels per stage pixel ('native' = the
+ * Settings → Screensaver → Consoles sharpness. `pixels`: drawn at this many pixels per stage pixel ('native' = the
  * screen's own, so sharp on a 4K TV, where the stage is scaled up 2x); `reflection`: the floor's reflection drawn
  * at this fraction of the stage's size (soft on purpose); `fps`: at most this many frames a second; `bloom`: the glow
  * round the brightest light (rim glints, highlights, their reflections), which Low leaves off.

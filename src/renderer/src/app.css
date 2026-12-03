@@ -52,6 +52,19 @@ button {
   height: 100%;
 }
 
+/* A backdrop coming in (another tab's own, or a new choice) fades up from the dark: the one
+   going out has already stopped, so only one ever runs. */
+.stage-canvas,
+.stage-bg {
+  animation: backdrop-in 700ms ease-out;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Your own picture or video: filling the screen, cropped rather than letterboxed. Two take
    turns, the one coming in fading up over the one going out. */
 .stage-custom-layers {
@@ -1793,6 +1806,7 @@ button {
 }
 
 .osk-tray {
+  position: relative;
   width: 100%;
   padding: 28px 0 36px;
   background: rgba(16, 11, 18, 0.97);
@@ -1837,6 +1851,74 @@ button {
   flex-direction: column;
   gap: 12px;
   margin-bottom: 24px;
+}
+
+/* Close, in the tray's top right: the drop-downs' caret, pointing the way the tray goes. */
+.osk-close {
+  position: absolute;
+  top: 24px;
+  right: 48px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  outline: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  transition:
+    outline-color var(--dur-focus) var(--ease-focus),
+    background-color var(--dur-focus) var(--ease-focus);
+}
+
+.osk-close .side-bar-sort-arrow {
+  width: 24px;
+  height: 24px;
+}
+
+.osk-close:hover,
+.osk-close:focus {
+  outline-color: var(--color-accent-line);
+  background: var(--color-focus-tint);
+}
+
+/* Settings → Artwork: where to get a key, the steps beside a code to scan. */
+.key-help {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin: 0 32px 16px;
+}
+
+.key-help-steps {
+  flex: 1;
+  margin: 0;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+
+.key-help-link {
+  flex: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  opacity: 0.9;
+}
+
+.key-help-qr {
+  width: 200px;
+  height: 200px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  image-rendering: pixelated;
 }
 
 .osk-title {
@@ -2095,10 +2177,6 @@ button {
   padding: 9px 43px 43px;
 }
 
-.settings-pane .settings-group > * {
-  max-width: 903px;
-}
-
 .settings-pane .settings-heading {
   /* A gap under the divider, as under the categories' title, so a highlighted row doesn't touch it. */
   margin-bottom: 9px;
@@ -2284,9 +2362,11 @@ button {
 /* Settings → Tabs: a grip on each row; a picked-up row is outlined in gold until put down. */
 .tab-grip {
   flex: none;
-  width: 30px;
-  height: 30px;
-  opacity: 0.6;
+  width: 32px;
+  height: 32px;
+  /* 30% more room before the name than the row's 15px gap. */
+  margin-right: 5px;
+  color: #fff;
 }
 
 .settings-pane .tab-row.grabbed {
@@ -2294,10 +2374,6 @@ button {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
-.tab-row.grabbed .tab-grip {
-  color: var(--color-accent);
-  opacity: 1;
-}
 
 /* Music volume (MusicVolumeSlider.tsx): a bar and its number; picked up (A), outlined in gold like a row being moved. */
 .volume-row {
@@ -2832,6 +2908,174 @@ button {
   color: var(--color-accent);
   opacity: 1;
   animation: control-wait 1s ease-in-out infinite alternate;
+}
+
+/* Settings → Backdrop: a backdrop's row is its choice (the radio and name, taking the room) and
+   its own options as drop-downs at the end; the cursor goes to a part, the row tints around it. */
+.settings-pane .backdrop-row {
+  gap: 12px;
+  padding-right: 14px;
+}
+
+.settings-pane .backdrop-row:focus-within {
+  background: var(--color-focus-tint);
+}
+
+.backdrop-choice {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  align-self: stretch;
+  border-radius: 16px;
+}
+
+.backdrop-choice .setting-detail {
+  margin-left: auto;
+  padding-right: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A drop-down in a row: its name small, the choice in amber, and an arrow; lit with the cursor on it. */
+.row-select {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 240px;
+  height: 72px;
+  padding: 0 22px;
+  border-radius: 16px;
+  outline: 3px solid transparent;
+  background: rgba(190, 147, 111, 0.1);
+  transition:
+    outline-color var(--dur-focus) var(--ease-focus),
+    background-color var(--dur-focus) var(--ease-focus);
+}
+
+.row-select:focus,
+.row-select.open {
+  outline-color: var(--color-accent-line);
+  background: rgba(238, 150, 13, 0.2);
+}
+
+.row-select-text {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.row-select.open .side-bar-sort-arrow {
+  transform: rotate(180deg);
+}
+
+/* Its menu hangs over everything on the stage (Settings' panes included). */
+.row-select-anchor {
+  z-index: 950;
+}
+
+/* Settings → Controller: each action's row with two cells, its controller button and its
+   keyboard key; the cursor goes to a cell, and the row it's in is tinted too. */
+.control-columns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 14px 8px 32px;
+}
+
+.control-columns-label {
+  width: 260px;
+  text-align: center;
+  font-size: var(--text-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* The cells sit as far in from the right as from the top and bottom: (100px row − 72px cell) / 2. */
+.settings-pane .control-row {
+  gap: 12px;
+  padding-right: 14px;
+}
+
+.settings-pane .control-row:focus-within {
+  background: var(--color-focus-tint);
+}
+
+/* The action's name with what it does under it, so the two cells keep their room. */
+.control-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.control-row .setting-detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.control-cell {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 260px;
+  height: 72px;
+  border-radius: 16px;
+  outline: 3px solid transparent;
+  background: rgba(190, 147, 111, 0.1);
+  transition:
+    outline-color var(--dur-focus) var(--ease-focus),
+    background-color var(--dur-focus) var(--ease-focus);
+}
+
+.control-cell:focus {
+  outline-color: var(--color-accent-line);
+  background: rgba(238, 150, 13, 0.2);
+}
+
+.control-cell.none {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  opacity: 0.45;
+  background: transparent;
+}
+
+.control-cell-empty {
+  opacity: 0.45;
+}
+
+.control-cell-prompt {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: var(--color-accent);
+  animation: control-wait 1s ease-in-out infinite alternate;
+}
+
+.control-cell.waiting {
+  outline-color: var(--color-accent-line);
+}
+
+/* A keyboard key, drawn as a keycap. */
+.key-cap {
+  min-width: 52px;
+  padding: 6px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-bottom-width: 4px;
+  border-radius: 10px;
+  font-size: var(--text-label);
+  line-height: 1.1;
+  text-align: center;
 }
 
 @keyframes control-wait {
@@ -3943,6 +4187,7 @@ button {
   padding: 0 24px;
   border-radius: var(--control-radius);
   font-size: 24px;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: capitalize;
   white-space: nowrap;
@@ -3957,12 +4202,15 @@ button {
 }
 
 /* A small triangle, pointing down; up while the drop-down is open. */
+/* Every drop-down's arrow (the sort menus, Customize's styles, Settings' row options): Henry's
+   24-caret-down.svg, in white, turned over while its menu is open. */
 .side-bar-sort-arrow {
   flex: none;
-  width: 13px;
-  height: 11px;
-  background: #d9d9d9;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 7L3 7L12 19L21 7Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 7L3 7L12 19L21 7Z'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform var(--dur-focus) var(--ease-focus);
 }
 
@@ -7038,13 +7286,72 @@ button {
 /* The Customize window: a row per section, its name (picked up to move), style, shown, and a playlist's actions. */
 .customize-panel {
   position: relative;
-  width: 1240px;
+  width: 1600px;
+  height: 900px;
   max-height: 960px;
   align-items: stretch;
 }
 
 .customize-panel .settings-help {
   margin: -8px 0 0;
+}
+
+/* The window's pages (Lists, Backdrop) down the left, the page beside them; a fixed size, so
+   it doesn't jump as the cursor goes from page to page. */
+.customize-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 32px;
+}
+
+.customize-nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 240px;
+  padding: 6px 24px 6px 0;
+  border-right: 2px solid var(--color-panel-line);
+}
+
+.customize-nav-item {
+  height: 64px;
+  padding: 0 22px;
+  border-radius: 14px;
+  outline: 3px solid transparent;
+  font-size: var(--text-label);
+  text-align: left;
+  transition:
+    outline-color var(--dur-focus) var(--ease-focus),
+    background-color var(--dur-focus) var(--ease-focus),
+    color var(--dur-focus) var(--ease-focus);
+}
+
+.customize-nav-item.active {
+  color: var(--color-accent);
+  background: var(--color-focus-tint);
+}
+
+.customize-nav-item:focus {
+  outline-color: var(--color-accent-line);
+}
+
+.customize-page {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.customize-page .customize-list .setting-row {
+  flex: none;
+}
+
+.customize-list .settings-heading.customize-subheading {
+  margin-top: 18px;
 }
 
 /* Switches for the whole tab (Music's sleeves, hidden albums), above its sections. */
@@ -7119,15 +7426,17 @@ button {
 .customize-list .settings-heading {
   margin: 0;
   font-size: var(--text-label);
-  opacity: 0.7;
+  color: #fff;
 }
 
 /* A group's heading (Automatic, Playlists) and what's in it. */
+/* Between groups 70% more room than before (24px → 41: the list's 10px gap + this margin);
+   heading to its first row 20% more (12px → 14). */
 .customize-group {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  margin: 14px 0 2px;
+  margin: 31px 0 4px;
 }
 
 .customize-group:first-child {
@@ -7171,11 +7480,21 @@ button {
   align-items: center;
   gap: 14px;
   text-align: left;
-  font-size: var(--text-label);
+  /* The drop-downs' type: the body face, bold. */
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
 }
 
 .customize-grip {
-  opacity: 0.45;
+  flex: none;
+  /* About the rename and delete icons' size, its dots heavier to read as well. */
+  width: 26px;
+  height: 26px;
+  stroke-width: 3.5;
+  /* 30% more room before the name than the row's 14px gap. */
+  margin-right: 4px;
+  color: #fff;
 }
 
 .customize-count {
@@ -7196,7 +7515,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
 }
 
 .customize-style.open .side-bar-sort-arrow {

@@ -33,13 +33,16 @@ Each list shows how many games it holds, such as **Favorites (12)**.
 - **Sort by** at the top orders the lists by **Name**, **Last played**, **Most played** or **Date added**. Recents always stays in the order you played them. Each tab remembers its own sort.
 - **L2** hides the list, so the grid has the whole width. Press it again to bring the list back. Each tab remembers this too, and which list you were on.
 
-**Settings → Consoles** sets how each tab lays out its games.
+**Customize**, at the bottom of a tab's list, sets out that tab. Its pages run down the left:
+
+- **Lists**: each list's style (**Spotlight**, **Carousel**, **Poster grid** or **Wide grid**), their order (**A** on a name picks it up, up and down move it), and a switch to show or hide each one. A hidden list leaves the left bar and the page, but its games stay in **All games**. Playlists can be renamed or deleted there too.
+- **Backdrop**: the tab's own backdrop, or **Same as default** (see [Making it yours](look-and-feel.md)).
 
 ## Arcade and Neo Geo
 
 The **Arcade** tab's list has a **Systems** section after its playlists, one list per board: **Atomiswave**, **NAOMI**, **NAOMI 2**, **CPS1**, **CPS2**, **CPS3** and **MAME**. The logo at the top follows the system you're on.
 
-To take a system out of the list, switch it off in **Settings → Consoles → Arcade tab systems**. Its games stay in **All games**.
+To take a system out of the list, open **Customize** and switch it off under **Systems**. Its games stay in **All games**.
 
 **Neo Geo** games have a tab of their own, rather than being on the Arcade tab.
 
@@ -47,9 +50,9 @@ See [Emulators](emulators.md) for where arcade games go and how to name them.
 
 ## The Steam tab
 
-The **Steam** tab has the same list: **All games**, **Recents**, **Favorites**, **Sort by** and your playlists. Under **Playlists** it also has:
+The **Steam** tab has the same list: **All games**, **Recents**, **Favorites**, **Sort by** and your playlists. Under **From Steam** it also has:
 
-- **Your Steam collections**, the ones you choose in **Settings → Steam → Steam tab collections**.
+- **Your Steam collections.** Every one vaporTV can show is in the tab's **Customize** under **From Steam**, switched off until you switch it on. Collections that use Steam filters vaporTV can't apply yet (genres, features, a search) aren't offered.
 - **Non-Steam games**: games added to Steam from elsewhere, such as Heroic or Lutris. See [PC games](pc-games.md).
 
 Favorites on the Steam tab are vaporTV's own, separate from Steam's.
@@ -127,6 +130,6 @@ Press **Start** on a **Steam** game for its playtime, when you last played it, i
 ## If something's wrong
 
 - **A console's tab is missing:** it has no games yet, or its emulator isn't installed (see [Emulators](emulators.md)). Or it's on the **More** screen, or under **Off** in **Settings → Tabs**.
-- **A list is missing from the Arcade tab:** check **Settings → Consoles → Arcade tab systems**.
+- **A list is missing from a tab:** it may be switched off in the tab's **Customize**. A system or Steam collection only shows once it has games.
 - **A playlist doesn't show where you expect:** check **Show on** for it in **Settings → Home → Game playlists**.
 - **A game isn't offered a playlist:** a tab playlist only takes that console's games. Use a Home playlist to mix systems.

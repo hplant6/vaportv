@@ -25,7 +25,7 @@ const UNITS: { id: ClockCorners['sensorUnit']; name: string; detail: string }[] 
 ]
 
 /**
- * Settings → Home: what each corner of the top bar shows, one choice per corner, each row
+ * Settings → Home → Left / Right info panel: what each corner of the top bar shows, one choice per corner, each row
  * showing the layout itself (live, as that corner draws it) in place of a description.
  */
 export function ClockSettings() {
@@ -95,8 +95,8 @@ export function ClockSettings() {
   if (!corners) return null
   return (
     <>
-      {group('left', 'Top left corner')}
-      {group('right', 'Top right corner')}
+      {group('left', 'Left info panel')}
+      {group('right', 'Right info panel')}
       <div className="settings-group">
         <h3 className="settings-heading display">CPU & GPU temperature</h3>
         <p className="settings-help">Apart from the weather's, which is in General.</p>

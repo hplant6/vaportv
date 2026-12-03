@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { isGrid, listOrder, moveSection, SECTION_STYLES, sectionGroup, setHidden, setStyle, type SectionStyle, type TabSection } from '../../../shared/tabSections'
-import type { LayoutTab, PlaylistRow } from '../../../shared/types'
+import type { BackdropStyle, LayoutTab, PlaylistRow } from '../../../shared/types'
+import { BACKDROP_CHANGED_EVENT } from '../background/SeaBackground'
+import { BACKDROPS, backdropName, CUSTOM_BACKDROP } from './backdropChoices'
+import { PRODUCTS } from '../background/products'
+import { ToggleRow } from './ToggleRow'
 import { focus, OWN_DIRECTION_EVENT, TRAP_CLOSE_EVENT, type Direction } from '../input/focus'
 import { play } from '../input/sounds'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { OnScreenKeyboard } from './Keyboard'
 import { SortMenu, type SideList } from './SideBar'
+import { MoveIcon } from './icons'
 import { toast } from './Toast'
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
@@ -31,11 +36,88 @@ interface Props {
 
 /** What the tab's first group holds, under its heading. */
 function libraryNote(tab: LayoutTab): string {
-  if (tab === 'steam') return 'Made by vaporTV, or from Steam'
-  if (tab === 'arcade') return 'Made by vaporTV, and the systems'
   if (tab === 'media') return 'From your media servers'
   if (tab === 'music') return 'From your music'
   return 'Made by vaporTV'
+}
+
+/**
+ * What a tab brings in (Steam's collections and non-Steam games, Arcade's systems): their own
+ * heading in the library group, named as the left bar names them. Each starts hidden unless it
+ * was switched on back when Settings chose them; the switch shows or hides it.
+ */
+const BROUGHT: Partial<Record<LayoutTab, { heading: string; note: string }>> = {
+  steam: { heading: 'From Steam', note: 'Your Steam collections, and games added to Steam' },
+  arcade: { heading: 'Systems', note: 'Each system’s games; All games has them all' }
+}
+
+type Page = 'lists' | 'backdrop'
+const PAGES: { id: Page; name: string }[] = [
+  { id: 'lists', name: 'Lists' },
+  { id: 'backdrop', name: 'Backdrop' }
+]
+
+/**
+ * Customize → Backdrop: this tab's own backdrop, or the default (Settings → Backdrop, where each
+ * one's options are). It changes behind the window as it's chosen.
+ */
+function BackdropPage({ tab, label }: { tab: LayoutTab; label: string }) {
+  const [state, setState] = useState<{ own: BackdropStyle | null; fallback: BackdropStyle; custom: number; spin: boolean } | null>(null)
+  useEffect(() => {
+    window.steamtv
+      .getSettings()
+      .then((s) => setState({ own: s.tabBackdrops[tab] ?? null, fallback: s.backdrop, custom: s.customBackdrops.length, spin: s.tabSpin[tab] ?? s.spinningConsoles }))
+  }, [tab])
+  if (!state) return <div className="customize-page" />
+  const choose = (style: BackdropStyle | null): void => {
+    if (style === state.own) return
+    setState({ ...state, own: style })
+    window.steamtv.setTabBackdrop(tab, style).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
+  const toggleSpin = (): void => {
+    const spin = !state.spin
+    setState({ ...state, spin })
+    window.steamtv.setTabSpin(tab, spin).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
+  const choices = [
+    { id: null, name: 'Same as default', detail: backdropName(state.fallback) },
+    ...BACKDROPS.map((b) => ({ id: b.id, name: b.name, detail: '' })),
+    ...(state.custom > 0 ? [{ ...CUSTOM_BACKDROP, detail: '' }] : [])
+  ]
+  return (
+    <div className="customize-page">
+      <p className="settings-help">The {label} tab’s own backdrop, or the default. Each one’s options (time of day, colours) are in Settings → Backdrop.</p>
+      <div className="customize-list" data-focus-memory={`customize-backdrop-${tab}`}>
+        {choices.map((c) => {
+          const selected = state.own === c.id
+          return (
+            <button
+              key={c.id ?? 'default'}
+              className={`setting-row${selected ? ' on' : ''}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={selected}
+              aria-label={c.name}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => choose(c.id)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{c.name}</span>
+              {c.detail && <span className="setting-detail">{c.detail}</span>}
+            </button>
+          )
+        })}
+        {/* A tab with a console of its own (Steam's Steam Deck, each console's tab): it turning at the top of the list. */}
+        {PRODUCTS[tab] && (
+          <>
+            <h3 className="settings-heading display customize-subheading">Spinning console</h3>
+            <ToggleRow label="Spinning console" detail={state.spin ? 'On' : 'Off: just the logo, for a slower machine'} on={state.spin} onToggle={toggleSpin} />
+          </>
+        )}
+      </div>
+    </div>
+  )
 }
 
 /** About how tall the style drop-down is (four choices). */
@@ -66,6 +148,7 @@ export function TabCustomize({ tab, label, lists, sections, onSections, onPlayli
   /** The section whose style drop-down is open, and where its button is in the panel. */
   const [styleMenu, setStyleMenu] = useState<{ id: string; top: number; left: number; width: number; height: number; up: boolean } | null>(null)
   const [allPlaylists, setAllPlaylists] = useState<PlaylistRow[]>([])
+  const [page, setPage] = useState<Page>('lists')
   const api = window.steamtv.gamePlaylists
 
   const refresh = (): void => {
@@ -195,137 +278,164 @@ export function TabCustomize({ tab, label, lists, sections, onSections, onPlayli
     <div className="dialog-backdrop">
       <div className="dialog-panel customize-panel" ref={panel} data-focus-trap="" {...(moving ? { 'data-own-directions': '' } : {})}>
         <h2 className="section-label display">Customize {label}</h2>
-        <p className="settings-help">
-          {moving ? 'Up and down to move it within its group, A to put it down.' : 'A on a name picks it up to move it within its group. The sections stack down the tab in this order; a grid goes to the bottom.'}
-        </p>
-        {options.length > 0 && (
-          <div className="customize-options">
-            {options.map((o) => (
+        <div className="customize-body">
+          {/* The window's pages, down the left; resting on one shows it (as Settings' categories do). */}
+          <nav className="customize-nav" aria-label="Customize">
+            {PAGES.map((p) => (
               <button
-                key={o.id}
-                className={`customize-option${o.on ? ' on' : ''}`}
+                key={p.id}
+                id={`customize-page-${p.id}`}
+                className={`customize-nav-item display${page === p.id ? ' active' : ''}`}
                 tabIndex={-1}
+                aria-current={page === p.id ? 'page' : undefined}
                 data-focusable=""
                 data-select-sound="move"
-                role="switch"
-                aria-checked={o.on}
-                onClick={o.onToggle}
+                onFocus={() => setPage(p.id)}
+                onClick={() => setPage(p.id)}
               >
-                <span className="customize-option-text">
-                  <span className="customize-option-name display">{o.label}</span>
-                  {o.detail && <span className="customize-option-detail">{o.detail}</span>}
-                </span>
-                <span className="toggle" aria-hidden="true">
-                  <span className="toggle-knob" />
-                </span>
+                {p.name}
               </button>
             ))}
-          </div>
-        )}
-        <div className="customize-list" ref={box}>
-          {listOrder(sections).map((section, i, ordered) => {
-            const list = lists.find((l) => l.id === section.id)
-            if (!list) return null
-            // Each group's heading above its first row.
-            const group = sectionGroup(section.id)
-            const heading = ordered.findIndex((s) => sectionGroup(s.id) === group && lists.some((l) => l.id === s.id)) === i
-            const headingRow = heading && (
-              <div key={`heading-${group}`} className="customize-group">
-                <h3 className="settings-heading display">{group === 'library' ? 'Automatic' : 'Playlists'}</h3>
-                <span className="customize-group-note">{group === 'library' ? libraryNote(tab) : 'Made in vaporTV'}</span>
-              </div>
-            )
-            const playlist = section.id.startsWith('playlist:') ? allPlaylists.find((p) => `playlist:${p.id}` === section.id) : undefined
-            return [
-              headingRow,
-              <div key={section.id} className={`customize-row${moving === section.id ? ' moving' : ''}${section.hidden ? ' hidden' : ''}`}>
-                <button
-                  className="customize-name display"
-                  tabIndex={-1}
-                  data-focusable=""
-                  data-select-sound="move"
-                  aria-pressed={moving === section.id}
-                  onFocus={(e) => reveal(e.currentTarget)}
-                  onClick={() => setMoving(moving === section.id ? null : section.id)}
-                >
-                  <span className="customize-grip" aria-hidden="true">
-                    ⠿
-                  </span>
-                  {list.name}
-                  <span className="customize-count">{list.items.length}</span>
-                </button>
-                <button
-                  id={`customize-style-${section.id}`}
-                  className={`customize-style${styleMenu?.id === section.id ? ' open' : ''}`}
-                  tabIndex={-1}
-                  data-focusable=""
-                  data-select-sound="move"
-                  aria-haspopup="menu"
-                  aria-expanded={styleMenu?.id === section.id}
-                  onFocus={(e) => reveal(e.currentTarget)}
-                  onClick={(e) => openStyleMenu(section, e.currentTarget)}
-                >
-                  <span>{styleName(section.style)}</span>
-                  <span className="side-bar-sort-arrow" aria-hidden="true" />
-                </button>
-                <button
-                  className={`customize-shown${section.hidden ? '' : ' on'}`}
-                  tabIndex={-1}
-                  data-focusable=""
-                  data-select-sound="move"
-                  role="switch"
-                  aria-checked={!section.hidden}
-                  onFocus={(e) => reveal(e.currentTarget)}
-                  aria-label={`${list.name}: ${section.hidden ? 'off' : 'on'}`}
-                  onClick={() => toggleShown(section)}
-                >
-                  <span className="toggle" aria-hidden="true">
-                    <span className="toggle-knob" />
-                  </span>
-                  {section.hidden ? 'Off' : 'On'}
-                </button>
-                {playlist ? (
-                  <>
+          </nav>
+          {page === 'backdrop' ? (
+            <BackdropPage tab={tab} label={label} />
+          ) : (
+            <div className="customize-page">
+              <p className="settings-help">
+                {moving ? 'Up and down to move it within its group, A to put it down.' : 'A on a name picks it up to move it within its group. The sections stack down the tab in this order; a grid goes to the bottom.'}
+              </p>
+              {options.length > 0 && (
+                <div className="customize-options">
+                  {options.map((o) => (
                     <button
-                      className="customize-icon"
+                      key={o.id}
+                      className={`customize-option${o.on ? ' on' : ''}`}
                       tabIndex={-1}
                       data-focusable=""
                       data-select-sound="move"
-                      aria-label={`Rename ${playlist.name}`}
-                      title="Rename"
-                      onFocus={(e) => reveal(e.currentTarget)}
-                      onClick={() => setNaming(playlist)}
+                      role="switch"
+                      aria-checked={o.on}
+                      onClick={o.onToggle}
                     >
-                      {RENAME_ICON}
+                      <span className="customize-option-text">
+                        <span className="customize-option-name display">{o.label}</span>
+                        {o.detail && <span className="customize-option-detail">{o.detail}</span>}
+                      </span>
+                      <span className="toggle" aria-hidden="true">
+                        <span className="toggle-knob" />
+                      </span>
                     </button>
-                    <button
-                      className={`customize-icon${confirming === playlist.id ? ' danger' : ''}`}
-                      tabIndex={-1}
-                      data-focusable=""
-                      data-select-sound="move"
-                      aria-label={confirming === playlist.id ? `Press again to delete ${playlist.name}` : `Delete ${playlist.name}`}
-                      title="Delete"
-                      onFocus={(e) => reveal(e.currentTarget)}
-                      onClick={() => remove(playlist)}
-                    >
-                      {DELETE_ICON}
-                    </button>
-                  </>
-                ) : (
-                  // Made by vaporTV or from the library: nothing to rename or delete, but the buttons
-                  // stay (dimmed, and the cursor passes them by) so every row lines up the same.
-                  <>
-                    <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
-                      {RENAME_ICON}
-                    </button>
-                    <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
-                      {DELETE_ICON}
-                    </button>
-                  </>
-                )}
+                  ))}
+                </div>
+              )}
+              <div className="customize-list" ref={box}>
+                {listOrder(sections).map((section, i, ordered) => {
+                  const list = lists.find((l) => l.id === section.id)
+                  if (!list) return null
+                  // Each group's heading above its first row. What a tab brings in has one of its own where
+                  // it's named (Steam, Arcade); elsewhere it goes on under the library's.
+                  const brought = BROUGHT[tab]
+                  const kind = (id: string): string => (!brought && sectionGroup(id) === 'brought' ? 'library' : sectionGroup(id))
+                  const group = kind(section.id)
+                  const heading = ordered.findIndex((s) => kind(s.id) === group && lists.some((l) => l.id === s.id)) === i
+                  const headingRow = heading && (
+                    <div key={`heading-${group}`} className="customize-group">
+                      <h3 className="settings-heading display">{group === 'brought' ? brought!.heading : group === 'library' ? 'Automatic' : 'Playlists'}</h3>
+                      <span className="customize-group-note">{group === 'brought' ? brought!.note : group === 'library' ? libraryNote(tab) : 'Made in vaporTV'}</span>
+                    </div>
+                  )
+                  const playlist = section.id.startsWith('playlist:') ? allPlaylists.find((p) => `playlist:${p.id}` === section.id) : undefined
+                  return [
+                    headingRow,
+                    <div key={section.id} className={`customize-row${moving === section.id ? ' moving' : ''}${section.hidden ? ' hidden' : ''}`}>
+                      <button
+                        className="customize-name"
+                        tabIndex={-1}
+                        data-focusable=""
+                        data-select-sound="move"
+                        aria-pressed={moving === section.id}
+                        onFocus={(e) => reveal(e.currentTarget)}
+                        onClick={() => setMoving(moving === section.id ? null : section.id)}
+                      >
+                        <MoveIcon className="customize-grip" />
+                        {list.name}
+                        <span className="customize-count">{list.items.length}</span>
+                      </button>
+                      <button
+                        id={`customize-style-${section.id}`}
+                        className={`customize-style${styleMenu?.id === section.id ? ' open' : ''}`}
+                        tabIndex={-1}
+                        data-focusable=""
+                        data-select-sound="move"
+                        aria-haspopup="menu"
+                        aria-expanded={styleMenu?.id === section.id}
+                        onFocus={(e) => reveal(e.currentTarget)}
+                        onClick={(e) => openStyleMenu(section, e.currentTarget)}
+                      >
+                        <span>{styleName(section.style)}</span>
+                        <span className="side-bar-sort-arrow" aria-hidden="true" />
+                      </button>
+                      <button
+                        className={`customize-shown${section.hidden ? '' : ' on'}`}
+                        tabIndex={-1}
+                        data-focusable=""
+                        data-select-sound="move"
+                        role="switch"
+                        aria-checked={!section.hidden}
+                        onFocus={(e) => reveal(e.currentTarget)}
+                        aria-label={`${list.name}: ${section.hidden ? 'off' : 'on'}`}
+                        onClick={() => toggleShown(section)}
+                      >
+                        <span className="toggle" aria-hidden="true">
+                          <span className="toggle-knob" />
+                        </span>
+                        {section.hidden ? 'Off' : 'On'}
+                      </button>
+                      {playlist ? (
+                        <>
+                          <button
+                            className="customize-icon"
+                            tabIndex={-1}
+                            data-focusable=""
+                            data-select-sound="move"
+                            aria-label={`Rename ${playlist.name}`}
+                            title="Rename"
+                            onFocus={(e) => reveal(e.currentTarget)}
+                            onClick={() => setNaming(playlist)}
+                          >
+                            {RENAME_ICON}
+                          </button>
+                          <button
+                            className={`customize-icon${confirming === playlist.id ? ' danger' : ''}`}
+                            tabIndex={-1}
+                            data-focusable=""
+                            data-select-sound="move"
+                            aria-label={confirming === playlist.id ? `Press again to delete ${playlist.name}` : `Delete ${playlist.name}`}
+                            title="Delete"
+                            onFocus={(e) => reveal(e.currentTarget)}
+                            onClick={() => remove(playlist)}
+                          >
+                            {DELETE_ICON}
+                          </button>
+                        </>
+                      ) : (
+                        // Made by vaporTV or from the library: nothing to rename or delete, but the buttons
+                        // stay (dimmed, and the cursor passes them by) so every row lines up the same.
+                        <>
+                          <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
+                            {RENAME_ICON}
+                          </button>
+                          <button className="customize-icon" disabled aria-hidden="true" tabIndex={-1}>
+                            {DELETE_ICON}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ]
+                })}
               </div>
-            ]
-          })}
+            </div>
+          )}
         </div>
         {styleMenu &&
           (() => {

@@ -4,9 +4,8 @@ import { appendFile, chmod, mkdir, rename, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import home from '../../fixtures/home.json'
-import type { ArcadeRow } from '../shared/arcade'
 import { EXTRAS } from '../shared/build'
-import { DEFAULT_COMBOS, resolveCombos, resolveControls, type Combos, type Controls } from '../shared/controls'
+import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
 import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings } from '../shared/types'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
@@ -62,7 +61,6 @@ import { systemBattery } from './battery'
 import { systemStats } from './systemStats'
 import { cleanClockCorners } from '../shared/clock'
 import { handleArtScheme, registerArtScheme } from './library/art'
-import { collectionGames, isSupported, readCollections } from './library/collections'
 import { dreamcastGames, fillDreamcastArt, loadDreamcastTab } from './library/dreamcastTab'
 import { fillN64Art, loadN64Tab, n64Games } from './library/n64Tab'
 import { deleteGame, gameOptions } from './library/gameOptions'
@@ -96,7 +94,7 @@ import { fillWiiArt, loadWiiTab, wiiGames } from './library/wiiTab'
 import { fillPs3Art, loadPs3Tab, ps3Folders, ps3Games } from './library/ps3Tab'
 import { emulatedItem, fillEmulatedArt } from './library/emulated'
 import { appArt, hasSteam, loadRecents, serviceArtGames, steamRoot } from './library/recents'
-import { activeUserDir, shortcutPlay, steamGameFacts, steamGames } from './library/steam'
+import { activeUserDir, shortcutPlay, steamGameFacts } from './library/steam'
 import { artUrl } from './library/art'
 import { isoDate } from './library/dates'
 import { arcadeGames, arcadeTabGames, fillArcadeArt, loadArcadeTab, loadNeoGeoTab, neoGeoGames } from './library/arcade'
@@ -104,7 +102,7 @@ import { ART_CACHE, chooseArt, gameCovers, resetArt, savePortrait, searchGames }
 import { searchDuckDuckGo } from './library/duckduckgo'
 import { hasLibretroThumbnails, libretroCovers } from './library/libretroThumbnails'
 import { searchWebImages, webCover } from './library/webImages'
-import { adoptSteamFavorites, DEFAULT_STEAM_COLLECTIONS, fillShortcutArt, loadSteamTab, shortcutItem, shortcutTabGames } from './library/steamTab'
+import { adoptSteamFavorites, fillShortcutArt, loadSteamTab, shortcutItem, shortcutTabGames } from './library/steamTab'
 import { fillSwitchArt, loadSwitchTab, switchGames } from './library/switchTab'
 import { fillXbox360Art, loadXbox360Tab, xbox360Games } from './library/xbox360Tab'
 import { getLocation, locationSettings, searchPlaces, setPlace, setTemperatureUnit } from './location'
@@ -813,18 +811,7 @@ ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: str
 
 ipcMain.handle('settings:get', async (): Promise<Settings> => {
   const config = await loadConfig()
-  const userDir = await activeUserDir(steamRoot(config))
-  const collections = userDir ? await readCollections(userDir) : []
-  const games = userDir && collections.some((c) => c.dynamic) ? await steamGames(steamRoot(config), userDir) : []
   return {
-    collections: collections.map((c) => ({
-      id: c.id,
-      name: c.name,
-      dynamic: c.dynamic,
-      supported: isSupported(c),
-      count: !isSupported(c) ? null : c.dynamic ? collectionGames(c, games).length : c.appids.length
-    })),
-    steamCollections: config.steamCollections ?? DEFAULT_STEAM_COLLECTIONS,
     steamLayout: config.steamLayout ?? 'rows',
     switchLayout: config.switchLayout ?? 'rows',
     ps2Layout: config.ps2Layout ?? 'rows',
@@ -859,7 +846,6 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     psxLayout: config.psxLayout ?? 'rows',
     pspLayout: config.pspLayout ?? 'rows',
     arcadeLayout: config.arcadeLayout ?? 'rows',
-    arcadeRowsHidden: config.arcadeRowsHidden ?? [],
     favoritesLayout: config.favoritesLayout ?? 'rows',
     recentsLayouts: Object.fromEntries(RECENTS_TABS.map((tab) => [tab, recentsLayout(config, tab)])) as Record<RecentsTab, SteamLayout>,
     musicTracks: await musicTracks(config),
@@ -875,6 +861,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     musicVisualizerPower: config.musicVisualizerPower ?? 'fast',
     backdrop: (await backdropChoice(config)).style,
     homeBackdrop: config.homeBackdrop ? (await backdropChoice(config, config.homeBackdrop)).style : null,
+    tabBackdrops: config.tabBackdrops ?? {},
     backdropFile: customBackdropFile(config, await customBackdrops()),
     backdropShuffleOff: config.backdropShuffleOff ?? [],
     customBackdrops: await customBackdrops(),
@@ -884,11 +871,13 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     tunnelColors: config.tunnelColors ?? 'nebula',
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
+    tabSpin: config.tabSpin ?? {},
     musicFolder: musicFolder(config).replace(homedir(), '~'),
     sleepOnControllerOff: config.sleepOnControllerOff ?? false,
     sleepWarning: config.sleepWarning ?? true,
     controls: resolveControls(config.controls),
     combos: resolveCombos(config.combos),
+    keys: resolveKeys(config.keys),
     screensaverDelay: config.screensaverDelay ?? DEFAULT_SCREENSAVER_DELAY,
     screensaverStyle: screensaverStyle(config),
     screensaverClock: config.screensaverClock ?? 'moving',
@@ -906,7 +895,6 @@ ipcMain.handle('steam-tab:get', async () => {
   // (fillStoreFacts with steamAppIds, in library/steamStore.ts, fills them a game at a time).
   return loadSteamTab(config)
 })
-ipcMain.handle('settings:steamCollections', (_event, ids: string[]) => saveConfig({ steamCollections: ids }))
 ipcMain.handle('settings:tabLayout', (_event, tab: LayoutTab, layout: SteamLayout) =>
   saveConfig({ [`${tab}Layout`]: layout })
 )
@@ -1078,17 +1066,26 @@ ipcMain.handle('music:add', async (_event, path: string, kind: MusicKind) => imp
 ipcMain.handle('settings:backdropTime', (_event, time: BackdropTime) => saveConfig({ backdropTime: time }))
 ipcMain.handle('settings:backdrop', (_event, style: BackdropStyle, file?: string) => saveConfig(file ? { backdrop: style, backdropFile: file } : { backdrop: style }))
 ipcMain.handle('settings:homeBackdrop', (_event, style: BackdropStyle | null) => saveConfig({ homeBackdrop: style ?? undefined }))
+ipcMain.handle('settings:tabBackdrop', (_event, tab: string, style: BackdropStyle | null) =>
+  saveConfig((current) => {
+    const tabs = { ...current.tabBackdrops }
+    if (style) tabs[tab] = style
+    else delete tabs[tab]
+    return { tabBackdrops: tabs }
+  })
+)
 ipcMain.handle('settings:driftPreset', (_event, name: string) => saveConfig({ driftPreset: name }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
 ipcMain.handle('settings:consoleBackdropQuality', (_event, quality: ConsoleBackdropQuality) => saveConfig({ consoleBackdropQuality: quality }))
-ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig({ spinningConsoles: on }))
+ipcMain.handle('settings:tabSpin', (_event, tab: string, on: boolean) => saveConfig((current) => ({ tabSpin: { ...current.tabSpin, [tab]: on } })))
 ipcMain.handle('settings:driftDirection', (_event, direction: 'vertical' | 'horizontal') => saveConfig({ driftDirection: direction }))
 ipcMain.handle('backdrop:get', async () => {
   const config = await loadConfig()
   const main = await backdropChoice(config)
   const home = config.homeBackdrop ? await backdropChoice(config, config.homeBackdrop) : null
-  const custom = main.custom ?? home?.custom ?? null
-  return { style: main.style, homeStyle: home?.style ?? null, custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
+  const tabs = await Promise.all(Object.entries(config.tabBackdrops ?? {}).map(async ([tab, style]) => [tab, await backdropChoice(config, style)] as const))
+  const custom = main.custom ?? home?.custom ?? tabs.find(([, t]) => t.custom)?.[1].custom ?? null
+  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
 })
 ipcMain.handle('music:get', async () => {
   const config = await loadConfig()
@@ -1098,8 +1095,8 @@ ipcMain.handle('music:trackUrl', async (_event, file: string) => trackUrl(await 
 ipcMain.handle('screensaver:get', async () => screensaverData(await loadConfig()))
 ipcMain.handle('screensaver:photoTaken', async (_event, url: string) => photoTaken(await loadConfig(), url))
 ipcMain.handle('settings:sleepOnControllerOff', (_event, on: boolean) => saveConfig({ sleepOnControllerOff: on }))
-ipcMain.handle('settings:arcadeRowsHidden', (_event, rows: ArcadeRow[]) => saveConfig({ arcadeRowsHidden: rows }))
 ipcMain.handle('settings:controls', (_event, controls: Controls) => saveConfig({ controls: resolveControls(controls) }))
+ipcMain.handle('settings:keys', (_event, keys: KeyBinds) => saveConfig({ keys: resolveKeys(keys) }))
 ipcMain.handle('settings:combos', async (_event, combos: Combos) => {
   closeCombo = resolveCombos(combos).closeApp
   await saveConfig({ combos: resolveCombos(combos) })
@@ -1437,7 +1434,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles',
+    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles', 'tabSpin',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]

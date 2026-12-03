@@ -1,5 +1,5 @@
 // The Arcade tab's systems, in its left bar's order (under Systems). Each can be hidden from
-// the bar in Settings → Consoles. (Neo Geo sets are found alongside them but have a tab of their own.)
+// the bar in the Arcade tab's Customize. (Neo Geo sets are found alongside them but have a tab of their own.)
 
 export type ArcadeList = 'model2' | 'model3' | 'atomiswave' | 'naomi' | 'naomi2' | 'cps1' | 'cps2' | 'cps3' | 'arcade'
 

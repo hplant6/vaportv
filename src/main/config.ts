@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { ArcadeRow } from '../shared/arcade'
-import type { Combos, Controls } from '../shared/controls'
+import type { Combos, Controls, KeyBinds } from '../shared/controls'
 import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, HideableTab, MusicBar, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
 
 /** A media server signed in to (media/servers.ts). */
@@ -35,6 +35,8 @@ export interface Config {
   controls?: Partial<Controls>
   /** The two-button presses (Settings → Controller), each a pair of buttons. */
   combos?: Partial<Combos>
+  /** Keyboard keys for the same (Settings → Controller's second column); '' = none. */
+  keys?: Partial<KeyBinds>
   /** Home's Favorite Apps, by app id, in the order added (unset: the built-in eight). */
   favoriteApps?: string[]
   /**
@@ -60,7 +62,7 @@ export interface Config {
   screensaverSources?: Partial<ScreensaverSources>
   /** Folder of your own screensaver photos (default ~/Pictures/Screensaver). */
   screensaverFolder?: string
-  /** Steam collection ids shown on the Steam tab, in order (default: none). Set from Settings. */
+  /** Steam collections switched on back when Settings chose them: they start shown in the Steam tab's Customize, the rest hidden. No longer set. */
   steamCollections?: string[]
   /** Steam's Favorites collection has been copied into vaporTV's favourites (once). */
   steamFavoritesAdopted?: boolean
@@ -187,7 +189,7 @@ export interface Config {
   arcadeLayout?: SteamLayout
   /** Arcade game names by ROM set (e.g. "ngfrog": "Frog Feast"), for sets MAME's list doesn't know. */
   arcadeTitles?: Record<string, string>
-  /** Arcade tab carousels turned off in Settings. */
+  /** Arcade systems switched off back when Settings chose them: they start hidden in the Arcade tab's Customize. No longer set. */
   arcadeRowsHidden?: ArcadeRow[]
   /** RetroArch cores for the Arcade tab, by family (default the Flatpak's cores/<name>_libretro.so). */
   arcadeCores?: Partial<Record<'flycast' | 'fbneo' | 'mame', string>>
@@ -309,6 +311,8 @@ export interface Config {
   backdrop?: BackdropStyle
   /** Home's own backdrop; without one, Home shows `backdrop` like the other screens. */
   homeBackdrop?: BackdropStyle
+  /** A tab's own backdrop (its Customize → Backdrop), by tab id; a tab not here shows `backdrop`. */
+  tabBackdrops?: Partial<Record<string, BackdropStyle>>
   /** Your own backdrops (~/Pictures/vaporTV Backdrops): the file that loops, or 'shuffle'. Kept when another backdrop is chosen. */
   backdropFile?: string
   /** Your own backdrops the shuffle leaves out. */
@@ -325,8 +329,10 @@ export interface Config {
   /** Retired: Tabs backdrop → Consoles, which left the tabs showing Home's backdrop. false once
       retireConsoleBackdrops has made that the tabs' own (so it runs once). */
   consoleBackdrops?: boolean
-  /** A console tab's left bar shows its console turning slowly (default on); off, just its logo, for slower machines. */
+  /** Was Settings → Backdrop → Spinning consoles, for every tab; no longer set. Each tab's starting value for `tabSpin`. */
   spinningConsoles?: boolean
+  /** Customize → Backdrop → Spinning console, per tab: its console turning slowly in its left bar (and its More tile); off, just its logo. Unset: `spinningConsoles`, or on. */
+  tabSpin?: Record<string, boolean>
   /** Where background music is read from (default ~/Music). */
   musicFolder?: string
   /** steamgriddb.com API key, for emulated games' art. Set from Settings. */

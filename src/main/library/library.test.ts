@@ -304,7 +304,7 @@ describe('collections', () => {
     expect(['not-installed', 'search', 'genre'].map((id) => isSupported(byId[id]))).toEqual([false, false, false])
   })
 
-  it('builds Steam tab rows from chosen collections, installed games only', async () => {
+  it('builds Steam tab rows from every collection, installed games only, the ones not chosen starting hidden', async () => {
     const { root, user } = await fakeSteam()
     await mkdir(join(user, 'config', 'cloudstorage'), { recursive: true })
     await writeFile(
@@ -316,27 +316,25 @@ describe('collections', () => {
     )
     const { layout, rows } = await loadSteamTab({ steamRoot: root }, [])
     expect(layout).toBe('rows')
-    expect(rows.map((r) => [r.name, r.items.map((i) => i.title), r.notInstalled])).toEqual([
+    expect(rows.map((r) => [r.name, r.items.map((i) => i.title), r.notInstalled, !!r.startsHidden])).toEqual([
       // Recently played first (installed games and non-Steam shortcuts, newest first; Proton is a tool, not a game).
-      ['Recently played', ['Dead Island 2', 'The Witcher 3', 'Hades', 'Old Game'], 0],
+      ['Recently played', ['Dead Island 2', 'The Witcher 3', 'Hades', 'Old Game'], 0, false],
+      // Every collection, Steam's own Favorites renamed so it isn't mistaken for vaporTV's; app 99 isn't
+      // installed. None chosen by default, so they start hidden (Customize shows them).
+      ['Steam favorites', ['Dead Island 2', 'Old Game'], 1, true],
+      ['Other', ['Dead Island 2'], 0, true],
       // Non-Steam games (Heroic's, Lutris's...), played or not; streaming apps and launchers left out.
-      ['Non-Steam games', ['Hades', 'Never Played', 'The Witcher 3'], 0],
-      // No Steam collections by default; every installed game last, A–Z.
-      ['All games', ['Dead Island 2', 'Hades', 'Never Played', 'Old Game', 'The Witcher 3'], 0]
+      ['Non-Steam games', ['Hades', 'Never Played', 'The Witcher 3'], 0, false],
+      // Every installed game last, A–Z.
+      ['All games', ['Dead Island 2', 'Hades', 'Never Played', 'Old Game', 'The Witcher 3'], 0, false]
     ])
-    const witcher = rows[1].items.find((i) => i.title === 'The Witcher 3')
+    const witcher = rows[3].items.find((i) => i.title === 'The Witcher 3')
     // Shortcut ids launch through Steam; art comes from the grid folder.
     expect(witcher?.id).toBe('shortcut:444')
     expect(witcher?.cover).toMatch(/444p\.png$/)
     const { rows: both } = await loadSteamTab({ steamRoot: root, steamCollections: ['favorite', 'uc-x'] }, [])
-    expect(both.map((r) => [r.name, r.notInstalled])).toEqual([
-      ['Recently played', 0],
-      // Steam's own Favorites, renamed so it isn't mistaken for vaporTV's; app 99 isn't installed.
-      ['Steam favorites', 1],
-      ['Other', 0],
-      ['Non-Steam games', 0],
-      ['All games', 0]
-    ])
+    // Collections chosen back when Settings did start shown.
+    expect(both.filter((r) => r.startsHidden).map((r) => r.name)).toEqual([])
   })
 
   it('puts vaporTV favourites first on the Steam tab, in the order added, starred', async () => {
@@ -1073,17 +1071,25 @@ describe('arcade', () => {
       expect(chosen.find((g) => g.id === 'arcade:arcade/720')).toMatchObject({ core: 'mame2003_plus', defaultCore: 'mame' })
       expect(chosen.find((g) => g.id === 'arcade:cps2/sfa3')).toMatchObject({ core: 'fbneo', defaultCore: 'fbneo' })
 
-      // Carousels turned off are left out of the tab; Neo Geo sets are on their own tab, not here.
+      // Every system with games is a row; ones switched off back in Settings start hidden (Customize
+      // shows them). Neo Geo sets are on their own tab, not here.
       const tab = await loadArcadeTab({ arcadeRowsHidden: ['cps'] } as Config)
-      expect(tab.rows.map((row) => row.id)).toEqual(['naomi', 'arcade', 'all'])
+      expect(tab.rows.map((row) => [row.id, !!row.startsHidden])).toEqual([
+        ['naomi', false],
+        ['cps1', true],
+        ['cps2', true],
+        ['arcade', false],
+        ['all', false]
+      ])
       // Capcom's sets split by board, whatever folder: Street Fighter II on CPS1, Alpha 3 on CPS2.
       expect([byId['arcade:cps/sf2ua'].board, byId['arcade:cps2/sfa3'].board, byId['arcade:arcade/720'].board]).toEqual([1, 2, undefined])
       const split = await loadArcadeTab({ arcadeRowsHidden: ['cps2'] } as Config)
-      expect(split.rows.map((row) => [row.id, row.items.length])).toEqual([
-        ['naomi', 1],
-        ['cps1', 1],
-        ['arcade', 3],
-        ['all', 6]
+      expect(split.rows.map((row) => [row.id, row.items.length, !!row.startsHidden])).toEqual([
+        ['naomi', 1, false],
+        ['cps1', 1, false],
+        ['cps2', 1, true],
+        ['arcade', 3, false],
+        ['all', 6, false]
       ])
       const neoGeo = await loadNeoGeoTab({} as Config)
       expect(neoGeo.rows.map((row) => row.id)).toEqual(['all'])

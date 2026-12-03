@@ -103,14 +103,26 @@ export function OnScreenKeyboard({
     const onKey = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.altKey || event.metaKey) return
       if (event.key === 'Backspace' && typed.current) setText((t) => t.slice(0, -1))
-      else if (event.key === 'Backspace' || event.key === 'BrowserBack') leave.current(() => cancel.current())
+      // Escape always closes it: whatever Back is bound to, it may be a letter, typed here.
+      else if (event.key === 'Backspace' || event.key === 'BrowserBack' || event.key === 'Escape') leave.current(() => cancel.current())
       else if (event.key.length === 1) setText((t) => t + event.key)
       else return
       event.preventDefault()
       event.stopImmediatePropagation()
     }
+    // Ctrl+V pastes (an API key copied on this machine), as one line.
+    const onPaste = (event: ClipboardEvent): void => {
+      const pasted = event.clipboardData?.getData('text').replace(/\s*\n\s*/g, ' ').trim()
+      if (!pasted) return
+      event.preventDefault()
+      setText((t) => t + pasted)
+    }
     window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    window.addEventListener('paste', onPaste, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('paste', onPaste, true)
+    }
   }, [])
 
   // Steam's shortcuts. Enter goes through a ref so the hook always sends what's typed now.
@@ -172,6 +184,10 @@ export function OnScreenKeyboard({
     <OverStage>
       <div className={`osk-dock${leaving ? ' leaving' : ''}`}>
         <div className="osk-tray" ref={panel} data-focus-trap="" data-no-log="">
+          {/* Closing without typing: for a mouse, or a keyboard whose Back key types. */}
+          <button className="osk-close" tabIndex={-1} aria-label="Close the keyboard" data-focusable="" data-select-sound="move" onClick={() => leave.current(() => cancel.current())}>
+            <span className="side-bar-sort-arrow" aria-hidden="true" />
+          </button>
           {showField && (
             <div className="osk-head">
               <h2 className="osk-title display">{title}</h2>

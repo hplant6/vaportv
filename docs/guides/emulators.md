@@ -107,11 +107,11 @@ vaporTV finds covers on its own: from RetroArch's thumbnail collection, and from
 
 ## Finding your games
 
-Each console's tab has a list down the left: **All games**, **Recents**, **Favorites** and your playlists, with **Sort by** at the top and **L2** to hide the list. **Y** on a game makes it a favourite and **X** puts it in a playlist. The **Arcade** tab also lists each board under **Systems**; hide any you don't want in **Settings → Consoles → Arcade tab systems**. Neo Geo games have a tab of their own. See [Finding and organising your games](games.md) for all of it.
+Each console's tab has a list down the left: **All games**, **Recents**, **Favorites** and your playlists, with **Sort by** at the top and **L2** to hide the list. **Y** on a game makes it a favourite and **X** puts it in a playlist. The **Arcade** tab also lists each board under **Systems**; hide any you don't want in the tab's **Customize**. Neo Geo games have a tab of their own. See [Finding and organising your games](games.md) for all of it.
 
 ## Arranging the tabs
 
-With many consoles, the top bar fills up: past Home and nine more, the rest go on the **More** screen (the last tab in the bar), as tiles with room for any number. Rest on a tile and its console turns; B from a console you opened there takes you back to More. In **Settings → Tabs** you can choose which tabs sit in the **Top bar** and which go in **More**, put them in any order, or move the ones you don't use to **Off**. **Settings → Consoles** sets how each console's tab lays out its games. See [Finding and organising your games](games.md).
+With many consoles, the top bar fills up: past Home and nine more, the rest go on the **More** screen (the last tab in the bar), as tiles with room for any number. Rest on a tile and its console turns; B from a console you opened there takes you back to More. In **Settings → Tabs** you can choose which tabs sit in the **Top bar** and which go in **More**, put them in any order, or move the ones you don't use to **Off**. Each console's tab sets out its own lists in **Customize**, at the bottom of its list. See [Finding and organising your games](games.md).
 
 ## If something's wrong
 

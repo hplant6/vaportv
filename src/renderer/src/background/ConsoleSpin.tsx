@@ -3,24 +3,24 @@ import { useGpuGeneration } from './gpuRecovery'
 import { PRODUCTS } from './products'
 import { BACKDROP_CHANGED_EVENT } from './SeaBackground'
 
-/** Settings → Backdrop → Spinning consoles, kept current as it's changed. Null until read. */
-export function useSpinningConsoles(): boolean | null {
+/** Whether `tab`'s console turns (its Customize → Backdrop → Spinning console), kept current as it's changed. Null until read. */
+export function useSpinningConsoles(tab: string): boolean | null {
   const [on, setOn] = useState<boolean | null>(null)
   useEffect(() => {
     const read = (): void => {
-      window.steamtv.getSettings().then((s) => setOn(s.spinningConsoles))
+      window.steamtv.getSettings().then((s) => setOn(s.tabSpin[tab] ?? s.spinningConsoles))
     }
     read()
     window.addEventListener(BACKDROP_CHANGED_EVENT, read)
     return () => window.removeEventListener(BACKDROP_CHANGED_EVENT, read)
-  }, [])
+  }, [tab])
   return on
 }
 
 /**
  * `tab`'s console turning slowly (product/spin.ts), faded in once drawn: in the left bar, and on
  * the More screen's tile under the cursor (`className` sizes it). Nothing if it has no model (or
- * not in this build), WebGL fails, or Spinning consoles is off.
+ * not in this build), WebGL fails, or the tab's Spinning console is off.
  */
 export function ConsoleSpin({
   tab,
@@ -35,7 +35,7 @@ export function ConsoleSpin({
   turnSeconds?: number
 }) {
   const product = PRODUCTS[tab]
-  const on = useSpinningConsoles()
+  const on = useSpinningConsoles(tab)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)

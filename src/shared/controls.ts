@@ -169,3 +169,102 @@ export function comboHolder(combos: Combos, combo: ControlCombo, pair: [number, 
 export function comboButtons(combos: Combos): Set<number> {
   return new Set(Object.values(combos).flat())
 }
+
+// ── Keyboard keys ──
+//
+// Each action and two-button press can also have a keyboard key (Settings → Controller's second
+// column), or none. One key to one thing: giving a key that's taken swaps, as buttons do. The
+// arrows always move; the remote's keys (F2–F9, Backspace) are fixed and not offered, so a
+// remote programmed with them keeps working whatever is chosen here. Closing a game is
+// controller-only (the game has the keyboard then).
+
+export type KeyTarget = ControlAction | Exclude<ControlCombo, 'closeApp'>
+
+/** Target → its key, as KeyboardEvent.key (letters lowercase), or '' for none. */
+export type KeyBinds = Record<KeyTarget, string>
+
+export const KEY_TARGETS: KeyTarget[] = [...CONTROL_ACTIONS.map((a) => a.id), 'soundOff', 'report']
+
+export const DEFAULT_KEYS: KeyBinds = {
+  select: 'Enter',
+  back: 'Escape',
+  favorite: 'f',
+  playlist: 'x',
+  gameMenu: 'g',
+  previousTab: 'PageUp',
+  nextTab: 'PageDown',
+  voiceSearch: '',
+  nextSong: '',
+  sideBar: 'l',
+  controlsGuide: 'h',
+  settings: 'ContextMenu',
+  soundOff: '',
+  report: ''
+}
+
+/** Keys that can't be given: the arrows (they move), Delete (clears while choosing), the remote's, and lone modifiers. */
+export const RESERVED_KEYS = new Set([
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Delete',
+  'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'Backspace', 'BrowserBack', 'Props',
+  'Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'NumLock', 'Fn', 'Dead', 'Unidentified', 'Process'
+])
+
+/** A keydown's key as bindings store it: single characters lowercase (so Shift doesn't matter). */
+export function normalizeKey(key: string): string {
+  return key.length === 1 ? key.toLowerCase() : key
+}
+
+const KEY_NAMES: Record<string, string> = {
+  ' ': 'Space',
+  Escape: 'Esc',
+  ContextMenu: 'Menu',
+  PageUp: 'Page Up',
+  PageDown: 'Page Down',
+  Enter: 'Enter',
+  Tab: 'Tab',
+  Insert: 'Ins',
+  Home: 'Home',
+  End: 'End'
+}
+
+/** How a key shows in Settings: "F", "Space", "Page Up"; '' for none. */
+export function keyName(key: string): string {
+  if (!key) return ''
+  return KEY_NAMES[key] ?? (key.length === 1 ? key.toUpperCase() : key)
+}
+
+/** Saved keys over the defaults: unusable ones dropped, and a key on two targets kept by the first only. */
+export function resolveKeys(saved: Partial<Record<string, unknown>> | undefined): KeyBinds {
+  const keys = { ...DEFAULT_KEYS }
+  for (const id of KEY_TARGETS) {
+    const value = saved?.[id]
+    if (typeof value === 'string' && (value === '' || !RESERVED_KEYS.has(value))) keys[id] = normalizeKey(value)
+  }
+  const seen = new Set<string>()
+  for (const id of KEY_TARGETS) {
+    if (!keys[id]) continue
+    if (seen.has(keys[id])) keys[id] = ''
+    else seen.add(keys[id])
+  }
+  return keys
+}
+
+/** The other target on `key`, if there is one. */
+export function keyHolder(keys: KeyBinds, target: KeyTarget, key: string): KeyTarget | undefined {
+  return key ? KEY_TARGETS.find((id) => id !== target && keys[id] === key) : undefined
+}
+
+/** Gives `target` the `key` ('' clears it); the target that had it takes `target`'s old key. */
+export function assignKey(keys: KeyBinds, target: KeyTarget, key: string): KeyBinds {
+  const next = { ...keys }
+  const holder = keyHolder(keys, target, key)
+  if (holder) next[holder] = keys[target]
+  next[target] = key
+  return next
+}
+
+/** What a pressed key does, if anything. */
+export function targetForKey(keys: KeyBinds, key: string): KeyTarget | undefined {
+  const k = normalizeKey(key)
+  return k ? KEY_TARGETS.find((id) => keys[id] === k) : undefined
+}

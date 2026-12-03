@@ -42,7 +42,7 @@ let anyDown = false
  * What each action does, once per press (it acts again only after being let go). A new
  * hotkey is an action in shared/controls.ts plus a line here.
  */
-const ON_PRESS: Partial<Record<ControlAction, () => void>> = {
+export const ON_PRESS: Partial<Record<ControlAction, () => void>> = {
   select: activate,
   back,
   favorite,
@@ -250,7 +250,7 @@ function poll(now: number): void {
 }
 
 /** What each two-button press does here (closing is main's: it watches over games too). */
-const COMBO_ACTS: Record<ControlCombo, () => void> = {
+export const COMBO_ACTS: Record<ControlCombo, () => void> = {
   closeApp: () => undefined,
   soundOff: () => toggleSound(),
   report: () => {
@@ -267,6 +267,11 @@ const COMBO_ACTS: Record<ControlCombo, () => void> = {
 export function captureButton(onButton: (button: number | null) => void): void {
   capture?.onButton(null)
   capture = { onButton, until: performance.now() + CAPTURE_TIMEOUT_MS, released: false, order: [] }
+}
+
+/** Keeps a capture waiting while the keyboard is choosing the button instead (it'd time out mid-choice). */
+export function extendCapture(): void {
+  if (capture) capture.until = performance.now() + COMBO_CAPTURE_TIMEOUT_MS
 }
 
 export function cancelCapture(): void {

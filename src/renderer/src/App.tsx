@@ -89,25 +89,33 @@ export function App() {
   const disableWebgl = useCallback(() => setWebgl(false), [])
   // Null until the setting loads, so the sea doesn't flash up before another backdrop.
   const [backdrop, setBackdrop] = useState<BackdropStyle | null>(null)
-  // Home's own backdrop (Settings → Backdrop → Home backdrop), or null for the same as the other screens.
+  // Home's own backdrop (Settings → Home → Backdrop), or null for the default.
   const [homeBackdrop, setHomeBackdrop] = useState<BackdropStyle | null>(null)
-  const shownBackdrop = screen === 'home' && homeBackdrop ? homeBackdrop : backdrop
+  // Tabs with one of their own (their Customize → Backdrop); the rest show the default.
+  const [tabBackdrops, setTabBackdrops] = useState<Partial<Record<string, BackdropStyle>>>({})
+  // Backdrops that couldn't run here: the sea stands in for them, wherever they were chosen.
+  const [failed, setFailed] = useState<ReadonlySet<BackdropStyle>>(new Set())
+  const chosenBackdrop = backdrop && ((screen === 'home' ? homeBackdrop : tabBackdrops[screen]) ?? backdrop)
+  const shownBackdrop = chosenBackdrop && failed.has(chosenBackdrop) ? 'sea' : chosenBackdrop
   const [driftPreset, setDriftPreset] = useState('molten')
   const [driftDirection, setDriftDirection] = useState<'vertical' | 'horizontal'>('vertical')
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
-  // If another backdrop can't run, the sea stands in (on Home only, when it's Home's own that failed).
-  const homeBackdropRef = useRef(homeBackdrop)
-  homeBackdropRef.current = homeBackdrop
-  const backdropUnavailable = useCallback(() => (screenRef.current === 'home' && homeBackdropRef.current ? setHomeBackdrop('sea') : setBackdrop('sea')), [])
+  const shownRef = useRef(shownBackdrop)
+  shownRef.current = shownBackdrop
+  const backdropUnavailable = useCallback(() => {
+    const broken = shownRef.current
+    if (broken) setFailed((was) => new Set([...was, broken]))
+  }, [])
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, drift, driftDirection, tunnelColors, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, drift, driftDirection, tunnelColors, custom }) => {
         setTunnelColors(tunnelColors)
         setCustom(custom)
         setBackdrop(style)
         setHomeBackdrop(homeStyle)
+        setTabBackdrops(tabStyles ?? {})
         setDriftPreset(drift)
         setDriftDirection(driftDirection)
       })
@@ -636,7 +644,7 @@ export function App() {
         <Library
           screen="arcade"
           load={window.steamtv.getArcadeTab}
-          empty="No arcade games to show. vaporTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the carousels turned on in Settings → Consoles."
+          empty="No arcade games to show. vaporTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the systems switched on in the tab's Customize."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

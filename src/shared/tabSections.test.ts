@@ -70,7 +70,8 @@ describe('a tab’s sections', () => {
       { id: 'recent', style: 'carousel' },
       { id: 'all', style: 'posters' }
     ]
-    expect(resolveSections([...lists, 'row:steam-rpg'], saved, 'rows').map((s) => s.id)).toEqual(['row:steam-rpg', 'recent', 'favorites', 'playlist:p1', 'all'])
+    // vaporTV's own lists, then what the tab brings in (a Steam collection), then playlists; the grid last.
+    expect(resolveSections([...lists, 'row:steam-rpg'], saved, 'rows').map((s) => s.id)).toEqual(['recent', 'favorites', 'row:steam-rpg', 'playlist:p1', 'all'])
   })
 
   it('move only within their group: never a playlist above the library, nor the library below a playlist', () => {
@@ -101,5 +102,18 @@ describe('a tab’s sections', () => {
     sections = setHidden(sections, 'recent', true)
     expect(sections?.find((s) => s.id === 'recent')?.hidden).toBe(true)
     expect(setHidden(sections!, 'all', true)).toBeNull()
+  })
+})
+
+describe('lists that start hidden', () => {
+  it('come in hidden only until the sections are saved', () => {
+    const start = new Set(['row:cps2'])
+    const fresh = resolveSections(['all', 'row:naomi', 'row:cps2'], undefined, 'rows', start)
+    expect(fresh.find((s) => s.id === 'row:cps2')?.hidden).toBe(true)
+    expect(fresh.find((s) => s.id === 'row:naomi')?.hidden).toBeUndefined()
+    // New since the save: hidden. Saved shown: stays shown, whatever the old setting said.
+    const saved = resolveSections(['all', 'row:naomi', 'row:cps2'], [{ id: 'all', style: 'carousel' }, { id: 'row:naomi', style: 'carousel' }], 'rows', new Set(['row:naomi', 'row:cps2']))
+    expect(saved.find((s) => s.id === 'row:naomi')?.hidden).toBeUndefined()
+    expect(saved.find((s) => s.id === 'row:cps2')?.hidden).toBe(true)
   })
 })

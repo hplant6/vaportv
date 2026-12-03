@@ -1,4 +1,6 @@
-import { activate, back, controlsGuide, favorite, gameMenu, move, openSettings, playlist, sideBar, switchTab, toggleSound, voiceSearch, type Direction } from './focus'
+import { back, move, openSettings, toggleSound, voiceSearch, type Direction } from './focus'
+import { COMBO_ACTS, CONTROLS_CHANGED_EVENT, ON_PRESS } from './gamepad'
+import { DEFAULT_KEYS, targetForKey, type KeyBinds } from '../../../shared/controls'
 import { nextSong, previousSong } from './songs'
 import { CLAUDE_EVENT } from '../components/ClaudeApp'
 import { TRANSLATOR_EVENT } from '../components/TranslatorApp'
@@ -44,6 +46,12 @@ const REPEAT_INTERVAL = 130
 const MAX_REPEAT = 4000
 
 let held: { key: string; since: number } | null = null
+/** Settings → Controller's keyboard column. */
+let keys: KeyBinds = DEFAULT_KEYS
+
+function loadKeys(): void {
+  window.steamtv.getSettings().then((s) => (keys = s.keys ?? DEFAULT_KEYS))
+}
 let timer: ReturnType<typeof setTimeout> | undefined
 
 function stop(): void {
@@ -60,6 +68,8 @@ function repeat(key: string, direction: Direction, delay: number): void {
 }
 
 export function startKeyboard(): void {
+  loadKeys()
+  window.addEventListener(CONTROLS_CHANGED_EVENT, loadKeys)
   // First, before any other key handler: a key that wakes the screensaver does nothing else.
   window.addEventListener(
     'keydown',
@@ -81,13 +91,8 @@ export function startKeyboard(): void {
       held = { key: event.key, since: performance.now() }
       move(direction, 'keyboard')
       repeat(event.key, direction, REPEAT_DELAY)
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      if (!event.repeat) {
-        window.steamtv.logInput(`key Enter (code ${event.code})`)
-        activate()
-      }
-    } else if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
+    } else if (event.key === 'Backspace' || event.key === 'BrowserBack') {
+      // The remote's Back, whatever Back's key is.
       event.preventDefault()
       if (!event.repeat) back()
     } else if (event.key === 'F2') {
@@ -103,31 +108,19 @@ export function startKeyboard(): void {
         window.steamtv.logInput(`key ${event.key}: ${REMOTE_KEYS[event.key].what}`)
         REMOTE_KEYS[event.key].act()
       }
-    } else if (event.key === 'ContextMenu') {
-      // A keyboard's Menu key. Remotes' Menu buttons send the HID "Menu" key (Props), which
-      // the main process reads instead: tapped it's voice search, held it's Settings.
-      event.preventDefault()
-      if (!event.repeat) openSettings()
     } else if (event.key === 'Props') {
+      // Remotes' Menu buttons send the HID "Menu" key (Props), which the main process reads
+      // instead: tapped it's voice search, held it's Settings.
       event.preventDefault()
-    } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+    } else {
+      // Everything else is Settings → Controller's keyboard column.
+      const target = targetForKey(keys, event.key)
+      if (!target) return
       event.preventDefault()
-      if (!event.repeat) switchTab(event.key === 'PageUp' ? -1 : 1)
-    } else if (event.key === 'h' || event.key === 'H') {
-      event.preventDefault()
-      if (!event.repeat) controlsGuide()
-    } else if (event.key === 'l' || event.key === 'L') {
-      event.preventDefault()
-      if (!event.repeat) sideBar()
-    } else if (event.key === 'g' || event.key === 'G') {
-      event.preventDefault()
-      if (!event.repeat) gameMenu()
-    } else if (event.key === 'x' || event.key === 'X') {
-      event.preventDefault()
-      if (!event.repeat) playlist()
-    } else if (event.key === 'f' || event.key === 'F') {
-      event.preventDefault()
-      if (!event.repeat) favorite()
+      if (event.repeat) return
+      window.steamtv.logInput(`key ${event.key} (code ${event.code}): ${target}`)
+      if (target === 'soundOff' || target === 'report') COMBO_ACTS[target]()
+      else ON_PRESS[target]?.()
     }
   })
   window.addEventListener('keyup', (event) => {

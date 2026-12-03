@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicTrack, MusicVolume, Playlist, Settings as SettingsData, SteamCollection, SteamLayout } from '../../../shared/types'
+import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, MusicBar, VisualizerLook, CoverMotion, VisualizerPower, MusicTrack, MusicVolume, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
+import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { KeyHelp } from '../components/KeyHelp'
+import { RowSelect } from '../components/RowSelect'
 import { MusicVolumeSlider } from '../components/MusicVolumeSlider'
 import { current, next, playerState, previous, subscribe } from '../music/player'
 import { MUSIC_BAR_EVENT } from '../components/NowPlayingRow'
@@ -8,8 +11,8 @@ import { AddMusicRow } from '../components/AddMusic'
 import { AddBackdropRow } from '../components/AddBackdrop'
 import { RemoveBackdropRow } from '../components/RemoveBackdrop'
 import { BACKDROP_CHANGED_EVENT } from '../background/SeaBackground'
-import { ARCADE_LISTS, arcadeListHidden, toggleArcadeList, type ArcadeList } from '../../../shared/arcade'
 import { ControlsSettings } from '../components/ControlsSettings'
+import { DEFAULT_KEYS } from '../../../shared/controls'
 import { GeneralSettings } from '../components/GeneralSettings'
 import { HelpSettings } from '../components/HelpSettings'
 import { TabsSettings } from '../components/TabsSettings'
@@ -38,40 +41,6 @@ import { MusicSources } from '../music/MusicSources'
 import { COVER_MOTIONS, VISUALIZER_POWERS, VISUALIZERS } from '../music/choices'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
-
-function CollectionRow({
-  collection,
-  on,
-  onToggle
-}: {
-  collection: SteamCollection
-  on: boolean
-  onToggle: () => void
-}) {
-  // Some dynamic collections use Steam filters vaporTV can't apply yet.
-  const usable = collection.supported
-  return (
-    <button
-      className={`setting-row${on ? ' on' : ''}${usable ? '' : ' unavailable'}`}
-      tabIndex={-1}
-      role="switch"
-      aria-checked={on}
-      aria-label={collection.name}
-      {...(usable ? { 'data-focusable': '', 'data-select-sound': 'move' } : {})}
-      onClick={usable ? onToggle : undefined}
-    >
-      <span className="toggle" aria-hidden="true">
-        <span className="toggle-knob" />
-      </span>
-      <span className="setting-name display">{collection.name}</span>
-      <span className="setting-detail">
-        {!usable
-          ? 'Steam filter · not supported yet'
-          : `${collection.count} ${collection.dynamic ? 'installed ' : ''}game${collection.count === 1 ? '' : 's'}`}
-      </span>
-    </button>
-  )
-}
 
 const LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
   { id: 'rows', name: 'Rows', detail: 'Poster art · scroll sideways' },
@@ -170,10 +139,6 @@ function RecentsChoice({
 }
 
 /** Where a game tab's look is set now. */
-const TAB_LOOK_HEADING = 'How the game tabs look'
-const TAB_LOOK_HELP =
-  'Each game tab sets its own look: press Customize at the bottom of its left bar to choose each list’s style (Spotlight, Carousel or a grid), order them, hide them, and rename or delete playlists.'
-
 const MUSIC_BARS: { id: MusicBar; name: string; detail: string }[] = [
   { id: 'auto', name: 'Shows as each song starts', detail: 'Drops down for a few seconds, then folds away. Down from the top bar brings it back' },
   { id: 'always', name: 'Always open', detail: 'Stays down under the top bar while music plays' },
@@ -198,14 +163,12 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'tabs' | 'home' | 'steam' | 'consoles' | 'backdrop' | 'music' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'tabs' | 'home' | 'backdrop' | 'music' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'home', name: 'Home' },
-  { id: 'steam', name: 'Steam' },
-  { id: 'consoles', name: 'Consoles' },
   { id: 'backdrop', name: 'Backdrop' },
   { id: 'music', name: 'Music & sounds' },
   { id: 'screensaver', name: 'Screensaver' },
@@ -264,55 +227,10 @@ const SCREENSAVER_DELAYS: { minutes: number; name: string }[] = [
   { minutes: 30, name: 'After 30 minutes' }
 ]
 
-const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = [
-  { id: 'sea', name: 'Sea', detail: 'Follows the time of day' },
-  { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
-  { id: 'forest', name: 'Forest', detail: 'A walk through a pine forest; follows the time of day' },
-  { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
-  { id: 'drift', name: 'Gradient Drift', detail: 'Colours drifting behind ribbed glass' },
-  { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
-  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' }
-]
-
-/** Gradient Drift's looks (the pen's presets); light ones sit behind white text, so they're marked. */
-const DRIFT_PRESETS: { id: string; name: string; detail: string }[] = [
-  { id: 'molten', name: 'Molten', detail: 'Reds and golds' },
-  { id: 'deep sea', name: 'Deep sea', detail: 'Blues and teals' },
-  { id: 'neon', name: 'Neon', detail: 'Pinks, cyans and violets' },
-  { id: 'aurora', name: 'Aurora', detail: 'Greens and purples' },
-  { id: 'sunset', name: 'Sunset', detail: 'Peach, gold and rose' },
-  { id: 'forest', name: 'Forest', detail: 'Greens and earth' },
-  { id: 'twilight', name: 'Twilight', detail: 'Indigo and lilac' },
-  { id: 'random', name: 'Random', detail: 'A different one each start' }
-]
-
-const TUNNEL_COLORS: { id: SettingsData['tunnelColors']; name: string; detail: string }[] = [
-  { id: 'nebula', name: 'Nebula', detail: 'Deep red, blue and violet' },
-  { id: 'starlight', name: 'Starlight', detail: 'White, like real stars' },
-  { id: 'ice', name: 'Ice', detail: 'Cyan, blue and white' },
-  { id: 'ember', name: 'Ember', detail: 'Red, orange and gold' }
-]
-
 const CONSOLE_BACKDROP_QUALITIES: { id: SettingsData['consoleBackdropQuality']; name: string; detail: string }[] = [
   { id: 'high', name: 'High', detail: 'Sharp, at the full resolution of your screen' },
   { id: 'medium', name: 'Medium', detail: 'Drawn at 1080p and scaled up: less work on a 4K TV' },
   { id: 'low', name: 'Low', detail: 'Softer, and at most 30 frames a second: least work' }
-]
-
-const DRIFT_DIRECTIONS: { id: 'vertical' | 'horizontal'; name: string; detail: string }[] = [
-  { id: 'vertical', name: 'Vertical', detail: 'Ribs running up and down' },
-  { id: 'horizontal', name: 'Horizontal', detail: 'Ribs running across' }
-]
-
-/** Backdrops that follow the time of day, so the time can be held. */
-const TIMED_BACKDROPS: BackdropStyle[] = ['sea', 'forest']
-
-const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }[] = [
-  { id: 'auto', name: 'Auto', detail: 'Follows the clock' },
-  { id: 'dawn', name: 'Dawn' },
-  { id: 'day', name: 'Day' },
-  { id: 'sunset', name: 'Sunset' },
-  { id: 'night', name: 'Night' }
 ]
 
 /** The song music is on now (background music or what you picked: one player), with buttons to go back a song or on to the next. */
@@ -353,6 +271,23 @@ function NowPlaying({ tracks }: { tracks: MusicTrack[] }) {
 }
 
 /** One single-choice row (a radio), styled like the layout options. */
+/**
+ * Settings → Backdrop: a backdrop to choose (a radio, like ChoiceRow), with its own options as
+ * drop-downs at the end of the row; the row's two or three parts are side by side for the cursor.
+ */
+function BackdropRow({ label, detail, selected, onSelect, children }: { label: string; detail?: string; selected: boolean; onSelect: () => void; children?: ReactNode }) {
+  return (
+    <div className={`setting-row backdrop-row${selected ? ' on' : ''}`}>
+      <button className="backdrop-choice" tabIndex={-1} role="radio" aria-checked={selected} aria-label={label} data-focusable="" data-select-sound="move" onClick={onSelect}>
+        <span className="radio" aria-hidden="true" />
+        <RowLabel label={label} />
+        {detail && <span className="setting-detail">{detail}</span>}
+      </button>
+      {children}
+    </div>
+  )
+}
+
 function ChoiceRow({
   label,
   subtitle,
@@ -388,9 +323,33 @@ function ChoiceRow({
 export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
   const [settings, setSettings] = useState<SettingsData | null>(null)
   const [category, setCategory] = useState<Category>('general')
+  /** Wi-Fi and Bluetooth, once found missing (no adapter): left out of the categories. Asked each time
+   * Settings opens, so a dongle plugged in later shows up; shown until the answer's in, as they usually are there. */
+  const [missing, setMissing] = useState<ReadonlySet<Category>>(new Set())
+  const categories = CATEGORIES.filter((c) => !missing.has(c.id))
 
   useEffect(() => {
     window.steamtv.getSettings().then(setSettings)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const absent = (category: Category) => (status: { available: boolean }) => {
+      if (cancelled || status.available) return
+      // The cursor on the one going: on to the next category before it's gone.
+      if (document.activeElement?.id === `settings-category-${category}`) {
+        const at = CATEGORIES.findIndex((c) => c.id === category)
+        const next = document.getElementById(`settings-category-${CATEGORIES[at + 1].id}`)
+        if (next) focus(next)
+      }
+      setCategory((current) => (current === category ? 'general' : current))
+      setMissing((m) => new Set([...m, category]))
+    }
+    window.steamtv.wifi.status().then(absent('wifi')).catch(() => undefined)
+    window.steamtv.bluetooth.status().then(absent('bluetooth')).catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Only on first load; toggling a row also updates `settings`. The categories are
@@ -400,17 +359,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   useEffect(() => {
     if (loaded && !document.activeElement?.closest('.settings')) focusContentDefault()
   }, [loaded])
-
-  const toggle = (id: string): void => {
-    if (!settings) return
-    const selected = new Set(settings.steamCollections)
-    if (selected.has(id)) selected.delete(id)
-    else selected.add(id)
-    // Keep the Settings list's order, so the Steam tab's rows follow it.
-    const steamCollections = settings.collections.map((c) => c.id).filter((c) => selected.has(c))
-    setSettings({ ...settings, steamCollections })
-    window.steamtv.setSteamCollections(steamCollections)
-  }
 
   const saveKey = (key: string): void => {
     if (!settings) return
@@ -526,13 +474,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setSleepOnControllerOff(on).then(() => window.dispatchEvent(new Event(SLEEP_SETTING_EVENT)))
   }
 
-  const toggleArcadeRow = (id: ArcadeList): void => {
-    if (!settings) return
-    const hidden = toggleArcadeList(settings.arcadeRowsHidden, id)
-    setSettings({ ...settings, arcadeRowsHidden: hidden })
-    window.steamtv.setArcadeRowsHidden(hidden)
-  }
-
   const toggleSleepWarning = (): void => {
     if (!settings) return
     const on = !settings.sleepWarning
@@ -571,7 +512,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setScreensaverDelay(minutes).then(() => window.dispatchEvent(new Event(SCREENSAVER_EVENT)))
   }
 
-  /** A Tabs backdrop: every screen but Home (when it has its own) shows it. */
+  /** The default backdrop: every screen without one of its own shows it. */
   const chooseBackdrop = (style: BackdropStyle): void => {
     if (!settings || settings.backdrop === style) return
     setSettings({ ...settings, backdrop: style })
@@ -588,20 +529,43 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setBackdropShuffleOff(next).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
-  /** Your own: one to loop (by file name), or 'shuffle' for all of them. When only Home shows them, the other screens keep theirs. */
-  const chooseCustomBackdrop = (file: string): void => {
+  /**
+   * Your own: one to loop (by file name), or 'shuffle' for all of them, wherever Your videos is
+   * shown. `show` also makes them the default (just added one).
+   */
+  const chooseCustomBackdrop = (file: string, show = false): void => {
     if (!settings) return
-    const style = settings.homeBackdrop === 'custom' && settings.backdrop !== 'custom' ? settings.backdrop : 'custom'
+    const style = show ? 'custom' : settings.backdrop
     if (settings.backdrop === style && settings.backdropFile === file) return
     setSettings((current) => current && { ...current, backdrop: style, backdropFile: file })
     window.steamtv.setBackdrop(style, file).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
-  /** What Home shows: its own, or null for the tabs'. */
-  const homeShows = settings ? settings.homeBackdrop : null
-
-  /** Whether a backdrop shows anywhere (the other screens, or Home), so its own settings appear. */
-  const backdropShown = (style: BackdropStyle): boolean => settings?.backdrop === style || settings?.homeBackdrop === style
+  /** A backdrop's own options, as drop-downs at the end of its row (one setting each, wherever it shows). */
+  const backdropOptions = (style: BackdropStyle): ReactNode => {
+    if (!settings) return null
+    if (TIMED_BACKDROPS.includes(style))
+      return <RowSelect id={`backdrop-time-${style}`} label="Time" value={settings.backdropTime} options={BACKDROP_TIMES} onPick={chooseBackdropTime} />
+    if (style === 'drift')
+      return (
+        <>
+          <RowSelect id="backdrop-drift-colours" label="Colours" value={settings.driftPreset} options={DRIFT_PRESETS} onPick={chooseDriftPreset} />
+          <RowSelect id="backdrop-drift-ribs" label="Ribs" value={settings.driftDirection} options={DRIFT_DIRECTIONS} onPick={chooseDriftDirection} />
+        </>
+      )
+    if (style === 'tunnel') return <RowSelect id="backdrop-tunnel-colours" label="Colours" value={settings.tunnelColors} options={TUNNEL_COLORS} onPick={chooseTunnelColors} />
+    if (style === 'custom')
+      return (
+        <RowSelect
+          id="backdrop-custom-plays"
+          label="Plays"
+          value={settings.backdropFile ?? settings.customBackdrops[0]?.file ?? ""}
+          options={[...(settings.customBackdrops.length > 1 ? [{ id: 'shuffle', name: 'Shuffle all' }] : []), ...settings.customBackdrops.map((b) => ({ id: b.file, name: b.name }))]}
+          onPick={(file) => chooseCustomBackdrop(file)}
+        />
+      )
+    return null
+  }
 
   const chooseHomeBackdrop = (style: BackdropStyle | null): void => {
     if (!settings || settings.homeBackdrop === style) return
@@ -613,13 +577,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     if (!settings || settings.tunnelColors === colors) return
     setSettings({ ...settings, tunnelColors: colors })
     window.steamtv.setTunnelColors(colors).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
-  }
-
-  const toggleSpinningConsoles = (): void => {
-    if (!settings) return
-    const on = !settings.spinningConsoles
-    setSettings({ ...settings, spinningConsoles: on })
-    window.steamtv.setSpinningConsoles(on).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
   const chooseConsoleBackdropQuality = (quality: SettingsData['consoleBackdropQuality']): void => {
@@ -663,8 +620,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     tabs: <TabsSettings />,
     home: (
       <>
-        <ClockSettings />
-
         <div className="settings-group">
           <h3 className="settings-heading display">Home recents layout</h3>
           {settings && <RecentsChoice tab="home" value={settings.recentsLayouts.home} onChoose={chooseRecentsLayout} />}
@@ -689,67 +644,25 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <HomePlaylistsSettings />
 
         <GamePlaylistsSettings />
-      </>
-    ),
-    steam: (
-      <>
-        <div className="settings-group">
-          <h3 className="settings-heading display">{TAB_LOOK_HEADING}</h3>
-          <p className="settings-help">{TAB_LOOK_HELP}</p>
-        </div>
+
+        {/* The top bar's two corners, and the unit their temperatures are in. */}
+        <ClockSettings />
 
         <div className="settings-group">
-          <h3 className="settings-heading display">Steam tab collections</h3>
-          <p className="settings-help">
-            Choose which of your Steam collections also appear on the Steam tab. Its Favorites row is vaporTV's own: press Y on a game.
-          </p>
-          {settings && settings.collections.length === 0 && (
-            <p className="settings-help">No Steam collections found on this computer.</p>
-          )}
-          <div className="setting-list" data-focus-memory="settings">
-            {settings?.collections.map((collection) => (
-              <CollectionRow
-                key={collection.id}
-                collection={collection}
-                on={settings.steamCollections.includes(collection.id)}
-                onToggle={() => toggle(collection.id)}
+          <h3 className="settings-heading display">Backdrop</h3>
+          <p className="settings-help">Home’s own backdrop, or the default from Settings → Backdrop (where each one’s options are).</p>
+          <div className="setting-list" data-focus-memory="settings-home-backdrop">
+            {settings && (
+              <ChoiceRow
+                label="Same as default"
+                detail={backdropName(settings.backdrop)}
+                selected={settings.homeBackdrop === null}
+                onSelect={() => chooseHomeBackdrop(null)}
               />
-            ))}
-          </div>
-        </div>
-      </>
-    ),
-    consoles: (
-      <>
-        <div className="settings-group">
-          <h3 className="settings-heading display">{TAB_LOOK_HEADING}</h3>
-          <p className="settings-help">{TAB_LOOK_HELP}</p>
-        </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Arcade tab systems</h3>
-          <p className="settings-help">Which systems the Arcade tab lists on its left. A system switched off still has its games in All games.</p>
-          <div className="setting-list" data-focus-memory="settings-arcade-rows">
+            )}
             {settings &&
-              ARCADE_LISTS.map((row) => (
-                <ToggleRow
-                  key={row.id}
-                  label={row.name}
-                  on={!arcadeListHidden(settings.arcadeRowsHidden, row.id)}
-                  onToggle={() => toggleArcadeRow(row.id)}
-                />
+              [...BACKDROPS, ...(settings.customBackdrops.length > 0 ? [CUSTOM_BACKDROP] : [])].map((b) => (
+                <ChoiceRow key={b.id} label={b.name} selected={settings.homeBackdrop === b.id} onSelect={() => chooseHomeBackdrop(b.id)} />
               ))}
           </div>
         </div>
@@ -758,83 +671,29 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     backdrop: (
       <>
         <div className="settings-group">
-          <h3 className="settings-heading display">Home backdrop</h3>
-          <p className="settings-help">Home can have a backdrop of its own; the other screens keep the tabs backdrop below.</p>
-          <div className="setting-list" data-focus-memory="settings-home-backdrop">
-            {settings && (
-              <ChoiceRow label="Same as the tabs" selected={settings.homeBackdrop === null} onSelect={() => chooseHomeBackdrop(null)} />
-            )}
-            {settings &&
-              BACKDROPS.map((b) => (
-                <ChoiceRow
-                  key={b.id}
-                  label={b.name}
-                  detail={b.detail}
-                  selected={homeShows === b.id}
-                  onSelect={() => chooseHomeBackdrop(b.id)}
-                />
-              ))}
-            {settings && settings.customBackdrops.length > 0 && (
-              <ChoiceRow
-                label="Your videos"
-                detail={`${settings.customBackdrops.length} added · loop one or shuffle them`}
-                selected={homeShows === 'custom'}
-                onSelect={() => chooseHomeBackdrop('custom')}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Tabs backdrop</h3>
+          <h3 className="settings-heading display">Backdrop</h3>
+          <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row.</p>
           <div className="setting-list" data-focus-memory="settings-backdrop-style">
             {settings &&
               BACKDROPS.map((b) => (
-                <ChoiceRow
-                  key={b.id}
-                  label={b.name}
-                  detail={b.detail}
-                  selected={settings.backdrop === b.id}
-                  onSelect={() => chooseBackdrop(b.id)}
-                />
+                <BackdropRow key={b.id} label={b.name} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
+                  {backdropOptions(b.id)}
+                </BackdropRow>
               ))}
             {settings && settings.customBackdrops.length > 0 && (
-              <ChoiceRow
-                label="Your videos"
-                detail={`${settings.customBackdrops.length} added · loop one or shuffle them`}
+              <BackdropRow
+                label={CUSTOM_BACKDROP.name}
                 selected={settings.backdrop === 'custom'}
                 onSelect={() => chooseBackdrop('custom')}
-              />
+              >
+                {backdropOptions('custom')}
+              </BackdropRow>
             )}
           </div>
         </div>
 
-        {settings && backdropShown('custom') && (
+        {settings && settings.customBackdrops.length > 0 && (
           <>
-            <div className="settings-group">
-              <h3 className="settings-heading display">Your videos</h3>
-              <p className="settings-help">Loop one, fading back into its start, or shuffle them all, fading from one to the next.</p>
-              <div className="setting-list" data-focus-memory="settings-custom-backdrop">
-                {settings.customBackdrops.length > 1 && (
-                  <ChoiceRow
-                    label="Shuffle"
-                    detail={`All ${settings.customBackdrops.length}, in random order`}
-                    selected={settings.backdropFile === 'shuffle'}
-                    onSelect={() => chooseCustomBackdrop('shuffle')}
-                  />
-                )}
-                {settings.customBackdrops.map((b) => (
-                  <ChoiceRow
-                    key={b.file}
-                    label={b.name}
-                    detail={b.kind === 'video' ? 'Loop this one' : 'Show this picture'}
-                    selected={settings.backdropFile === b.file}
-                    onSelect={() => chooseCustomBackdrop(b.file)}
-                  />
-                ))}
-              </div>
-            </div>
-
             {settings.backdropFile === 'shuffle' && (
               <div className="settings-group">
                 <h3 className="settings-heading display">In the shuffle</h3>
@@ -882,114 +741,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               onAdded={(file) =>
                 window.steamtv.getSettings().then((next) => {
                   setSettings(next)
-                  chooseCustomBackdrop(file)
+                  chooseCustomBackdrop(file, true)
                 })
               }
             />
-          </div>
-        </div>
-
-        {settings && backdropShown('drift') && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Gradient Drift colours</h3>
-            <div className="setting-list" data-focus-memory="settings-drift">
-              {DRIFT_PRESETS.map((p) => (
-                <ChoiceRow
-                  key={p.id}
-                  label={p.name}
-                  detail={p.detail}
-                  selected={settings.driftPreset === p.id}
-                  onSelect={() => chooseDriftPreset(p.id)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {settings && backdropShown('drift') && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Gradient Drift ribs</h3>
-            <div className="setting-list" data-focus-memory="settings-drift-direction">
-              {DRIFT_DIRECTIONS.map((d) => (
-                <ChoiceRow
-                  key={d.id}
-                  label={d.name}
-                  detail={d.detail}
-                  selected={settings.driftDirection === d.id}
-                  onSelect={() => chooseDriftDirection(d.id)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {settings && backdropShown('tunnel') && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Star Tunnel colours</h3>
-            <div className="setting-list" data-focus-memory="settings-tunnel-colors">
-              {TUNNEL_COLORS.map((c) => (
-                <ChoiceRow
-                  key={c.id}
-                  label={c.name}
-                  detail={c.detail}
-                  selected={settings.tunnelColors === c.id}
-                  onSelect={() => chooseTunnelColors(c.id)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {settings && TIMED_BACKDROPS.some(backdropShown) && (
-          <div className="settings-group">
-            <h3 className="settings-heading display">Backdrop time of day</h3>
-            <div className="setting-list" data-focus-memory="settings-backdrop">
-              {settings &&
-                BACKDROP_TIMES.map((t) => (
-                  <ChoiceRow
-                    key={t.id}
-                    label={t.name}
-                    detail={t.detail}
-                    selected={settings.backdropTime === t.id}
-                    onSelect={() => chooseBackdropTime(t.id)}
-                  />
-                ))}
-            </div>
-          </div>
-        )}
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Spinning consoles</h3>
-          <p className="settings-help">
-            Each console’s tab (Steam’s a Steam Deck, Arcade’s a Taito Egret 29 cabinet) shows the console turning slowly in its list on the left. Turn it off on a slower machine: the list shows just the
-            console’s logo.
-          </p>
-          <div className="setting-list" data-focus-memory="settings-spinning-consoles">
-            {settings && (
-              <ToggleRow
-                label="Spinning consoles"
-                detail={settings.spinningConsoles ? 'On' : 'Off: logos only'}
-                on={settings.spinningConsoles}
-                onToggle={toggleSpinningConsoles}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="settings-group">
-          <h3 className="settings-heading display">Console backdrops</h3>
-          <p className="settings-help">The Consoles screensaver shows every console. How sharp they're drawn:</p>
-          <div className="setting-list" data-focus-memory="settings-console-backdrop">
-            {settings &&
-              CONSOLE_BACKDROP_QUALITIES.map((q) => (
-                <ChoiceRow
-                  key={q.id}
-                  label={q.name}
-                  detail={q.detail}
-                  selected={settings.consoleBackdropQuality === q.id}
-                  onSelect={() => chooseConsoleBackdropQuality(q.id)}
-                />
-              ))}
           </div>
         </div>
       </>
@@ -1189,6 +944,23 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         )}
 
         <GooglePhotosSettings />
+
+        <div className="settings-group">
+          <h3 className="settings-heading display">Consoles sharpness</h3>
+          <p className="settings-help">The Consoles screensaver shows every console turning. How sharp they’re drawn:</p>
+          <div className="setting-list" data-focus-memory="settings-console-backdrop">
+            {settings &&
+              CONSOLE_BACKDROP_QUALITIES.map((q) => (
+                <ChoiceRow
+                  key={q.id}
+                  label={q.name}
+                  detail={q.detail}
+                  selected={settings.consoleBackdropQuality === q.id}
+                  onSelect={() => chooseConsoleBackdropQuality(q.id)}
+                />
+              ))}
+          </div>
+        </div>
       </>
     ),
     controller: (
@@ -1242,8 +1014,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <ControlsSettings
             controls={settings.controls}
             combos={settings.combos}
+            keys={settings.keys ?? DEFAULT_KEYS}
             onChange={(controls) => setSettings({ ...settings, controls })}
             onCombosChange={(combos) => setSettings({ ...settings, combos })}
+            onKeysChange={(keys) => setSettings({ ...settings, keys })}
           />
         )}
       </>
@@ -1254,9 +1028,11 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <>
         <div className="settings-group">
           <h3 className="settings-heading display">SteamGridDB</h3>
-          <p className="settings-help">
-            Cover art for emulated games comes from steamgriddb.com. Get a key there under Preferences → API.
-          </p>
+          <p className="settings-help">Cover art for emulated games comes from SteamGridDB. Its key is free:</p>
+          <KeyHelp
+            url="https://www.steamgriddb.com/profile/preferences/api"
+            steps={['Scan the code, or go to the address under it on a computer.', 'Log in (with your Steam account is quickest).', 'Under Preferences → API, generate a key.', 'Choose API key below and type it in.']}
+          />
           <div className="setting-list" data-focus-memory="settings-key">
             {settings && <KeyRow service="SteamGridDB" hint={settings.steamGridDbKeyHint} onSave={saveKey} />}
           </div>
@@ -1266,9 +1042,13 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <h3 className="settings-heading display">Web image search</h3>
           <p className="settings-help">
             {EXTRAS
-              ? "X on a game, then Search the web, for any picture as its cover. Free through DuckDuckGo, which has no official API and may stop working; with a Brave Search API key (api-dashboard.search.brave.com) it uses Brave's API instead."
-              : 'X on a game, then Search the web, for any picture as its cover. Uses the Brave Search API: get a key at api-dashboard.search.brave.com (about 1,000 free searches a month).'}
+              ? "X on a game, then Search the web, for any picture as its cover. Free through DuckDuckGo, which has no official API and may stop working; with a Brave Search API key it uses Brave's API instead:"
+              : 'X on a game, then Search the web, for any picture as its cover. Uses the Brave Search API (about 1,000 free searches a month):'}
           </p>
+          <KeyHelp
+            url="https://api-dashboard.search.brave.com"
+            steps={['Scan the code, or go to the address under it on a computer.', 'Sign up, and subscribe to the free plan.', 'Under API Keys, add a key.', 'Choose API key below and type it in.']}
+          />
           <div className="setting-list" data-focus-memory="settings-brave-key">
             {settings && <KeyRow service="Brave Search" hint={settings.braveSearchKeyHint} onSave={saveBraveKey} />}
           </div>
@@ -1289,7 +1069,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <AberrationLogo className="settings-logo" />
           <h2 className="settings-title display">Settings</h2>
           <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="">
-            {CATEGORIES.map((c, i) => (
+            {categories.map((c, i) => (
               <button
                 key={c.id}
                 id={`settings-category-${c.id}`}

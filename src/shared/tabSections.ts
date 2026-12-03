@@ -25,28 +25,28 @@ export const SECTION_STYLES: { id: SectionStyle; name: string }[] = [
 export const isGrid = (style: SectionStyle): boolean => style === 'posters' || style === 'wide'
 
 /**
- * A tab's two groups. The library: lists vaporTV makes (All games, Recents, Favorites) or brings
- * in (Steam's collections, the non-Steam games, Arcade's systems). Playlists: the ones made in
- * vaporTV (each its own list, or Music's one Playlists list of them all). A section moves only within its group, and the library always comes first.
+ * A tab's groups, in this order. The library: lists vaporTV makes (All games, Recents,
+ * Favorites). Brought in: what the tab takes from elsewhere (Steam's collections and non-Steam
+ * games, Arcade's systems: the bar's row: lists). Playlists: the ones made in vaporTV (each its
+ * own list, or Music's one Playlists list of them all). A section moves only within its group.
  */
-export type SectionGroup = 'library' | 'playlists'
-export const sectionGroup = (id: string): SectionGroup => (id.startsWith('playlist:') || id === 'playlists' ? 'playlists' : 'library')
+export type SectionGroup = 'library' | 'brought' | 'playlists'
+const GROUPS: SectionGroup[] = ['library', 'brought', 'playlists']
+export const sectionGroup = (id: string): SectionGroup =>
+  id.startsWith('playlist:') || id === 'playlists' ? 'playlists' : id.startsWith('row:') ? 'brought' : 'library'
 
-/** The library's sections, then the playlists', each in the order they were in. */
-const grouped = (sections: TabSection[]): TabSection[] => [
-  ...sections.filter((s) => sectionGroup(s.id) === 'library'),
-  ...sections.filter((s) => sectionGroup(s.id) === 'playlists')
-]
+/** The sections group by group, each in the order they were in. */
+const grouped = (sections: TabSection[]): TabSection[] => GROUPS.flatMap((g) => sections.filter((s) => sectionGroup(s.id) === g))
 
 /**
- * The order the left bar and the Customize window list them: each group together, the library
- * first, a grid at the end of its own group (on the page it's at the very bottom).
+ * The order the left bar and the Customize window list them: each group together, in GROUPS'
+ * order, a grid at the end of its own group (on the page it's at the very bottom).
  */
 export function listOrder(sections: TabSection[]): TabSection[] {
   const grid = sections.find((s) => isGrid(s.style))
   const rest = sections.filter((s) => s !== grid)
   const group = (g: SectionGroup): TabSection[] => [...rest.filter((s) => sectionGroup(s.id) === g), ...(grid && sectionGroup(grid.id) === g ? [grid] : [])]
-  return [...group('library'), ...group('playlists')]
+  return GROUPS.flatMap(group)
 }
 
 /** The tab's old single layout (from before sections) as the main list's style. */
@@ -54,7 +54,7 @@ function mainStyle(layout: SteamLayout): SectionStyle {
   return layout === 'spotlight' ? 'spotlight' : layout === 'grid' ? 'wide' : 'posters'
 }
 
-/** The groups in order (the library, then playlists); one grid at most, and it last: a later one becomes a carousel, and the grid moves to the end. */
+/** The groups in order (library, brought in, playlists); one grid at most, and it last: a later one becomes a carousel, and the grid moves to the end. */
 export function normalize(sections: TabSection[]): TabSection[] {
   let grid: TabSection | undefined
   const rest: TabSection[] = []
@@ -69,19 +69,21 @@ export function normalize(sections: TabSection[]): TabSection[] {
  * The sections for a tab whose bar has `listIds` (in the bar's order): the saved ones in their
  * saved order (lists that are gone dropped), lists new since added as carousels; with nothing
  * saved, what the tab's old layout looked like: All games in it, the other lists as carousels
- * (above it, when it's a grid).
+ * (above it, when it's a grid). A list in `startHidden` that wasn't saved yet comes in hidden
+ * (a Steam collection or Arcade system that was switched off in Settings).
  */
-export function resolveSections(listIds: string[], saved: TabSection[] | undefined, layout: SteamLayout): TabSection[] {
+export function resolveSections(listIds: string[], saved: TabSection[] | undefined, layout: SteamLayout, startHidden: ReadonlySet<string> = new Set()): TabSection[] {
+  const fresh = (id: string): TabSection => (startHidden.has(id) ? { id, style: 'carousel', hidden: true } : { id, style: 'carousel' })
   if (!saved?.length) {
     const main = mainStyle(layout)
-    const others = listIds.filter((id) => id !== 'all').map((id): TabSection => ({ id, style: 'carousel' }))
+    const others = listIds.filter((id) => id !== 'all').map(fresh)
     const all: TabSection[] = listIds.includes('all') ? [{ id: 'all', style: main }] : []
     return normalize(isGrid(main) ? [...others, ...all] : [...all, ...others])
   }
   const present = new Set(listIds)
   const kept = saved.filter((s) => present.has(s.id))
   const known = new Set(kept.map((s) => s.id))
-  const added = listIds.filter((id) => !known.has(id)).map((id): TabSection => ({ id, style: 'carousel' }))
+  const added = listIds.filter((id) => !known.has(id)).map(fresh)
   return normalize([...kept, ...added])
 }
 

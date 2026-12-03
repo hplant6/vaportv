@@ -16,7 +16,7 @@ vaporTV recognises a remote by the name its receiver gives (one with "Sofabaton"
 
 A USB remote works as soon as its receiver is plugged in.
 
-For Bluetooth, put the remote (or its hub) in pairing mode, then in vaporTV open **Settings → Bluetooth**, pick it from the list and press A.
+For Bluetooth, put the remote (or its hub) in pairing mode, then in vaporTV open **Settings → Bluetooth**, pick it from the list and press A. (No **Bluetooth** in Settings means vaporTV found no Bluetooth adapter: plug in a USB one and open Settings again.)
 
 ## What the buttons do
 

@@ -4,12 +4,12 @@ Change what's behind vaporTV, what the screensaver shows, what sits in Home's co
 
 ## Backdrops
 
-The moving picture behind vaporTV is its **backdrop**. Choose it in **Settings → Backdrop**. There are two:
+The moving picture behind vaporTV is its **backdrop**. **Settings → Backdrop** chooses the default, behind every screen. Home and any tab can have one of their own instead:
 
-- **Home backdrop** is what Home shows. **Same as the tabs** gives Home the same as everywhere else.
-- **Tabs backdrop** is what every other screen shows: the tabs, More and Settings.
+- **Home**: **Settings → Home → Backdrop**.
+- **A tab**: its **Customize** (at the bottom of its list) → **Backdrop**. It changes behind the window as you choose.
 
-So Home can be a quiet sea while the tabs show something busier, or the other way round.
+Both offer **Same as default**, or any backdrop. So Home can be a quiet sea while the Steam tab rains, say. Moving between screens with different backdrops fades from one to the next.
 
 | Backdrop | What it is |
 |---|---|
@@ -22,17 +22,18 @@ So Home can be a quiet sea while the tabs show something busier, or the other wa
 | **Star Tunnel** | Drifting down a tube of stars |
 | **Your videos** | Your own videos and pictures (see below). Shown once you've added one |
 
-Some backdrops have their own settings, which appear under the lists while that backdrop is chosen:
+Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Backdrop**. Each is one setting, wherever that backdrop shows:
 
-- **Backdrop time of day** (Sea and Forest): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
-- **Gradient Drift colours**: Molten, Deep sea, Neon, Aurora, Sunset, Forest, Twilight, or **Random** for a different one each start. **Gradient Drift ribs** runs the glass **Vertical** or **Horizontal**.
-- **Star Tunnel colours**: Nebula, Starlight, Ice or Ember.
+- **Time** (Sea and Forest): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
+- **Colours** (Gradient Drift): Molten, Deep sea, Neon, Aurora, Sunset, Forest, Twilight, or **Random** for a different one each start. **Ribs** runs the glass **Vertical** or **Horizontal**.
+- **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
+- **Plays** (Your videos): one to loop, or **Shuffle all**.
 
 ### Consoles
 
-Each console's tab shows that console in 3D, turning slowly in its list on the left, over the Tabs backdrop.
+Each console's tab shows that console in 3D, turning slowly in its list on the left, over the tab's backdrop.
 
-**Console backdrops** sets how sharp the 3D consoles are drawn in the Consoles screensaver:
+**Settings → Screensaver → Consoles sharpness** sets how sharp the 3D consoles are drawn in the Consoles screensaver:
 
 | Choice | What it means |
 |---|---|
@@ -44,7 +45,7 @@ Each console's tab shows that console in 3D, turning slowly in its list on the l
 
 Each tab with a list down its left shows its own console turning slowly at the top of the list: a Steam Deck on Steam, a Taito Egret 29 cabinet on Arcade, a pile of VHS tapes on Video, and each console on its own tab. On the **More** screen, the tile you rest on turns too.
 
-On a slower machine, switch off **Settings → Backdrop → Spinning consoles**. The lists then show just the console's logo.
+On a slower machine, switch it off in that tab's **Customize → Backdrop → Spinning console**. The list then shows just the console's logo (and so does its tile on More).
 
 ## Your own videos and pictures
 
@@ -56,10 +57,9 @@ You can use your own videos or pictures as the backdrop.
 
 Pictures can be JPG, PNG, WebP, GIF or AVIF; videos MP4, WebM, MKV, MOV or M4V.
 
-Once you've added one, **Your videos** is a choice under **Home backdrop** and **Tabs backdrop**. While it's chosen, more settings appear:
+Once you've added one, **Your videos** is a backdrop like the others: the default, Home's or a tab's. Its row's **Plays** drop-down picks one to loop (a video fades back into its start), or **Shuffle all** to play them all in random order, fading from one to the next. Below the list:
 
-- **Your videos**: pick one to loop (a video fades back into its start), or **Shuffle** to play them all in random order, fading from one to the next.
-- **In the shuffle**: switch off any you'd rather not see in the shuffle. They stay in the list to loop on their own.
+- **In the shuffle** (while shuffling): switch off any you'd rather not see. They stay in the list to loop on their own.
 - **Remove a video**: pick one and choose **Remove**. It's deleted from `~/Pictures/vaporTV Backdrops`, and can't be undone.
 
 > **Tip:** a short, slow video that starts and ends on a similar picture loops best.
@@ -97,9 +97,20 @@ With nothing switched on, or nothing to show, you get the clock instead.
 
 **Settings → Home** sets out the Home screen.
 
-### The top corners
+### Home's rows
 
-**Top left corner** and **Top right corner** each show one of these, or **Nothing**. Each choice shows how it will look.
+- **Home recents layout**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
+- **Favorite apps layout**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
+- **Game playlists**: your own lists of games, each a row on Home, a list on a console's tab, or both. Pick one to choose where it shows (**Show on**) and to take games out; **New playlist** makes one. Press **X** on a game to put it in one.
+
+Two more rows turn up on their own:
+
+- **Continue watching**: films and episodes you're part way through, once you've connected a media server (see [The Video tab](video.md)).
+- **Music**: your liked songs, favourite albums and any playlist you've set to **Show on Home** (see [The Music tab](music.md)).
+
+### The info panels
+
+**Left info panel** and **Right info panel** (the top bar's two corners) each show one of these, or **Nothing**. Each choice shows how it will look.
 
 - **Temperature & date**
 - **Time**
@@ -112,17 +123,6 @@ With nothing switched on, or nothing to show, you get the clock instead.
 **CPU & GPU temperature** chooses **Celsius** or **Fahrenheit** for those two.
 
 The weather's place and unit are in **Settings → General → Weather**. **Location** is guessed from your internet address; choose it to type a town or city instead, or go back to **Automatic**. **Temperature** is **Automatic** (by country), **Fahrenheit** or **Celsius**.
-
-### Home's rows
-
-- **Home recents layout**: **Rows** (poster art, scroll sideways) or **Grid** (wide art, scroll down).
-- **Favorite apps layout**: **Carousel** (one row, scroll sideways) or **Grid** (two rows, scroll down). To choose which apps are there, open the **Apps** tab, pick an app and press **Y** to put it on Home or take it off.
-- **Game playlists**: your own lists of games, each a row on Home, a list on a console's tab, or both. Pick one to choose where it shows (**Show on**) and to take games out; **New playlist** makes one. Press **X** on a game to put it in one.
-
-Two more rows turn up on their own:
-
-- **Continue watching**: films and episodes you're part way through, once you've connected a media server (see [The Video tab](video.md)).
-- **Music**: your liked songs, favourite albums and any playlist you've set to **Show on Home** (see [The Music tab](music.md)).
 
 ## Tabs
 
@@ -146,7 +146,7 @@ For background music itself, see [The Music tab](music.md).
 ## If something's wrong
 
 - **A setting described here isn't there:** some only show while they apply. A backdrop's own settings appear only while it's chosen, **Clock position** only for styles other than Slideshow, and **Your videos** only once you've added one.
-- **The backdrop or consoles are slow or stutter:** set **Console backdrops** to **Medium** or **Low**, switch off **Spinning consoles**, or pick a lighter backdrop such as City Rain.
+- **The backdrop or consoles are slow or stutter:** set **Consoles sharpness** (Settings → Screensaver) to **Medium** or **Low**, switch off a tab's **Spinning console** (its Customize → Backdrop), or pick a lighter backdrop such as City Rain.
 - **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so vaporTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.
 - **Your photos aren't in the slideshow:** check they're in `~/Pictures/Screensaver` and **Your photos** is on under **Slideshow pictures**.

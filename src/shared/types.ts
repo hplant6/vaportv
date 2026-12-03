@@ -1,6 +1,5 @@
 import type { SectionStyle } from './tabSections'
-import type { ArcadeRow } from './arcade'
-import type { Combos, Controls } from './controls'
+import type { Combos, Controls, KeyBinds } from './controls'
 import type { SunTimes } from './sun'
 
 export interface RecentItem {
@@ -541,17 +540,6 @@ export type VoiceState =
 /** The power menu's choices. */
 export type PowerAction = 'desktop' | 'steam' | 'sleep' | 'restart' | 'poweroff'
 
-export interface SteamCollection {
-  id: string
-  name: string
-  /** Dynamic collections are Steam filters (e.g. "Installed locally") rather than a fixed list. */
-  dynamic: boolean
-  /** False for dynamic collections whose filter steamtv can't apply. */
-  supported: boolean
-  /** Games in it: all of a hand-picked list, installed matches of a filter; null if unsupported. */
-  count: number | null
-}
-
 export interface CollectionRow {
   id: string
   name: string
@@ -561,6 +549,11 @@ export interface CollectionRow {
   notInstalled: number
   /** Small help text beside the title, e.g. which button favourites a game. */
   hint?: string
+  /**
+   * Starts hidden: a Steam collection or Arcade system that was switched off in Settings
+   * (before that moved to the tab's Customize). Only counts until the tab's sections are saved.
+   */
+  startsHidden?: boolean
 }
 
 /** Rows: a sideways-scrolling row of poster cards per collection. Grid: wide cards, scrolling down. */
@@ -739,10 +732,6 @@ export interface CustomBackdrop {
 }
 
 export interface Settings {
-  /** Every Steam collection, Favorites first. */
-  collections: SteamCollection[]
-  /** Ids of the collections shown on the Steam tab. */
-  steamCollections: string[]
   steamLayout: SteamLayout
   switchLayout: SteamLayout
   ps3Layout: SteamLayout
@@ -777,8 +766,6 @@ export interface Settings {
   pspLayout: SteamLayout
   wiiuLayout: SteamLayout
   arcadeLayout: SteamLayout
-  /** Arcade tab carousels turned off. */
-  arcadeRowsHidden: ArcadeRow[]
   /** Each screen's Recents layout (by default, its tab's layout; Rows on Home). */
   recentsLayouts: Record<RecentsTab, SteamLayout>
   favoritesLayout: SteamLayout
@@ -800,6 +787,8 @@ export interface Settings {
   backdrop: BackdropStyle
   /** Home's own backdrop, or null when it shows the same as the other screens. */
   homeBackdrop: BackdropStyle | null
+  /** Tabs with a backdrop of their own, by tab id (the stored choice, as Customize shows it). */
+  tabBackdrops: Partial<Record<string, BackdropStyle>>
   /** Your own backdrops: the one that loops (its file), or 'shuffle' for all of them. */
   backdropFile: string | null
   /** Your own backdrops left out of the shuffle (their files). */
@@ -814,7 +803,10 @@ export interface Settings {
   tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
   consoleBackdropQuality: ConsoleBackdropQuality
   /** A console tab's left bar shows its console turning slowly; off, just its logo. */
+  /** Every tab's spinning console's starting value (no longer set). */
   spinningConsoles: boolean
+  /** Customize → Backdrop → Spinning console, per tab; a tab not in it follows `spinningConsoles`. */
+  tabSpin: Record<string, boolean>
   /** Where music is read from, for the hint in Settings. */
   musicFolder: string
   /** Switching the controller off puts the box to sleep (while vaporTV is on screen). */
@@ -825,6 +817,8 @@ export interface Settings {
   controls: Controls
   /** The two-button presses: close, sound off, Report a problem. */
   combos: Combos
+  /** Keyboard keys for the actions and two-button presses ('' = none). */
+  keys: KeyBinds
   /** Screensaver delay in minutes (0 = off), and where it reads photos. */
   screensaverDelay: number
   screensaverStyle: ScreensaverStyle
@@ -1198,7 +1192,7 @@ export interface SteamTvApi {
   }
   /** The tabs that show, in the bar (after Home) and under More: those with something to show and not switched off. */
   getAvailableTabs(): Promise<TabArrangement>
-  /** The Steam tab: the collections chosen in Settings, and how to lay them out. */
+  /** The Steam tab: its collections (Customize shows or hides each), and how to lay them out. */
   getSteamTab(): Promise<LibraryTab>
   /** The Switch tab: Ryujinx games found on the ROM drive. */
   getSwitchTab(): Promise<LibraryTab>
@@ -1425,7 +1419,6 @@ export interface SteamTvApi {
   captureForReport(): Promise<void>
   /** A remote's Menu held: open Settings. */
   onMenuHeld(callback: () => void): () => void
-  setSteamCollections(ids: string[]): Promise<void>
   /** Rows or grid for a library tab. */
   setTabLayout(tab: LayoutTab, layout: SteamLayout): Promise<void>
   setRecentsLayout(tab: RecentsTab, layout: SteamLayout): Promise<void>
@@ -1464,6 +1457,8 @@ export interface SteamTvApi {
     style: BackdropStyle
     /** Home's own backdrop, or null when it shows `style` like the other screens. */
     homeStyle: BackdropStyle | null
+    /** Tabs with a backdrop of their own (Customize → Backdrop), by tab id; the rest show `style`. */
+    tabStyles: Partial<Record<string, BackdropStyle>>
     time: BackdropTime
     drift: string
     driftDirection: 'vertical' | 'horizontal'
@@ -1476,6 +1471,8 @@ export interface SteamTvApi {
   setBackdrop(style: BackdropStyle, file?: string): Promise<void>
   /** Home's own backdrop; null for the same as the other screens. */
   setHomeBackdrop(style: BackdropStyle | null): Promise<void>
+  /** A tab's own backdrop (its Customize); null for the default. */
+  setTabBackdrop(tab: string, style: BackdropStyle | null): Promise<void>
   /** Deletes one of your own backdrops. */
   removeBackdrop(file: string): Promise<void>
   /** Which of your own backdrops the shuffle leaves out (their files). */
@@ -1484,7 +1481,7 @@ export interface SteamTvApi {
   setDriftDirection(direction: 'vertical' | 'horizontal'): Promise<void>
   setTunnelColors(colors: 'nebula' | 'starlight' | 'ice' | 'ember'): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
-  setSpinningConsoles(on: boolean): Promise<void>
+  setTabSpin(tab: string, on: boolean): Promise<void>
   setBackdropTime(time: BackdropTime): Promise<void>
   /** The background track to play (null for none) and its volume. */
   getMusic(): Promise<Record<MusicKind, MusicLayer>>
@@ -1502,8 +1499,8 @@ export interface SteamTvApi {
   /** Saves the button for each action (Settings → Controller). */
   setControls(controls: Controls): Promise<void>
   setCombos(combos: Combos): Promise<void>
+  setKeys(keys: KeyBinds): Promise<void>
   /** Saves which Arcade tab carousels are turned off. */
-  setArcadeRowsHidden(rows: ArcadeRow[]): Promise<void>
   location: {
     get(): Promise<LocationSettings>
     search(query: string): Promise<PlaceMatch[]>

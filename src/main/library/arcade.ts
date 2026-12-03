@@ -255,13 +255,13 @@ export async function loadArcadeTab(config: Config): Promise<LibraryTab> {
   if (recent.length) rows.push({ id: 'recent', name: 'Recently played', items: recent, notInstalled: 0 })
   const favorite = favorites.map((id) => byId.get(id)).filter((item) => item !== undefined)
   if (favorite.length) rows.push({ id: 'favorites', name: 'Favorites', items: favorite, notInstalled: 0 })
-  // Systems hidden in Settings are left out; their games still count in All games, Genres and Years.
+  // Every system with games; Customize shows or hides each. Ones switched off back when Settings
+  // did start hidden. A hidden one's games still count in All games, Genres and Years.
   const hidden = config.arcadeRowsHidden ?? []
   const lists = games.map(arcadeList)
   for (const { id } of ARCADE_LISTS) {
-    if (arcadeListHidden(hidden, id)) continue
     const listed = items.filter((_, i) => lists[i] === id)
-    if (listed.length) rows.push({ id, name: arcadeListName(id), items: listed, notInstalled: 0 })
+    if (listed.length) rows.push({ id, name: arcadeListName(id), items: listed, notInstalled: 0, ...(arcadeListHidden(hidden, id) ? { startsHidden: true } : {}) })
   }
   rows.push({ id: 'all', name: 'All games', items, notInstalled: 0, hint: 'Y to favourite' })
   return { layout, recentsLayout: recents, rows }

@@ -22,14 +22,15 @@ export function PowerIcon() {
   )
 }
 
-/** Henry's 18-separate-y.svg: the grip on a tab you can move up and down (Settings → Tabs). */
+/**
+ * Henry's 24-grip-dots-vertical.svg: the grip on anything you can pick up and move up and
+ * down (Settings → Tabs, a tab's Customize, a game's Playlists). Drawn white wherever it is;
+ * the dots are thicker than the file's 1-unit stroke, which is a speck at TV size.
+ */
 export function MoveIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polyline points="11.5 4.25 9 1.75 6.5 4.25" />
-      <line x1="15.25" y1="7.25" x2="2.75" y2="7.25" />
-      <line x1="15.25" y1="10.75" x2="2.75" y2="10.75" />
-      <polyline points="11.5 13.75 9 16.25 6.5 13.75" />
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="square" aria-hidden="true">
+      <path d="M8 5H8.01M16 5H16.01M8 12H8.01M16 12H16.01M8 19H8.01M16 19H16.01" />
     </svg>
   )
 }

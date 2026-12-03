@@ -10,6 +10,7 @@ import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { ActionRow, OverStage } from './GooglePhotos'
 import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
+import { MoveIcon } from './icons'
 import { ToggleRow } from './ToggleRow'
 
 // Game playlists: your own lists of games from any console and Steam (as ES-DE's custom
@@ -310,9 +311,7 @@ export function HomePlaylistsSettings() {
                 {...(moving === p.id ? { 'data-grabbed': '' } : {})}
                 onClick={() => setMoving(moving === p.id ? null : p.id)}
               >
-                <span className="customize-grip" aria-hidden="true">
-                  ⠿
-                </span>
+                <MoveIcon className="customize-grip" />
                 {p.name}
                 <span className="customize-count">{p.items.length}</span>
               </button>

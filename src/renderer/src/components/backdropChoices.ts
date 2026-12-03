@@ -1,0 +1,56 @@
+import type { BackdropStyle, BackdropTime, Settings } from '../../../shared/types'
+
+// The backdrops on offer and the options each has: Settings → Backdrop's list (the default, with
+// each one's options in its row), Settings → Home's and each tab's Customize (a backdrop of their own).
+
+export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = [
+  { id: 'sea', name: 'Sea', detail: 'Follows the time of day' },
+  { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
+  { id: 'forest', name: 'Forest', detail: 'A walk through a pine forest; follows the time of day' },
+  { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
+  { id: 'drift', name: 'Gradient Drift', detail: 'Colours drifting behind ribbed glass' },
+  { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
+  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' }
+]
+
+/** Gradient Drift's looks (the pen's presets); light ones sit behind white text, so they're marked. */
+export const DRIFT_PRESETS: { id: string; name: string; detail: string }[] = [
+  { id: 'molten', name: 'Molten', detail: 'Reds and golds' },
+  { id: 'deep sea', name: 'Deep sea', detail: 'Blues and teals' },
+  { id: 'neon', name: 'Neon', detail: 'Pinks, cyans and violets' },
+  { id: 'aurora', name: 'Aurora', detail: 'Greens and purples' },
+  { id: 'sunset', name: 'Sunset', detail: 'Peach, gold and rose' },
+  { id: 'forest', name: 'Forest', detail: 'Greens and earth' },
+  { id: 'twilight', name: 'Twilight', detail: 'Indigo and lilac' },
+  { id: 'random', name: 'Random', detail: 'A different one each start' }
+]
+
+export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail: string }[] = [
+  { id: 'nebula', name: 'Nebula', detail: 'Deep red, blue and violet' },
+  { id: 'starlight', name: 'Starlight', detail: 'White, like real stars' },
+  { id: 'ice', name: 'Ice', detail: 'Cyan, blue and white' },
+  { id: 'ember', name: 'Ember', detail: 'Red, orange and gold' }
+]
+
+export const DRIFT_DIRECTIONS: { id: 'vertical' | 'horizontal'; name: string; detail: string }[] = [
+  { id: 'vertical', name: 'Vertical', detail: 'Ribs running up and down' },
+  { id: 'horizontal', name: 'Horizontal', detail: 'Ribs running across' }
+]
+
+/** Backdrops that follow the time of day, so the time can be held. */
+export const TIMED_BACKDROPS: BackdropStyle[] = ['sea', 'forest']
+
+export const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }[] = [
+  { id: 'auto', name: 'Auto', detail: 'Follows the clock' },
+  { id: 'dawn', name: 'Dawn' },
+  { id: 'day', name: 'Day' },
+  { id: 'sunset', name: 'Sunset' },
+  { id: 'night', name: 'Night' }
+]
+
+/** Your own pictures and videos, as one choice (they loop one, or shuffle, as Settings → Backdrop says). */
+export const CUSTOM_BACKDROP = { id: 'custom' as BackdropStyle, name: 'Your videos' }
+
+export function backdropName(style: BackdropStyle): string {
+  return style === 'custom' ? CUSTOM_BACKDROP.name : (BACKDROPS.find((b) => b.id === style)?.name ?? style)
+}
