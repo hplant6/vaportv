@@ -4,6 +4,8 @@ import { DEFAULT_KEYS, targetForKey, type KeyBinds } from '../../../shared/contr
 import { nextSong, previousSong } from './songs'
 import { CLAUDE_EVENT } from '../components/ClaudeApp'
 import { TRANSLATOR_EVENT } from '../components/TranslatorApp'
+import { BROWSER_EVENT } from '../components/BrowserApp'
+import { TERMINAL_EVENT } from '../components/TerminalApp'
 import { SCREENSAVER_EVENT } from '../components/Screensaver'
 import { noteInput } from './idle'
 
@@ -19,12 +21,14 @@ const REMOTE_KEYS: Record<string, { what: string; act: () => void }> = {
   F6: { what: 'Claude', act: () => openApp(CLAUDE_EVENT) },
   F7: { what: 'translator', act: () => openApp(TRANSLATOR_EVENT) },
   F8: { what: 'Settings', act: openSettings },
-  F9: { what: 'voice search', act: voiceSearch }
+  F9: { what: 'voice search', act: voiceSearch },
+  F10: { what: 'web browser', act: () => openApp(BROWSER_EVENT) },
+  F11: { what: 'terminal', act: () => openApp(TERMINAL_EVENT) }
 }
 
-/** Opens a built-in app as its tile does, coming back to what had the cursor. Not over one already open (both are .claude-app). */
+/** Opens a built-in app as its tile does, coming back to what had the cursor. Not over one already open (Claude and the translator are .claude-app). */
 function openApp(name: string): void {
-  if (document.querySelector('.claude-app')) return
+  if (document.querySelector('.claude-app, .browser-app, .terminal-app')) return
   const from = document.activeElement instanceof HTMLElement ? document.activeElement : document.body
   window.dispatchEvent(new CustomEvent(name, { detail: from }))
 }

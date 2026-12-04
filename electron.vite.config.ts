@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 
@@ -17,7 +17,15 @@ const modelKey = existsSync(modelKeyFile) ? readFileSync(modelKeyFile, 'utf8').t
 // devDependency: Vite bundles it, and the AppImage doesn't carry a second copy.
 export default defineConfig({
   main: { define },
-  preload: {},
+  preload: {
+    build: {
+      rollupOptions: {
+        // vaporTV's own, and the one that runs in the web browser's pages (sandboxed: each must
+        // stay one file, so they share nothing but electron).
+        input: { index: resolve('src/preload/index.ts'), browserGuest: resolve('src/preload/browserGuest.ts') }
+      }
+    }
+  },
   renderer: {
     define: { ...define, __MODEL_KEY__: JSON.stringify(modelKey) },
     plugins: [react()]

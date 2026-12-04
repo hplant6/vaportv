@@ -371,6 +371,27 @@ const api: SteamTvApi = {
     get: (tab) => ipcRenderer.invoke('tabSections:get', tab),
     set: (tab, sections) => ipcRenderer.invoke('tabSections:set', tab, sections)
   },
+  terminal: {
+    open: (cols, rows) => ipcRenderer.invoke('terminal:open', cols, rows),
+    input: (data) => ipcRenderer.send('terminal:input', data),
+    resize: (cols, rows) => ipcRenderer.send('terminal:resize', cols, rows),
+    end: () => ipcRenderer.send('terminal:end'),
+    onData: (callback) => {
+      const listener = (_event: unknown, text: string): void => callback(text)
+      ipcRenderer.on('terminal:data', listener)
+      return () => ipcRenderer.removeListener('terminal:data', listener)
+    },
+    onExit: (callback) => {
+      const listener = (_event: unknown, code: number): void => callback(code)
+      ipcRenderer.on('terminal:exit', listener)
+      return () => ipcRenderer.removeListener('terminal:exit', listener)
+    }
+  },
+  browser: {
+    recent: () => ipcRenderer.invoke('browser:recent'),
+    visit: (visit) => ipcRenderer.invoke('browser:visit', visit),
+    forget: () => ipcRenderer.invoke('browser:forget')
+  },
   translator: {
     status: () => ipcRenderer.invoke('translator:status'),
     setOpen: (open) => ipcRenderer.send('translator:open', open),

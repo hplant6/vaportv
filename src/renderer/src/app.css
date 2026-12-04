@@ -7747,3 +7747,398 @@ button {
 .dialog-backdrop:not(.covered) {
   visibility: visible;
 }
+
+/* The web browser (BrowserApp.tsx): a toolbar over a page, or the start page. */
+.browser-app {
+  position: absolute;
+  inset: 0;
+  height: var(--stage-h);
+  z-index: 800;
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+.stage:has(.browser-app) .page {
+  visibility: hidden;
+}
+
+.browser-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 0 48px;
+  background: var(--color-card-footer);
+  border-bottom: 1px solid var(--color-panel-line);
+}
+
+.browser-app.full .browser-bar {
+  display: none;
+}
+
+.browser-title {
+  font-size: var(--text-title);
+}
+
+.browser-address {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-panel);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Loading: a warm line running along the bottom of the address. */
+.browser-address.loading::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 30%;
+  background: var(--color-accent-line);
+  animation: browser-loading 1.1s ease-in-out infinite;
+}
+
+@keyframes browser-loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.browser-page-title {
+  font-size: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.browser-host {
+  font-size: var(--text-small);
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 2;
+  min-width: 0;
+}
+
+.browser-hints {
+  display: flex;
+  gap: 28px;
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.browser-page {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+}
+
+.browser-view {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+/* vaporTV's focus on a page: not drawn, and not in the way of a real mouse. */
+.browser-surface {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.browser-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgba(238, 150, 13, 0.55);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: opacity 400ms, scale 120ms;
+}
+
+.browser-cursor.glide {
+  transition: transform 160ms var(--ease-focus), opacity 400ms, scale 120ms;
+}
+
+.browser-cursor.idle {
+  opacity: 0;
+}
+
+.browser-cursor.pressed {
+  scale: 0.75;
+}
+
+.browser-error {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  translate: -50% 0;
+  max-width: 1200px;
+  padding: 28px 40px;
+  border-radius: var(--panel-radius);
+  background: var(--color-card-footer);
+  color: var(--color-text);
+  font-size: var(--text-label);
+  text-align: center;
+}
+
+.browser-start {
+  position: absolute;
+  inset: 96px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 96px;
+}
+
+.browser-search {
+  width: 1100px;
+  height: auto;
+  padding: 26px 40px;
+  border-radius: 999px;
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-large);
+  text-align: left;
+}
+
+.browser-search-text {
+  opacity: 0.7;
+}
+
+.browser-section {
+  align-self: flex-start;
+  margin: 72px 0 24px 410px;
+  font-size: var(--text-label);
+  font-weight: var(--display-weight);
+  opacity: 0.8;
+}
+
+.browser-sites {
+  display: grid;
+  grid-template-columns: repeat(4, 260px);
+  gap: var(--card-gap);
+}
+
+.browser-site {
+  width: 260px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 22px 24px;
+  border-radius: var(--card-radius);
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.browser-site-letter {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--color-accent);
+  font-size: var(--text-large);
+}
+
+.browser-site-title {
+  font-size: var(--text-body);
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-site-host {
+  font-size: var(--text-small);
+  opacity: 0.6;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-forget {
+  width: auto;
+  height: auto;
+  margin-top: 48px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+}
+
+.browser-search:focus,
+.browser-site:focus,
+.browser-forget:focus {
+  outline: none;
+  border-color: var(--color-accent-line);
+  background: var(--color-focus-tint);
+}
+
+.browser-help {
+  position: absolute;
+  bottom: 48px;
+  font-size: var(--text-small);
+  opacity: 0.7;
+}
+
+/* The Terminal (TerminalApp.tsx): a shell over the whole screen, its keys along the bottom. */
+.terminal-app {
+  position: absolute;
+  inset: 0;
+  height: var(--stage-h);
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  background: #0b070d;
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+.stage:has(.terminal-app) .page {
+  visibility: hidden;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  padding: 28px 48px 16px;
+}
+
+.terminal-title {
+  font-size: var(--text-title);
+}
+
+.terminal-note {
+  font-size: var(--text-small);
+  opacity: 0.6;
+}
+
+.terminal-host {
+  flex: 1;
+  min-height: 0;
+  margin: 0 48px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 2px solid var(--color-panel-line);
+  background: #0b070d;
+}
+
+.terminal-host:focus-within {
+  border-color: var(--color-accent-line);
+}
+
+.terminal-host .xterm {
+  height: 100%;
+}
+
+/* The helper textarea is vaporTV's cursor spot: no outline of its own. */
+.terminal-host .xterm-helper-textarea:focus {
+  outline: none;
+}
+
+.terminal-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  padding: 20px 48px 32px;
+  font-size: var(--text-small);
+}
+
+.terminal-keys {
+  position: absolute;
+  right: 48px;
+  bottom: 96px;
+  width: 760px;
+  padding: 28px;
+  border-radius: var(--panel-radius);
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-card-footer);
+  box-shadow: var(--shadow-card);
+}
+
+.terminal-keys-title {
+  margin: 0 0 18px;
+  font-size: var(--text-label);
+  font-weight: var(--display-weight);
+}
+
+.terminal-keys-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.terminal-key {
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--color-panel-line);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.terminal-key:focus {
+  outline: none;
+  border-color: var(--color-accent-line);
+  background: var(--color-focus-tint);
+}
+
+.terminal-key-label {
+  font-size: var(--text-body);
+}
+
+.terminal-key-detail {
+  font-size: var(--text-small);
+  opacity: 0.6;
+}
+
+.terminal-end {
+  margin-top: 18px;
+}

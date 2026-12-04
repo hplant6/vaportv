@@ -67,6 +67,8 @@ const RECIPES: Record<string, Recipe> = {
   esde: { kind: 'emudeck' },
   files: { kind: 'builtin' },
   claude: { kind: 'builtin' },
+  browser: { kind: 'builtin' },
+  terminal: { kind: 'builtin' },
   // Translate (an extra: its tile's only in builds with them, customApps.ts).
   translator: { kind: 'builtin' }
 }

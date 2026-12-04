@@ -15,8 +15,10 @@ How to get things working in vaporTV. The same guides are built into vaporTV, un
 10. [Claude on vaporTV](claude.md): Talking to Claude on the TV, signing in, and the voice search and music it powers
 11. [Making it yours](look-and-feel.md): Backdrops, your own videos, the screensaver, Home's corners and background sounds
 12. [The Files app](files.md): Browse the box, USB drives and SD cards; open pictures, videos and songs; copy and move files
-13. [When an update breaks something](updates.md): Repairs, and updating vaporTV
-14. [Privacy](privacy.md): What vaporTV sends where, what it keeps, and clearing it
-15. [Support vaporTV](support.md): Tipping on Ko-fi, and what's coming next
+13. [The web browser](web-browser.md): Browse the web with the controller: the cursor, links on the D-pad, typing, and what it can't do
+14. [The Terminal](terminal.md): A command line on the TV with the controller: typing, passwords, the keys, and keeping it running
+15. [When an update breaks something](updates.md): Repairs, and updating vaporTV
+16. [Privacy](privacy.md): What vaporTV sends where, what it keeps, and clearing it
+17. [Support vaporTV](support.md): Tipping on Ko-fi, and what's coming next
 
 <!-- vaporTV lists the guides in the order this page links to them, with the words after each link beside it. -->

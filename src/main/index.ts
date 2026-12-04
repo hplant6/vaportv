@@ -136,6 +136,8 @@ import {
 import { power, sleepBlocker } from './power'
 import { captureAndQuit, screenshotMode } from './screenshot'
 import { stepVolume } from './volume'
+import { registerBrowser } from './browser'
+import { registerTerminal } from './terminal'
 import { getWeather } from './weather'
 import { arrangeTabs, TAB_LIST } from '../shared/tabs'
 
@@ -259,6 +261,8 @@ ipcMain.handle('spotlight:details', async (_event, id: string) => spotlightDetai
 
 // The translator (an extra): its screen talks to Claude Code and VOICEVOX through translator.ts.
 setTranslatorListeners((event) => toWindow('translator:event', event), logInput)
+registerBrowser(logInput)
+registerTerminal(toWindow, logInput)
 // The Claude app's Japanese is said by the translator's voice too, once it's downloaded.
 if (EXTRAS) setJapaneseVoice((text) => (japaneseVoiceInstalled() ? japaneseWav(text) : Promise.resolve(null)), japaneseVoiceInstalled)
 const extrasOnly = (): void => {
@@ -337,7 +341,9 @@ function createWindow(): void {
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       // Navigation sounds play before anyone has clicked in the window.
-      autoplayPolicy: 'no-user-gesture-required'
+      autoplayPolicy: 'no-user-gesture-required',
+      // The web browser's pages (browser.ts decides what each <webview> gets).
+      webviewTag: true
     }
   })
 

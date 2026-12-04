@@ -91,6 +91,16 @@
       "id": "claude",
       "name": "Claude",
       "tile": "fixtures/tiles/claude.png"
+    },
+    {
+      "id": "browser",
+      "name": "Web Browser",
+      "tile": "fixtures/tiles/browser.png"
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "tile": "fixtures/tiles/terminal.png"
     }
   ],
   "platformLogos": {

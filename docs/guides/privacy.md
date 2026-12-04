@@ -63,6 +63,7 @@ All of it is in your home folder. Only your account can read the settings, the n
 - `~/Music`: songs sent from your phone (`From your phone`) and playlists saved as files (`Playlists`). Network shares appear under `~/Network` while they're mounted: those are the other computer's files, read-only.
 - Claude Code keeps its own files in `~/.claude`: its sign-in, and a record of each Claude app conversation (`~/.claude/projects`).
 - Streaming apps keep your sign-ins in Chrome, as a website would. Sign out inside each app to remove them.
+- The web browser keeps the pages you've visited lately (`~/.config/steamtv/browser.json`) and the sites' cookies, sign-ins and cache (`~/.config/steamtv/Partitions/browser`), apart from vaporTV's own.
 
 The same folders hold files vaporTV needs to run (its Steam shortcut, the Netflix and Twitch extension's setup), so don't delete the folders whole.
 
@@ -71,6 +72,7 @@ The same folders hold files vaporTV needs to run (its Steam shortcut, the Netfli
 Some things are removed from inside vaporTV:
 
 - **A media server:** open **Settings → General → Connect your media library** and press **A** on the server to sign out. vaporTV forgets its sign-in and tells the server to forget it too.
+- **The web browser's history and sign-ins:** at the bottom of its start page, choose **Clear history and sign-ins**, then again when it says **Press again to clear**.
 - **A network share:** open **+ Add music** on the Music tab (or its **Customize → Sources**), and under **Network shares** choose **Remove** *share* **on** *computer*, then again when it says **Press again to remove**. vaporTV disconnects it and deletes its sign-in.
 
 To sign Claude Code out, and delete its conversations (all of Claude Code's, not only vaporTV's), switch to Desktop Mode, open **Konsole**, and run:

@@ -9,6 +9,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Terminal**, a new app (Apps tab, or **F11**): the box's command line, with the controller. **X** types a command with the on-screen keyboard (a password box when `sudo` asks for one), **A** is Enter, the D-pad is the arrow keys, **Y** is Tab, **View** is Ctrl+C and **Menu** has the other keys. Closing it leaves the shell running, and it's all still there when you come back.
+- **Web Browser**, a new app (Apps tab, or **F10**): browse the web with the controller. The left stick moves a cursor and **A** clicks; the D-pad jumps between links; the right stick scrolls; **X** types an address or a search; **L1/R1** go back and forward; **L2/R2** zoom. Clicking a text box brings up the on-screen keyboard. The start page shows the sites you visited lately. Paid streaming sites (Netflix and the like) don't play in it: use their own apps.
 - **Settings → Performance**: one choice, **Made for** a fast, average or slow computer, sets how hard vaporTV works: backdrop quality (full, 1080p, or 720p at 30 fps), panel effects (full or simple), the consoles' sharpness, the visualizer, and whether the consoles spin. It's picked for your machine the first time, and changing any one control on its own makes it Custom.
 - **Settings → Audio** (was Sounds): Music and Ambience volume sliders together at the top (Ambience greys out when it's off), with **Music sources** at the end of Background music and **Add a sound** at the end of Ambience.
 - The Music tab's **Customize** has **Look** (Albums: plastic sleeves, hidden albums; Now playing: visualizer and album movement) and **Sources** pages.

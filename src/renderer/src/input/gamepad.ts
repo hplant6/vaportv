@@ -114,6 +114,8 @@ function readDirection(pad: Gamepad): Direction | null {
   for (const direction of Object.keys(DPAD) as Direction[]) {
     if (pad.buttons[DPAD[direction]]?.pressed) return direction
   }
+  // The sticks are someone else's (the web browser's cursor): only the D-pad moves.
+  if (stickHook) return null
   const key = `${pad.index}:${pad.id}`
   if (!usableSticks.has(key)) {
     if (!pad.axes.slice(0, 2).every((v) => Math.abs(v) <= STICK_REST_MAX)) return null
@@ -136,6 +138,39 @@ function describePads(): string {
       return `[${pad.index} "${pad.id}" ${pad.mapping || 'no-mapping'}${pad.connected ? '' : ' DISCONNECTED'} axes=${axes} pressed=${pressed}]`
     })
     .join(' ')
+}
+
+/**
+ * While set (the web browser), the sticks are its own: each frame it gets the axes of the
+ * first pad whose sticks have been seen at rest ([left x, left y, right x, right y]) and the
+ * milliseconds since the last frame, and the left stick no longer moves the cursor.
+ */
+let stickHook: ((axes: readonly number[], dt: number) => void) | null = null
+let lastStickAt = 0
+
+export function hookSticks(hook: (axes: readonly number[], dt: number) => void): () => void {
+  stickHook = hook
+  lastStickAt = 0
+  return () => {
+    if (stickHook === hook) stickHook = null
+  }
+}
+
+/** Gives the sticks to the hook; true if one was off centre (that's activity). */
+function offerSticks(now: number): boolean {
+  const dt = lastStickAt ? Math.min(now - lastStickAt, 100) : 16
+  lastStickAt = now
+  if (!stickHook) return false
+  for (const pad of pads()) {
+    const key = `${pad.index}:${pad.id}`
+    if (!usableSticks.has(key)) {
+      if (!pad.axes.slice(0, 2).every((v) => Math.abs(v) <= STICK_REST_MAX)) continue
+      usableSticks.add(key)
+    }
+    stickHook(pad.axes, dt)
+    return pad.axes.slice(0, 4).some((v) => Math.abs(v) > STICK_REST_MAX)
+  }
+  return false
 }
 
 /** Buttons a hook has taken: their usual actions wait until they're let go. */
@@ -174,6 +209,8 @@ function poll(now: number): void {
   let direction: Direction | null = null
   if (capture) return pollCapture(now)
   offerButtons()
+  // A stick in use by its hook keeps the screen awake, as any other input does.
+  if (offerSticks(now)) noteActivity()
 
   // Whether an action's button is held: the one place that knows how an action maps to buttons
   // (so a combination, when there are some, is checked here).
@@ -333,10 +370,18 @@ export function startGamepad(): void {
   window.addEventListener(CONTROLS_CHANGED_EVENT, loadControls)
   // A launched game takes the window focus; the pad is the game's until we get it back.
   window.addEventListener('blur', () => {
-    window.steamtv.logInput('window lost focus')
-    noteActivity()
-    blurred = true
-    setGamepadPaused(true)
+    // Focus going into a web page inside vaporTV (the browser's <webview>) isn't the window
+    // losing it: once it has moved, the page still has it, or the webview has.
+    setTimeout(() => {
+      if (document.hasFocus() || document.activeElement?.tagName === 'WEBVIEW') {
+        window.steamtv.logInput('focus went into a web page (still ours)')
+        return
+      }
+      window.steamtv.logInput('window lost focus')
+      noteActivity()
+      blurred = true
+      setGamepadPaused(true)
+    })
   })
   window.addEventListener('focus', () => {
     window.steamtv.logInput('window focused')

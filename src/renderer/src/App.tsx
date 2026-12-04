@@ -33,6 +33,8 @@ import { Welcome } from './components/Welcome'
 import { FilesApp } from './components/FilesApp'
 import { ClaudeApp } from './components/ClaudeApp'
 import { TranslatorApp } from './components/TranslatorApp'
+import { BrowserApp } from './components/BrowserApp'
+import { TerminalApp } from './components/TerminalApp'
 import { EXTRAS } from '../../shared/build'
 import { MusicApp } from './components/MusicApp'
 import { SearchScreen } from './components/SearchScreen'
@@ -656,6 +658,8 @@ export function App() {
       {screen === 'settings' && <Settings onNavigate={setScreen} />}
       <FilesApp />
       <ClaudeApp />
+      <BrowserApp />
+      <TerminalApp />
       {EXTRAS && <TranslatorApp />}
       <MusicApp />
       <SongMenu />

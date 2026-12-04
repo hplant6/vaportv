@@ -1387,6 +1387,24 @@ export interface SteamTvApi {
     cancelSignIn(): void
     onLogin(callback: (state: ClaudeLoginState) => void): () => void
   }
+  /** The Terminal app's shell (main/terminal.ts): one, kept running while the screen is closed. */
+  terminal: {
+    /** Starts the shell at this size, or carries on with the running one: what it printed so far. */
+    open(cols: number, rows: number): Promise<{ kept: string; running: boolean }>
+    input(data: string): void
+    resize(cols: number, rows: number): void
+    /** Ends the shell and what it's running. */
+    end(): void
+    onData(callback: (text: string) => void): () => void
+    onExit(callback: (code: number) => void): () => void
+  }
+  /** The web browser's recent sites (pages themselves load in a <webview>: browser.ts). */
+  browser: {
+    recent(): Promise<BrowserVisit[]>
+    visit(visit: { url: string; title: string }): Promise<void>
+    /** Clears the recent sites and the pages' cookies, sign-ins and cache. */
+    forget(): Promise<void>
+  }
   /** The translator (an extra: absent from the public build). */
   translator: {
     status(): Promise<TranslatorStatus>
@@ -1622,4 +1640,11 @@ export interface SteamTvApi {
   }
   /** Appends a line to ~/.cache/steamtv/input.log. */
   logInput(line: string): void
+}
+
+/** A page visited in the web browser, for its start page. */
+export interface BrowserVisit {
+  url: string
+  title: string
+  at: number
 }
