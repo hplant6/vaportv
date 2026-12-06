@@ -1,15 +1,16 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { BackdropStyle, CustomBackdrop } from '../../shared/types'
+import type { BackdropStyle, CustomBackdrop, DotWaveColor, DotWaveSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData } from '../../shared/types'
 import { DriftBackground } from './background/DriftBackground'
 import { StarTunnelBackground, type TunnelColors } from './background/StarTunnelBackground'
-import { ForestBackground } from './background/ForestBackground'
 import { CityRainBackground } from './background/CityRainBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
 import { useWarmConsoles } from './background/ConsoleSpin'
 import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
+import { DotWaveBackground } from './background/DotWaveBackground'
+import { HexFieldBackground } from './background/HexFieldBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
 import { useBackdropQuality } from './performanceLook'
@@ -108,6 +109,8 @@ export function App() {
   const [driftPreset, setDriftPreset] = useState('molten')
   const [driftDirection, setDriftDirection] = useState<'vertical' | 'horizontal'>('vertical')
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
+  const [hexFieldColor, setHexFieldColor] = useState<HexFieldColor>('vaportv')
+  const [dotWave, setDotWave] = useState<{ color: DotWaveColor; speed: DotWaveSpeed }>({ color: 'grey', speed: 'gentle' })
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
   const shownRef = useRef(shownBackdrop)
   shownRef.current = shownBackdrop
@@ -118,8 +121,10 @@ export function App() {
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, drift, driftDirection, tunnelColors, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, drift, driftDirection, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, custom }) => {
+        setHexFieldColor(hexFieldColor)
         setTunnelColors(tunnelColors)
+        setDotWave((was) => (was.color === dotWaveColor && was.speed === dotWaveSpeed ? was : { color: dotWaveColor, speed: dotWaveSpeed }))
         setCustom(custom)
         setBackdrop(style)
         setHomeBackdrop(homeStyle)
@@ -300,8 +305,10 @@ export function App() {
           <div className="stage-bg" style={fallback} />
         ) : shownBackdrop === 'cityrain' ? (
           <CityRainBackground onUnavailable={backdropUnavailable} />
-        ) : shownBackdrop === 'forest' ? (
-          <ForestBackground onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'dotwave' ? (
+          <DotWaveBackground color={dotWave.color} speed={dotWave.speed} onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'hexfield' ? (
+          <HexFieldBackground color={hexFieldColor} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'aurora' ? (
           <AuroraBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'waves' ? (

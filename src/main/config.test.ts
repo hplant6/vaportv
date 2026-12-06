@@ -40,8 +40,8 @@ describe('config', () => {
 
 describe('retireConsoleBackdrops', () => {
   it('makes the backdrop the tabs showed under Consoles (Home’s) the tabs backdrop', () => {
-    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest' })).toEqual({ consoleBackdrops: false, backdrop: 'forest' })
-    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest', consoleBackdrops: true })).toEqual({ consoleBackdrops: false, backdrop: 'forest' })
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'aurora' })).toEqual({ consoleBackdrops: false, backdrop: 'aurora' })
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'aurora', consoleBackdrops: true })).toEqual({ consoleBackdrops: false, backdrop: 'aurora' })
   })
 
   it('leaves the tabs backdrop when Home had none of its own', () => {
@@ -49,6 +49,6 @@ describe('retireConsoleBackdrops', () => {
   })
 
   it('runs once, and not at all for someone who had already picked a tabs backdrop', () => {
-    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'forest', consoleBackdrops: false })).toBeNull()
+    expect(retireConsoleBackdrops({ backdrop: 'sea', homeBackdrop: 'aurora', consoleBackdrops: false })).toBeNull()
   })
 })

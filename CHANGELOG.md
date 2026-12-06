@@ -9,6 +9,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Hex Field**, a new backdrop: a floor of hexagonal columns rising and falling in slow waves, in the theme’s own orange and gold, or in Ocean (blue to pink), Violet, Emerald or Graphite (Settings → Backdrop).
+- **Dot Wave**, a new backdrop: a field of dots rolling in slow swells out to a dark horizon, with its own Colour and Speed (Settings → Backdrop).
 - **Your own video folders**: the Video tab shows films and shows from folders on the TV (~/Videos, always, and any you add: a USB drive, an SD card, a network share), beside Emby and Jellyfin, or without them. Episodes are put into shows by their names ("Show S01E02", or a "Season 1" folder); a poster.jpg beside a video is its cover, otherwise vaporTV takes a still from it. Add folders in the Video tab's **Customize → Sources** or **Settings → General**.
 - **Artwork indicator**: while covers, app tiles and artist photos download in the background, a small panel in the bottom-right corner says what it's getting and how far along it is ("Getting artwork · SNES · 120 of 800"), then "Artwork up to date".
 - **Artwork from the start**: the first time vaporTV opens, it offers to add a free SteamGridDB key (scan the code, type the key) so covers, logos and app tiles download straight away. **Search the web** for a cover without a search key now shows how to get a free Brave Search key, and searches as soon as it's added.
@@ -42,6 +44,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A **volume slider** on Now playing (beside Settings) and in Settings → Music & sounds: press A to grab it, left and right to turn it down and up, A to let go (B puts it back).
 
 ### Changed
+- The **Forest** backdrop is gone. If you had it (as the default, Home's or a tab's), you'll see the Sea there instead. Gradient Drift's Forest colours are still there.
 - **A new look**: cards are dark charcoal with a warm glow at the top and a fine shine round the edge. A card with no art shows its name small and lit at the top left, over a huge faint copy of it; the Web Browser, Terminal and Files get an icon too. The **More** tab's tiles show each console's logo at the top left, a faint giant copy across the top and its controller drawn in outline; picked, the logo rises and the console turns in the controller's place. Each console tab's logo, and Settings' title, sit the same way over a faint copy. The top bar's lower edge is a line again, and the music row glows from inside when selected; the Settings and power icons look etched, and light up when selected. Settings and the file browser have the grid down their left side. Titles over rows and grids are bolder, and Sort is in the display face.
 - **Consoles appear sooner**: a console's turning model used to take up to two seconds to show the first time (and again later), while its shaders were built. vaporTV now builds them quietly in the background soon after it starts and keeps them, so the More tab's consoles and the left bar's appear in well under a second.
 - The Video tab's **Continue watching** and **Next up** rows only show when they have something in them.

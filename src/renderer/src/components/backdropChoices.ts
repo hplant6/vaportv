@@ -6,7 +6,8 @@ import type { BackdropStyle, BackdropTime, Settings } from '../../../shared/type
 export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = [
   { id: 'sea', name: 'Sea', detail: 'Follows the time of day' },
   { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
-  { id: 'forest', name: 'Forest', detail: 'A walk through a pine forest; follows the time of day' },
+  { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells' },
+  { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
   { id: 'drift', name: 'Gradient Drift', detail: 'Colours drifting behind ribbed glass' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
@@ -32,13 +33,35 @@ export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail
   { id: 'ember', name: 'Ember', detail: 'Red, orange and gold' }
 ]
 
+export const DOT_WAVE_COLORS: { id: Settings['dotWaveColor']; name: string; detail: string }[] = [
+  { id: 'grey', name: 'Grey', detail: 'Quiet light grey' },
+  { id: 'orange', name: 'Orange', detail: 'The highlight colour' },
+  { id: 'cyan', name: 'Cyan', detail: 'Electric blue' },
+  { id: 'violet', name: 'Violet', detail: 'Deep purple' }
+]
+
+export const HEX_FIELD_COLORS: { id: Settings['hexFieldColor']; name: string; detail: string }[] = [
+  { id: 'vaportv', name: 'vaporTV', detail: 'The theme’s own orange, warming to gold' },
+  { id: 'ocean', name: 'Ocean', detail: 'Blue and cyan, warming to pink' },
+  { id: 'violet', name: 'Violet', detail: 'Purple and lilac, with a touch of blue' },
+  { id: 'emerald', name: 'Emerald', detail: 'Deep green to mint' },
+  { id: 'graphite', name: 'Graphite', detail: 'Greys, quiet and neutral' }
+]
+
+export const DOT_WAVE_SPEEDS: { id: Settings['dotWaveSpeed']; name: string; detail: string }[] = [
+  { id: 'still', name: 'Still', detail: 'Frozen swells, no motion' },
+  { id: 'slow', name: 'Slow', detail: 'Barely drifting' },
+  { id: 'gentle', name: 'Gentle', detail: 'Slow rolling swells' },
+  { id: 'lively', name: 'Lively', detail: 'Rolling twice as fast' }
+]
+
 export const DRIFT_DIRECTIONS: { id: 'vertical' | 'horizontal'; name: string; detail: string }[] = [
   { id: 'vertical', name: 'Vertical', detail: 'Ribs running up and down' },
   { id: 'horizontal', name: 'Horizontal', detail: 'Ribs running across' }
 ]
 
 /** Backdrops that follow the time of day, so the time can be held. */
-export const TIMED_BACKDROPS: BackdropStyle[] = ['sea', 'forest']
+export const TIMED_BACKDROPS: BackdropStyle[] = ['sea']
 
 export const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }[] = [
   { id: 'auto', name: 'Auto', detail: 'Follows the clock' },

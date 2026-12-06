@@ -328,6 +328,11 @@ export interface Config {
   driftDirection?: 'vertical' | 'horizontal'
   /** Star Tunnel's colours (default nebula). */
   tunnelColors?: 'nebula' | 'starlight' | 'ice' | 'ember'
+  /** Dot Wave's colour (default grey) and speed (default gentle). */
+  dotWaveColor?: 'grey' | 'orange' | 'cyan' | 'violet'
+  /** Hex Field's colours (default vaportv, the theme's own). */
+  hexFieldColor?: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+  dotWaveSpeed?: 'still' | 'slow' | 'gentle' | 'lively'
   /** The consoles' own tab backdrops: how sharp, and how much work (default high). */
   consoleBackdropQuality?: ConsoleBackdropQuality
   /** Retired: Tabs backdrop → Consoles, which left the tabs showing Home's backdrop. false once

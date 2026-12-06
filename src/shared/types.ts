@@ -747,7 +747,13 @@ export type BackdropTime = 'auto' | 'dawn' | 'day' | 'sunset' | 'night'
 export type ConsoleBackdropQuality = 'high' | 'medium' | 'low'
 
 /** Which animated backdrop is drawn behind every screen. */
-export type BackdropStyle = 'sea' | 'cityrain' | 'forest' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
+/** Dot Wave's colours, and its speeds. */
+export type DotWaveColor = 'grey' | 'orange' | 'cyan' | 'violet'
+/** Hex Field's colours. */
+export type HexFieldColor = 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+export type DotWaveSpeed = 'still' | 'slow' | 'gentle' | 'lively'
+
+export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
 
 /** One of your own backdrops: a picture or video in ~/Pictures/vaporTV Backdrops. */
 export interface CustomBackdrop {
@@ -829,6 +835,11 @@ export interface Settings {
   driftDirection: 'vertical' | 'horizontal'
   /** Star Tunnel's colours. */
   tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
+  /** Dot Wave's colour and how fast its swells roll. */
+  dotWaveColor: DotWaveColor
+  dotWaveSpeed: DotWaveSpeed
+  /** Hex Field's colours. */
+  hexFieldColor: HexFieldColor
   consoleBackdropQuality: ConsoleBackdropQuality
   /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
@@ -1524,6 +1535,9 @@ export interface SteamTvApi {
     drift: string
     driftDirection: 'vertical' | 'horizontal'
     tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
+    dotWaveColor: DotWaveColor
+    dotWaveSpeed: DotWaveSpeed
+    hexFieldColor: HexFieldColor
     consoleBackdropQuality: ConsoleBackdropQuality
     /** With style or homeStyle 'custom': your pictures and videos, the one to start on, and whether to shuffle them (else it loops). */
     custom: { items: CustomBackdrop[]; start: string; shuffle: boolean } | null
@@ -1541,6 +1555,8 @@ export interface SteamTvApi {
   setDriftPreset(name: string): Promise<void>
   setDriftDirection(direction: 'vertical' | 'horizontal'): Promise<void>
   setTunnelColors(colors: 'nebula' | 'starlight' | 'ice' | 'ember'): Promise<void>
+  setDotWave(options: { color?: DotWaveColor; speed?: DotWaveSpeed }): Promise<void>
+  setHexFieldColor(color: HexFieldColor): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
   setSpinningConsoles(on: boolean): Promise<void>
   setBackdropQuality(quality: BackdropQuality): Promise<void>

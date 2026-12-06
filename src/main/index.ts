@@ -391,11 +391,11 @@ function customBackdropFile(config: Config, items: CustomBackdrop[]): string | n
 
 /**
  * The chosen backdrop, or the sea if it's one that's since been removed (Particles, Desert
- * Dunes, or all of your own). Rain, also removed, became City Rain, which replaced it.
+ * Dunes, Forest (2026-12-06), or all of your own). Rain, also removed, became City Rain, which replaced it.
  */
 async function backdropChoice(config: Config, chosen = config.backdrop): Promise<{ style: BackdropStyle; custom: Awaited<ReturnType<typeof customChoice>> }> {
   const wanted = (chosen as string) === 'rain' ? 'cityrain' : chosen
-  const offered: BackdropStyle[] = ['sea', 'cityrain', 'forest', 'aurora', 'drift', 'waves', 'tunnel']
+  const offered: BackdropStyle[] = ['sea', 'cityrain', 'dotwave', 'hexfield', 'aurora', 'drift', 'waves', 'tunnel']
   if (wanted === 'custom') {
     const custom = await customChoice(config)
     return custom ? { style: 'custom', custom } : { style: 'sea', custom: null }
@@ -403,7 +403,29 @@ async function backdropChoice(config: Config, chosen = config.backdrop): Promise
   return { style: wanted && offered.includes(wanted) ? wanted : 'sea', custom: null }
 }
 
+/**
+ * Home's or a tab's own backdrop, or null if it's one that's since been removed (or your own,
+ * all deleted): that screen then follows the main backdrop again rather than falling to the sea.
+ */
+async function ownBackdropChoice(config: Config, chosen: BackdropStyle | null | undefined): Promise<Awaited<ReturnType<typeof backdropChoice>> | null> {
+  if (!chosen) return null
+  const choice = await backdropChoice(config, chosen)
+  return choice.style === 'sea' && chosen !== 'sea' ? null : choice
+}
+
+/** The tabs with a backdrop of their own that's still offered, by tab id. */
+async function ownTabBackdrops(config: Config): Promise<[string, Awaited<ReturnType<typeof backdropChoice>>][]> {
+  const tabs = await Promise.all(Object.entries(config.tabBackdrops ?? {}).map(async ([tab, style]) => [tab, await ownBackdropChoice(config, style)] as const))
+  return tabs.filter((t): t is [string, Awaited<ReturnType<typeof backdropChoice>>] => t[1] !== null)
+}
+
 const DEFAULT_DRIFT_PRESET = 'molten'
+
+/** Hex Field's colours: the theme's own unless another's chosen (Ember, since folded into it, too). */
+function hexFieldColor(config: Config): NonNullable<Config['hexFieldColor']> {
+  const offered: NonNullable<Config['hexFieldColor']>[] = ['vaportv', 'ocean', 'violet', 'emerald', 'graphite']
+  return config.hexFieldColor && offered.includes(config.hexFieldColor) ? config.hexFieldColor : 'vaportv'
+}
 
 /**
  * Notes the Steam shortcut vaporTV was launched from (Steam passes its ids), so the
@@ -883,8 +905,11 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     musicCoverMotion: config.musicCoverMotion ?? 'lots',
     musicVisualizerPower: config.musicVisualizerPower ?? 'fast',
     backdrop: (await backdropChoice(config)).style,
-    homeBackdrop: config.homeBackdrop ? (await backdropChoice(config, config.homeBackdrop)).style : null,
-    tabBackdrops: config.tabBackdrops ?? {},
+    homeBackdrop: (await ownBackdropChoice(config, config.homeBackdrop))?.style ?? null,
+    // A tab's backdrop that's since been removed is left out: the tab follows the main backdrop.
+    tabBackdrops: Object.fromEntries(
+      (await ownTabBackdrops(config)).map(([tab, choice]) => [tab, choice.style] as const)
+    ),
     backdropFile: customBackdropFile(config, await customBackdrops()),
     backdropShuffleOff: config.backdropShuffleOff ?? [],
     customBackdrops: await customBackdrops(),
@@ -892,6 +917,9 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     driftPreset: config.driftPreset ?? DEFAULT_DRIFT_PRESET,
     driftDirection: config.driftDirection ?? 'vertical',
     tunnelColors: config.tunnelColors ?? 'nebula',
+    dotWaveColor: config.dotWaveColor ?? 'grey',
+    dotWaveSpeed: config.dotWaveSpeed ?? 'gentle',
+    hexFieldColor: hexFieldColor(config),
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
     backdropQuality: config.backdropQuality ?? 'full',
@@ -1104,6 +1132,10 @@ ipcMain.handle('settings:tabBackdrop', (_event, tab: string, style: BackdropStyl
 )
 ipcMain.handle('settings:driftPreset', (_event, name: string) => saveConfig({ driftPreset: name }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
+ipcMain.handle('settings:hexFieldColor', (_event, color: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite') => saveConfig({ hexFieldColor: color }))
+ipcMain.handle('settings:dotWave', (_event, options: { color?: 'grey' | 'orange' | 'cyan' | 'violet'; speed?: 'still' | 'slow' | 'gentle' | 'lively' }) =>
+  saveConfig({ ...(options.color && { dotWaveColor: options.color }), ...(options.speed && { dotWaveSpeed: options.speed }) })
+)
 ipcMain.handle('settings:consoleBackdropQuality', (_event, quality: ConsoleBackdropQuality) => saveConfig({ consoleBackdropQuality: quality }))
 ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig({ spinningConsoles: on }))
 ipcMain.handle('settings:backdropQuality', (_event, quality: BackdropQuality) => saveConfig({ backdropQuality: quality }))
@@ -1113,10 +1145,10 @@ ipcMain.handle('settings:driftDirection', (_event, direction: 'vertical' | 'hori
 ipcMain.handle('backdrop:get', async () => {
   const config = await loadConfig()
   const main = await backdropChoice(config)
-  const home = config.homeBackdrop ? await backdropChoice(config, config.homeBackdrop) : null
-  const tabs = await Promise.all(Object.entries(config.tabBackdrops ?? {}).map(async ([tab, style]) => [tab, await backdropChoice(config, style)] as const))
+  const home = await ownBackdropChoice(config, config.homeBackdrop)
+  const tabs = await ownTabBackdrops(config)
   const custom = main.custom ?? home?.custom ?? tabs.find(([, t]) => t.custom)?.[1].custom ?? null
-  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
+  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', dotWaveColor: config.dotWaveColor ?? 'grey', dotWaveSpeed: config.dotWaveSpeed ?? 'gentle', hexFieldColor: hexFieldColor(config), consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
 })
 ipcMain.handle('music:get', async () => {
   const config = await loadConfig()
@@ -1482,7 +1514,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
+    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]

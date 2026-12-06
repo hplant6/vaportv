@@ -15,7 +15,8 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 |---|---|
 | **Sea** | The sea, following the time of day |
 | **City Rain** | A wet street at night, the city in a puddle |
-| **Forest** | A walk through a pine forest, following the time of day |
+| **Dot Wave** | A field of dots rolling in slow swells to a dark horizon |
+| **Hex Field** | Hexagonal columns rising and falling in waves, in the theme’s orange (or another palette) |
 | **Northern Lights** | A snowy valley under the aurora, always at night |
 | **Gradient Drift** | Colours drifting behind ribbed glass |
 | **Chromatic Waves** | Colour-split lines rolling on navy |
@@ -24,7 +25,9 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 
 Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Backdrop**. Each is one setting, wherever that backdrop shows:
 
-- **Time** (Sea and Forest): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
+- **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
+- **Colours** (Hex Field): **vaporTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
+- **Colour** (Dot Wave): Grey, Orange, Cyan or Violet. **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
 - **Colours** (Gradient Drift): Molten, Deep sea, Neon, Aurora, Sunset, Forest, Twilight, or **Random** for a different one each start. **Ribs** runs the glass **Vertical** or **Horizontal**.
 - **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
 - **Plays** (Your videos): one to loop, or **Shuffle all**.

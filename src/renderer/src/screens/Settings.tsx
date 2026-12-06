@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -474,6 +474,14 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <RowSelect id="backdrop-drift-ribs" label="Ribs" value={settings.driftDirection} options={DRIFT_DIRECTIONS} onPick={chooseDriftDirection} />
         </>
       )
+    if (style === 'dotwave')
+      return (
+        <>
+          <RowSelect id="backdrop-dotwave-colour" label="Colour" value={settings.dotWaveColor} options={DOT_WAVE_COLORS} onPick={(color) => chooseDotWave({ color })} />
+          <RowSelect id="backdrop-dotwave-speed" label="Speed" value={settings.dotWaveSpeed} options={DOT_WAVE_SPEEDS} onPick={(speed) => chooseDotWave({ speed })} />
+        </>
+      )
+    if (style === 'hexfield') return <RowSelect id="backdrop-hexfield-colours" label="Colours" value={settings.hexFieldColor} options={HEX_FIELD_COLORS} onPick={chooseHexFieldColor} />
     if (style === 'tunnel') return <RowSelect id="backdrop-tunnel-colours" label="Colours" value={settings.tunnelColors} options={TUNNEL_COLORS} onPick={chooseTunnelColors} />
     if (style === 'custom')
       return (
@@ -492,6 +500,19 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     if (!settings || settings.homeBackdrop === style) return
     setSettings({ ...settings, homeBackdrop: style })
     window.steamtv.setHomeBackdrop(style).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
+
+  const chooseDotWave = (options: { color?: SettingsData['dotWaveColor']; speed?: SettingsData['dotWaveSpeed'] }): void => {
+    if (!settings) return
+    if ((options.color ?? settings.dotWaveColor) === settings.dotWaveColor && (options.speed ?? settings.dotWaveSpeed) === settings.dotWaveSpeed) return
+    setSettings({ ...settings, ...(options.color && { dotWaveColor: options.color }), ...(options.speed && { dotWaveSpeed: options.speed }) })
+    window.steamtv.setDotWave(options).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
+
+  const chooseHexFieldColor = (color: SettingsData['hexFieldColor']): void => {
+    if (!settings || settings.hexFieldColor === color) return
+    setSettings({ ...settings, hexFieldColor: color })
+    window.steamtv.setHexFieldColor(color).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
   const chooseTunnelColors = (colors: SettingsData['tunnelColors']): void => {
