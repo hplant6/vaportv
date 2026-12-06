@@ -66,7 +66,7 @@ You can use your own videos or pictures as the backdrop.
 
 1. Go to **Settings → Backdrop → Add your own** and choose **Add a picture or video**.
 2. Pick the file from a USB drive, an SD card or the box itself.
-3. pistonTV copies it into `~/Pictures/pistonTV Backdrops` and shows it straight away. Videos play muted, on a loop.
+3. pistonTV copies it into `~/Pictures/pistonTV Backdrops` (on a box that had pistonTV before its rename, still `~/Pictures/vaporTV Backdrops`) and shows it straight away. Videos play muted, on a loop.
 
 Pictures can be JPG, PNG, WebP, GIF or AVIF; videos MP4, WebM, MKV, MOV or M4V.
 
@@ -153,7 +153,7 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## The intro
 
-**Settings → General → Intro** chooses the short video that plays as pistonTV starts: **pistonTV**, **Off**, or one of your own. Put a video in `~/Videos/pistonTV Intros` and it's listed there too.
+**Settings → General → Intro** chooses the short video that plays as pistonTV starts: **pistonTV**, **Off**, or one of your own. Put a video in `~/Videos/pistonTV Intros` (on a box that had pistonTV before its rename, still `~/Videos/vaporTV Intros`) and it's listed there too.
 
 ## If something's wrong
 
