@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readdir, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, extname, join } from 'node:path'
@@ -10,7 +11,9 @@ import { artUrl } from './library/art'
 // folder), any video in INTRO_FOLDER (added from Settings → General or put there by hand),
 // or none. Chosen in Settings → General.
 
-export const INTRO_FOLDER = join(homedir(), 'Videos', 'pistonTV Intros')
+// Named for vaporTV before the rename to pistonTV: a box that already has that folder keeps using it.
+const FORMER_INTRO_FOLDER = join(homedir(), 'Videos', 'vaporTV Intros')
+export const INTRO_FOLDER = existsSync(FORMER_INTRO_FOLDER) ? FORMER_INTRO_FOLDER : join(homedir(), 'Videos', 'pistonTV Intros')
 /** The page-relative path of pistonTV's own intro. */
 const DEFAULT_INTRO = 'intro/vaportv.webm'
 const VIDEO = new Set(['.mp4', '.webm', '.mkv', '.mov', '.m4v'])

@@ -12,6 +12,8 @@ import { accessToken, DRIVE_SCOPE, hasScope } from './googlePhotos'
 
 const API = 'https://www.googleapis.com/drive/v3'
 export const DEFAULT_FOLDER = 'pistonTV Screensaver'
+/** Its name before the rename to pistonTV, still looked for when there's none of the new name. */
+const FORMER_DEFAULT_FOLDER = 'vaporTV Screensaver'
 const FOLDER_TYPE = 'application/vnd.google-apps.folder'
 const LOCAL = join(ADDON_PHOTOS, 'google-drive')
 const INDEX = join(LOCAL, '.index.json')
@@ -81,7 +83,9 @@ async function resolveFolder(token: string, config: Config): Promise<{ id: strin
   const chosen = config.googleDrive
   if (chosen?.folderId) return { id: chosen.folderId, name: chosen.folderName ?? 'Chosen folder' }
   const name = chosen?.folderName ?? DEFAULT_FOLDER
-  const found = await list(token, `mimeType='${FOLDER_TYPE}' and name=${quote(name)} and trashed=false`, 'id,name,parents')
+  const named = (n: string): Promise<DriveFile[]> => list(token, `mimeType='${FOLDER_TYPE}' and name=${quote(n)} and trashed=false`, 'id,name,parents')
+  let found = await named(name)
+  if (!found.length && !chosen?.folderName) found = await named(FORMER_DEFAULT_FOLDER)
   // A folder can hold one of the same name (an export folder inside itself): take the outermost.
   const ids = new Set(found.map((f) => f.id))
   const outer = found.find((f) => !f.parents?.some((p) => ids.has(p))) ?? found[0]

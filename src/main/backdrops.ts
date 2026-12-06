@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readdir, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, extname, join } from 'node:path'
@@ -8,7 +9,9 @@ import { artUrl } from './library/art'
 // Your own backdrops: pictures and videos in BACKDROP_FOLDER, added from Settings → Backdrop
 // (or put there by hand). A video plays muted on a loop; a picture holds still.
 
-export const BACKDROP_FOLDER = join(homedir(), 'Pictures', 'pistonTV Backdrops')
+// Named for vaporTV before the rename to pistonTV: a box that already has that folder keeps using it.
+const FORMER_BACKDROP_FOLDER = join(homedir(), 'Pictures', 'vaporTV Backdrops')
+export const BACKDROP_FOLDER = existsSync(FORMER_BACKDROP_FOLDER) ? FORMER_BACKDROP_FOLDER : join(homedir(), 'Pictures', 'pistonTV Backdrops')
 
 /** The pictures and videos in the folder, by name. */
 export async function customBackdrops(): Promise<CustomBackdrop[]> {

@@ -264,8 +264,9 @@ async function installAutostart(report: Report): Promise<void> {
   report('pistonTV will open when Gaming Mode starts')
 }
 
+// (Still says vaporTV after the rename: it's compared whole with the rule already on each box.)
 const WAKE_RULE_TEXT = [
-  '# pistonTV: let a controller wake the box from sleep. Switching a wireless controller',
+  '# vaporTV: let a controller wake the box from sleep. Switching a wireless controller',
   "# on reconnects its USB receiver, which wakes the box when the hub it's on may wake it.",
   'ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="1d6b", ATTR{power/wakeup}="enabled"',
   "# Bluetooth too (a remote's hub, a keyboard): USB Bluetooth adapters are class e0.",
@@ -273,7 +274,8 @@ const WAKE_RULE_TEXT = [
   ''
 ].join('\n')
 
-const KEEP_LIST_TEXT = ['## pistonTV: keep its wake rule and Netflix policy through SteamOS updates', WAKE_RULE, NETFLIX_POLICY, ''].join('\n')
+// (Still says vaporTV after the rename: it's compared whole with the file already on each box.)
+const KEEP_LIST_TEXT = ['## vaporTV: keep its wake rule and Netflix policy through SteamOS updates', WAKE_RULE, NETFLIX_POLICY, ''].join('\n')
 
 async function keepListCurrent(): Promise<boolean> {
   return (await readFile(KEEP_LIST, 'utf8').catch(() => '')) === KEEP_LIST_TEXT
