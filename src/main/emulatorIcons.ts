@@ -8,8 +8,8 @@ import { artUrl } from './library/art'
 import { duckstationPath, n3dsEmulator, shadps4Path } from './library/emulators'
 import { ART_CACHE } from './library/steamgriddb'
 
-// Emulator icons for the card footers, for the emulators whose icons don't ship with vaporTV
-// (DuckStation's is under a non-commercial licence, which vaporTV's GPL build can't carry). Each
+// Emulator icons for the card footers, for the emulators whose icons don't ship with pistonTV
+// (DuckStation's is under a non-commercial licence, which pistonTV's GPL build can't carry). Each
 // is taken from the user's own install instead: the Flatpak's exported icon, else the one inside
 // the AppImage, else EmuDeck's copy, and kept in the art cache. Platforms whose emulator has a
 // bundled icon (fixtures/home.json platformLogos) keep that one.

@@ -1,7 +1,7 @@
 // Gradient Drift's looks. The settings are the pen's "molten" preset (Liam Egan,
 // codepen.io/shubniggurath, "Gradient Drift"; MIT): big slow blobs behind wide soft
 // glass ribs. Every palette shares them and changes only the colours, on a dark ground
-// so vaporTV's white text stays readable; Settings → Backdrop also turns the ribs sideways.
+// so pistonTV's white text stays readable; Settings → Backdrop also turns the ribs sideways.
 
 export interface DistortLayerConfig {
   enabled: boolean

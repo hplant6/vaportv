@@ -1,6 +1,6 @@
 # Finding and organising your games
 
-Find any game in vaporTV, from the top bar to search, and keep the ones you play close with favourites and playlists.
+Find any game in pistonTV, from the top bar to search, and keep the ones you play close with favourites and playlists.
 
 ## The top bar
 
@@ -52,10 +52,10 @@ See [Emulators](emulators.md) for where arcade games go and how to name them.
 
 The **Steam** tab has the same list: **All games**, **Recents**, **Favorites**, **Sort by** and your playlists. Under **From Steam** it also has:
 
-- **Your Steam collections.** Every one vaporTV can show is in the tab's **Customize** under **From Steam**, switched off until you switch it on. Collections that use Steam filters vaporTV can't apply yet (genres, features, a search) aren't offered.
+- **Your Steam collections.** Every one pistonTV can show is in the tab's **Customize** under **From Steam**, switched off until you switch it on. Collections that use Steam filters pistonTV can't apply yet (genres, features, a search) aren't offered.
 - **Non-Steam games**: games added to Steam from elsewhere, such as Heroic or Lutris. See [PC games](pc-games.md).
 
-Favorites on the Steam tab are vaporTV's own, separate from Steam's.
+Favorites on the Steam tab are pistonTV's own, separate from Steam's.
 
 ## Favourites
 

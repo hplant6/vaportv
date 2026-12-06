@@ -27,7 +27,7 @@ const MOST_ALBUMS = 5000
 /** Songs queued at most from one request. */
 const MOST_SONGS = 1000
 
-const INSTRUCTIONS = `You are the voice control of vaporTV's Music app on a TV. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick the albums in the library below that the person means.
+const INSTRUCTIONS = `You are the voice control of pistonTV's Music app on a TV. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick the albums in the library below that the person means.
 - They may name an artist, album or song loosely, or ask for a kind of music: a genre, an era, a country, a mood ("vintage Japanese music", "80s synth pop", "something chill"). Use what you know about the artists and albums to decide, not only the words in the names.
 - Words like play, put on, shuffle, find, show me are commands, not part of a name.
 - Reply with JSON only, nothing else: {"picks": [line numbers of every album that fits, best first, at most 200], "action": "play" | "shuffle" | "playlist" | "show"}
@@ -162,7 +162,7 @@ function japanese(texts: (string | undefined)[], genre: string | undefined): boo
 /**
  * A station's albums, nearest first: its very genre, then its family (a genre sharing a word with
  * it; for a Japanese song, the other Japanese albums), both marked `same`, then the rest; each by
- * how near its year is to the song's. Albums vaporTV includes (Ambient, Retro) aren't yours, so aren't in it.
+ * how near its year is to the song's. Albums pistonTV includes (Ambient, Retro) aren't yours, so aren't in it.
  */
 export function radioAlbums(seed: Pick<MusicTags, 'title' | 'artist' | 'album' | 'year' | 'genre'>, albums: MusicAlbum[]): { album: MusicAlbum; same: boolean }[] {
   const words = genreWords(seed.genre)
@@ -187,7 +187,7 @@ export function radioAlbums(seed: Pick<MusicTags, 'title' | 'artist' | 'album' |
     .map(({ album, tier }) => ({ album, same: tier > 0 }))
 }
 
-const RADIO_INSTRUCTIONS = `You are making a radio station for vaporTV's Music app from one song. Below are songs from the person's library; those marked * are of the song's own kind (its genre or the same family, or Japanese with Japanese).
+const RADIO_INSTRUCTIONS = `You are making a radio station for pistonTV's Music app from one song. Below are songs from the person's library; those marked * are of the song's own kind (its genre or the same family, or Japanese with Japanese).
 - Choose the songs closest to it in style, mood and era. Take them from the * songs first: only if there aren't enough of those, add unmarked ones, the nearest in style.
 - Spread across artists and albums: no more than four from any one album unless the * songs come from too few albums to fill the station otherwise.
 - Put them in a good listening order, the closest first.
@@ -198,7 +198,7 @@ Songs (line number, then "Artist — Title (Album, year, genre)"):
 
 /**
  * Radio from a song: 30 songs of its own kind (its genre, or Japanese with Japanese), from about its
- * time and style, the song first. vaporTV narrows the library to its kind and nearest years; Claude
+ * time and style, the song first. pistonTV narrows the library to its kind and nearest years; Claude
  * picks the songs from those (and only goes further afield when its kind runs short). Without
  * Claude, or if it fails, the same narrowing picks them at random. Null before the index has
  * albums, or with nothing to play.
@@ -280,7 +280,7 @@ const SONGS_FILE = join(homedir(), '.cache', 'steamtv', 'claude-music-songs.txt'
 const PLAYLIST_ALBUMS = 25
 const PLAYLIST_SONGS = 40
 
-const SONG_INSTRUCTIONS = `You are making a playlist for vaporTV's Music app from a spoken request. Below are songs from albums in the person's library that fit it; choose the songs that best make the playlist they asked for (15 to 40, in a good listening order: an opener, a flow, a closer; spread across artists and albums, no more than three from any one album unless they asked for an artist), and give it a short name (2 to 5 words, no quotes or emoji).
+const SONG_INSTRUCTIONS = `You are making a playlist for pistonTV's Music app from a spoken request. Below are songs from albums in the person's library that fit it; choose the songs that best make the playlist they asked for (15 to 40, in a good listening order: an opener, a flow, a closer; spread across artists and albums, no more than three from any one album unless they asked for an artist), and give it a short name (2 to 5 words, no quotes or emoji).
 - Reply with JSON only, nothing else: {"name": "…", "picks": [line numbers in playing order]}
 
 Songs (line number, then "Artist — Title (Album, year, genre)"):

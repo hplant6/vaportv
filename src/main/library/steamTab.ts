@@ -12,7 +12,7 @@ import { activeUserDir, shortcutGames, steamGameArt, steamGames, type ShortcutGa
 import { cachedArt, fetchArt, artPending } from './steamgriddb'
 import { storeFacts } from './steamStore'
 
-/** Steam's own collections shown by default: none, vaporTV's Favorites row takes the place of Steam's. */
+/** Steam's own collections shown by default: none, pistonTV's Favorites row takes the place of Steam's. */
 export const DEFAULT_STEAM_COLLECTIONS: string[] = []
 /** Steam's built-in Favorites collection. */
 const STEAM_FAVORITES = 'favorite'
@@ -54,7 +54,7 @@ export async function shortcutItem(game: ShortcutGame, favorites: string[]): Pro
   }
 }
 
-/** Non-Steam games on the Steam tab: shortcuts that aren't one of vaporTV's apps (Emby, a web app). */
+/** Non-Steam games on the Steam tab: shortcuts that aren't one of pistonTV's apps (Emby, a web app). */
 export async function shortcutTabGames(config: Config, userDir: string): Promise<ShortcutGame[]> {
   return (await shortcutGames(userDir)).filter((game) => !customAppFor(config, game.title))
 }
@@ -90,7 +90,7 @@ export function fillShortcutArt(config: Config, onUpdate: () => void): void {
 }
 
 /**
- * Once: the games in Steam's Favorites collection become vaporTV favourites, and that
+ * Once: the games in Steam's Favorites collection become pistonTV favourites, and that
  * collection starts hidden on the tab (it would be a second Favorites row). The tab's Customize
  * can show it for anyone who wants Steam's row back.
  */
@@ -107,8 +107,8 @@ export async function adoptSteamFavorites(config: Config): Promise<void> {
 }
 
 /**
- * Favorites (vaporTV's own, Y on a game) and Recently played first, then one row per
- * Steam collection vaporTV can show (Customize shows or hides each; the ones not chosen back
+ * Favorites (pistonTV's own, Y on a game) and Recently played first, then one row per
+ * Steam collection pistonTV can show (Customize shows or hides each; the ones not chosen back
  * when Settings did start hidden), then the non-Steam games
  * added to Steam (Heroic's, Lutris's...), then every installed game A–Z. Collection rows hold their installed games, most recently played first,
  * then by name. `favorites` is for tests; it's read from disk otherwise.

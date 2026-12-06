@@ -198,7 +198,7 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
                     onClick={() => done(window.steamtv.art.reset(id), 'Artwork set back to automatic')}
                   >
                     <span className="setting-name display">Automatic</span>
-                    <span className="setting-detail">Let vaporTV pick</span>
+                    <span className="setting-detail">Let pistonTV pick</span>
                   </button>
                   {libretro && (
                     <button

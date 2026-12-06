@@ -1,7 +1,7 @@
 // The translator (one of the extras, not in the public build): a spoken English ⇄ Japanese
 // conversation between two people on the sofa. Whoever's turn it is talks; whisper hears it
 // (voice.ts, 'translation'); Claude Code translates it, remembering the conversation so far;
-// and it's said aloud in the other language: Japanese by VOICEVOX, English by vaporTV's own
+// and it's said aloud in the other language: Japanese by VOICEVOX, English by pistonTV's own
 // voice (speech.ts). Who the two people are, what the English speaker's words call the other
 // and how politely, and which Japanese voice speaks, are in config.json's `translator`.
 //

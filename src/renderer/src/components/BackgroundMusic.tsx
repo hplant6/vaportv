@@ -257,7 +257,7 @@ function Layer({ kind }: { kind: MusicKind }) {
     }
 
     const onBlur = (): void => {
-      if (!el.paused) trail(`music ${kind}: pausing (vaporTV behind something)`)
+      if (!el.paused) trail(`music ${kind}: pausing (pistonTV behind something)`)
       fadeTo(0, () => el.pause())
     }
     // Claude or Translate opening or closing: down to a murmur, or back up (only if it's sounding).
@@ -299,7 +299,7 @@ function Layer({ kind }: { kind: MusicKind }) {
         seconds: Math.round(el.currentTime)
       }
     })
-    // vaporTV on screen again (or gone behind a game or app).
+    // pistonTV on screen again (or gone behind a game or app).
     const stopFront = onFrontChange((front) => (front ? start() : onBlur()))
     // Should be sounding but isn't: started again.
     const watch = setInterval(() => {

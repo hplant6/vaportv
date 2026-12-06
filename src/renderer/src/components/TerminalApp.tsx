@@ -86,7 +86,7 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
 
   const send = useCallback((data: string) => window.steamtv.terminal.input(data), [])
 
-  /** vaporTV's cursor on the terminal, so A is Enter and the keys type into it. */
+  /** pistonTV's cursor on the terminal, so A is Enter and the keys type into it. */
   const focusTerminal = useCallback(() => {
     const area = term.current?.textarea
     if (area) requestAnimationFrame(() => focus(area))
@@ -120,7 +120,7 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
 
     const area = t.textarea
     if (area) {
-      // The vaporTV cursor sits here: A (a click that isn't a real mouse's) is Enter.
+      // The pistonTV cursor sits here: A (a click that isn't a real mouse's) is Enter.
       area.dataset.focusable = ''
       area.dataset.selectSound = 'none'
       area.setAttribute('aria-label', 'terminal')
@@ -129,7 +129,7 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
         if (endedRef.current) void start()
         else send('\r')
       })
-      // A keyboard types into the shell, not into vaporTV (Backspace isn't Back here, nor the
+      // A keyboard types into the shell, not into pistonTV (Backspace isn't Back here, nor the
       // arrows moves); Ctrl+Shift+Q closes the screen. A remote's Back (BrowserBack) still closes.
       area.addEventListener('keydown', (event) => {
         if (event.key === 'BrowserBack') return

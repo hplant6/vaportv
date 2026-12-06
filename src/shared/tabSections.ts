@@ -25,9 +25,9 @@ export const SECTION_STYLES: { id: SectionStyle; name: string }[] = [
 export const isGrid = (style: SectionStyle): boolean => style === 'posters' || style === 'wide'
 
 /**
- * A tab's groups, in this order. The library: lists vaporTV makes (All games, Recents,
+ * A tab's groups, in this order. The library: lists pistonTV makes (All games, Recents,
  * Favorites). Brought in: what the tab takes from elsewhere (Steam's collections and non-Steam
- * games, Arcade's systems: the bar's row: lists). Playlists: the ones made in vaporTV (each its
+ * games, Arcade's systems: the bar's row: lists). Playlists: the ones made in pistonTV (each its
  * own list, or Music's one Playlists list of them all). A section moves only within its group.
  */
 export type SectionGroup = 'library' | 'brought' | 'playlists'

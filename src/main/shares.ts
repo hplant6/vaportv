@@ -6,12 +6,12 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { NETWORK_DIR } from './musicLibrary'
 
-// Network shares signed in to from vaporTV (Music sources → Add a network share), no
+// Network shares signed in to from pistonTV (Music sources → Add a network share), no
 // terminal or root: rclone mounts each one read-only under ~/Network (FUSE, which SteamOS lets
 // a user do), where it's just a folder, as a share mounted the old way is. rclone is fetched
 // the first time a share's added (a pinned release, checked against its published SHA-256)
 // into ~/.local/share/steamtv/rclone; each share's sign-in is kept in a config file only you
-// can read, the password in rclone's obscured form. Mounted again whenever vaporTV starts.
+// can read, the password in rclone's obscured form. Mounted again whenever pistonTV starts.
 
 const VERSION = 'v1.68.2'
 const ZIP = `rclone-${VERSION}-linux-amd64.zip`
@@ -204,12 +204,12 @@ export async function removeShare(name: string, log: Log): Promise<void> {
   log(`shares: removed ${name}`)
 }
 
-/** The shares signed in to from vaporTV, and whether each is mounted now. */
+/** The shares signed in to from pistonTV, and whether each is mounted now. */
 export async function listShares(): Promise<SavedShare[]> {
   return Promise.all((await readConfig()).map(async (s) => ({ name: s.name, host: s.host, share: s.share, user: s.user, mounted: await mounted(join(NETWORK_DIR, s.name)) })))
 }
 
-/** vaporTV starting: every share signed in to mounted again (one that can't be is logged and left). */
+/** pistonTV starting: every share signed in to mounted again (one that can't be is logged and left). */
 export async function mountShares(log: Log): Promise<void> {
   const sections = await readConfig()
   if (!sections.length || !existsSync(BIN)) return

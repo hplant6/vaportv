@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-// Chrome's own settings for the streaming websites vaporTV opens in it (Netflix, Disney+...): the
+// Chrome's own settings for the streaming websites pistonTV opens in it (Netflix, Disney+...): the
 // Flathub Chrome reads extra command-line flags from chrome-flags.conf, a flag a line, at each start,
 // so they apply without editing Steam's shortcuts (which needs Steam closed) or a system policy
 // (which needs the admin password). Lines already there (someone's own) stay.
@@ -31,7 +31,7 @@ export function withFlags(text: string, wanted: string[] = WANTED_FLAGS): string
   return changed ? `${lines.filter((line) => line.trim()).join('\n')}\n` : null
 }
 
-/** Puts vaporTV's flags in Chrome's flags file, once Chrome (the Flatpak) is installed. They apply from its next start. */
+/** Puts pistonTV's flags in Chrome's flags file, once Chrome (the Flatpak) is installed. They apply from its next start. */
 export async function ensureChromeFlags(): Promise<void> {
   if (!existsSync(join(homedir(), '.var', 'app', 'com.google.Chrome'))) return
   const next = withFlags(await readFile(FLAGS_FILE, 'utf8').catch(() => ''))

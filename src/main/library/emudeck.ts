@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Config } from '../config'
 
-// Where emulated games live. vaporTV follows EmuDeck's layout (a folder per system
+// Where emulated games live. pistonTV follows EmuDeck's layout (a folder per system
 // under roms/), and reads EmuDeck's own settings to find it, wherever EmuDeck put it.
 
 interface EmuDeckPaths {
@@ -87,7 +87,7 @@ export function shortcutAppId(exe: string, name: string): number {
 
 /**
  * The Proton prefix to run Xenia in: EmuDeck's (named after its Xenia launcher's
- * shortcut id, so its settings and saves carry over), or vaporTV's own without EmuDeck.
+ * shortcut id, so its settings and saves carry over), or pistonTV's own without EmuDeck.
  */
 export function xeniaPrefix(config: Config, steamRoot: string): string {
   if (config.xeniaPrefix) return config.xeniaPrefix

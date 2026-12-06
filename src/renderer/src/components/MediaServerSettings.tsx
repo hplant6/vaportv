@@ -8,7 +8,7 @@ import { toast } from './Toast'
 
 // Settings → General → Connect your media library: the media servers signed in to (each with Sign out),
 // then Add a server: the Emby and Jellyfin servers found on the network (or an address typed
-// in); choosing one asks for the user's name, then password, on vaporTV's keyboard. Only the
+// in); choosing one asks for the user's name, then password, on pistonTV's keyboard. Only the
 // access token the server gives back is kept. Continue watching merges them all.
 
 type Step = { kind: 'idle' } | { kind: 'address' } | { kind: 'user'; server: MediaServer } | { kind: 'password'; server: MediaServer; user: string }
@@ -115,7 +115,7 @@ export function MediaServerSettings({ heading = 'Connect your media library', he
       <h3 className="settings-heading display">{heading}</h3>
       {help ?? (
         <p className="settings-help">
-          Sign in to your Emby or Jellyfin server to watch your films and shows in vaporTV. They get their own Video tab, and what you’re
+          Sign in to your Emby or Jellyfin server to watch your films and shows in pistonTV. They get their own Video tab, and what you’re
           part way through shows on Home under Continue watching, ready to pick up where you left off.
         </p>
       )}

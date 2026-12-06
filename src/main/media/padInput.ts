@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { readKeys } from '../evdev'
 
-// Controllers while a film plays in mpv. mpv has the window (vaporTV's page has lost focus, so its
-// own controller reading is paused) and mpv itself no longer reads controllers, so vaporTV reads
+// Controllers while a film plays in mpv. mpv has the window (pistonTV's page has lost focus, so its
+// own controller reading is paused) and mpv itself no longer reads controllers, so pistonTV reads
 // them here, straight from their evdev devices as Select + Start does over a game, and turns them
-// into the buttons and D-pad directions vaporTV's page knows: the standard-mapping indices
+// into the buttons and D-pad directions pistonTV's page knows: the standard-mapping indices
 // Settings → Controller assigns actions to.
 
 export type PadDirection = 'up' | 'down' | 'left' | 'right'

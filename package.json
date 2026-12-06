@@ -2,7 +2,7 @@
   "name": "steamtv",
   "version": "0.18.0",
   "private": true,
-  "description": "vaporTV: an Android TV-style front end for SteamOS",
+  "description": "pistonTV: an Android TV-style front end for SteamOS",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "node scripts/private-assets.mjs && electron-vite dev",
@@ -74,7 +74,7 @@
         ]
       }
     ],
-    "productName": "vaporTV",
+    "productName": "pistonTV",
     "directories": {
       "output": "dist"
     },

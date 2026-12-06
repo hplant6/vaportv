@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// The plastic sleeves vaporTV lays over album covers (Now playing's cover; the Music tab's, when
+// The plastic sleeves pistonTV lays over album covers (Now playing's cover; the Music tab's, when
 // its Customize window turns them on): the overlays in private/sleeves.json, on Henry's box only
 // (a public build has none, and shows covers bare).
 

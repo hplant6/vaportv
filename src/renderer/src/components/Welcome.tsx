@@ -6,7 +6,7 @@ import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { introDone } from './Intro'
 
-// The welcome tour: shown once, the first time vaporTV starts, and again from
+// The welcome tour: shown once, the first time pistonTV starts, and again from
 // Settings → General. A goes on, B goes back; the last step checks the weather's place.
 
 /** Settings fires this to show the tour again. */
@@ -71,7 +71,7 @@ function Tour({ onClose }: { onClose: () => void }) {
 
   const steps: { title: string; body: ReactNode }[] = [
     {
-      title: 'Welcome to vaporTV',
+      title: 'Welcome to pistonTV',
       body: (
         <p className="dialog-message">
           Your Steam games, consoles and streaming apps, together on the TV and all run from the controller. Here’s how to
@@ -111,7 +111,7 @@ function Tour({ onClose }: { onClose: () => void }) {
       body: (
         <p className="dialog-message">
           Streaming apps you haven’t set up yet are dimmed in the Apps tab: press {buttonName(controls.select, family)} on one and
-          vaporTV sets it up. Backdrops, music, the screensaver and the buttons are all in Settings.
+          pistonTV sets it up. Backdrops, music, the screensaver and the buttons are all in Settings.
         </p>
       )
     },
@@ -121,7 +121,7 @@ function Tour({ onClose }: { onClose: () => void }) {
         <p className="dialog-message">
           {location?.place
             ? `The weather is for ${location.place}${location.chosen ? '' : ', going by your internet connection'}. Is that right?`
-            : 'vaporTV couldn’t tell where you are yet. Choose a place to see the weather.'}
+            : 'pistonTV couldn’t tell where you are yet. Choose a place to see the weather.'}
         </p>
       )
     }

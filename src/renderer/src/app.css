@@ -916,7 +916,7 @@ button {
   pointer-events: none;
 }
 
-/* vaporTV's own tools (Web Browser, Terminal, Files: AppTile's TOOL_ICONS) as empty cards, with a
+/* pistonTV's own tools (Web Browser, Terminal, Files: AppTile's TOOL_ICONS) as empty cards, with a
    line icon in the bottom right corner, lit as the name is (Henry 2026-12-06). */
 .app-tool-icon {
   position: absolute;
@@ -1947,7 +1947,7 @@ button {
   transition: background-color var(--dur-focus) var(--ease-focus);
 }
 
-/* Intro video: over everything as vaporTV opens, fading out into Home. */
+/* Intro video: over everything as pistonTV opens, fading out into Home. */
 .intro {
   position: fixed;
   inset: 0;
@@ -7439,7 +7439,7 @@ button {
   color: #ff8a7a;
 }
 
-/* A corner's vaporTV logo: its colours drifting, the corner's height. */
+/* A corner's pistonTV logo: its colours drifting, the corner's height. */
 .clock-widget.clock-logo {
   height: 64px;
   align-items: center;
@@ -7509,7 +7509,7 @@ button {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  /* Chromatic aberration (Henry 2026-12-06), as the vaporTV logo's: a red fringe left, a cyan right. */
+  /* Chromatic aberration (Henry 2026-12-06), as the pistonTV logo's: a red fringe left, a cyan right. */
   filter: drop-shadow(-2px 0 1px rgba(255, 35, 65, 0.88)) drop-shadow(2px 0.5px 1px rgba(35, 200, 255, 0.8));
 }
 
@@ -8367,7 +8367,7 @@ button {
   height: 100%;
 }
 
-/* vaporTV's focus on a page: not drawn, and not in the way of a real mouse. */
+/* pistonTV's focus on a page: not drawn, and not in the way of a real mouse. */
 .browser-surface {
   position: absolute;
   inset: 0;
@@ -8578,7 +8578,7 @@ button {
   height: 100%;
 }
 
-/* The helper textarea is vaporTV's cursor spot: no outline of its own. */
+/* The helper textarea is pistonTV's cursor spot: no outline of its own. */
 .terminal-host .xterm-helper-textarea:focus {
   outline: none;
 }

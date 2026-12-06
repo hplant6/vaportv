@@ -12,7 +12,7 @@ export function idleMs(): number {
 }
 
 /**
- * Someone is here, though nothing was pressed over vaporTV: it came back in front (from a
+ * Someone is here, though nothing was pressed over pistonTV: it came back in front (from a
  * game, an app or Steam's menu, where its own timer doesn't see presses), or a controller
  * was switched on or off. Restarts the wait without waking the screensaver.
  */

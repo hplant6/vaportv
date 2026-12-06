@@ -11,7 +11,7 @@ import { ownHelper } from './helpers'
 
 // Voice search: a remote's Menu tapped (or the search screen's mic) records from the default
 // microphone until the speaker stops, then whisper.cpp turns it into text, all on this
-// machine. whisper-cli ships with vaporTV (scripts/whisper.sh builds it); its English model
+// machine. whisper-cli ships with pistonTV (scripts/whisper.sh builds it); its English model
 // (~490 MB) downloads the first time voice search is used. Talking to Claude uses the
 // multilingual model (~490 MB more) instead, which hears whether it's English or Japanese.
 
@@ -41,7 +41,7 @@ const LIMITS: Record<VoicePurpose, { endSilenceMs: number; noSpeechMs: number; m
 const talking = (purpose: VoicePurpose): boolean => purpose === 'conversation' || purpose === 'translation'
 /** Nothing counted as speech, but something this far over the room was there: worth transcribing anyway (talking to Claude). */
 const MAYBE_SPEECH_DB = 4
-/** vaporTV's music fades out as search opens; the room is measured once it has. */
+/** pistonTV's music fades out as search opens; the room is measured once it has. */
 const MUSIC_FADE_MS = 400
 
 const MODEL_BASE = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main'
@@ -64,7 +64,7 @@ export interface ListenOptions {
 /** whisper's prompt is cut at about 224 tokens; titles beyond this many characters wouldn't count. */
 const HINTS_MAX = 600
 /** Words said to Claude that whisper wouldn't otherwise spell right ("paper TV"). */
-const CONVERSATION_HINTS = 'vaporTV, Claude, Claude Code, SteamOS, Steam, Emby, EmuDeck, ES-DE, GitHub.'
+const CONVERSATION_HINTS = 'pistonTV, Claude, Claude Code, SteamOS, Steam, Emby, EmuDeck, ES-DE, GitHub.'
 /** parecord holds back about 2 s of sound by default: listening started late, and Send lost the last words. */
 const MIC_LATENCY_MS = 30
 /** How often the Claude app hears the mic's level, for its meter. */

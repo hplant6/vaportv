@@ -43,7 +43,7 @@ describe('radioAlbums', () => {
     expect(ids({ title: '真夜中のドア', artist: '松原みき', genre: 'Pop', year: 1979 }, albums)).toEqual(['citypop*', 'kana*', 'synth'])
   })
 
-  it('leaves out the albums vaporTV includes', () => {
+  it('leaves out the albums pistonTV includes', () => {
     expect(ids({ title: 'Song', genre: 'Ambient' }, [{ ...album('ambient', 'Ambient', 2020), included: true }])).toEqual([])
   })
 })

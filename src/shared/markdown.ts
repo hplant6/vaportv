@@ -1,4 +1,4 @@
-// The guides (docs/guides/*.md) are written for GitHub, and vaporTV shows the same files
+// The guides (docs/guides/*.md) are written for GitHub, and pistonTV shows the same files
 // in Settings → Help. This reads the part of Markdown they use: headings, paragraphs,
 // lists (one level), tables, pictures on a line of their own, quotes (for tips), fenced code and,
 // within a line, bold, italic, code and links. Anything else reads as plain text.

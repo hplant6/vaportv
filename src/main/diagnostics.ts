@@ -7,7 +7,7 @@ import { scrub } from '../shared/bugReport'
 import { lanAddress } from './claudeLogin'
 import { trailEntries } from './trail'
 
-// Report a problem's full details: a snapshot of what each part of vaporTV is doing at the
+// Report a problem's full details: a snapshot of what each part of pistonTV is doing at the
 // moment the report is opened (main's parts registered here, the page's sent with the
 // request), the system, and the whole recent log, scrubbed as the GitHub report is. A bug
 // that's on screen when it's reported is still in this snapshot: the music held by
@@ -86,17 +86,17 @@ export async function makeDiagnostics(system: string[], page: Record<string, unk
     .sort()
     .map((line) => scrub(line, home))
   return [
-    `vaporTV details, ${new Date().toISOString()}`,
-    'Attach this file to your GitHub report. It has what vaporTV was doing when you opened Report a problem, and its recent log, with what you pressed, said and named taken out.',
+    `pistonTV details, ${new Date().toISOString()}`,
+    'Attach this file to your GitHub report. It has what pistonTV was doing when you opened Report a problem, and its recent log, with what you pressed, said and named taken out.',
     '',
     '## System',
     ...system.map((s) => `- ${s}`),
     `- Screenshot: ${screenshot ? `taken ${screenshot.at} (on the details page, to attach as well)` : 'none'}`,
     '',
-    '## vaporTV (main)',
+    '## pistonTV (main)',
     json(main),
     '',
-    '## vaporTV (screen)',
+    '## pistonTV (screen)',
     json(pageState),
     '',
     `## Recent activity (last ${activity.length})`,
@@ -120,14 +120,14 @@ let timer: NodeJS.Timeout | null = null
 function pageHtml(token: string, issueUrl: string, lines: number, shot: boolean): string {
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Report details · vaporTV</title><style>
+<title>Report details · pistonTV</title><style>
 :root{color-scheme:dark}body{margin:0;padding:28px 20px 48px;background:#0b070d;color:#fff;font:18px/1.45 system-ui,sans-serif}
 main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;color:#ee960d}p{margin:0 0 14px;opacity:.85}
 a.button,button{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:18px;border:0;border-radius:12px;background:#2a1d0c;color:#fff;text-align:center;font:700 18px system-ui,sans-serif;text-decoration:none}
 a.primary{background:#ee960d;color:#000}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#151017;padding:12px;border-radius:8px;max-height:50vh;overflow:auto}
 #copied{text-align:center;color:#7c7;min-height:1.4em}
 </style></head><body><main><h1>Report details</h1>
-<p>What vaporTV was doing when you opened Report a problem, and its recent log (${lines} lines). What you pressed, said and named has been taken out, but read it over before you share it: reports on GitHub are public.</p>
+<p>What pistonTV was doing when you opened Report a problem, and its recent log (${lines} lines). What you pressed, said and named has been taken out, but read it over before you share it: reports on GitHub are public.</p>
 <a class="button primary" href="/${token}/vaportv-details.txt" download="vaportv-details.txt">Download the details</a>
 <button id="copy">Copy the details</button><div id="copied"></div>
 ${shot ? `<p>The screen when you opened Report a problem. Attach it too if it shows the problem (it may show what you were watching or playing):</p>

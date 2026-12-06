@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { assignKey, DEFAULT_KEYS, KEY_TARGETS, keyName, resolveKeys, targetForKey } from './controls'
 
 describe('keyboard keys', () => {
-  it('defaults keep the keys vaporTV always had', () => {
+  it('defaults keep the keys pistonTV always had', () => {
     const keys = resolveKeys(undefined)
     expect(targetForKey(keys, 'Enter')).toBe('select')
     expect(targetForKey(keys, 'Escape')).toBe('back')

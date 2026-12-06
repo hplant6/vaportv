@@ -20,7 +20,7 @@ const REPEAT_INTERVAL = 130
 let paused = false
 let blurred = false
 let steamAway = false
-/** Holds the screensaver off while Steam's menu is over vaporTV. */
+/** Holds the screensaver off while Steam's menu is over pistonTV. */
 const STEAM_MENU = {}
 let controls: Controls = DEFAULT_CONTROLS
 /** Waiting for "press a button" in Settings: called with the next button pressed, or null if cancelled. */
@@ -370,7 +370,7 @@ export function startGamepad(): void {
   window.addEventListener(CONTROLS_CHANGED_EVENT, loadControls)
   // A launched game takes the window focus; the pad is the game's until we get it back.
   window.addEventListener('blur', () => {
-    // Focus going into a web page inside vaporTV (the browser's <webview>) isn't the window
+    // Focus going into a web page inside pistonTV (the browser's <webview>) isn't the window
     // losing it: once it has moved, the page still has it, or the webview has.
     setTimeout(() => {
       if (document.hasFocus() || document.activeElement?.tagName === 'WEBVIEW') {

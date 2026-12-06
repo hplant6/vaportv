@@ -93,7 +93,7 @@ export async function readCollections(userDir: string): Promise<CollectionConten
     const removed = new Set(stored.removed ?? [])
     const appids = dynamic ? [] : (stored.added ?? []).filter((id) => !removed.has(id))
     const rule = stored.filterSpec ? parseFilter(stored.filterSpec) : null
-    // Steam names its own "Favorites"; vaporTV has a Favorites row of its own.
+    // Steam names its own "Favorites"; pistonTV has a Favorites row of its own.
     const name = stored.id === 'favorite' ? 'Steam favorites' : stored.name
     collections.push({ id: stored.id, name, dynamic, appids, rule })
   }

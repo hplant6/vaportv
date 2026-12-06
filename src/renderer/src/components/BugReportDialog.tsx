@@ -5,7 +5,7 @@ import { OverStage } from './GooglePhotos'
 import { collectDiagnostics } from '../diagnostics'
 
 // Settings → Help → Report a problem: a QR code that opens a GitHub issue on a phone,
-// filled in with vaporTV's version, the system and recent log lines. What went wrong is
+// filled in with pistonTV's version, the system and recent log lines. What went wrong is
 // typed there, where it's easier than with a controller.
 
 /** Opens the report (detail: the row to come back to). */
@@ -99,7 +99,7 @@ function Report({ onClose }: { onClose: () => void }) {
               <p className="bug-step">Step 2 of 2 · optional</p>
               <h2 className="bug-title display">Add details</h2>
               <p className="dialog-message">This helps us find the problem much faster.</p>
-              <p className="dialog-message">Scan to download a file of what vaporTV was doing, then attach it to your report on GitHub.</p>
+              <p className="dialog-message">Scan to download a file of what pistonTV was doing, then attach it to your report on GitHub.</p>
               <p className="dialog-message bug-note">Your phone needs to be on the same Wi-Fi as the TV.</p>
               <div className="bug-buttons">
                 {button('Done', onClose)}

@@ -1,4 +1,4 @@
-// vaporTV for Netflix: the D-pad (arrow keys, or a controller's, read below) moves
+// pistonTV for Netflix: the D-pad (arrow keys, or a controller's, read below) moves
 // between titles on Netflix's website, as on a TV. Netflix's own keyboard support stops at Tab; Chrome's spatial
 // navigation gets caught in its hover previews and moves behind its info panel.
 //
@@ -276,7 +276,7 @@ function pollPad(now) {
     right: button(PAD.right) || x > STICK,
     a: button(PAD.a),
     b: button(PAD.b),
-    // In the player only: Y is Audio & Subtitles, the triggers 10 seconds back and on (as vaporTV's own player).
+    // In the player only: Y is Audio & Subtitles, the triggers 10 seconds back and on (as pistonTV's own player).
     y: button(PAD.y),
     l2: button(PAD.l2),
     r2: button(PAD.r2)

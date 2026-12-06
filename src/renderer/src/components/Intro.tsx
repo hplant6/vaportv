@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { focus, focusDefault, useTrapCloseSlot } from '../input/focus'
 
-// The intro video as vaporTV opens (Settings → General → Intro). It covers the page while
+// The intro video as pistonTV opens (Settings → General → Intro). It covers the page while
 // the library loads, any button skips it, and it fades out into Home. Background music
 // and the welcome tour wait for it (introDone).
 

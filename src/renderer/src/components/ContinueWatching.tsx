@@ -6,7 +6,7 @@ import { HOME_CHANGED_EVENT } from '../screens/Settings'
 
 // Home's Continue watching: the films and episodes part-watched on every media server signed
 // in to (Emby, Jellyfin), merged newest first, as wide cards with how far in they are. A plays
-// one in vaporTV's own player (MediaPlayer), from where it was left. Not there at all until a
+// one in pistonTV's own player (MediaPlayer), from where it was left. Not there at all until a
 // server's signed in to in Settings, nor while none can be reached or nothing's part-watched.
 
 /** MediaPlayer listens: detail is { source, id } (the account and the item), and fromStart to begin at the start rather than resume. */
@@ -28,7 +28,7 @@ export function ContinueWatching() {
   const drag = useDrag('x', offset, setOffset, () => Math.max(0, (track.current?.scrollWidth ?? 0) - VIEWPORT_W))
   useScrollTilt(track, 'x', offset, '--row-tilt')
 
-  // Asked on opening Home, coming back to vaporTV, after watching, and after signing in or out.
+  // Asked on opening Home, coming back to pistonTV, after watching, and after signing in or out.
   useEffect(() => {
     const load = (): void => {
       window.steamtv.media

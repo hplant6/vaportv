@@ -103,7 +103,7 @@ export function GooglePhotosSettings() {
   const signOut = (): void => {
     window.steamtv.googlePhotos.signOut().then((revoked) => {
       // Offline, Google still holds the access it gave; only the person can take it back now.
-      toast(revoked ? 'Signed out of Google' : "Signed out here, but Google couldn't be reached: remove vaporTV in your Google Account, under Security", 10_000)
+      toast(revoked ? 'Signed out of Google' : "Signed out here, but Google couldn't be reached: remove pistonTV in your Google Account, under Security", 10_000)
       refresh()
     })
   }
@@ -210,7 +210,7 @@ function FolderPicker({ onClose }: { onClose: () => void }) {
 
   const choose = (folder: DriveFolder | null): void => {
     onClose()
-    toast(folder ? `Syncing “${folder.name}”…` : 'Syncing “vaporTV Screensaver”…')
+    toast(folder ? `Syncing “${folder.name}”…` : 'Syncing “pistonTV Screensaver”…')
     window.steamtv.googleDrive.choose(folder)
   }
 
@@ -248,7 +248,7 @@ function FolderPicker({ onClose }: { onClose: () => void }) {
           {error && <p className="dialog-message">Couldn't list folders: {error}</p>}
           {!folders && !error && <p className="dialog-message">Loading your folders…</p>}
           <div className="folder-list" ref={list}>
-            {row('default', 'vaporTV Screensaver', 'Default · create it in Drive', () => choose(null))}
+            {row('default', 'pistonTV Screensaver', 'Default · create it in Drive', () => choose(null))}
             {folders?.map((f) => row(f.id, f.name, FOLDER_WHERE[f.where], () => choose(f)))}
           </div>
         </div>

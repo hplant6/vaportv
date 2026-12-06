@@ -23,7 +23,7 @@
   height: 0 !important;
 }
 
-/* The player's cursor (the extension moves it over Netflix's buttons with the arrows): vaporTV's gold
+/* The player's cursor (the extension moves it over Netflix's buttons with the arrows): pistonTV's gold
    ring, round on the round buttons, a rounded box on a panel's choices with a faint gold tint. */
 [data-vaportv-cursor] {
   outline: 4px solid #fca10f !important;

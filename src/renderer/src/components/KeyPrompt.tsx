@@ -6,7 +6,7 @@ import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 import { WELCOME_CLOSED_EVENT } from './Welcome'
 
-// A window asking for an API key vaporTV's art needs, with the QR code and steps to get one:
+// A window asking for an API key pistonTV's art needs, with the QR code and steps to get one:
 // SteamGridDB once on first launch (covers, logos and tiles), and Brave Search when web image
 // search is chosen without one. Settings → Artwork has the same keys.
 
@@ -44,7 +44,7 @@ export function KeyPrompt({
 }) {
   const { name, url, steps } = KEY_SERVICES[service]
   const panel = useRef<HTMLDivElement>(null)
-  // Typed on vaporTV's keyboard, as in Settings (a real text box brings Steam's up too).
+  // Typed on pistonTV's keyboard, as in Settings (a real text box brings Steam's up too).
   const [typing, setTyping] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -129,7 +129,7 @@ export function FirstRunKeyPrompt() {
     <KeyPrompt
       service="steamgriddb"
       title="Get artwork for your library"
-      message="vaporTV gets cover art, logos and app tiles from SteamGridDB. Its API key is free and takes a minute to get."
+      message="pistonTV gets cover art, logos and app tiles from SteamGridDB. Its API key is free and takes a minute to get."
       onClose={() => {
         setOpen(false)
         void window.steamtv.setSteamGridDbAsked()

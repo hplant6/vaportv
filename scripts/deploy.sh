@@ -11,7 +11,7 @@ scp -q dist/vaporTV.AppImage "$HOST:Applications/steamtv.AppImage.new"
 scp -q session/steamtv-autostart.sh "$HOST:.local/bin/steamtv-autostart"
 ssh "$HOST" bash -s <<'EOF'
 set -euo pipefail
-# vaporTV's Steam shortcut id, which it records each time Steam starts it.
+# pistonTV's Steam shortcut id, which it records each time Steam starts it.
 APPID=$(. ~/.config/steamtv/steam-shortcut.env 2>/dev/null && echo "${STEAMTV_APPID:-}")
 mv ~/Applications/steamtv.AppImage.new ~/Applications/steamtv.AppImage
 chmod +x ~/Applications/steamtv.AppImage ~/.local/bin/steamtv-autostart

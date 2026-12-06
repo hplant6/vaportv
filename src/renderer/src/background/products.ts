@@ -73,7 +73,7 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     exposure: 0.7,
     // Bloom haloed the logo and the controller.
     bloom: false,
-    // The TV shows the vaporTV logo (its screen is mapped properly, 16:9).
+    // The TV shows the pistonTV logo (its screen is mapped properly, 16:9).
     screen: { image: 'private/screen-apps.jpg', material: 'Material.011', modelUv: true },
     // The controller's light-up texture glows at 10× in Blender: a white blob here, so barely lit.
     fix: (material) => {

@@ -2,7 +2,7 @@ import { ipcRenderer } from 'electron'
 import { nextTarget, type Box, type NavDirection } from '../shared/spatialNav'
 
 // Runs in each page of the web browser (sandboxed, isolated from the page's own scripts). It
-// talks only to vaporTV's browser screen (sendToHost / the webview's send):
+// talks only to pistonTV's browser screen (sendToHost / the webview's send):
 //  - 'nav' (direction): the D-pad. Highlights the nearest link, button or field that way and
 //    answers 'target' with its centre (page CSS pixels), so the cursor can go there; with
 //    nothing that way, scrolls instead.
@@ -153,7 +153,7 @@ function startEditing(el: HTMLElement): void {
 }
 
 // A click on a text field (or on something that then focuses one, like a search icon that opens
-// a box) brings up the keyboard. The click, not the focus: vaporTV keeps the window's focus, and
+// a box) brings up the keyboard. The click, not the focus: pistonTV keeps the window's focus, and
 // a page without it gets no focus events.
 window.addEventListener(
   'click',

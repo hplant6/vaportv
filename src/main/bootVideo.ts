@@ -6,7 +6,7 @@ import type { Config } from './config'
 import { childString, parseTextVdf } from './library/vdf'
 import { steamRoot } from './library/recents'
 
-// vaporTV's intro as Steam's startup movie, so the box boots into it. Steam lists any
+// pistonTV's intro as Steam's startup movie, so the box boots into it. Steam lists any
 // .webm in config/uioverrides/movies under Settings → Customization → Startup Movie, and
 // keeps the choice in config/config.vdf as a path relative to its config folder.
 
@@ -52,7 +52,7 @@ export function withStartupMovie(text: string, localPath: string): string {
   return `${text.slice(0, end)}\t"Customization"\n\t{\n${movie('\t\t')}\t}\n${text.slice(end)}`
 }
 
-/** Whether Steam's startup movie is vaporTV's. */
+/** Whether Steam's startup movie is pistonTV's. */
 export async function bootVideoSelected(config: Config): Promise<boolean> {
   const text = await readFile(configVdf(config), 'utf8').catch(() => '')
   const settings = text && parseTextVdf(text)
@@ -105,7 +105,7 @@ export async function refreshBootVideo(config: Config): Promise<boolean> {
   return true
 }
 
-/** Steam's own startup movie again, if vaporTV's was chosen. Steam must be closed. */
+/** Steam's own startup movie again, if pistonTV's was chosen. Steam must be closed. */
 export async function removeBootVideo(config: Config): Promise<void> {
   if (await bootVideoSelected(config)) {
     const file = configVdf(config)

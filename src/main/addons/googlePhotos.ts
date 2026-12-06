@@ -4,8 +4,8 @@
 // carry it switched on.
 //
 // Google stopped letting apps read albums in March 2025. This uses the Picker API
-// instead: vaporTV shows a QR code, you choose photos in Google Photos on your
-// phone, and vaporTV keeps copies for the screensaver. Choosing again adds more.
+// instead: pistonTV shows a QR code, you choose photos in Google Photos on your
+// phone, and pistonTV keeps copies for the screensaver. Choosing again adds more.
 
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -54,8 +54,8 @@ export async function googlePhotosStatus(config: Config): Promise<GooglePhotosSt
 
 /**
  * Opens a URL in a Chrome window on the TV. Google refuses to sign in inside other
- * apps' web views, vaporTV's included. Started by vaporTV, the window counts as
- * vaporTV's in Gaming Mode, so it shows on top.
+ * apps' web views, pistonTV's included. Started by pistonTV, the window counts as
+ * pistonTV's in Gaming Mode, so it shows on top.
  */
 function openBrowser(url: string): ChildProcess {
   const args = ['run', 'com.google.Chrome', `--user-data-dir=${SIGN_IN_PROFILE}`, '--no-first-run', '--no-default-browser-check']
@@ -106,7 +106,7 @@ export async function signIn(): Promise<boolean> {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
       res.end(
         `<body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b070d;color:#fff;font:32px sans-serif">` +
-          `${ok ? 'Signed in. Back to vaporTV…' : 'Sign-in didn’t finish. Try again from vaporTV.'}</body>`
+          `${ok ? 'Signed in. Back to pistonTV…' : 'Sign-in didn’t finish. Try again from pistonTV.'}</body>`
       )
       finish(ok ? url.searchParams.get('code') : null)
     })

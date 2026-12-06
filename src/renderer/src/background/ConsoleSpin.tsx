@@ -17,7 +17,7 @@ export function useSpinningConsoles(): boolean | null {
   return on
 }
 
-/** How long after vaporTV starts its consoles begin warming up (spin.ts's warmConsoles). */
+/** How long after pistonTV starts its consoles begin warming up (spin.ts's warmConsoles). */
 const WARM_AFTER_MS = 10_000
 
 /**

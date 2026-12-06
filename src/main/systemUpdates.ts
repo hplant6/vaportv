@@ -1,7 +1,7 @@
 // Updates for the box's other software, so they can be approved from Settings instead of
 // Desktop Mode's Discover. On SteamOS those are Flatpaks: apps (Chrome, Kodi, the
 // emulators…) and the runtimes they run on, in the system installation (where Discover
-// puts them) and this user's (where vaporTV's app setup puts them). SteamOS itself is
+// puts them) and this user's (where pistonTV's app setup puts them). SteamOS itself is
 // updated by Steam, in its own Settings → System.
 //
 // Updating system Flatpaks needs no password: SteamOS's polkit rules let the user at the

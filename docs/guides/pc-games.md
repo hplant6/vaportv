@@ -1,10 +1,10 @@
 # GOG, Epic and other PC games
 
-Play games from GOG, the Epic Games Store and Amazon Prime Gaming in vaporTV, using the free Heroic Games Launcher.
+Play games from GOG, the Epic Games Store and Amazon Prime Gaming in pistonTV, using the free Heroic Games Launcher.
 
 ## How it works
 
-vaporTV doesn't install or run these games itself. **Heroic** downloads them, keeps them updated, and adds each one to Steam as a non-Steam game. vaporTV lists every non-Steam game in Steam on the **Steam** tab, and opens it through Steam when you press A, the same way it opens a Steam game.
+pistonTV doesn't install or run these games itself. **Heroic** downloads them, keeps them updated, and adds each one to Steam as a non-Steam game. pistonTV lists every non-Steam game in Steam on the **Steam** tab, and opens it through Steam when you press A, the same way it opens a Steam game.
 
 Opening through Steam means each game gets your controller set-up, the Steam overlay, and playtime counted the same as a Steam game.
 
@@ -29,9 +29,9 @@ Then in **Wine Manager**, install the newest **GE-Proton** and choose it in **Se
 
 ## 3. Install games
 
-Pick a game in Heroic's **Library** and choose **Install**. When it finishes, Heroic adds it to Steam. Switch back to Gaming Mode (**Return to Gaming Mode** on the desktop), and it's in vaporTV.
+Pick a game in Heroic's **Library** and choose **Install**. When it finishes, Heroic adds it to Steam. Switch back to Gaming Mode (**Return to Gaming Mode** on the desktop), and it's in pistonTV.
 
-## Finding them in vaporTV
+## Finding them in pistonTV
 
 On the **Steam** tab:
 
@@ -43,7 +43,7 @@ Press **Y** on a game to favourite it, **X** to add it to a playlist, and **Star
 
 ## Covers
 
-Heroic usually gives a game its cover when it adds it to Steam. For a game without one, vaporTV finds a cover on [SteamGridDB](https://www.steamgriddb.com/) once you've added a free SteamGridDB key in **Settings → Artwork**. To change a cover, set it in Steam's library (Desktop Mode: right-click the game → **Manage → Set custom artwork**).
+Heroic usually gives a game its cover when it adds it to Steam. For a game without one, pistonTV finds a cover on [SteamGridDB](https://www.steamgriddb.com/) once you've added a free SteamGridDB key in **Settings → Artwork**. To change a cover, set it in Steam's library (Desktop Mode: right-click the game → **Manage → Set custom artwork**).
 
 ## If something's wrong
 

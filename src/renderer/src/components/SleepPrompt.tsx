@@ -47,7 +47,7 @@ function switchedOff(event: Event): boolean {
  * connected, it wakes when the receiver reconnects (switched back on).
  *
  * 'ask' (power menu): waits for a controller to be switched off, then sleeps.
- * 'auto' (the setting): a controller switched off while vaporTV is on screen starts a
+ * 'auto' (the setting): a controller switched off while pistonTV is on screen starts a
  * short countdown to sleep (unless the warning is turned off); switching it back on,
  * or Cancel, stops it.
  */
@@ -69,7 +69,7 @@ export function SleepPrompt() {
       setSeconds(ASK_SECONDS)
       setMode('ask')
     }
-    // Only over vaporTV itself: a controller dying mid-game mustn't put the box to sleep.
+    // Only over pistonTV itself: a controller dying mid-game mustn't put the box to sleep.
     const disconnected = (event: Event): void => {
       if (!autoSleep.current || !document.hasFocus() || document.visibilityState !== 'visible') return
       if (!switchedOff(event)) return

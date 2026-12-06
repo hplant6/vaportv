@@ -14,7 +14,7 @@ const CONNECT_MS = 45_000
 let busy: { ssid: string; doing: string } | null = null
 
 const NOT_ALLOWED = /not authori[sz]ed|didn't allow/i
-const notAllowed = (): Error => new Error("SteamOS didn't allow vaporTV to change the network")
+const notAllowed = (): Error => new Error("SteamOS didn't allow pistonTV to change the network")
 
 async function nmcli(args: string[], timeout = COMMAND_MS): Promise<string> {
   try {

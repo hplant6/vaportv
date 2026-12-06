@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { BatteryState } from '../../shared/types'
 
 // The system battery (see main's battery.ts), shared by the top bar's indicator and the
-// backdrops (which slow down on battery). Checked every minute and on return to vaporTV.
+// backdrops (which slow down on battery). Checked every minute and on return to pistonTV.
 
 const REFRESH_MS = 60_000
 

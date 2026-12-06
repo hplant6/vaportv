@@ -1,4 +1,4 @@
-// Google Drive folder sync for the screensaver (part of the Google add-on). vaporTV
+// Google Drive folder sync for the screensaver (part of the Google add-on). pistonTV
 // mirrors one Drive folder and its subfolders into the screensaver: new photos are
 // downloaded, changed ones replaced, and ones removed from Drive deleted here too.
 // The folder is one named DEFAULT_FOLDER unless another is chosen in Settings.
@@ -11,7 +11,7 @@ import { ADDON_PHOTOS } from '../screensaver'
 import { accessToken, DRIVE_SCOPE, hasScope } from './googlePhotos'
 
 const API = 'https://www.googleapis.com/drive/v3'
-export const DEFAULT_FOLDER = 'vaporTV Screensaver'
+export const DEFAULT_FOLDER = 'pistonTV Screensaver'
 const FOLDER_TYPE = 'application/vnd.google-apps.folder'
 const LOCAL = join(ADDON_PHOTOS, 'google-drive')
 const INDEX = join(LOCAL, '.index.json')

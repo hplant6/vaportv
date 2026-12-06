@@ -8,7 +8,7 @@ import type { BrowseEntry, BrowseKind } from '../shared/types'
 import { artUrl } from './library/art'
 
 // Adding your own files (music, backdrops): a browser over this machine's home folders and
-// any USB drive or SD card, and copying the file picked into vaporTV's folder for it. The
+// any USB drive or SD card, and copying the file picked into pistonTV's folder for it. The
 // Files app browses the same places, showing everything, and opens what it can.
 
 export const AUDIO = /\.(mp3|ogg|oga|flac|wav|m4a|aac|opus)$/i
@@ -40,7 +40,7 @@ export function allowed(path: string): boolean {
   return [homedir(), '/run/media', '/media'].some((root) => full === root || full.startsWith(root + sep))
 }
 
-/** The places to start from: home folders that exist (but `skip`, vaporTV's own), then each mounted drive. */
+/** The places to start from: home folders that exist (but `skip`, pistonTV's own), then each mounted drive. */
 async function roots(skip: string[]): Promise<BrowseEntry[]> {
   const home = homedir()
   const own = new Set(skip.map((p) => resolve(p)))
@@ -92,14 +92,14 @@ export async function browseFiles(dir: string | null, kind: BrowseKind, skip: st
 }
 
 // The files the Files app has opened, which the page may then load (the art scheme's roots are
-// only vaporTV's own folders). The newest few hundred; older ones go first.
+// only pistonTV's own folders). The newest few hundred; older ones go first.
 const OPENED_MAX = 500
 const opened = new Set<string>()
 
 /** Lets the page load a file from home or a drive, to show or play it; returns its address. */
 export async function openFile(path: string): Promise<string> {
   const full = resolve(path)
-  if (!allowed(full) || !(await stat(full)).isFile()) throw new Error("vaporTV can't open that file")
+  if (!allowed(full) || !(await stat(full)).isFile()) throw new Error("pistonTV can't open that file")
   opened.delete(full)
   opened.add(full)
   if (opened.size > OPENED_MAX) opened.delete(opened.values().next().value!)
@@ -111,8 +111,8 @@ export const wasOpened = (path: string): boolean => opened.has(resolve(path))
 
 /** Copies a file into `folder` (made if needed) without overwriting one of the same name ("Name (2)"); returns where it went. */
 export async function copyInto(source: string, folder: string): Promise<string> {
-  if (!allowed(source) || !(await stat(source)).isFile()) throw new Error("vaporTV can't add that file")
-  // Already there (picked from vaporTV's own folder): nothing to copy.
+  if (!allowed(source) || !(await stat(source)).isFile()) throw new Error("pistonTV can't add that file")
+  // Already there (picked from pistonTV's own folder): nothing to copy.
   if (resolve(dirname(source)) === resolve(folder)) return source
   await mkdir(folder, { recursive: true })
   const target = freeName(source, folder)
@@ -138,8 +138,8 @@ function freeName(source: string, folder: string): string {
 export async function pasteFile(source: string, folder: string, move: boolean, progress: (percent: number) => void = () => {}): Promise<string> {
   const from = resolve(source)
   const into = resolve(folder)
-  if (!allowed(from) || !(await stat(from)).isFile()) throw new Error("vaporTV can't paste that file")
-  if (!allowed(into) || !(await stat(into)).isDirectory()) throw new Error("vaporTV can't paste into that folder")
+  if (!allowed(from) || !(await stat(from)).isFile()) throw new Error("pistonTV can't paste that file")
+  if (!allowed(into) || !(await stat(into)).isDirectory()) throw new Error("pistonTV can't paste into that folder")
   // Cut and pasted where it already is: nothing to do.
   if (move && dirname(from) === into) return from
   const target = freeName(from, into)

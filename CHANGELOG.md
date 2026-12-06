@@ -1,12 +1,15 @@
 # Changelog
 
-What changed in each release of vaporTV. `scripts/release.sh` publishes a version's
-section as its GitHub release notes, which is what the update window in vaporTV shows,
+What changed in each release of pistonTV (called vaporTV until December 2026). `scripts/release.sh` publishes a version's
+section as its GitHub release notes, which is what the update window in pistonTV shows,
 so write for the people using it: what's new, what's fixed. Start a version's section
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ## Unreleased
+
+### Changed
+- **vaporTV is now pistonTV**, with a new logo, icon and Steam library art. Settings, sign-ins, play time and the Steam shortcut all carry over: the shortcut is renamed in place, and updates keep arriving as before.
 
 ### Added
 - **Hex Field**, a new backdrop: a floor of hexagonal columns rising and falling in slow waves, in the theme’s own orange and gold, or in Ocean (blue to pink), Violet, Emerald or Graphite (Settings → Backdrop).

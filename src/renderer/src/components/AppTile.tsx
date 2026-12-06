@@ -9,7 +9,7 @@ import { FILES_EVENT } from './FilesApp'
 import { TRANSLATOR_EVENT } from './TranslatorApp'
 
 /**
- * vaporTV's own tools shown as the empty cards are (their name lit, a faint giant copy behind) with
+ * pistonTV's own tools shown as the empty cards are (their name lit, a faint giant copy behind) with
  * a line icon in the corner, whatever tile they have (Henry 2026-12-06): stroked in currentColor.
  */
 const TOOL_ICONS: Record<string, ReactNode> = {
@@ -28,7 +28,7 @@ const TOOL_ICONS: Record<string, ReactNode> = {
   files: <path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-7l-2-2.5H5a2 2 0 0 0-2 2z" />
 }
 
-/** vaporTV's own apps, by id: the event that opens each. */
+/** pistonTV's own apps, by id: the event that opens each. */
 const BUILTIN_EVENTS: Record<string, string> = { files: FILES_EVENT, claude: CLAUDE_EVENT, browser: BROWSER_EVENT, terminal: TERMINAL_EVENT, translator: TRANSLATOR_EVENT }
 
 export function AppTile({
@@ -57,7 +57,7 @@ export function AppTile({
         needsSetup
           ? window.dispatchEvent(new CustomEvent(APP_SETUP_EVENT, { detail: { app, tile: e.currentTarget } }))
           : app.id in BUILTIN_EVENTS
-            ? // Part of vaporTV: opens over the screen rather than launching.
+            ? // Part of pistonTV: opens over the screen rather than launching.
               window.dispatchEvent(new CustomEvent(BUILTIN_EVENTS[app.id], { detail: e.currentTarget }))
             : startLaunch('app', app.id, app.name, `${app.name} isn't set up on this computer yet`)
       }
@@ -72,7 +72,7 @@ export function AppTile({
       ) : app.tile ? (
         <img src={app.tile} alt="" />
       ) : (
-        // No art yet (it comes from SteamGridDB, with a key): its name over vaporTV's static.
+        // No art yet (it comes from SteamGridDB, with a key): its name over pistonTV's static.
         <span className="app-tile-name display">
           <span className="no-art-band" data-title={app.name}>{app.name}</span>
         </span>

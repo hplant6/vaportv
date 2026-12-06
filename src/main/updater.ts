@@ -14,7 +14,7 @@ import type { Config } from './config'
 
 // Updates from GitHub Releases. Each release carries vaporTV.AppImage and its notes (its
 // section of CHANGELOG.md, put there by scripts/release.sh). A newer one is downloaded
-// beside the running AppImage, checked, swapped in, and vaporTV restarted through Steam.
+// beside the running AppImage, checked, swapped in, and pistonTV restarted through Steam.
 // Off in builds with the author's extras: a public release would replace them. The
 // config's `updateFeed` (a releases JSON, as GitHub's API gives) turns it on for testing.
 //
@@ -24,6 +24,8 @@ import type { Config } from './config'
 // (a stolen GitHub login, say) is never offered, and a changed download never swapped in.
 
 const RELEASES = 'https://api.github.com/repos/hplant6/vaportv/releases?per_page=30'
+// Still vaporTV.AppImage after the rename to pistonTV (2026-12-06): every copy already out there
+// looks for this name in the latest release, so it can't change without stranding them.
 const ASSET = 'vaporTV.AppImage'
 const SIGNATURE = `${ASSET}.sig`
 /** update-key.pem's public half (SPKI, base64). scripts/sign-update.mjs checks its key against this. */
@@ -79,7 +81,7 @@ async function releases(config: Config): Promise<Release[]> {
   const feed = config.updateFeed
   if (feed && !/^https?:/.test(feed)) return JSON.parse(await readFile(feed, 'utf8')) as Release[]
   const res = await fetch(feed ?? RELEASES, {
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'vaporTV' },
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'pistonTV' },
     signal: AbortSignal.timeout(15_000)
   })
   if (!res.ok) throw new Error(`GitHub answered ${res.status}`)
@@ -113,20 +115,20 @@ export async function checkForUpdate(config: Config): Promise<UpdateInfo | null>
 /** Downloads `info`'s AppImage over the running one, reporting whole percents. */
 export async function installUpdate(config: Config, info: UpdateInfo, progress: (percent: number) => void): Promise<void> {
   const target = process.env.APPIMAGE
-  if (!target) throw new Error('vaporTV is not running from its AppImage')
+  if (!target) throw new Error('pistonTV is not running from its AppImage')
   const release = (await releases(config)).find((r) => r.tag_name.replace(/^v/, '') === info.version)
   const asset = release?.assets.find((a) => a.name === ASSET)
   const signatureAsset = release?.assets.find((a) => a.name === SIGNATURE)
   if (!asset) throw new Error(`Release ${info.version} has no ${ASSET}`)
   if (!signatureAsset) throw new Error(`Release ${info.version} isn't signed`)
-  const signed = await fetch(signatureAsset.browser_download_url, { headers: { 'User-Agent': 'vaporTV' } })
+  const signed = await fetch(signatureAsset.browser_download_url, { headers: { 'User-Agent': 'pistonTV' } })
   if (!signed.ok) throw new Error(`Download failed (${signed.status})`)
   const signature = await signed.text()
 
   // Beside the running copy (same disk, so the swap is a rename); the running one stays
   // readable until it exits, as Linux keeps a replaced file for whoever has it open.
   const partial = `${target}.download`
-  const res = await fetch(asset.browser_download_url, { headers: { 'User-Agent': 'vaporTV' } })
+  const res = await fetch(asset.browser_download_url, { headers: { 'User-Agent': 'pistonTV' } })
   if (!res.ok || !res.body) throw new Error(`Download failed (${res.status})`)
   const hash = createHash('sha256')
   let received = 0
@@ -148,7 +150,7 @@ export async function installUpdate(config: Config, info: UpdateInfo, progress: 
     const sum = hash.digest()
     const digest = asset.digest?.replace(/^sha256:/, '')
     if (digest && digest !== sum.toString('hex')) throw new Error("The download doesn't match the release")
-    if (!signedBy(sum, signature)) throw new Error("The download isn't signed by vaporTV; not installing it")
+    if (!signedBy(sum, signature)) throw new Error("The download isn't signed by pistonTV; not installing it")
     // An AppImage is an ELF program.
     const head = Buffer.alloc(4)
     const fd = await open(partial)
@@ -163,7 +165,7 @@ export async function installUpdate(config: Config, info: UpdateInfo, progress: 
   }
 }
 
-/** Quits, and has vaporTV opened again from Steam a few seconds later (as a deploy does). */
+/** Quits, and has pistonTV opened again from Steam a few seconds later (as a deploy does). */
 export async function restartAfterUpdate(): Promise<void> {
   // Through systemd, so nothing of this process is left for Steam to wait on.
   let command: string[]

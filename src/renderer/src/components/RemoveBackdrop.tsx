@@ -10,7 +10,7 @@ export function RemoveBackdropRow({ backdrop, onRemoved }: { backdrop: CustomBac
     <RemoveFileRow
       name={backdrop.name}
       what={backdrop.kind === 'video' ? 'video' : 'picture'}
-      folder="~/Pictures/vaporTV Backdrops"
+      folder="~/Pictures/pistonTV Backdrops"
       remove={() => window.steamtv.removeBackdrop(backdrop.file)}
       onRemoved={onRemoved}
     />

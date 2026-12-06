@@ -10,7 +10,7 @@ import { ToggleRow } from './ToggleRow'
 
 // Settings → Performance, after a game's graphics settings: a preset made for a fast, average or
 // slow computer at the top, setting every control under it; change one by hand and it's Custom.
-// vaporTV picked the preset for this machine on its first run, and marks it Recommended.
+// pistonTV picked the preset for this machine on its first run, and marks it Recommended.
 
 const TIER_NAMES: Record<PerformanceTier, { name: string; detail: string }> = {
   fast: { name: 'Fast computer', detail: 'Everything at its best: a gaming PC with its own graphics card' },
@@ -75,7 +75,7 @@ export function PerformanceSettings() {
         <h3 className="settings-heading display">Made for</h3>
         <p className="settings-help">
           Sets everything below at once, like a game’s graphics settings. Change any one of them and it’s Custom.
-          {recommended && ` vaporTV picked ${TIER_NAMES[recommended].name} for this machine.`}
+          {recommended && ` pistonTV picked ${TIER_NAMES[recommended].name} for this machine.`}
         </p>
         <div className="setting-list" data-focus-memory="settings-performance-preset">
           {TIERS.map((tier) => (

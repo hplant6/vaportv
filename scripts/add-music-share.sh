@@ -56,7 +56,7 @@ unset smb_pass
 
 # Through SteamOS updates.
 mkdir -p "$(dirname "$KEEP")"
-printf '%s\n' "## vaporTV: network shares' sign-ins for the Music app" /etc/vaportv > "$KEEP"
+printf '%s\n' "## pistonTV: network shares' sign-ins for the Music app" /etc/vaportv > "$KEEP"
 
 sudo -u "$USER_NAME" mkdir -p "$where"
 uid=$(id -u "$USER_NAME")
@@ -64,7 +64,7 @@ gid=$(id -g "$USER_NAME")
 
 cat > "/etc/systemd/system/$mount" <<UNIT
 [Unit]
-Description=$share for vaporTV's Music app
+Description=$share for pistonTV's Music app
 After=network-online.target
 Wants=network-online.target
 
@@ -78,7 +78,7 @@ UNIT
 
 cat > "/etc/systemd/system/$automount" <<UNIT
 [Unit]
-Description=$share for vaporTV's Music app (on first use)
+Description=$share for pistonTV's Music app (on first use)
 
 [Automount]
 Where=$where

@@ -74,7 +74,7 @@ const INCLUDED_ALBUMS = [
 ]
 
 /**
- * The included music as library songs (the Music tab's "Included with vaporTV" albums): path
+ * The included music as library songs (the Music tab's "Included with pistonTV" albums): path
  * is its builtin: file, url where the page plays it, artist from its credit ("Music by
  * Oblidivm" is Oblidivm), and the credit kept, as its licence asks.
  */
@@ -97,7 +97,7 @@ export function songUrl(path: string): string {
 
 const builtInFiles = (prefix: string): string[] => BUILT_IN.filter((t) => t.file.startsWith(prefix)).map((t) => t.file)
 
-/** The playlists that ship with vaporTV, in order: the built-in tracks of each. */
+/** The playlists that ship with pistonTV, in order: the built-in tracks of each. */
 const DEFAULT_PLAYLISTS: Playlist[] = [
   { id: 'zabriskie', name: 'Ambient', files: builtInFiles('builtin:zabriskie-'), shuffle: false },
   { id: 'retro', name: 'Retro', files: builtInFiles('builtin:retro-'), shuffle: false }
@@ -231,7 +231,7 @@ export async function currentMusic(
 
 /** Copies an audio file into the music folder's Music or Ambience folder; returns its saved name (relative). */
 export async function importMusic(config: Config, source: string, kind: MusicKind): Promise<string> {
-  if (!AUDIO.test(source)) throw new Error("That isn't an audio file vaporTV can add")
+  if (!AUDIO.test(source)) throw new Error("That isn't an audio file pistonTV can add")
   const target = await copyInto(source, join(musicFolder(config), KIND_FOLDER[kind]))
   return relative(musicFolder(config), target)
 }

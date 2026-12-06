@@ -1,8 +1,8 @@
-# vaporTV
+# pistonTV
 
 Copyright (C) 2026 Henry Plant
 
-vaporTV is free software: you can redistribute it and/or modify it under the terms
+pistonTV is free software: you can redistribute it and/or modify it under the terms
 of the GNU General Public License as published by the Free Software Foundation,
 either version 3 of the License, or (at your option) any later version. See
 [LICENSE](LICENSE). It comes with no warranty.
@@ -65,7 +65,7 @@ either version 3 of the License, or (at your option) any later version. See
 | ES-DE logo (Apps tile) | `src/renderer/public/fixtures/tiles/esde.webp` | ES-DE (Northwestern Software AB, Leon Styhre) | MIT |
 | Controller button icons (welcome tour, Settings → Controller) | `src/renderer/src/assets/buttons/` | alpha-es-de theme for ES-DE | CC0-1.0 |
 | IBM Plex Sans (descriptions and help text) | npm `@fontsource/ibm-plex-sans` | IBM | SIL Open Font License 1.1 |
-| Marvin Visions Big Bold (headings, tabs, clock and date) | not in this repository; added to Henry's builds from a private folder by `scripts/private-assets.mjs` (cut down to Latin characters, WOFF2) | Atelier Triay Ltd ([readvisions.com](https://www.readvisions.com/marvin)) | Commercial licence held by Henry Plant for vaporTV. **Not** covered by the GPL and not redistributable; builds without it use Tilt Warp and Big Shoulders |
+| Marvin Visions Big Bold (headings, tabs, clock and date) | not in this repository; added to Henry's builds from a private folder by `scripts/private-assets.mjs` (cut down to Latin characters, WOFF2) | Atelier Triay Ltd ([readvisions.com](https://www.readvisions.com/marvin)) | Commercial licence held by Henry Plant for pistonTV. **Not** covered by the GPL and not redistributable; builds without it use Tilt Warp and Big Shoulders |
 | Tilt Warp (menus and titles) | `src/renderer/src/assets/fonts/` | Andy Clymer (The Tilt Project Authors) | SIL Open Font License 1.1 (`TiltWarp-OFL.txt`) |
 | Big Shoulders (clock and date) | `src/renderer/src/assets/fonts/` | Patric King (The Big Shoulders Project Authors) | SIL Open Font License 1.1 (`BigShoulders-OFL.txt`) |
 | React, three.js, hls.js, qrcode and other npm dependencies | `package.json` | their authors | MIT / Apache-2.0 / ISC (see each package) |
@@ -73,8 +73,8 @@ either version 3 of the License, or (at your option) any later version. See
 All the built-in music above (Chris Zabriskie's and the Retro playlist's) is loudness-matched to -16 LUFS (EBU R128) when re-encoded; nothing else about the recordings is changed.
 
 
-vaporTV ships no streaming-service or app logos. App tiles and their small icons are
+pistonTV ships no streaming-service or app logos. App tiles and their small icons are
 downloaded on your own box from SteamGridDB (with your SteamGridDB key, Settings →
 Artwork), where the community uploads them; without a key a tile shows the app's name.
-Service names are trademarks of their owners; vaporTV is not affiliated with them.
+Service names are trademarks of their owners; pistonTV is not affiliated with them.
 The emulator icons are their projects' marks, shown only to say which emulator runs a game.

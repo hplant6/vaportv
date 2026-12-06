@@ -10,7 +10,7 @@ export function formatTotalPlaytime(minutes: number): string {
   return `${(hours / 1000).toFixed(hours < 10000 ? 1 : 0).replace(/\.0$/, '')}K hours`
 }
 
-/** The console's totals: games, games never played, and time played (what vaporTV has counted). */
+/** The console's totals: games, games never played, and time played (what pistonTV has counted). */
 export function libraryStats(items: RecentItem[]): { games: number; unplayed: number; playtime: number } {
   return {
     games: items.length,

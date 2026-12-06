@@ -13,7 +13,7 @@
    viewBox="0, 0, 400,268.55713094245203"
    version="1.1"
    sodipodi:docname="controller.svg"
-   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="0.669"/></filter><g filter="url(#vtv-thicken)">
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="0.669"/></filter><g filter="url(#vtv-thicken)">
   <metadata
      id="metadata9">
     <rdf:RDF>

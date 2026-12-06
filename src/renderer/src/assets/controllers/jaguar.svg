@@ -13,7 +13,7 @@
 ]>
 <svg version="1.2" syscarouselProfile="tiny" id="Layer_3" xmlns:x="&ns_extend;" xmlns:i="&ns_ai;" xmlns:graph="&ns_graphs;"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/"
-	 x="0px" y="0px" width="598.191px" height="350.257px" viewBox="0 0 598.191 350.257" xml:space="preserve"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
+	 x="0px" y="0px" width="598.191px" height="350.257px" viewBox="0 0 598.191 350.257" xml:space="preserve"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
 <metadata>
 	<sfw  xmlns="&ns_sfw;">
 		<slices></slices>

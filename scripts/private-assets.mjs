@@ -2,11 +2,11 @@
 // the plastic-wrap overlays Now playing lays over album covers (sleeves/*.webp, from
 // Pixelbuddha's Plastic Wrap Texture Overlays, cut down to 1024 px; listed in sleeves.json;
 // left out of the public release),
-// Marvin Visions Big Bold (Atelier Triay), licensed to Henry for vaporTV, for headings,
+// Marvin Visions Big Bold (Atelier Triay), licensed to Henry for pistonTV, for headings,
 // tabs and the clock; the console models some tabs' backdrops show (background/products.ts), and the handhelds' screens. They're kept
 // outside the repo, in ~/.config/vaportv (the font cut down to Latin characters, as WOFF2),
 // and copied to src/renderer/public/private/, which git ignores. Without them (anyone
-// else's build) vaporTV uses its free fonts, and those tabs the usual backdrop.
+// else's build) pistonTV uses its free fonts, and those tabs the usual backdrop.
 //
 // The models are optimised first (optimiseModel, below): duplicate textures merged and single-colour ones made
 // plain colours, textures to WebP at their own size, geometry meshopt-compressed. A tenth to a thirtieth of the size, so they load that much sooner; the results are

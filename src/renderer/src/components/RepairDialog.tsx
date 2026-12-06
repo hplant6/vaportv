@@ -5,8 +5,8 @@ import { OnScreenKeyboard } from './Keyboard'
 import { toast } from './Toast'
 
 // SteamOS updates throw away every /etc change that isn't on their keep list, and with it
-// part of setup: the Netflix policy (vaporTV for Netflix stops installing) and the wake rule.
-// Checked as vaporTV starts; Repair asks for the admin password on vaporTV's own keyboard
+// part of setup: the Netflix policy (pistonTV for Netflix stops installing) and the wake rule.
+// Checked as pistonTV starts; Repair asks for the admin password on pistonTV's own keyboard
 // (Gaming Mode has nothing else to ask with) and puts them back. Later: not again for this.
 
 type Phase = { kind: 'ready' } | { kind: 'typing' } | { kind: 'working' } | { kind: 'failed'; message: string }
@@ -14,19 +14,19 @@ type Phase = { kind: 'ready' } | { kind: 'typing' } | { kind: 'working' } | { ki
 const damageKey = (d: SetupDamage): string => (['wake', 'netflix', 'keep'] as const).filter((k) => d[k]).join(',')
 
 function lost(d: SetupDamage): string {
-  // The Netflix policy still there but an older vaporTV's: this version changed it, nothing removed it.
+  // The Netflix policy still there but an older pistonTV's: this version changed it, nothing removed it.
   const removed = [d.netflix && !d.netflixOutdated && 'Netflix and Twitch remote control', d.wake && 'waking with the controller'].filter(Boolean)
-  const changed = d.netflix && d.netflixOutdated ? "This vaporTV changes part of its setup: Netflix and Twitch remote control, and no pop-up notifications from websites." : ''
-  if (removed.length) return `A SteamOS update removed part of vaporTV's setup: ${removed.join(' and ')}.${changed ? ' ' + changed : ''}`
+  const changed = d.netflix && d.netflixOutdated ? "This pistonTV changes part of its setup: Netflix and Twitch remote control, and no pop-up notifications from websites." : ''
+  if (removed.length) return `A SteamOS update removed part of pistonTV's setup: ${removed.join(' and ')}.${changed ? ' ' + changed : ''}`
   if (changed) return changed
-  return "SteamOS updates can remove part of vaporTV's setup. Repair once so they keep it."
+  return "SteamOS updates can remove part of pistonTV's setup. Repair once so they keep it."
 }
 
 export function RepairDialog() {
   const [damage, setDamage] = useState<SetupDamage | null>(null)
   const pending = useRef<SetupDamage | null>(null)
 
-  // As UpdateDialog: only when vaporTV is in front with nothing else open.
+  // As UpdateDialog: only when pistonTV is in front with nothing else open.
   const tryOpen = useCallback(() => {
     if (!pending.current || !document.hasFocus() || document.querySelector('[data-focus-trap]')) return
     setDamage(pending.current)
@@ -100,7 +100,7 @@ function Repair({ damage, onClose }: { damage: SetupDamage; onClose: () => void 
   return (
     <div className="dialog-backdrop">
       <div className="dialog-panel" ref={panel} data-focus-trap="">
-        <h2 className="section-label display">Repair vaporTV</h2>
+        <h2 className="section-label display">Repair pistonTV</h2>
         <p className="dialog-message">{lost(damage)}</p>
         <p className="dialog-message">{status}</p>
         <div className="repair-buttons">

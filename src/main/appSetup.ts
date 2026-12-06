@@ -40,7 +40,7 @@ type Recipe =
   | { kind: 'flatpak'; flatpak: string; program: string; args?: string[]; controller?: boolean }
   /** Comes with EmuDeck. */
   | { kind: 'emudeck' }
-  /** Part of vaporTV itself (the Files, Claude and Translate apps). */
+  /** Part of pistonTV itself (the Files, Claude and Translate apps). */
   | { kind: 'builtin' }
 
 const RECIPES: Record<string, Recipe> = {
@@ -92,7 +92,7 @@ export function appProgram(id: string): { program: string; flatpak?: string } | 
   if (recipe?.kind === 'web') return { program: 'Chrome' }
   if (recipe?.kind === 'flatpak') return { program: recipe.program, flatpak: recipe.flatpak }
   if (recipe?.kind === 'emudeck') return { program: 'ES-DE' }
-  if (recipe?.kind === 'builtin') return { program: 'vaporTV' }
+  if (recipe?.kind === 'builtin') return { program: 'pistonTV' }
   return null
 }
 
@@ -155,7 +155,7 @@ export async function installForApp(id: string, name: string, report: Report): P
     return
   }
   if (recipe?.kind === 'web') return installFlatpak(BROWSER, 'Google Chrome', report)
-  throw new Error(`vaporTV can't set ${name} up by itself.`)
+  throw new Error(`pistonTV can't set ${name} up by itself.`)
 }
 
 /**
@@ -179,7 +179,7 @@ export function webShortcuts(ids: string[], scale = 1): { name: string; exe: str
   })
 }
 
-/** The shortcut helper (session/add-app-shortcuts.py), copied out of the AppImage so it outlives vaporTV. */
+/** The shortcut helper (session/add-app-shortcuts.py), copied out of the AppImage so it outlives pistonTV. */
 async function helper(): Promise<string> {
   const source = app.isPackaged ? join(process.resourcesPath, 'session', 'add-app-shortcuts.py') : join(app.getAppPath(), 'session', 'add-app-shortcuts.py')
   const target = join(homedir(), '.local', 'share', 'steamtv', 'add-app-shortcuts.py')
@@ -213,7 +213,7 @@ export async function addShortcutsNow(config: Config, ids: string[], report: Rep
 /**
  * Gaming Mode: hands the shortcuts to a helper that runs on its own (a transient user
  * service), then closes Steam. The helper writes them once Steam is gone; Gaming Mode
- * brings Steam back, and the helper then opens vaporTV again (through its autostart).
+ * brings Steam back, and the helper then opens pistonTV again (through its autostart).
  */
 export async function addShortcutsWithRestart(config: Config, ids: string[]): Promise<void> {
   const entries = webShortcuts(ids, tvScale())

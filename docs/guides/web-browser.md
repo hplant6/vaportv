@@ -21,7 +21,7 @@ Press **A** on the search box and type with the on-screen keyboard. Type an addr
 - **Right stick** scrolls, up and down or sideways.
 - **X** types a new address or search.
 - **L1 / R1** go back and forward.
-- **L2 / R2** make the page smaller and bigger (it starts at 150%, for reading from the sofa). The size you pick is kept until vaporTV restarts.
+- **L2 / R2** make the page smaller and bigger (it starts at 150%, for reading from the sofa). The size you pick is kept until pistonTV restarts.
 - **Y** reloads the page.
 - **B** goes back a page. From the first page, it goes to the start page; from there, it closes the browser.
 
@@ -44,4 +44,4 @@ A keyboard works too: the arrow keys jump between links, Enter clicks, and Escap
 
 ## Your history and sign-ins
 
-The start page remembers your last 24 pages. Sites you sign in to stay signed in, as in any browser. Both stay on the box, apart from vaporTV's own settings. To clear them, choose **Clear history and sign-ins** at the bottom of the start page, then again when it says **Press again to clear**: that forgets the pages and signs you out of every site.
+The start page remembers your last 24 pages. Sites you sign in to stay signed in, as in any browser. Both stay on the box, apart from pistonTV's own settings. To clear them, choose **Clear history and sign-ins** at the bottom of the start page, then again when it says **Press again to clear**: that forgets the pages and signs you out of every site.

@@ -19,10 +19,10 @@ import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 // in the style chosen in its Customize window (Spotlight, Carousel or a grid), filled from every
 // media server signed in to (Emby, Jellyfin). The lists in two groups: what the servers give
 // (Continue watching and Next up as wide stills, Recently added, Favorites, then each server's
-// libraries, under Libraries), then the playlists made in vaporTV. A library comes a page at a
+// libraries, under Libraries), then the playlists made in pistonTV. A library comes a page at a
 // time as the cursor nears the end of its row or grid, sorted and filtered by the server. The
 // toolbar's Sort and Show (all, or unwatched only) apply to Favorites and the libraries. A plays
-// a film or episode from where it was left, in vaporTV's player; a show opens its seasons. The
+// a film or episode from where it was left, in pistonTV's player; a show opens its seasons. The
 // bar turns the pile of VHS tapes Apps shows. Folders of your own videos come in as libraries
 // beside the servers'; Customize → Sources adds them, and explains Emby and Jellyfin.
 
@@ -98,7 +98,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.tabSections.get(SCREEN).then(setSavedSections)
   }, [])
 
-  // Asked on opening, on coming back to vaporTV, after watching something, and after a sign-in.
+  // Asked on opening, on coming back to pistonTV, after watching something, and after a sign-in.
   useEffect(() => {
     const load = (): void => {
       window.steamtv.media

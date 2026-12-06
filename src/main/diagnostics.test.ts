@@ -13,8 +13,8 @@ describe('diagnostics bundle', () => {
     registerDiagnostics('broken', () => {
       throw new Error('nope')
     })
-    const text = await makeDiagnostics(['vaporTV 1.0'], { 'music.music': { sounding: false, held: true } }, log)
-    expect(text).toContain('- vaporTV 1.0')
+    const text = await makeDiagnostics(['pistonTV 1.0'], { 'music.music': { sounding: false, held: true } }, log)
+    expect(text).toContain('- pistonTV 1.0')
     expect(text).toContain('"path": "~/Music"')
     expect(text).toContain('"error": "Error: nope"')
     expect(text).toContain('"held": true')

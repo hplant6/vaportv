@@ -1,4 +1,4 @@
-/* The Desktop Mode setup window: a plain, mouse-driven page in vaporTV's colours. */
+/* The Desktop Mode setup window: a plain, mouse-driven page in pistonTV's colours. */
 
 body:has(.setup) {
   overflow: auto;

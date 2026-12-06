@@ -18,11 +18,11 @@ describe('Emby and Jellyfin', () => {
 
   it("signs requests each one's way", () => {
     expect(authHeaders('emby', 'dev', '1.0', 'tok')).toEqual({
-      'X-Emby-Authorization': 'MediaBrowser Client="vaporTV", Device="vaporTV", DeviceId="dev", Version="1.0"',
+      'X-Emby-Authorization': 'MediaBrowser Client="pistonTV", Device="pistonTV", DeviceId="dev", Version="1.0"',
       'X-Emby-Token': 'tok'
     })
     expect(authHeaders('jellyfin', 'dev', '1.0', 'tok')).toEqual({
-      Authorization: 'MediaBrowser Client="vaporTV", Device="vaporTV", DeviceId="dev", Version="1.0", Token="tok"'
+      Authorization: 'MediaBrowser Client="pistonTV", Device="pistonTV", DeviceId="dev", Version="1.0", Token="tok"'
     })
   })
 

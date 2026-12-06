@@ -43,7 +43,7 @@ describe('paletteFromPixels', () => {
     expect(p[1]).toBe('#283cd2')
   })
 
-  it('falls back to vaporTV colours for a cover that is all black', () => {
+  it('falls back to pistonTV colours for a cover that is all black', () => {
     expect(paletteFromPixels(pixels(Array(20).fill([0, 0, 0])))).toEqual(['#ee960d', '#7b3fe4', '#1fb5c9'])
   })
 })

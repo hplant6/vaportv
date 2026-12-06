@@ -1,6 +1,6 @@
 // The visualizer's colours, from a song's cover.
 
-/** vaporTV's amber, violet and teal, for a song without a cover. */
+/** pistonTV's amber, violet and teal, for a song without a cover. */
 export const FALLBACK: [string, string, string] = ['#ee960d', '#7b3fe4', '#1fb5c9']
 
 /** The cover's three liveliest colours (saturated, not too dark or pale), most common first. */

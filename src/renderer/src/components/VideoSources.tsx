@@ -52,7 +52,7 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
         <h3 className="settings-heading display">{inSettings ? 'Video: your folders' : 'Your folders'}</h3>
         <p className="settings-help">
           Videos in these folders show up in the Video tab, named from their files. Episodes are put together into shows when they’re named like “Show S01E02”,
-          or sit in a “Season 1” folder. A poster.jpg beside a video becomes its cover; otherwise vaporTV takes a still from it.
+          or sit in a “Season 1” folder. A poster.jpg beside a video becomes its cover; otherwise pistonTV takes a still from it.
         </p>
         <div className="setting-list" data-focus-memory="video-sources-folders">
           {builtIn && <ActionRow label="Videos on this TV" detail={`~/Videos · ${counts(builtIn)}`} onSelect={() => toast('Copy videos into ~/Videos (in Desktop Mode, or over the network) and they’ll show up here')} />}
@@ -75,7 +75,7 @@ export function VideoSources({ inSettings = false }: { inSettings?: boolean }) {
           <ActionRow label="Add a folder" detail="On this TV, a USB drive or SD card, or a network share" onSelect={() => setPicking(true)} />
           <ActionRow
             label="Look for new videos now"
-            detail={looking ? 'Looking…' : 'vaporTV looks every minute or so anyway'}
+            detail={looking ? 'Looking…' : 'pistonTV looks every minute or so anyway'}
             onSelect={() => {
               setLooking(true)
               void window.steamtv.media

@@ -15,7 +15,7 @@ import sys, time
 from evdev import UInput, ecodes as e
 
 keys = [getattr(e, name) for name in sys.argv[1:]]
-board = UInput({e.EV_KEY: keys}, name='vaporTV keys')
+board = UInput({e.EV_KEY: keys}, name='pistonTV keys')
 time.sleep(1)
 for line in sys.stdin:
     code = getattr(e, line.strip(), None)
@@ -27,7 +27,7 @@ board.close()
 
 let helper: ChildProcess | null = null
 
-/** Presses `key` on vaporTV's virtual keyboard (made on first use). */
+/** Presses `key` on pistonTV's virtual keyboard (made on first use). */
 export function pressVirtualKey(key: VirtualKey, log: (line: string) => void): void {
   if (process.platform !== 'linux') return
   if (!helper) {

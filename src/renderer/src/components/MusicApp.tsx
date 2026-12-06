@@ -133,7 +133,7 @@ function Music({ onClose, closeOnBack, playing }: { onClose: () => void; closeOn
   )
 }
 
-/** Remembered while vaporTV runs: where you were. */
+/** Remembered while pistonTV runs: where you were. */
 let lastTrail: MusicEntry[] = []
 /** Set by openMusicAt: open on browsing (not Now playing), at that place. */
 let browseNext = false

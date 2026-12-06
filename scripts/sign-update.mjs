@@ -1,4 +1,4 @@
-// Signs an AppImage for vaporTV's updater: writes <file>.sig, an Ed25519 signature (base64)
+// Signs an AppImage for pistonTV's updater: writes <file>.sig, an Ed25519 signature (base64)
 // of the file's SHA-256. The updater installs only downloads whose signature checks out
 // against the public key written in src/main/updater.ts. Run by scripts/release.sh.
 //

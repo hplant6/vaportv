@@ -55,7 +55,7 @@ describe('bug report', () => {
 
   it('fits the link under the QR limit by dropping the oldest log lines', () => {
     const lines = Array.from({ length: 60 }, (_, i) => `12:00:${String(i).padStart(2, '0')} gamepad press: [0 "Xbox Wireless Controller" standard] line ${i}`)
-    const { url, logLines } = fitLog(['vaporTV 0.9.0'], lines)
+    const { url, logLines } = fitLog(['pistonTV 0.9.0'], lines)
     expect(url.length).toBeLessThanOrEqual(2000)
     expect(logLines).toBeGreaterThan(0)
     expect(logLines).toBeLessThan(60)
@@ -64,9 +64,9 @@ describe('bug report', () => {
   })
 
   it('leaves room to describe it, then the system and log', () => {
-    const body = issueBody(['vaporTV 0.9.0'], ['log line'])
+    const body = issueBody(['pistonTV 0.9.0'], ['log line'])
     expect(body).toContain('### What happened\n\n<!--')
-    expect(body).toContain('- vaporTV 0.9.0')
+    expect(body).toContain('- pistonTV 0.9.0')
     expect(body).toContain('```\nlog line\n```')
   })
 })

@@ -4,7 +4,7 @@
 <svg version="1.1"
 	 id="Layer_3" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="607px" height="367px"
-	 viewBox="-5.404 -7.37 607 367" enable-background="new -5.404 -7.37 607 367" xml:space="preserve"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.015"/></filter><g filter="url(#vtv-thicken)">
+	 viewBox="-5.404 -7.37 607 367" enable-background="new -5.404 -7.37 607 367" xml:space="preserve"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.015"/></filter><g filter="url(#vtv-thicken)">
 <path id="path3" fill="#F4F4F4" d="M294.78,0.002c-91.93,0-172.38,31.981-204.97,48.531C72.931,57.107,48.762,73.39,29.717,96.908
 	c-19.045,23.514-32.958,54.324-29.063,91.714c5,47.998,27.068,87.064,50.562,114.66c11.747,13.795,23.846,24.715,34.375,32.469
 	c10.529,7.754,19.426,12.371,25.094,13.469c8.126,1.572,18.219,1.686,28.031-1.938c9.813-3.622,19.294-11.037,26.094-24.375

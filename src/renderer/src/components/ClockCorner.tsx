@@ -174,7 +174,7 @@ export function ClockLayout({ id, side, preview = false }: { id: ClockWidget; si
     case 'battery':
       return <Battery side={side} />
     case 'logo':
-      // vaporTV's logo, its colours drifting apart and back (as in Settings).
+      // pistonTV's logo, its colours drifting apart and back (as in Settings).
       return (
         <span className={`clock-widget clock-logo ${side}`}>
           <AberrationLogo className="clock-logo-mark" />

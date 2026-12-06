@@ -1,4 +1,4 @@
-// Marvin Visions Big (Atelier Triay; licensed to Henry for vaporTV, not in the public repo: see
+// Marvin Visions Big (Atelier Triay; licensed to Henry for pistonTV, not in the public repo: see
 // scripts/private-assets.mjs) for headings, tabs and the clock, when the build has it: Bold for the
 // header bar and the clock, Light for windows' titles, DemiBold for buttons, Regular for
 // other titles. It's loaded here rather than in CSS

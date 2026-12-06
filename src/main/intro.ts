@@ -6,12 +6,12 @@ import type { Config } from './config'
 import { copyInto, VIDEO as VIDEO_FILE } from './browse'
 import { artUrl } from './library/art'
 
-// The intro video played as vaporTV opens: vaporTV's own (shipped in the page's public
+// The intro video played as pistonTV opens: pistonTV's own (shipped in the page's public
 // folder), any video in INTRO_FOLDER (added from Settings → General or put there by hand),
 // or none. Chosen in Settings → General.
 
-export const INTRO_FOLDER = join(homedir(), 'Videos', 'vaporTV Intros')
-/** The page-relative path of vaporTV's own intro. */
+export const INTRO_FOLDER = join(homedir(), 'Videos', 'pistonTV Intros')
+/** The page-relative path of pistonTV's own intro. */
 const DEFAULT_INTRO = 'intro/vaportv.webm'
 const VIDEO = new Set(['.mp4', '.webm', '.mkv', '.mov', '.m4v'])
 
@@ -20,7 +20,7 @@ async function folderVideos(): Promise<string[]> {
   return names.filter((name) => VIDEO.has(extname(name).toLowerCase()) && !name.startsWith('.')).sort((a, b) => a.localeCompare(b))
 }
 
-/** The choices, the one chosen (falling back to vaporTV's if its file has gone), and what to play. */
+/** The choices, the one chosen (falling back to pistonTV's if its file has gone), and what to play. */
 export async function introSettings(config: Config): Promise<IntroSettings> {
   const videos = await folderVideos()
   const wanted = config.introVideo ?? 'default'
@@ -30,7 +30,7 @@ export async function introSettings(config: Config): Promise<IntroSettings> {
     url: choice === 'off' ? null : choice === 'default' ? DEFAULT_INTRO : artUrl(join(INTRO_FOLDER, choice)),
     choices: [
       { id: 'off', name: 'Off' },
-      { id: 'default', name: 'vaporTV' },
+      { id: 'default', name: 'pistonTV' },
       // A file's name, without its extension, as its title.
       ...videos.map((name) => ({ id: name, name: name.slice(0, -extname(name).length) }))
     ],
@@ -40,7 +40,7 @@ export async function introSettings(config: Config): Promise<IntroSettings> {
 
 /** Copies a video into the intro folder; returns its file name there (its choice id). */
 export async function addIntro(source: string): Promise<string> {
-  if (!VIDEO_FILE.test(source)) throw new Error("That isn't a video vaporTV can play")
+  if (!VIDEO_FILE.test(source)) throw new Error("That isn't a video pistonTV can play")
   const target = await copyInto(source, INTRO_FOLDER)
   return basename(target)
 }

@@ -28,7 +28,7 @@ export interface Config {
   claudeModel?: string
   /** The Claude app speaks its replies (default on); off, they're only written. */
   claudeSpeak?: boolean
-  /** Sleep when the controller is switched off (while vaporTV is on screen). */
+  /** Sleep when the controller is switched off (while pistonTV is on screen). */
   sleepOnControllerOff?: boolean
   /** Count down before that sleep (default on). */
   sleepWarning?: boolean
@@ -47,7 +47,7 @@ export interface Config {
   googlePhotos?: { clientId: string; clientSecret: string; refreshToken?: string; scopes?: string }
   /**
    * Google Drive folder the screensaver mirrors: by id once chosen in Settings, else
-   * looked up by folderName (default "vaporTV Screensaver").
+   * looked up by folderName (default "pistonTV Screensaver").
    */
   googleDrive?: { folderId?: string; folderName?: string }
   /** What each corner of the top bar shows (default: temperature and date; time and battery). */
@@ -65,7 +65,7 @@ export interface Config {
   screensaverFolder?: string
   /** Steam collections switched on back when Settings chose them: they start shown in the Steam tab's Customize, the rest hidden. No longer set. */
   steamCollections?: string[]
-  /** Steam's Favorites collection has been copied into vaporTV's favourites (once). */
+  /** Steam's Favorites collection has been copied into pistonTV's favourites (once). */
   steamFavoritesAdopted?: boolean
   /** How the Steam tab lays out collections (default rows). Set from Settings. */
   steamLayout?: SteamLayout
@@ -89,7 +89,7 @@ export interface Config {
   xbox360Titles?: Record<string, string>
   /** Xenia Canary's Windows exe (default romRoot/xbox360/xenia_canary.exe). */
   xenia?: string
-  /** Proton prefix for Xenia (default: EmuDeck's Xenia prefix, or vaporTV's own). */
+  /** Proton prefix for Xenia (default: EmuDeck's Xenia prefix, or pistonTV's own). */
   xeniaPrefix?: string
   /** Model 2 Emulator's Windows exe (default romRoot/model2/emulator_multicpu.exe). */
   model2?: string
@@ -317,7 +317,7 @@ export interface Config {
   homeBackdrop?: BackdropStyle
   /** A tab's own backdrop (its Customize → Backdrop), by tab id; a tab not here shows `backdrop`. */
   tabBackdrops?: Partial<Record<string, BackdropStyle>>
-  /** Your own backdrops (~/Pictures/vaporTV Backdrops): the file that loops, or 'shuffle'. Kept when another backdrop is chosen. */
+  /** Your own backdrops (~/Pictures/pistonTV Backdrops): the file that loops, or 'shuffle'. Kept when another backdrop is chosen. */
   backdropFile?: string
   /** Your own backdrops the shuffle leaves out. */
   backdropShuffleOff?: string[]
@@ -346,7 +346,7 @@ export interface Config {
   backdropQuality?: BackdropQuality
   /** Settings → Performance → Panel effects (default full). */
   panelEffects?: PanelEffects
-  /** The preset vaporTV picked for this machine on its first run (unset until then: picking one fills in Performance's unset controls). */
+  /** The preset pistonTV picked for this machine on its first run (unset until then: picking one fills in Performance's unset controls). */
   performanceDetected?: PerformanceTier
   /** Where background music is read from (default ~/Music). */
   musicFolder?: string
@@ -360,7 +360,7 @@ export interface Config {
   videoFolders?: string[]
   /** Media servers signed in to, for Home's Continue watching (their access tokens, never passwords). */
   mediaServers?: MediaAccount[]
-  /** vaporTV's id as a device on them, made the first time it talks to one. */
+  /** pistonTV's id as a device on them, made the first time it talks to one. */
   mediaDeviceId?: string
   /** The one Emby sign-in from before there could be several: moved into mediaServers when first read. */
   emby?: { url: string; serverName?: string; userId: string; userName: string; token: string }
@@ -389,7 +389,7 @@ export interface Config {
   }
   /** The welcome tour has been shown (it shows once, on the first start). */
   welcomeSeen?: boolean
-  /** The intro as vaporTV opens: 'default' (vaporTV's own, the default), 'off', or a file in ~/Videos/vaporTV Intros. */
+  /** The intro as pistonTV opens: 'default' (pistonTV's own, the default), 'off', or a file in ~/Videos/pistonTV Intros. */
   introVideo?: string
   /** Tabs switched off in Settings → Tabs. */
   tabsHidden?: HideableTab[]

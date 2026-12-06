@@ -63,14 +63,14 @@ describe('a tab’s sections', () => {
     expect(moveSection(sections, 'recent', -1)).toBe(sections)
   })
 
-  it('keep playlists made in vaporTV after everything else, however they were saved', () => {
+  it('keep playlists made in pistonTV after everything else, however they were saved', () => {
     const saved: TabSection[] = [
       { id: 'playlist:p1', style: 'spotlight' },
       { id: 'row:steam-rpg', style: 'carousel' },
       { id: 'recent', style: 'carousel' },
       { id: 'all', style: 'posters' }
     ]
-    // vaporTV's own lists, then what the tab brings in (a Steam collection), then playlists; the grid last.
+    // pistonTV's own lists, then what the tab brings in (a Steam collection), then playlists; the grid last.
     expect(resolveSections([...lists, 'row:steam-rpg'], saved, 'rows').map((s) => s.id)).toEqual(['recent', 'favorites', 'row:steam-rpg', 'playlist:p1', 'all'])
   })
 

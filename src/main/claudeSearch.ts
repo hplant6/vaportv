@@ -23,7 +23,7 @@ const TIMEOUT_MS = 15_000
 /** The prompt goes in a file: a big library is too long for one argument. Kept the same while the library is, so Claude's prompt cache serves the next search. */
 const PROMPT_FILE = join(homedir(), '.cache', 'steamtv', 'claude-search.txt')
 
-const INSTRUCTIONS = `You are the voice search of vaporTV, a TV front end for games and apps. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick what in the library below the person most likely means.
+const INSTRUCTIONS = `You are the voice search of pistonTV, a TV front end for games and apps. A spoken request arrives from speech recognition, so expect misheard words: match by sound and meaning, not only spelling. Pick what in the library below the person most likely means.
 - They may name a title loosely or partly, describe a game (a character, a series, a genre, "that racing one"), or ask for a kind of thing ("something co-op", "a fighting game").
 - Words like play, open, launch, start, find, show me are commands, not part of the title.
 - Reply with JSON only, nothing else: {"picks": [line numbers of every good match, best first, at most 60], "start": true or false, "playlist": null, "change": null, "open": null}

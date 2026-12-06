@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 // The apps you talk to (Claude, Translate) hold the sound while they're open, so you can hear
 // them and they can hear you: music (the Music player, background music) turns well down, and
-// a film or show pauses (vaporTV's own player, and mpv's). Music comes back up when the last
+// a film or show pauses (pistonTV's own player, and mpv's). Music comes back up when the last
 // one closes; a film stays paused, to carry on from where it was.
 
 /** What music plays at while held: well down, still there. */

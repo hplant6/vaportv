@@ -7,7 +7,7 @@ import { pressVirtualKey } from './virtualKeys'
 
 // Remotes' buttons that work whatever is on screen. Power puts the box to sleep (SteamOS
 // ignores the Power key, as Steam handles the box's own button). Home closes what's in
-// front and comes back to vaporTV, as Select + Start held does on a controller: at once
+// front and comes back to pistonTV, as Select + Start held does on a controller: at once
 // for an app (Kodi, Netflix), on a second press for a game, which would lose its progress.
 // Back (Backspace) over YouTube also presses Escape, the only key its TV app goes back
 // on; `backIsEscape` says when. F11 (a Sofabaton button mapped to it) opens Steam's menu, as a controller's Steam
@@ -48,7 +48,7 @@ const BOUNCE_MS = 10_000
 const RESLEEP_DELAY_MS = 8000
 /** Bounces in a row put back to sleep; past this many it stays awake: no endless loops. */
 const MAX_RESLEEPS = 4
-/** A bounce this long after vaporTV last slept it again starts a fresh run of bounces. */
+/** A bounce this long after pistonTV last slept it again starts a fresh run of bounces. */
 const RESLEEP_RUN_MS = 60_000
 /** Remotes, by the names their receivers give: a Sofabaton hub, a TV remote's USB dongle ("... RC"). */
 const REMOTE_NAME = /sofabaton|\bremote\b|\bRC\b/i
@@ -116,7 +116,7 @@ export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: 
   /** Controllers on at the last tick, and at the last one before the box slept. */
   let controllers: string[] = []
   let controllersBeforeSleep: string[] = []
-  /** When vaporTV last put the box back to sleep after a bounce, and how many in a row. */
+  /** When pistonTV last put the box back to sleep after a bounce, and how many in a row. */
   let resleptAt = 0
   let resleeps = 0
   let resleepTimer: ReturnType<typeof setTimeout> | undefined
@@ -189,7 +189,7 @@ export function startRemoteKeys(log: Log, foreground: Foreground, backIsEscape: 
       return log('remote home: a game is in front; press again to close it')
     }
     homeArmedAt = 0
-    log(`remote home: back to vaporTV (${kind ?? 'nothing to close'})`)
+    log(`remote home: back to pistonTV (${kind ?? 'nothing to close'})`)
     foreground.close()
   }
 

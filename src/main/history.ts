@@ -7,7 +7,7 @@ const DATA = join(homedir(), '.local', 'share', 'steamtv')
 const HISTORY = join(DATA, 'history.json')
 // How long things steamtv launched itself (emulators, apps it runs directly) have run: id → seconds.
 const PLAYTIME = join(DATA, 'playtime.json')
-// Games marked as favourites in vaporTV (Steam and emulated), in the order added.
+// Games marked as favourites in pistonTV (Steam and emulated), in the order added.
 const FAVORITES = join(DATA, 'favorites.json')
 
 async function writeJson(path: string, value: unknown): Promise<void> {

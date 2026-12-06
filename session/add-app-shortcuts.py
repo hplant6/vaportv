@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Adds (or updates, by name) non-Steam shortcuts for vaporTV's apps.
+"""Adds (or updates, by name) non-Steam shortcuts for pistonTV's apps.
 
     add-app-shortcuts.py SHORTCUTS_VDF ENTRIES_JSON [--wait-for-steam-exit] [--relaunch]
 
 ENTRIES_JSON is a file holding [{"name", "exe", "startDir", "launchOptions"}, ...].
 Steam rewrites shortcuts.vdf as it exits, so this only writes once Steam is gone:
-with --wait-for-steam-exit it waits for that (vaporTV starts it before restarting
-Steam in Gaming Mode, as a separate service, since vaporTV closes with Steam).
+with --wait-for-steam-exit it waits for that (pistonTV starts it before restarting
+Steam in Gaming Mode, as a separate service, since pistonTV closes with Steam).
 Everything else in the file is kept as it was; a backup is left beside it.
-With --relaunch it then opens vaporTV again: Gaming Mode brings Steam back by itself,
+With --relaunch it then opens pistonTV again: Gaming Mode brings Steam back by itself,
 but its autostart only runs when the whole session starts.
 """
 
@@ -134,7 +134,7 @@ def main():
 
 
 def relaunch():
-    """vaporTV's autostart, which waits for Steam's UI and then opens vaporTV."""
+    """pistonTV's autostart, which waits for Steam's UI and then opens pistonTV."""
     started = subprocess.run(['systemctl', '--user', 'start', 'steamtv-autostart.service'], stderr=subprocess.DEVNULL)
     if started.returncode != 0:
         script = os.path.expanduser('~/.local/bin/steamtv-autostart')

@@ -17,20 +17,20 @@ import { OSD_H, OSD_W, renderOsd, type OsdFonts } from './playerOsd'
 
 // Movies and shows play in mpv (a Flatpak, installed from Flathub the first time): it plays the
 // server's file as it is (H.265, any audio, picture subtitles) with the GPU decoding, so the
-// server never converts anything. vaporTV runs it over its JSON IPC socket and draws the controls
-// on mpv's own screen (playerUi.ts, playerOsd.ts), so it looks and works like vaporTV's player.
+// server never converts anything. pistonTV runs it over its JSON IPC socket and draws the controls
+// on mpv's own screen (playerUi.ts, playerOsd.ts), so it looks and works like pistonTV's player.
 //
 // Input: mpv has the window, so a remote's or keyboard's keys reach mpv, whose input.conf (written
-// here, with every built-in binding off) hands them back to vaporTV as script messages. mpv doesn't
-// read controllers any more, and vaporTV's page has lost focus, so controllers are read here
+// here, with every built-in binding off) hands them back to pistonTV as script messages. mpv doesn't
+// read controllers any more, and pistonTV's page has lost focus, so controllers are read here
 // (padInput.ts).
 //
 // Gamescope shows a window only if it knows which Steam app it belongs to. mpv runs in Flatpak's
-// sandbox, whose process ids gamescope can't trace back to vaporTV's Steam session, so its window
-// is tagged with vaporTV's app id (STEAM_GAME), as soon as mpv says which window it is.
+// sandbox, whose process ids gamescope can't trace back to pistonTV's Steam session, so its window
+// is tagged with pistonTV's app id (STEAM_GAME), as soon as mpv says which window it is.
 
 export const MPV = 'io.mpv.Mpv'
-/** mpv's own config folder for vaporTV, inside its Flatpak's data (so the sandbox can read it), apart from the user's own mpv settings. */
+/** mpv's own config folder for pistonTV, inside its Flatpak's data (so the sandbox can read it), apart from the user's own mpv settings. */
 const CONFIG_DIR = join(homedir(), '.var', 'app', MPV, 'config', 'vaportv')
 const FONTS_DIR = join(CONFIG_DIR, 'fonts')
 /** Flatpak shares this folder with the sandbox at the same path: where the IPC socket goes. */
@@ -62,7 +62,7 @@ const KEYS: [string, PlayerInput][] = [
   ['y', 'tracks'],
   ['t', 'tracks']
 ]
-const INPUT_CONF = `# Written by vaporTV each time it plays something: keys go back to vaporTV, which draws the controls.
+const INPUT_CONF = `# Written by pistonTV each time it plays something: keys go back to pistonTV, which draws the controls.
 ${KEYS.map(([key, input]) => `${key} script-message vtv ${input}`).join('\n')}
 `
 
@@ -96,7 +96,7 @@ export interface PlayerHooks {
   onDuration?: (seconds: number) => void
 }
 
-/** vaporTV's fonts, copied where mpv's sandbox can read them; the families' names for the drawing. */
+/** pistonTV's fonts, copied where mpv's sandbox can read them; the families' names for the drawing. */
 async function installFonts(log: (line: string) => void): Promise<OsdFonts> {
   const renderer = join(__dirname, '..', 'renderer')
   const assets = join(renderer, 'assets')
@@ -196,7 +196,7 @@ export function shortcutList(controls: Controls, family: ControllerFamily, combo
     { icons: [button(controls.sideBar), button(controls.controlsGuide)], what: '10 seconds back / on' },
     { icons: [button(controls.favorite)], what: 'Audio & subtitles' },
     { icons: [button(controls.back)], what: 'Stop' },
-    { icons: [button(combos.closeApp[0]), button(combos.closeApp[1])], what: 'Held: stop, back to vaporTV' }
+    { icons: [button(combos.closeApp[0]), button(combos.closeApp[1])], what: 'Held: stop, back to pistonTV' }
   ]
 }
 
@@ -227,7 +227,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     if (!flatpakInstalled(MPV)) await installFlatpak(MPV, 'mpv', hooks.report ?? (() => undefined))
     await mkdir(CONFIG_DIR, { recursive: true })
     await writeFile(join(CONFIG_DIR, 'input.conf'), INPUT_CONF)
-    await writeFile(join(CONFIG_DIR, 'mpv.conf'), '# vaporTV passes its settings on the command line.\n')
+    await writeFile(join(CONFIG_DIR, 'mpv.conf'), '# pistonTV passes its settings on the command line.\n')
     fonts = await installFonts(log)
     await mkdir(RUNTIME_DIR, { recursive: true })
   } catch (err) {
@@ -254,7 +254,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--osc=no',
     '--osd-level=0',
     '--x11-name=vaportv-player',
-    '--title=vaporTV',
+    '--title=pistonTV',
     '--fullscreen',
     '--force-window=immediate',
     '--background-color=#000000',
@@ -436,7 +436,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
       case 'window-id':
         if (typeof data === 'number' && STEAMTV_APPID !== null) {
           xprop(process.env.DISPLAY, ['-id', String(data), '-f', 'STEAM_GAME', '32c', '-set', 'STEAM_GAME', String(STEAMTV_APPID)])
-            .then(() => log(`player: mpv's window ${data} tagged as vaporTV's`))
+            .then(() => log(`player: mpv's window ${data} tagged as pistonTV's`))
             .catch((err) => log(`player: couldn't tag mpv's window: ${err}`))
         }
         break

@@ -6,7 +6,7 @@ import { ownHelper } from './helpers'
 
 // The Terminal app's shell (the renderer side is components/TerminalApp.tsx). A real terminal
 // needs a pseudo-terminal, and Node has none without a native module; Python's pty module is
-// on every SteamOS (vaporTV's virtual keys use Python too), so a small helper makes one, runs
+// on every SteamOS (pistonTV's virtual keys use Python too), so a small helper makes one, runs
 // your login shell in it, and passes bytes both ways: stdin → the shell, the shell → stdout.
 // Its fd 3 takes "cols rows" lines to resize the terminal.
 // The shell keeps running while the Terminal screen is closed (a long command carries on); what

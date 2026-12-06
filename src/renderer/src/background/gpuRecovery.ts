@@ -3,7 +3,7 @@ import { registerDiagnostics } from '../diagnostics'
 import { trail } from '../trail'
 
 // Waking the box from sleep resets its GPU, and every WebGL context drawing then is lost: the
-// backdrops (and the turning consoles) went on drawing into nothing, black until vaporTV was
+// backdrops (and the turning consoles) went on drawing into nothing, black until pistonTV was
 // restarted. So when a context we're using is lost, or the system wakes, the WebGL views are
 // started again from scratch on fresh canvases: `useGpuGeneration()` changes, and they're
 // keyed by it.

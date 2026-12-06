@@ -2,7 +2,7 @@ import { createSocket } from 'node:dgram'
 import type { MusicTags, MediaChoice, MediaItem, MediaKind, MediaPlayback, MediaServer, MediaShow, MediaSort } from '../../shared/types'
 import type { MediaAccount } from '../config'
 
-// Emby and Jellyfin: one API ("MediaBrowser"), as Jellyfin began as a copy of Emby. vaporTV finds
+// Emby and Jellyfin: one API ("MediaBrowser"), as Jellyfin began as a copy of Emby. pistonTV finds
 // servers on the network (both answer a broadcast on UDP 7359), signs in as a user with their
 // name and password (keeping only the access token), asks for the user's part-watched videos,
 // and for one it plays, how: straight from the file when Chromium can (an MP4 or WebM in H.264,
@@ -19,9 +19,9 @@ const TICKS = 10_000_000
 
 const prefix = (kind: MediaKind): string => (kind === 'emby' ? '/emby' : '')
 
-/** Who's asking (and, signed in, as whom): the server lists vaporTV as a device under `device`. */
+/** Who's asking (and, signed in, as whom): the server lists pistonTV as a device under `device`. */
 export function authHeaders(kind: MediaKind, device: string, version: string, token?: string): Record<string, string> {
-  const client = `MediaBrowser Client="vaporTV", Device="vaporTV", DeviceId="${device}", Version="${version}"`
+  const client = `MediaBrowser Client="pistonTV", Device="pistonTV", DeviceId="${device}", Version="${version}"`
   if (kind === 'jellyfin') return { Authorization: token ? `${client}, Token="${token}"` : client }
   return { 'X-Emby-Authorization': client, ...(token ? { 'X-Emby-Token': token } : {}) }
 }
@@ -412,7 +412,7 @@ export async function libraryPage(
 const MAX_STREAMING_BITRATE = 80_000_000
 
 /**
- * What Chromium (vaporTV's player) can play as it is, and how the server should convert the
+ * What Chromium (pistonTV's player) can play as it is, and how the server should convert the
  * rest: HLS of H.264 (or, where this machine can decode it, H.265) and AAC, which hls.js plays.
  * It picks per file, copying what already fits: an H.265 MKV is only repackaged (fragmented MP4
  * segments), not re-encoded, which a modest server can't do in real time. `codecs` is what the
@@ -421,7 +421,7 @@ const MAX_STREAMING_BITRATE = 80_000_000
 function deviceProfile(codecs: string[]) {
   const hevc = codecs.includes('hevc')
   return {
-  Name: 'vaporTV',
+  Name: 'pistonTV',
   MaxStreamingBitrate: MAX_STREAMING_BITRATE,
   MaxStaticBitrate: 120_000_000,
   MusicStreamingTranscodingBitrate: 192_000,
@@ -545,7 +545,7 @@ export async function playback(
     const query = new URLSearchParams({ Static: 'true', MediaSourceId: source.Id, PlaySessionId: info.PlaySessionId })
     return { ...common, url: `${base}/Videos/${itemId}/stream.${source.Container ?? 'mp4'}?${query}`, hls: false, method: 'DirectPlay' }
   }
-  if (!source.TranscodingUrl) throw new Error("The server can't convert this for vaporTV")
+  if (!source.TranscodingUrl) throw new Error("The server can't convert this for pistonTV")
   // The player seeks to the start itself, so the stream begins at 0 and can go back before it.
   // The token comes from the proxy, not the address.
   const url = new URL(`${base}${source.TranscodingUrl.replace(/^\/emby(?=\/)/i, '')}`)
@@ -561,7 +561,7 @@ export async function playback(
   return { ...common, url: url.toString(), hls: true, method: 'Transcode' }
 }
 
-/** A track for a player outside vaporTV (mpv): the server's name for it, and a subtitle file's address. */
+/** A track for a player outside pistonTV (mpv): the server's name for it, and a subtitle file's address. */
 export interface NativeTrack {
   /** Emby's stream index. */
   index: number
@@ -575,7 +575,7 @@ export interface NativeTrack {
 /** Formats a native player draws itself: every subtitle stays as it is, never burned in. */
 const NATIVE_SUBTITLES = ['srt', 'subrip', 'ass', 'ssa', 'vtt', 'webvtt', 'sub', 'smi', 'ttml', 'mov_text', 'pgssub', 'pgs', 'dvdsub', 'vobsub', 'dvbsub', 'sup']
 const NATIVE_PROFILE = {
-  Name: 'vaporTV (mpv)',
+  Name: 'pistonTV (mpv)',
   MaxStreamingBitrate: 400_000_000,
   MaxStaticBitrate: 400_000_000,
   // No container or codec listed: everything plays as it is.

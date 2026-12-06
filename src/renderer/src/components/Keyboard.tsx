@@ -5,7 +5,7 @@ import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { OverStage } from './GooglePhotos'
 
-// An on-screen keyboard for the D-pad, for the times vaporTV needs text (a Wi-Fi password,
+// An on-screen keyboard for the D-pad, for the times pistonTV needs text (a Wi-Fi password,
 // a search). Steam's own keyboard can't be opened from outside in Gaming Mode, so this one
 // is laid out like it: a tray across the bottom of the screen that slides up, the keys
 // staggered as on a real keyboard, with Steam's controller shortcuts (X deletes, Y is a

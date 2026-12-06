@@ -1,5 +1,5 @@
-/* vaporTV for Twitch: the gold ring on what the D-pad has reached (twitch.js draws and moves this box),
-   as vaporTV's own. Over everything, and never in the way of a click. */
+/* pistonTV for Twitch: the gold ring on what the D-pad has reached (twitch.js draws and moves this box),
+   as pistonTV's own. Over everything, and never in the way of a click. */
 #vaportv-ring {
   position: fixed;
   z-index: 2147483647;

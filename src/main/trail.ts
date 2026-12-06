@@ -2,7 +2,7 @@ import type { IpcMain } from 'electron'
 
 // The activity trail, main's side: the last few thousand things that happened, kept in memory
 // only (never written to disk) and put in Report a problem's full details, merged by time with
-// the page's (renderer trail.ts). The log says what was pressed; the trail says what vaporTV did
+// the page's (renderer trail.ts). The log says what was pressed; the trail says what pistonTV did
 // about it: every call the page made to main, how long it took and what came back ("340 items",
 // "error: ..."). Each entry is a timestamp and a short string in a fixed-size ring, so keeping it
 // costs next to nothing.

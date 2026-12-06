@@ -56,7 +56,7 @@ describe('describeTool and describeRequest', () => {
 
   it('says what a tool is doing in words', () => {
     expect(describeTool('Read', { file_path: '/home/deck/Projects/vaportv/src/main/claude.ts' })).toBe('Reading claude.ts')
-    expect(describeTool('Bash', { command: 'npm run dist', description: 'Build vaporTV' })).toBe('Build vaporTV')
+    expect(describeTool('Bash', { command: 'npm run dist', description: 'Build pistonTV' })).toBe('Build pistonTV')
     expect(describeTool('Bash', { command: 'ls' })).toBe('Running a command')
     expect(describeTool('web_search', {})).toBe('Searching the web')
   })
@@ -66,7 +66,7 @@ describe('describeTool and describeRequest', () => {
     expect(describeRequest('Bash', { command: 'a'.repeat(300) }).detail).toHaveLength(241)
   })
 
-  it("runs commands outside the AppImage's environment, with vaporTV's Node first", () => {
+  it("runs commands outside the AppImage's environment, with pistonTV's Node first", () => {
     const env = toolEnv({ APPDIR: '/tmp/.mount_x', APPIMAGE: '/a', ELECTRON_RUN_AS_NODE: '1', LD_LIBRARY_PATH: '/tmp/.mount_x/usr/lib:/opt/lib', PATH: '/tmp/.mount_x/usr/bin:/usr/bin', HOME: '/home/deck' })
     expect(env.APPDIR).toBeUndefined()
     expect(env.APPIMAGE).toBeUndefined()

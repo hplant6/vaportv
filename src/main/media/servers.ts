@@ -50,7 +50,7 @@ export async function accounts(config?: Config): Promise<MediaAccount[]> {
   return migrated
 }
 
-/** vaporTV's id as a device on the servers, made the first time it's needed (Emby's from before, kept). */
+/** pistonTV's id as a device on the servers, made the first time it's needed (Emby's from before, kept). */
 async function device(): Promise<string> {
   const config = await loadConfig()
   const id = config.mediaDeviceId ?? config.embyDeviceId

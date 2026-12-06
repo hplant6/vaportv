@@ -93,4 +93,4 @@ Files reaches your home folder (everything in it) and drives mounted under `/run
 - **"That folder is outside home and the drives":** Files only goes into your home folder and plugged-in drives.
 - **A paste failed:** the drive may be full, read-only, or have been pulled out. Nothing half-copied is left behind; try again.
 - **A video won't play:** Files plays what the TV's own player can. For films from a media server, use the Video tab instead (see [The Video tab](video.md)).
-- **No sound:** check you haven't clicked both sticks in, which turns vaporTV's sound off. Click them again.
+- **No sound:** check you haven't clicked both sticks in, which turns pistonTV's sound off. Click them again.

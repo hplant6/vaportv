@@ -48,7 +48,7 @@ async function art(game: EmulatedGame): Promise<Played['art'] & { hero?: string 
   return { portrait: cached.portrait, wide: cached.wide ?? local, hero: cached.hero }
 }
 
-/** `played`: seconds vaporTV has timed it running. */
+/** `played`: seconds pistonTV has timed it running. */
 export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favorite = false, played?: number): Promise<RecentItem> {
   const { portrait, wide, hero } = await art(game)
   return {

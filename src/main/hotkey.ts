@@ -15,13 +15,13 @@ const KILL_GRACE_MS = 5000
 /** Ryujinx ignores SIGTERM (it asks "are you sure?"), so emulators get a shorter wait. */
 const EMULATOR_GRACE_MS = 1500
 
-/** Steam's programs that start and watch an app (around vaporTV too): never what vaporTV launched. */
+/** Steam's programs that start and watch an app (around pistonTV too): never what pistonTV launched. */
 const STEAM_PLUMBING = /(^|\/)(steam-runtime-launch-client|steam-runtime-supervisor|steam-launch-wrapper|reaper|srt-bwrap|pv-adverb)$/
 
 /** Steam's own UI in gamescope's app list. */
 const STEAM_UI_APPID = 769
 /**
- * vaporTV's own Steam shortcut's 32-bit app id, from what Steam passes when it launches
+ * pistonTV's own Steam shortcut's 32-bit app id, from what Steam passes when it launches
  * it (SteamAppId, or the 64-bit SteamGameId). Null when not started from Steam.
  */
 export const STEAMTV_APPID: number | null = process.env.SteamAppId && process.env.SteamAppId !== '0'
@@ -72,15 +72,15 @@ async function appOnScreen(): Promise<number | null> {
 }
 
 /**
- * Whether gamescope's focused window is one of vaporTV's own. GAMESCOPE_FOCUSABLE_WINDOWS
- * lists window, app id, pid for each: an app vaporTV opens runs in its Steam session, so
+ * Whether gamescope's focused window is one of pistonTV's own. GAMESCOPE_FOCUSABLE_WINDOWS
+ * lists window, app id, pid for each: an app pistonTV opens runs in its Steam session, so
  * the app id can't tell them apart, but the pid can.
  */
 async function ownWindowInFront(): Promise<boolean> {
   return (await frontState()) === true
 }
 
-/** Whether vaporTV's own window is the one gamescope shows; null outside gamescope (a desktop, a dev PC), where only the window's focus says. */
+/** Whether pistonTV's own window is the one gamescope shows; null outside gamescope (a desktop, a dev PC), where only the window's focus says. */
 async function frontState(): Promise<boolean | null> {
   const out = await xprop(['-root', 'GAMESCOPE_FOCUSED_WINDOW', 'GAMESCOPE_FOCUSABLE_WINDOWS'])
   const match = /GAMESCOPE_FOCUSED_WINDOW\(CARDINAL\) = (\d+)/.exec(out)
@@ -193,12 +193,12 @@ async function launchedBySteamtv(): Promise<number[]> {
     if ((await readlink(`/proc/${pid}/exe`).catch(() => '')) === process.execPath) ours.add(pid)
   }
   for (let pid = parents.get(process.pid); pid; pid = parents.get(pid)) ours.add(pid)
-  // Under Steam, everything in vaporTV's Steam session; without it (development), its children.
+  // Under Steam, everything in pistonTV's Steam session; without it (development), its children.
   const session = STEAMTV_APPID === null ? descendants(process.pid, parents) : await steamLaunchProcesses(STEAMTV_APPID)
-  // vaporTV's own helpers (virtual keyboard and controller) aren't something it launched.
+  // pistonTV's own helpers (virtual keyboard and controller) aren't something it launched.
   for (const pid of session) if (isOwnHelper(pid)) for (const p of [pid, ...descendants(pid, parents)]) ours.add(p)
-  // Nor is Steam's own machinery for running vaporTV: its launch client carries vaporTV's app
-  // id but isn't under it, and closing it makes Steam close vaporTV (the game in front stayed).
+  // Nor is Steam's own machinery for running pistonTV: its launch client carries pistonTV's app
+  // id but isn't under it, and closing it makes Steam close pistonTV (the game in front stayed).
   for (const pid of session) {
     const program = (await readFile(`/proc/${pid}/cmdline`, 'utf8').catch(() => '')).split('\0')[0]
     if (STEAM_PLUMBING.test(program)) ours.add(pid)
@@ -228,7 +228,7 @@ export interface HotkeyOptions {
   onClosing: (name: string | undefined) => void
   /** ...and now it's gone. */
   onClosed: () => void
-  /** The combo held with vaporTV itself in front (nothing else to close): it closes its own video, if one's playing. */
+  /** The combo held with pistonTV itself in front (nothing else to close): it closes its own video, if one's playing. */
   onOwnInFront?: () => void
   /** The close combo's two buttons (standard-mapping numbers; Settings → Controller), Select + Start unless changed. */
   closeCombo?: () => [number, number]
@@ -268,7 +268,7 @@ async function closeForeground(options: HotkeyOptions): Promise<void> {
     await closeWithAnimation(options, emulator, options.nameFor('emulator'), EMULATOR_GRACE_MS)
   } else {
     const appid = await appOnScreen()
-    // vaporTV itself in front: it may have something of its own to close (a video playing).
+    // pistonTV itself in front: it may have something of its own to close (a video playing).
     if (appid === STEAMTV_APPID) return options.onOwnInFront?.()
     if (appid === null || appid === STEAM_UI_APPID) {
       // Nothing to close; Steam's own UI is over steamtv.
@@ -282,7 +282,7 @@ async function closeForeground(options: HotkeyOptions): Promise<void> {
   }
 }
 
-/** What's in front: a game, an app, or nothing to close (vaporTV or Steam's own UI). */
+/** What's in front: a game, an app, or nothing to close (pistonTV or Steam's own UI). */
 async function inFront(options: HotkeyOptions): Promise<'game' | 'app' | null> {
   if ((await launchedBySteamtv()).length) return options.isGame('emulator') ? 'game' : 'app'
   const appid = await appOnScreen()
@@ -294,11 +294,11 @@ async function inFront(options: HotkeyOptions): Promise<'game' | 'app' | null> {
 export interface Foreground {
   close: () => void
   kind: () => Promise<'game' | 'app' | null>
-  /** An app vaporTV opened itself (Kodi, Plex) left running behind it: close it. Games are left alone. */
+  /** An app pistonTV opened itself (Kodi, Plex) left running behind it: close it. Games are left alone. */
   closeAppBehind: () => Promise<void>
-  /** Whether what's in front (a Steam app, or one vaporTV opened itself) runs a program matching `pattern`. */
+  /** Whether what's in front (a Steam app, or one pistonTV opened itself) runs a program matching `pattern`. */
   runs: (pattern: RegExp) => Promise<boolean>
-  /** Whether vaporTV's own window is in front, rather than an app it opened. */
+  /** Whether pistonTV's own window is in front, rather than an app it opened. */
   ownInFront: () => Promise<boolean>
   /** The same, or null where there's no gamescope to ask. */
   frontState: () => Promise<boolean | null>
@@ -326,7 +326,7 @@ export function startHotkey(options: HotkeyOptions): Foreground {
       if (options.isGame('emulator')) return
       const pids = await launchedBySteamtv()
       if (!pids.length) return
-      options.log(`hotkey: ${options.nameFor('emulator') ?? 'an app'} was left running behind vaporTV; closing it (${pids.length} processes)`)
+      options.log(`hotkey: ${options.nameFor('emulator') ?? 'an app'} was left running behind pistonTV; closing it (${pids.length} processes)`)
       await terminate(pids, options.log)
     },
     runs: frontRuns,

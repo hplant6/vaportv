@@ -22,7 +22,7 @@ const SETUP_NOTE: Record<string, string> = {
   shortcut: 'add its Steam shortcut yourself'
 }
 
-/** The app tiles: ready ones ticked off, the rest offered for setting up along with vaporTV. */
+/** The app tiles: ready ones ticked off, the rest offered for setting up along with pistonTV. */
 function AppsChecklist({
   apps,
   chosen,
@@ -117,19 +117,19 @@ export function Setup() {
   return (
     <main className="setup">
       <header>
-        <h1 className="setup-title">vaporTV</h1>
+        <h1 className="setup-title">pistonTV</h1>
         <p className="setup-tagline">A TV home screen for SteamOS Gaming Mode.</p>
       </header>
 
       <section className="setup-card">
-        <h2>{installed ? 'vaporTV is set up' : 'Set up vaporTV'}</h2>
+        <h2>{installed ? 'pistonTV is set up' : 'Set up pistonTV'}</h2>
         {status && (
           <ul className="setup-status">
             <Check on={status.shortcut} label="In your Steam library" />
             <Check on={status.autostart} label="Opens when Gaming Mode starts" />
             <Check on={status.wake} label="Controller can wake the box" />
             <Check on={status.netflix} label="Netflix works with a controller or remote" />
-            <Check on={status.bootVideo} label="The box starts with vaporTV's intro" />
+            <Check on={status.bootVideo} label="The box starts with pistonTV's intro" />
           </ul>
         )}
 
@@ -138,12 +138,12 @@ export function Setup() {
             <div className="setup-options">
               <label>
                 <input type="checkbox" checked={autostart} disabled={working} onChange={(e) => setAutostart(e.target.checked)} />
-                <span>Open vaporTV when Gaming Mode starts</span>
+                <span>Open pistonTV when Gaming Mode starts</span>
               </label>
               <label>
                 <input type="checkbox" checked={bootVideo} disabled={working} onChange={(e) => setBootVideo(e.target.checked)} />
                 <span>
-                  Play the vaporTV intro when the box starts <span className="hint">(as Steam's startup movie)</span>
+                  Play the pistonTV intro when the box starts <span className="hint">(as Steam's startup movie)</span>
                 </span>
               </label>
               <label>
@@ -155,7 +155,7 @@ export function Setup() {
               </label>
             </div>
             {status && <AppsChecklist apps={status.apps} chosen={apps} disabled={working} onChange={setApps} />}
-            {status?.steamRunning && <p className="hint">Steam will close for a moment while vaporTV is added.</p>}
+            {status?.steamRunning && <p className="hint">Steam will close for a moment while pistonTV is added.</p>}
             <div className="setup-buttons">
               <button className="primary" disabled={working} onClick={() => start('install')}>
                 {working && action === 'install' ? 'Installing…' : installed ? 'Update' : 'Install'}

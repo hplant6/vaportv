@@ -71,7 +71,7 @@ export async function webCover(url: string, followed = false): Promise<Buffer> {
   const link = gitHubLink(url, bytes)
   if (link && !followed) return webCover(link, true)
   const image = nativeImage.createFromBuffer(bytes)
-  if (image.isEmpty()) throw new Error("vaporTV can't read that picture's format (only JPEG and PNG). Try another.")
+  if (image.isEmpty()) throw new Error("pistonTV can't read that picture's format (only JPEG and PNG). Try another.")
   const { width, height } = image.getSize()
   return coverCrop(image, width, height).toPNG()
 }

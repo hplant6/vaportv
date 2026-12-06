@@ -105,7 +105,7 @@ export function MusicSources() {
             <ActionRow
               key={s.name}
               label={`Remove ${s.share} on ${s.host}`}
-              detail={removing === s.name ? 'Press again to remove' : s.mounted ? 'Signed in from vaporTV' : "Signed in from vaporTV · can't reach it now"}
+              detail={removing === s.name ? 'Press again to remove' : s.mounted ? 'Signed in from pistonTV' : "Signed in from pistonTV · can't reach it now"}
               onSelect={() => {
                 if (removing !== s.name) return setRemoving(s.name)
                 setRemoving(null)
@@ -136,7 +136,7 @@ export function MusicSources() {
       )}
       {group(
         'Library',
-        'vaporTV looks for new music when the Music tab opens, and every so often.',
+        'pistonTV looks for new music when the Music tab opens, and every so often.',
         <ActionRow label="Look for new music now" detail={reading || 'Reads every source again'} onSelect={() => void window.steamtv.music.rescan()} />,
         'music-sources-rescan'
       )}

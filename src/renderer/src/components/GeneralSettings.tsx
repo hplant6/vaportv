@@ -251,7 +251,7 @@ export function GeneralSettings() {
         <h3 className="settings-heading display">Updates</h3>
         <div className="setting-list" data-focus-memory="settings-updates">
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={pressUpdates}>
-            <span className="setting-name display">vaporTV {updates?.current ?? ''}</span>
+            <span className="setting-name display">pistonTV {updates?.current ?? ''}</span>
             <span className="setting-detail">{updateDetail}</span>
           </button>
           <button className="setting-row" tabIndex={-1} data-focusable="" data-select-sound="move" onClick={pressSystem}>

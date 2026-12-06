@@ -12,7 +12,7 @@ import { ownHelper } from './helpers'
 // Speaking aloud, for the Claude app: Kokoro (a small, natural-sounding neural voice, run by
 // sherpa-onnx) turns each sentence into a WAV as soon as it's written, and they play one after
 // another. All on this machine, on the CPU (about six times faster than it's spoken on the box's
-// Ryzen). sherpa-onnx ships with vaporTV (scripts/kokoro.sh fetches it) and runs in a worker of its
+// Ryzen). sherpa-onnx ships with pistonTV (scripts/kokoro.sh fetches it) and runs in a worker of its
 // own (scripts/kokoro-worker.cjs); the model (~350 MB) downloads the first time something is spoken.
 
 /** Kokoro v1.0 (Apache 2.0) as sherpa-onnx packs it: the model, its 54 voices, lexicons and eSpeak's data. */
@@ -173,7 +173,7 @@ function playNext(): void {
 async function startWorker(): Promise<ChildProcess> {
   if (worker) return worker
   outDir = await mkdtemp(join(tmpdir(), 'vaportv-speech-'))
-  // vaporTV's own Electron, as plain Node: reads a sentence a line, writes each as a WAV in outDir
+  // pistonTV's own Electron, as plain Node: reads a sentence a line, writes each as a WAV in outDir
   // and prints its path (an empty line for one it couldn't say).
   const child = spawn(process.execPath, [join(kokoroDir(), 'worker.cjs'), MODEL_DIR, outDir, String(SPEAKER), String(SPEED), String(THREADS), String(JAPANESE_SPEAKER)], {
     stdio: ['pipe', 'pipe', 'pipe'],

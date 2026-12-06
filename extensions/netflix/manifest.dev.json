@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "vaporTV for Netflix (dev)",
+  "name": "pistonTV for Netflix (dev)",
   "version": "0.1.0",
   "description": "Netflix from the couch: the arrow keys move between titles, with no hover previews in the way.",
   "content_scripts": [

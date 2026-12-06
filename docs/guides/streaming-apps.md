@@ -1,31 +1,31 @@
 # Streaming apps
 
-Set up Netflix, Disney+, YouTube, Plex, Kodi and the other apps so they open from vaporTV's Apps tab.
+Set up Netflix, Disney+, YouTube, Plex, Kodi and the other apps so they open from pistonTV's Apps tab.
 
 ## Two kinds of app
 
-vaporTV opens apps in two ways, and that changes how they're set up:
+pistonTV opens apps in two ways, and that changes how they're set up:
 
 - **Streaming websites** (Netflix, Disney+, Prime Video, Max, Hulu, Paramount+, Peacock, Tubi and Twitch) open in Google Chrome, full screen. Each one is a Steam shortcut, so that Steam can turn your controller into a mouse and keyboard for the site.
-- **Apps of their own** (YouTube, Emby, Jellyfin, Plex and Kodi) are real programs made for a TV. vaporTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
+- **Apps of their own** (YouTube, Emby, Jellyfin, Plex and Kodi) are real programs made for a TV. pistonTV installs them from Flathub and opens them directly, with no Steam shortcut. YouTube opens in VacuumTube, a YouTube app made for TVs.
 
-You don't need the Emby or Jellyfin app to watch your own server: vaporTV's **Video** tab plays its films and shows itself, with the controller. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
+You don't need the Emby or Jellyfin app to watch your own server: pistonTV's **Video** tab plays its films and shows itself, with the controller. See [The Video tab](video.md). Music from your server, and anywhere else, plays in the **Music** tab: see [Music](music.md).
 
-The **Files** and **Claude** tiles are part of vaporTV, so they need no setting up. (Claude needs Claude Code on the box: see [Claude](claude.md).)
+The **Files** and **Claude** tiles are part of pistonTV, so they need no setting up. (Claude needs Claude Code on the box: see [Claude](claude.md).)
 
 ## The quickest way: at install
 
-When you first run vaporTV's setup in Desktop Mode, tick the apps you want under **Apps**. Setup installs what they need and adds the Steam shortcuts in one go. If you've done this already, skip to **Signing in**.
+When you first run pistonTV's setup in Desktop Mode, tick the apps you want under **Apps**. Setup installs what they need and adds the Steam shortcuts in one go. If you've done this already, skip to **Signing in**.
 
 ## From the Apps tab
 
 Anything not set up yet is dimmed in the **Apps** tab, with a **Set up** label.
 
 1. Open the **Apps** tab (L1 / R1 to switch tabs) and pick the app.
-2. Press **A**. vaporTV says what it needs.
+2. Press **A**. pistonTV says what it needs.
 3. For an app of its own, choose **Install**. It downloads from Flathub (you'll see its progress) and opens from then on. There's nothing else to do.
-4. For a streaming website, choose **Set up**. vaporTV installs Google Chrome if it isn't there yet, then asks to add the app to Steam.
-5. Choose **Add**, or **Add all streaming apps** to set up every website at once. Steam only reads new shortcuts as it starts, so it closes and opens again: this takes about a minute, and vaporTV comes back by itself.
+4. For a streaming website, choose **Set up**. pistonTV installs Google Chrome if it isn't there yet, then asks to add the app to Steam.
+5. Choose **Add**, or **Add all streaming apps** to set up every website at once. Steam only reads new shortcuts as it starts, so it closes and opens again: this takes about a minute, and pistonTV comes back by itself.
 
 > **Tip:** add every streaming site you might use in one go. Each time you add one, Steam has to restart.
 
@@ -48,7 +48,7 @@ Many apps also let you sign in from your phone with a code: that's usually quick
 
 ## Closing an app
 
-- **Hold Select and Start** for a second to close the app and come back to vaporTV.
+- **Hold Select and Start** for a second to close the app and come back to pistonTV.
 - On a TV remote, **Home** does the same.
 
 ## Putting an app on Home
@@ -59,7 +59,7 @@ Press **Start** on an app to see what it opens in, when you last used it and how
 
 ## Tiles without pictures
 
-vaporTV doesn't ship logos for the apps. Their tiles show the app's name until you add a free SteamGridDB key in **Settings → Artwork**. vaporTV then downloads tile art for them.
+pistonTV doesn't ship logos for the apps. Their tiles show the app's name until you add a free SteamGridDB key in **Settings → Artwork**. pistonTV then downloads tile art for them.
 
 ## If an app won't open
 

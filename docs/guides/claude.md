@@ -1,4 +1,4 @@
-# Claude on vaporTV
+# Claude on pistonTV
 
 Talk to Claude through your TV, and let it make voice search and your music smarter: it needs Claude Code on the box, signed in with your phone.
 
@@ -7,7 +7,7 @@ Talk to Claude through your TV, and let it make voice search and your music smar
 - **Claude Code**, Anthropic's Claude app for the command line, installed on the box.
 - A **Claude account** whose plan includes Claude Code. Everything below uses that plan's usage.
 
-Without Claude Code, vaporTV works as it always has: the **Claude** app says it isn't installed, and voice search and music search go by names alone.
+Without Claude Code, pistonTV works as it always has: the **Claude** app says it isn't installed, and voice search and music search go by names alone.
 
 ## 1. Install Claude Code
 
@@ -20,7 +20,7 @@ Without Claude Code, vaporTV works as it always has: the **Claude** app says it 
 
 3. Go back to Gaming Mode.
 
-It installs to `~/.local/bin/claude`, where vaporTV looks for it. Over SSH works just as well.
+It installs to `~/.local/bin/claude`, where pistonTV looks for it. Over SSH works just as well.
 
 ## 2. Sign in with your phone
 
@@ -45,8 +45,8 @@ When it's done, it listens again, so you can carry on talking. If you say nothin
 | **D-pad left / right** | Move between the speaker button, the stop button, the talk button and **New chat** |
 | **B** | Close (or **Deny**, when Claude is asking) |
 
-- The **speaker button** turns speaking on and off. Off, replies are only written. vaporTV remembers your choice.
-- **New chat** starts a fresh conversation. Otherwise the conversation is kept while vaporTV runs, even if you close the app.
+- The **speaker button** turns speaking on and off. Off, replies are only written. pistonTV remembers your choice.
+- **New chat** starts a fresh conversation. Otherwise the conversation is kept while pistonTV runs, even if you close the app.
 - Background music pauses while the app is open, and the screensaver stays away.
 
 ### The voice
@@ -56,8 +56,8 @@ Claude speaks with **Kokoro**, a natural-sounding voice that runs on the box its
 ## What it can do
 
 - **Answer questions.** It searches the web when the answer depends on current or specific facts.
-- **Look into problems on the box.** It can read vaporTV's log and settings, check what's running, and fix things in your home folder.
-- **Change vaporTV itself.** See **Changing vaporTV** below.
+- **Look into problems on the box.** It can read pistonTV's log and settings, check what's running, and fix things in your home folder.
+- **Change pistonTV itself.** See **Changing pistonTV** below.
 
 While it works, the launch spinner turns with a line saying what it's doing, such as **Searching the web…** or **Reading input.log…**.
 
@@ -70,16 +70,16 @@ Anything Claude Code still wants your OK for comes up on the TV under **Claude w
 - **Allow** lets it carry on.
 - **Deny** (or **B**) says no. Claude doesn't try another way: it asks what you'd like instead.
 
-### Changing vaporTV
+### Changing pistonTV
 
-Claude can fix and change vaporTV's own code. This is for tinkerers: it needs a copy of vaporTV's code at `~/Projects/vaportv` (from GitHub, with `git`), and the tools to build it. Without that copy, Claude tells you it can't change code.
+Claude can fix and change pistonTV's own code. This is for tinkerers: it needs a copy of pistonTV's code at `~/Projects/vaportv` (from GitHub, with `git`), and the tools to build it. Without that copy, Claude tells you it can't change code.
 
 - At the start of each conversation, the copy is brought up to date from GitHub, so a change is made to the latest code. If it has unfinished changes from an earlier conversation, it isn't updated, and Claude asks whether to keep them.
 - Claude builds and installs the new version itself. This takes several minutes.
-- The new version starts the next time vaporTV starts, so restart vaporTV when Claude says it's done.
+- The new version starts the next time pistonTV starts, so restart pistonTV when Claude says it's done.
 - Claude saves its changes in the copy on the box (git commits), but never sends them to GitHub.
 
-## Claude elsewhere in vaporTV
+## Claude elsewhere in pistonTV
 
 Once Claude Code is installed and signed in, it helps in other places too:
 
@@ -97,7 +97,7 @@ What you say, and what Claude reads on the box to answer, goes to Anthropic thro
 
 ## If something's wrong
 
-- **"Claude Code isn't installed on this box":** install it (see **Install Claude Code**), then open the app again. vaporTV looks in `~/.local/bin`.
+- **"Claude Code isn't installed on this box":** install it (see **Install Claude Code**), then open the app again. pistonTV looks in `~/.local/bin`.
 - **The phone can't open the sign-in page:** the phone has to be on the same Wi-Fi as the TV. **This box isn't on a network** means the box itself isn't connected.
 - **"That code didn't work":** each code works once. Tap **Sign in to Claude** again on your phone for a new code, and paste that one.
 - **"Sign-in timed out":** the page stops after 15 minutes. Choose **Try again** for a new QR code.
@@ -106,5 +106,5 @@ What you say, and what Claude reads on the box to answer, goes to Anthropic thro
 - **It doesn't hear you:** wait for **Listening · talk now** before you speak. **Starting the mic… wait a moment** means it isn't recording yet.
 - **Replies aren't spoken:** check the speaker button isn't struck through.
 - **No Start radio in a song's menu:** radio needs Claude Code on the box and some music of your own.
-- **A change Claude made isn't showing:** restart vaporTV.
+- **A change Claude made isn't showing:** restart pistonTV.
 - **Anything else:** use **Settings → Help → Report a problem**.

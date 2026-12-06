@@ -48,7 +48,7 @@ const DEFAULT_RECENT_DAYS = 30
 const DEFAULT_RECENT_LIMIT = 12
 
 // App art (tiles, Recents cards, footer icons) comes from SteamGridDB, never from
-// files shipped with vaporTV: those logos belong to the services. Websites and
+// files shipped with pistonTV: those logos belong to the services. Websites and
 // programs are listed there under names like these (searched as exact names).
 const SERVICE_ART: Record<string, string> = {
   netflix: 'Netflix (Website)',
@@ -129,7 +129,7 @@ export function pickRecent(played: Played[], now: number, days: number, limit: n
     .slice(0, limit)
 }
 
-/** Apps vaporTV opened directly (no Steam shortcut, so Steam has no play time for them). */
+/** Apps pistonTV opened directly (no Steam shortcut, so Steam has no play time for them). */
 async function playedApps(config: Config): Promise<Played[]> {
   const names = new Map<string, string>([...home.apps, ...home.moreApps, ...customApps(config)].map((app) => [app.id, app.name]))
   const playtime = await readPlaytime()
@@ -140,7 +140,7 @@ async function playedApps(config: Config): Promise<Played[]> {
   })
 }
 
-/** Every console game vaporTV finds, all consoles and arcade. */
+/** Every console game pistonTV finds, all consoles and arcade. */
 export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
   return [
     ...(await switchGames(config)),
@@ -200,7 +200,7 @@ export async function loadRecents(config: Config, now = Date.now()): Promise<Rec
       played.art.portrait = (await cachedArt(serviceArtKey(played.platform))).portrait
     }
   }
-  // Non-Steam games with no art in Steam's grid folder: the SteamGridDB art vaporTV fetched, as on the Steam tab.
+  // Non-Steam games with no art in Steam's grid folder: the SteamGridDB art pistonTV fetched, as on the Steam tab.
   for (const played of recent) {
     if (!played.id.startsWith('shortcut:') || played.art.portrait) continue
     played.art.portrait = (await cachedArt(shortcutArtKey(played.title))).portrait
@@ -261,7 +261,7 @@ export function orderYourGames(steam: RecentItem[], consoles: RecentItem[], limi
 
 /**
  * Home's Your games, while Recents is empty (a fresh box): the installed Steam games and the
- * console games vaporTV finds, so Home's top row isn't bare before anything's been played.
+ * console games pistonTV finds, so Home's top row isn't bare before anything's been played.
  */
 export async function loadYourGames(config: Config): Promise<RecentItem[]> {
   const root = steamRoot(config)

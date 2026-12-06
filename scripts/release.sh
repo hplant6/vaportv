@@ -28,5 +28,5 @@ if grep -q "duckduckgo.com" out/main/index.js; then echo "The build still has th
 # The updater installs only what's signed with ~/.config/vaportv/update-key.pem.
 node scripts/sign-update.mjs dist/vaporTV.AppImage
 
-gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig -R "$REPO" --target "$(git rev-parse HEAD)" --title "vaporTV $VERSION" --notes "$NOTES"
+gh release create "$TAG" dist/vaporTV.AppImage dist/vaporTV.AppImage.sig -R "$REPO" --target "$(git rev-parse HEAD)" --title "pistonTV $VERSION" --notes "$NOTES"
 echo "Published $TAG"

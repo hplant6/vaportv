@@ -134,11 +134,11 @@ export async function launchUrl(config: Config, kind: LaunchKind, id: string): P
 // What steamtv launched, for naming it in the closing animation.
 const launchedNames = new Map<number, string>()
 let emulatorGame: string | undefined
-/** Whether what vaporTV runs itself is an app (Kodi, Plex) rather than an emulated game. */
+/** Whether what pistonTV runs itself is an app (Kodi, Plex) rather than an emulated game. */
 let directIsApp = false
 /** When that app was opened. */
 let directAppOpenedAt = 0
-/** Steam app ids vaporTV launched that are apps (streaming shortcuts), not games. */
+/** Steam app ids pistonTV launched that are apps (streaming shortcuts), not games. */
 const launchedApps = new Set<number>()
 
 /** Name of what steamtv launched for a Steam app id, or of its running emulator game. */
@@ -148,13 +148,13 @@ export function launchedName(target: number | 'emulator'): string | undefined {
 
 /**
  * Whether what's running is a game, so a remote's Home asks twice before closing it.
- * Anything vaporTV didn't launch counts as one: closing a game unsaved is the worse mistake.
+ * Anything pistonTV didn't launch counts as one: closing a game unsaved is the worse mistake.
  */
 export function launchedIsGame(target: number | 'emulator'): boolean {
   return target === 'emulator' ? !directIsApp : !launchedApps.has(target)
 }
 
-/** How long ago vaporTV opened the app it runs itself (Kodi, Plex), or null if what it runs is a game. */
+/** How long ago pistonTV opened the app it runs itself (Kodi, Plex), or null if what it runs is a game. */
 export function directAppAge(): number | null {
   return directIsApp ? Date.now() - directAppOpenedAt : null
 }
@@ -710,7 +710,7 @@ async function onScreenApp(): Promise<number | null> {
 
 /**
  * Steam silently drops a launch now and then, most of all just after it has closed another app (it
- * took three presses to open YouTube after Netflix). Until the app's started, while vaporTV is still
+ * took three presses to open YouTube after Netflix). Until the app's started, while pistonTV is still
  * what's on screen, the launch is sent again a few times. A newer launch, or anything else coming up
  * on screen (the app, a Steam dialog), ends the watch.
  */

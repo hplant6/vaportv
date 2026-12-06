@@ -44,7 +44,7 @@ async function dumps(): Promise<{ count: number; newest: string | null }> {
   return { count, newest: newest ? new Date(newest).toISOString() : null }
 }
 
-/** Starts watching; `window()` is vaporTV's window, when there is one. */
+/** Starts watching; `window()` is pistonTV's window, when there is one. */
 export function watchCrashes(log: Log, window: () => BrowserWindow | null): void {
   process.on('uncaughtException', (err) => note(log, `uncaught in main: ${err?.stack?.split('\n').slice(0, 3).join(' | ') ?? err}`))
   process.on('unhandledRejection', (reason) => {

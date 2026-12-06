@@ -1,10 +1,10 @@
 # Making it yours
 
-Change what's behind vaporTV, what the screensaver shows, what sits in Home's corners, and the sounds under it all.
+Change what's behind pistonTV, what the screensaver shows, what sits in Home's corners, and the sounds under it all.
 
 ## Backdrops
 
-The moving picture behind vaporTV is its **backdrop**. **Settings → Backdrop** chooses the default, behind every screen. Home and any tab can have one of their own instead:
+The moving picture behind pistonTV is its **backdrop**. **Settings → Backdrop** chooses the default, behind every screen. Home and any tab can have one of their own instead:
 
 - **Home**: **Settings → Home → Backdrop**.
 - **A tab**: its **Customize** (at the bottom of its list) → **Backdrop**. It changes behind the window as you choose.
@@ -26,7 +26,7 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 Some backdrops have their own options, as drop-downs at the end of their row in **Settings → Backdrop**. Each is one setting, wherever that backdrop shows:
 
 - **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
-- **Colours** (Hex Field): **vaporTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
+- **Colours** (Hex Field): **pistonTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
 - **Colour** (Dot Wave): Grey, Orange, Cyan or Violet. **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
 - **Colours** (Gradient Drift): Molten, Deep sea, Neon, Aurora, Sunset, Forest, Twilight, or **Random** for a different one each start. **Ribs** runs the glass **Vertical** or **Horizontal**.
 - **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
@@ -40,7 +40,7 @@ Each tab with a list down its left shows its own console turning slowly at the t
 
 ## Performance
 
-**Settings → Performance** sets how hard vaporTV works your machine, like a game's graphics settings. At the top, **Made for** picks everything below it at once:
+**Settings → Performance** sets how hard pistonTV works your machine, like a game's graphics settings. At the top, **Made for** picks everything below it at once:
 
 | Preset | For | Sets |
 |---|---|---|
@@ -48,7 +48,7 @@ Each tab with a list down its left shows its own console turning slowly at the t
 | **Average computer** | A Steam Deck, a mini PC | Backdrops at 1080p, consoles a little softer |
 | **Slow computer** | Older or low-power machines | Lighter backdrops, flat panels, consoles still |
 
-On its first run, vaporTV looks at the machine (its graphics, processor and memory), picks one and marks it **Recommended**. Change any setting below by hand and the preset shows **Custom**; pick a preset to go back to it.
+On its first run, pistonTV looks at the machine (its graphics, processor and memory), picks one and marks it **Recommended**. Change any setting below by hand and the preset shows **Custom**; pick a preset to go back to it.
 
 | Setting | Choices |
 |---|---|
@@ -66,20 +66,20 @@ You can use your own videos or pictures as the backdrop.
 
 1. Go to **Settings → Backdrop → Add your own** and choose **Add a picture or video**.
 2. Pick the file from a USB drive, an SD card or the box itself.
-3. vaporTV copies it into `~/Pictures/vaporTV Backdrops` and shows it straight away. Videos play muted, on a loop.
+3. pistonTV copies it into `~/Pictures/pistonTV Backdrops` and shows it straight away. Videos play muted, on a loop.
 
 Pictures can be JPG, PNG, WebP, GIF or AVIF; videos MP4, WebM, MKV, MOV or M4V.
 
 Once you've added one, **Your videos** is a backdrop like the others: the default, Home's or a tab's. Its row's **Plays** drop-down picks one to loop (a video fades back into its start), or **Shuffle all** to play them all in random order, fading from one to the next. Below the list:
 
 - **In the shuffle** (while shuffling): switch off any you'd rather not see. They stay in the list to loop on their own.
-- **Remove a video**: pick one and choose **Remove**. It's deleted from `~/Pictures/vaporTV Backdrops`, and can't be undone.
+- **Remove a video**: pick one and choose **Remove**. It's deleted from `~/Pictures/pistonTV Backdrops`, and can't be undone.
 
 > **Tip:** a short, slow video that starts and ends on a similar picture loops best.
 
 ## Screensaver
 
-The screensaver starts when nothing has been pressed for a while, only while vaporTV is on screen. Any button wakes it. Set it up in **Settings → Screensaver**.
+The screensaver starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it. Set it up in **Settings → Screensaver**.
 
 - **Test the screensaver**, at the top, starts it now as you've set it up.
 - **Screensaver** sets when it starts: **Off**, or after **5**, **10**, **15** or **30 minutes**.
@@ -129,7 +129,7 @@ Two more rows turn up on their own:
 - **Time**
 - **Date**
 - **Weather**
-- **vaporTV logo**, its colours drifting
+- **pistonTV logo**, its colours drifting
 - **Battery** (on a device with one, such as a Steam Deck)
 - **CPU use**, **CPU temperature**, **GPU use** and **GPU temperature**
 
@@ -145,7 +145,7 @@ The weather's place and unit are in **Settings → General → Weather**. **Loca
 
 Background sound plays in two layers: music, with **ambience** under it. Both are in **Settings → Audio**.
 
-- **Ambience**: the sounds of a place under the music. Four come with vaporTV: **Rain**, **Crickets**, **Ocean waves** and **Birdsong**. Choose one, **Shuffle** for all of them, or **None**.
+- **Ambience**: the sounds of a place under the music. Four come with pistonTV: **Rain**, **Crickets**, **Ocean waves** and **Birdsong**. Choose one, **Shuffle** for all of them, or **None**.
 - **Add a sound** copies an audio file from a USB drive, SD card or the box into the `Ambience` folder of your music (`~/Music/Ambience`), to choose under Ambience.
 - **Volume**, at the top, has a slider for **Music** and one for **Ambience** (0 to 100: A picks one up, left and right set it). Ambience's is dimmed while it's set to **None**.
 - **Background music** is there too: see [The Music tab](music.md).
@@ -153,12 +153,12 @@ Background sound plays in two layers: music, with **ambience** under it. Both ar
 
 ## The intro
 
-**Settings → General → Intro** chooses the short video that plays as vaporTV starts: **vaporTV**, **Off**, or one of your own. Put a video in `~/Videos/vaporTV Intros` and it's listed there too.
+**Settings → General → Intro** chooses the short video that plays as pistonTV starts: **pistonTV**, **Off**, or one of your own. Put a video in `~/Videos/pistonTV Intros` and it's listed there too.
 
 ## If something's wrong
 
 - **A setting described here isn't there:** some only show while they apply. **Clock position** only for styles other than Slideshow, and **Your videos** only once you've added one.
 - **The backdrop or consoles are slow or stutter:** in **Settings → Performance**, pick **Average computer** or **Slow computer**, or turn down one setting at a time.
-- **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so vaporTV put the sea in its place.
+- **A backdrop doesn't show and the sea is there instead:** that backdrop couldn't run on this machine, so pistonTV put the sea in its place.
 - **The weather is for the wrong town:** choose your town in **Settings → General → Weather → Location**.
 - **Your photos aren't in the slideshow:** check they're in `~/Pictures/Screensaver` and **Your photos** is on under **Slideshow pictures**.

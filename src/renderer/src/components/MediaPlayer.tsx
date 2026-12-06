@@ -53,7 +53,7 @@ function decodableCodecs(): string[] {
 /** Mounted once (App): opens when a Continue watching card asks. */
 export function MediaPlayerHost() {
   const [item, setItem] = useState<{ source: string; id: string; fromStart?: boolean } | null>(null)
-  // 'mpv': playing in mpv over vaporTV; 'page': mpv couldn't run, so the page plays it.
+  // 'mpv': playing in mpv over pistonTV; 'page': mpv couldn't run, so the page plays it.
   const [where, setWhere] = useState<'mpv' | 'page'>('mpv')
   useEffect(() => {
     const open = (event: Event): void => {
@@ -76,7 +76,7 @@ export function MediaPlayerHost() {
     window.addEventListener(MEDIA_PLAY_EVENT, open)
     return () => window.removeEventListener(MEDIA_PLAY_EVENT, open)
   }, [])
-  // While mpv plays over vaporTV: the music waits and the screensaver stays off (the page's player does this itself).
+  // While mpv plays over pistonTV: the music waits and the screensaver stays off (the page's player does this itself).
   const inMpv = !!item && where === 'mpv'
   useEffect(() => {
     if (!inMpv) return

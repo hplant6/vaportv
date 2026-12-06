@@ -5,7 +5,7 @@ import { toast } from './Toast'
 
 /**
  * Settings → Backdrop → Add a picture or video: one from a home folder, USB drive or SD card,
- * copied into ~/Pictures/vaporTV Backdrops. `onAdded` gets its file name, to show it now.
+ * copied into ~/Pictures/pistonTV Backdrops. `onAdded` gets its file name, to show it now.
  */
 export function AddBackdropRow({ onAdded }: { onAdded: (file: string) => void }) {
   const [open, setOpen] = useState(false)

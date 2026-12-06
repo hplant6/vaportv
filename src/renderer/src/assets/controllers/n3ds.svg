@@ -19,7 +19,7 @@
    viewBox="0 0 598.189 350.26"
    xml:space="preserve"
    sodipodi:docname="controller.svg"
-   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)"><defs
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)"><defs
    id="defs82" /><sodipodi:namedview
    pagecolor="#ffffff"
    bordercolor="#666666"

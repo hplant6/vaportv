@@ -9,7 +9,7 @@ import { activeUserDir, steamGames } from './steam'
 import { shortcutId, shortcutItem, shortcutTabGames, steamId, steamItem } from './steamTab'
 
 /**
- * Each playlist's games as cards, in the order they were added. Games vaporTV can't find
+ * Each playlist's games as cards, in the order they were added. Games pistonTV can't find
  * now (uninstalled, or on a drive that isn't plugged in) are left off the row, not the playlist.
  */
 export async function playlistRows(config: Config, playlists: GamePlaylist[]): Promise<PlaylistRow[]> {

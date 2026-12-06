@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { app } from 'electron'
 import { BROWSER } from './appSetup'
 
-// vaporTV for Netflix (extensions/netflix), which lets the D-pad move around Netflix's
+// pistonTV for Netflix (extensions/netflix), which lets the D-pad move around Netflix's
 // website. Chrome installs it because a policy says to (setup writes it, with the admin
 // password), from an update file pointing at the .crx. Both live in Chrome's own Flatpak
-// folder, the one place its sandbox can read them; vaporTV refreshes them each start, so
-// a new version of the extension reaches Chrome with a new vaporTV.
+// folder, the one place its sandbox can read them; pistonTV refreshes them each start, so
+// a new version of the extension reaches Chrome with a new pistonTV.
 
 /** The streaming websites the extension works on (extensions/netflix/manifest.json): any of them set up needs it. */
 export const EXTENSION_SITES = ['netflix', 'twitch']
@@ -81,7 +81,7 @@ const PREFS = ['Preferences', 'Secure Preferences'].map((name) => join(homedir()
 
 /**
  * Chrome looks for a newer version of a policy's extension only every few hours, and never while it's
- * kept running, so a new vaporTV's extension could wait a day (0.2.0 did). With Chrome closed, its copy
+ * kept running, so a new pistonTV's extension could wait a day (0.2.0 did). With Chrome closed, its copy
  * of an older version is taken away, folder and record both (with the folder alone gone Chrome thinks it
  * installed and broken, and loads nothing): at its next start Chrome installs the policy's extension
  * afresh, the version just staged. Only this extension's; nothing else of Chrome's.
@@ -95,7 +95,7 @@ async function replaceOlderInstall(info: Packed): Promise<void> {
   if (await chromeRunning()) return
   await rm(dir, { recursive: true, force: true })
   for (const file of PREFS) await forget(file, info.id)
-  console.log(`steamtv: Chrome had vaporTV for Netflix ${versions.join(', ') || recorded}; it installs ${info.version} when it next starts`)
+  console.log(`steamtv: Chrome had pistonTV for Netflix ${versions.join(', ') || recorded}; it installs ${info.version} when it next starts`)
 }
 
 /** The version Chrome's settings say it has installed, or null if they don't list it. */

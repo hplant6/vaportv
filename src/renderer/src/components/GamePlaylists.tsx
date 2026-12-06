@@ -32,7 +32,7 @@ function onPlace(place: PlaylistPlace): string {
 }
 
 /**
- * A new playlist's name, on vaporTV's keyboard; with `gameId`, that game goes in it. It shows
+ * A new playlist's name, on pistonTV's keyboard; with `gameId`, that game goes in it. It shows
  * on `place` (a game's menu asks: Home, or the game's own tab), or else on the tab it's made
  * from (that tab's left bar), or Home from anywhere else. `made`: whether one was made.
  */

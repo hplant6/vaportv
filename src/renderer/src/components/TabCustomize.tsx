@@ -35,9 +35,9 @@ import { toast } from "./Toast";
 // in the order they stack down the page. Each row: its name (A picks it up; up and down move it;
 // A or B puts it down), its style (a drop-down: Spotlight, Carousel or a grid), whether it shows
 // (a switch), and, for a playlist, rename and delete (icon buttons; delete asks for a second
-// press). The rows come in two groups, each moving only within itself: the lists vaporTV makes or
+// press). The rows come in two groups, each moving only within itself: the lists pistonTV makes or
 // brings in (All games, Recents, Favorites, Steam's collections, Arcade's systems), then the
-// playlists made in vaporTV. Changes are kept as they're made.
+// playlists made in pistonTV. Changes are kept as they're made.
 
 interface Props {
   tab: LayoutTab;
@@ -66,7 +66,7 @@ interface Props {
 function libraryNote(tab: LayoutTab): string {
   if (tab === "media") return "From your folders and media servers";
   if (tab === "music") return "From your music";
-  return "Made by vaporTV";
+  return "Made by pistonTV";
 }
 
 /**
@@ -488,7 +488,7 @@ export function TabCustomize({
                             ? brought!.note
                             : group === "library"
                               ? libraryNote(tab)
-                              : "Made in vaporTV"}
+                              : "Made in pistonTV"}
                         </span>
                       </div>
                     );
@@ -587,7 +587,7 @@ export function TabCustomize({
                             </button>
                           </>
                         ) : (
-                          // Made by vaporTV or from the library: nothing to rename or delete, but the buttons
+                          // Made by pistonTV or from the library: nothing to rename or delete, but the buttons
                           // stay (dimmed, and the cursor passes them by) so every row lines up the same.
                           <>
                             <button

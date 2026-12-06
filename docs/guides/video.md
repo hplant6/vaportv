@@ -1,26 +1,26 @@
 # The Video tab
 
-Watch the films and shows on your own Emby or Jellyfin server from vaporTV: what you're part way through, what's new, and every library, played full screen with the controller.
+Watch the films and shows on your own Emby or Jellyfin server from pistonTV: what you're part way through, what's new, and every library, played full screen with the controller.
 
 ## How it works
 
-vaporTV doesn't keep a film library of its own. Your **media server** (Emby or Jellyfin, on a computer or NAS at home) does that: it holds the video files, works out what each one is, and fetches its poster, summary, cast and ratings. vaporTV signs in to the server, shows what it has, and plays it.
+pistonTV doesn't keep a film library of its own. Your **media server** (Emby or Jellyfin, on a computer or NAS at home) does that: it holds the video files, works out what each one is, and fetches its poster, summary, cast and ratings. pistonTV signs in to the server, shows what it has, and plays it.
 
-So everything about *what's in* your library (adding films, fixing a wrong poster, a show's episodes in the wrong order) is done on the server. Everything about *watching* is done in vaporTV.
+So everything about *what's in* your library (adding films, fixing a wrong poster, a show's episodes in the wrong order) is done on the server. Everything about *watching* is done in pistonTV.
 
 ## 1. Connect your server
 
 1. Open **Settings → General → Connect your media library**.
-2. vaporTV looks for Emby and Jellyfin servers on your network and lists them. Pick yours. If it isn't there (it's somewhere else, or your network hides it), choose **Add a server by its address** and type its address, such as `192.168.1.38` (port 8096 unless you add another).
-3. Type your user name, then your password, on vaporTV's keyboard.
+2. pistonTV looks for Emby and Jellyfin servers on your network and lists them. Pick yours. If it isn't there (it's somewhere else, or your network hides it), choose **Add a server by its address** and type its address, such as `192.168.1.38` (port 8096 unless you add another).
+3. Type your user name, then your password, on pistonTV's keyboard.
 
-vaporTV keeps only the sign-in the server gives back, never your password. You can sign in to several servers: they're shown together. **Sign out** is beside each one in the same place.
+pistonTV keeps only the sign-in the server gives back, never your password. You can sign in to several servers: they're shown together. **Sign out** is beside each one in the same place.
 
 Once you're signed in, the **Video** tab appears in the top bar, after Apps. (Move it, or put it under More, in **Settings → Tabs**.)
 
 ## 2. Adding your own videos
 
-You add films and shows to the **server**, and they turn up in vaporTV by themselves.
+You add films and shows to the **server**, and they turn up in pistonTV by themselves.
 
 1. Copy the video files into a folder your server's library points at (set up in the server's dashboard, under **Libraries**).
 2. Name them the way the server expects, so it can tell what they are:
@@ -28,9 +28,9 @@ You add films and shows to the **server**, and they turn up in vaporTV by themse
    - **Shows:** a folder per show, then one per season, and the episode number in each file's name: `Shows/Twin Peaks/Season 01/Twin Peaks S01E01.mkv`
 3. The server scans its folders now and then. To see them straight away, use **Scan Library Files** (Emby) or **Scan All Libraries** (Jellyfin) in its dashboard.
 
-The server then matches each file to the film or show it is, online, and downloads its art and details. That's what you see in vaporTV.
+The server then matches each file to the film or show it is, online, and downloads its art and details. That's what you see in pistonTV.
 
-> **Tip:** if a film comes up with the wrong poster or name, fix it in the server's web app: open the film and choose **Identify** to pick the right one. vaporTV shows the change the next time the tab loads.
+> **Tip:** if a film comes up with the wrong poster or name, fix it in the server's web app: open the film and choose **Identify** to pick the right one. pistonTV shows the change the next time the tab loads.
 
 **Rotten Tomatoes scores** come from your server too, where it has them: Emby and Jellyfin fetch them from OMDb along with the rest of a film's details.
 
@@ -73,9 +73,9 @@ Favourites and what you've watched are saved on your server, so its own apps see
 
 ## Playing
 
-**A** plays a film or episode from where you stopped. vaporTV plays it in **mpv**, a video player it installs from Flathub the first time (you'll see it download). mpv plays the server's file as it is, with the box's graphics chip doing the work, so your server doesn't have to convert anything, even 4K and H.265 films.
+**A** plays a film or episode from where you stopped. pistonTV plays it in **mpv**, a video player it installs from Flathub the first time (you'll see it download). mpv plays the server's file as it is, with the box's graphics chip doing the work, so your server doesn't have to convert anything, even 4K and H.265 films.
 
-vaporTV draws its own controls over the picture:
+pistonTV draws its own controls over the picture:
 
 | Button | What it does |
 |---|---|
@@ -85,13 +85,13 @@ vaporTV draws its own controls over the picture:
 | **L2 / R2** | 10 seconds back / on |
 | **Y** | Audio & subtitles |
 | **B** | Stop (or close Audio & subtitles) |
-| **Hold Select + Start** | Stop, and back to vaporTV |
+| **Hold Select + Start** | Stop, and back to pistonTV |
 
 **Audio & subtitles** picks another language or turns subtitles on, carrying on from the same moment. **Controller shortcuts** shows this list with your own controller's buttons.
 
 A TV remote works too: OK plays and pauses, left and right scrub, Back stops, and a remote's play, pause, stop, rewind and fast-forward keys do what they say.
 
-When you stop, vaporTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
+When you stop, pistonTV tells the server where you got to, so Continue watching (and the server's own apps) pick up from there.
 
 ## If something's wrong
 
@@ -99,4 +99,4 @@ When you stop, vaporTV tells the server where you got to, so Continue watching (
 - **Your server isn't found:** add it by its address. On the server's computer, its dashboard shows the address; check the box and the server are on the same network.
 - **A film is missing:** check it's in a folder one of the server's libraries points at, then scan the library on the server.
 - **Wrong poster, name or year:** fix it on the server with **Identify** (see **Adding your own videos**).
-- **A film won't play:** if mpv can't start, vaporTV plays it in its own player instead, with the server converting what the TV can't play. If nothing plays at all, use **Settings → Help → Report a problem**.
+- **A film won't play:** if mpv can't start, pistonTV plays it in its own player instead, with the server converting what the TV can't play. If nothing plays at all, use **Settings → Help → Report a problem**.

@@ -37,13 +37,13 @@ export function safeName(sent: string): string | null {
 
 function page(token: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Send music · vaporTV</title><style>
+<title>Send music · pistonTV</title><style>
 :root{color-scheme:dark}body{margin:0;padding:28px 20px 48px;background:#0b070d;color:#fff;font:18px/1.45 system-ui,sans-serif}
 main{max-width:560px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;color:#ee960d}p{margin:0 0 14px;opacity:.85}
 label{display:block;margin:12px 0;padding:18px;border-radius:12px;background:#2a1d0c;text-align:center;font-weight:700;cursor:pointer}
 input{display:none}ul{list-style:none;padding:0;margin:18px 0 0}li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2a2a2a;font-size:15px}
 li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ok{color:#7c7}.bad{color:#e77}
-</style></head><body><main><h1>Send music to vaporTV</h1>
+</style></head><body><main><h1>Send music to pistonTV</h1>
 <p>Pick songs (or a folder, on a computer). They’re copied to the TV and show up in the Music tab.</p>
 <label>Choose songs<input id="files" type="file" multiple accept="audio/*,.flac,.m4a,.opus,.ogg,.wav,.jpg,.png"></label>
 <label>Choose a folder<input id="folder" type="file" webkitdirectory multiple></label>

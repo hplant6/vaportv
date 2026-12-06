@@ -76,7 +76,7 @@ function LayoutRow({
 }
 
 function KeyRow({ service, hint, onSave }: { service: string; hint: string | null; onSave: (key: string) => void }) {
-  // Typed on vaporTV's keyboard (a real text box brings Steam's up too, and every press lands twice).
+  // Typed on pistonTV's keyboard (a real text box brings Steam's up too, and every press lands twice).
   const [editing, setEditing] = useState(false)
   const row = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(false)
@@ -368,7 +368,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <ChoiceRow
             key={playlist.id}
             label={playlist.name}
-            detail={`${playlist.id === 'zabriskie' || playlist.id === 'retro' ? 'Included with vaporTV' : 'Playlist'} · ${playlist.files.length} ${playlist.files.length === 1 ? 'song' : 'songs'}`}
+            detail={`${playlist.id === 'zabriskie' || playlist.id === 'retro' ? 'Included with pistonTV' : 'Playlist'} · ${playlist.files.length} ${playlist.files.length === 1 ? 'song' : 'songs'}`}
             selected={settings.music === `playlist:${playlist.id}`}
             onSelect={() => chooseMusic('music', `playlist:${playlist.id}`)}
           />
@@ -672,7 +672,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
         <div className="settings-group">
           <h3 className="settings-heading display">Add your own</h3>
-          <p className="settings-help">Copies a picture or video into ~/Pictures/vaporTV Backdrops and shows it. Videos play muted, on a loop.</p>
+          <p className="settings-help">Copies a picture or video into ~/Pictures/pistonTV Backdrops and shows it. Videos play muted, on a loop.</p>
           <div className="setting-list" data-focus-memory="settings-backdrop-add">
             <AddBackdropRow
               onAdded={(file) =>
@@ -746,7 +746,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <div className="settings-group">
           <h3 className="settings-heading display">Screensaver</h3>
           <p className="settings-help">
-            Starts when nothing has been pressed for a while, only while vaporTV is on screen. Any button wakes it.
+            Starts when nothing has been pressed for a while, only while pistonTV is on screen. Any button wakes it.
           </p>
           <div className="setting-list" data-focus-memory="settings-screensaver">
             {settings &&
@@ -831,7 +831,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <h3 className="settings-heading display">Controller</h3>
           <p className="settings-help">
             With a controller that uses a wireless USB receiver, switching it off puts the box to sleep and switching it on
-            wakes it. Only while vaporTV is on screen, never during a game.
+            wakes it. Only while pistonTV is on screen, never during a game.
           </p>
           <div className="setting-list" data-focus-memory="settings-controller">
             {settings && (

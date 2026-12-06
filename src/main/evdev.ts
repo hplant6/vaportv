@@ -2,7 +2,7 @@ import { close, constants, open, read } from 'node:fs'
 
 // Reading input devices (/dev/input/event*) without tying up a thread. A plain read
 // stream waits for the next event on one of Node's four file threads, so a few idle
-// controllers and remotes would leave none for anything else (and vaporTV's library
+// controllers and remotes would leave none for anything else (and pistonTV's library
 // stopped loading). Opened non-blocking instead, and read a little at a time.
 
 const EV_KEY = 1

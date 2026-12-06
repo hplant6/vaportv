@@ -1,6 +1,6 @@
 import { toast } from '../components/Toast'
 
-// Sound off (both sticks clicked in, unless moved in Settings → Controller) turns vaporTV's
+// Sound off (both sticks clicked in, unless moved in Settings → Controller) turns pistonTV's
 // sound off: music and ambience fade out, and whatever else is playing (a song or video in
 // Files, a preview) stops. Again, and music and ambience come back. Until then, nothing starts
 // them (coming back from a game).

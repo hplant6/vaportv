@@ -14,7 +14,7 @@
 <svg version="1.2" syscarouselProfile="tiny"
 	 id="Layer_3" xmlns:x="&ns_extend;" xmlns:i="&ns_ai;" xmlns:graph="&ns_graphs;" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/"
-	 x="0px" y="0px" width="598.189px" height="350.26px" viewBox="0 0 598.189 350.26" xml:space="preserve"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
+	 x="0px" y="0px" width="598.189px" height="350.26px" viewBox="0 0 598.189 350.26" xml:space="preserve"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
 <metadata  id="metadata55">
 	<rdf:RDF>
 		<cc:Work  rdf:about="">

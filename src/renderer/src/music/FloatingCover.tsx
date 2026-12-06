@@ -22,7 +22,7 @@ import { randomSleeve, useSleeveList, type Sleeve } from './sleeves'
 // Between poses it keeps drifting, more when it's loud. On every kick it lifts and swells at
 // once, and it rolls with the visualizer's colour swing, so the two move together.
 
-/** The cover's liveliest colour, for its glow; vaporTV's amber without one. */
+/** The cover's liveliest colour, for its glow; pistonTV's amber without one. */
 function glowColour(url: string | undefined): Promise<string> {
   if (!url) return Promise.resolve(FALLBACK[0])
   return new Promise((resolve) => {

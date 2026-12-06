@@ -10,7 +10,7 @@ import { artUrl } from './library/art'
 
 // The Music app's library: your own music, wherever it is. Its places are ~/Music, each drive
 // plugged in, and each network share mounted under ~/Network (scripts/add-music-share.sh: a
-// share is mounted there by a systemd unit, so to vaporTV it's just a folder). Folders are
+// share is mounted there by a systemd unit, so to pistonTV it's just a folder). Folders are
 // browsed as they are; a song's title, artist, album and cover come from its tags, read as the
 // list shows it, and a folder's cover.jpg (or the like) stands in for a song without one.
 
@@ -79,7 +79,7 @@ export async function libraryPlaces(): Promise<MusicPlace[]> {
 /** A folder's subfolders, then its songs, in name order (track numbers in names sort as numbers). */
 export async function browseMusic(dir: string): Promise<MusicEntry[]> {
   const full = resolve(dir)
-  if (!allowed(full)) throw new Error("vaporTV can't look in there")
+  if (!allowed(full)) throw new Error("pistonTV can't look in there")
   const entries = (await readdir(full, { withFileTypes: true })).filter((e) => !SYSTEM_FOLDERS.test(e.name))
   const folders: MusicEntry[] = []
   const tracks: MusicEntry[] = []
@@ -284,7 +284,7 @@ export function fold(text: string): string {
 
 /**
  * Folders a search and the index don't go into: games' and emulators' (a game drive's sound
- * effects aren't music), Wine prefixes (whose z: is the whole system), and vaporTV's own
+ * effects aren't music), Wine prefixes (whose z: is the whole system), and pistonTV's own
  * Ambience (rain and the like, for the background).
  */
 export const NOT_MUSIC = /^(gog|lutris|heroic|steam|steamapps|steamlibrary|compatdata|shadercache|dosdevices|drive_c|pfx|prefix|\.?wine|games?|emulation|emudeck|roms|bios|saves|states|retroarch|rpcs3|ryujinx|yuzu|dolphin|pcsx2|ppsspp|duckstation|xemu|xenia|cemu|ambience)$/i
@@ -380,7 +380,7 @@ const COPIED = /\.(mp3|flac|ogg|opus|m4a|aac|wav|wma|aiff?|alac|ape|wv|jpe?g|png
  */
 export async function copyMusic(source: string): Promise<string> {
   const from = resolve(source)
-  if (!allowed(from)) throw new Error("vaporTV can't copy from there")
+  if (!allowed(from)) throw new Error("pistonTV can't copy from there")
   const music = join(homedir(), 'Music')
   const info = await stat(from)
   if (info.isFile()) return copyInto(from, music)

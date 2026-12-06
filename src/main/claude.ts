@@ -16,7 +16,7 @@ import { japaneseReadsKanji, speak, speechReady, stopSpeaking } from './speech'
 // and signed in (see the Claude guide). It runs in Claude Code's auto mode: it searches, reads,
 // runs commands and edits freely, a safety check stops risky actions, and anything that still
 // needs an OK asks on the TV (approve with A).
-// vaporTV's own code is kept at ~/Projects/vaportv and brought up to date from GitHub each
+// pistonTV's own code is kept at ~/Projects/vaportv and brought up to date from GitHub each
 // time a conversation starts, so a fix is made to the latest code.
 
 /** Talking in Japanese when the voice for it is Kokoro, which reads only kana. */
@@ -40,20 +40,20 @@ export function voicePrompt(kanji: boolean): string {
   return kanji ? VOICE_PROMPT.replace(KANA_RULE, KANJI_RULE) : VOICE_PROMPT
 }
 
-/** Where vaporTV's code lives on this machine, and the Node that builds it (set up over SSH, see docs/box-dev.md). */
+/** Where pistonTV's code lives on this machine, and the Node that builds it (set up over SSH, see docs/box-dev.md). */
 export const SOURCE_DIR = join(homedir(), 'Projects', 'vaportv')
 const NODE_BIN = join(homedir(), '.local', 'share', 'vaportv-dev', 'node', 'bin')
 
-/** The working half: fixing this machine and changing vaporTV itself. `source` says how the code was brought up to date. */
+/** The working half: fixing this machine and changing pistonTV itself. `source` says how the code was brought up to date. */
 export function workPrompt(source: string): string {
-  return `You can also fix problems on this machine (a SteamOS box running vaporTV, a TV front end) and change vaporTV's own code.
+  return `You can also fix problems on this machine (a SteamOS box running pistonTV, a TV front end) and change pistonTV's own code.
 - Look before you change anything: read logs, files and settings first. Reading never needs permission.
 - You run in auto mode: ordinary commands and edits go ahead, and a safety check stops risky ones (if one is blocked, say so and suggest what the user could do instead). Anything that still needs an OK is asked on the TV. Give every command a short plain description; that is what the user sees.
 - The TV shows a working animation while you use tools, so don't narrate each step. When you finish, say in a sentence or two what you changed and whether it worked.
 - SteamOS's system files are read-only and reset by updates: keep changes in the home folder (/home/deck) where you can.
-- vaporTV's code is at ${SOURCE_DIR} (git, branch main). ${source}
-- vaporTV logs to ~/.cache/steamtv/input.log. Its settings and data are in ~/.config/steamtv.
-- To put a code change into use, run scripts/install-here.sh in that folder (it builds the app, which takes several minutes, and installs it; use a 10-minute timeout). The new version starts the next time vaporTV starts, so tell the user to restart vaporTV.
+- pistonTV's code is at ${SOURCE_DIR} (git, branch main). ${source}
+- pistonTV logs to ~/.cache/steamtv/input.log. Its settings and data are in ~/.config/steamtv.
+- To put a code change into use, run scripts/install-here.sh in that folder (it builds the app, which takes several minutes, and installs it; use a 10-minute timeout). The new version starts the next time pistonTV starts, so tell the user to restart pistonTV.
 - Commit finished code changes on main with a clear message. Don't push: the user brings the commits to their computer (git pull box main) and pushes from there.`
 }
 
@@ -242,7 +242,7 @@ function askPermission(msg: Record<string, unknown>): void {
   const id = String(msg.request_id ?? '')
   const request = (msg.request ?? {}) as { subtype?: string; tool_name?: string; input?: Record<string, unknown>; description?: string }
   if (request.subtype !== 'can_use_tool') {
-    proc?.stdin?.write(`${JSON.stringify({ type: 'control_response', response: { subtype: 'error', request_id: id, error: `vaporTV doesn't handle ${request.subtype}` } })}\n`)
+    proc?.stdin?.write(`${JSON.stringify({ type: 'control_response', response: { subtype: 'error', request_id: id, error: `pistonTV doesn't handle ${request.subtype}` } })}\n`)
     return
   }
   const input = request.input ?? {}
@@ -284,7 +284,7 @@ async function start(model: string): Promise<ChildProcess> {
   const bin = claudeBin()
   if (!bin) throw new Error('Claude Code isn’t installed on this box')
   await mkdir(WORKDIR, { recursive: true })
-  send({ type: 'tool', name: 'git', detail: 'Getting the latest vaporTV code' })
+  send({ type: 'tool', name: 'git', detail: 'Getting the latest pistonTV code' })
   const source = await syncSource()
   log(`claude: source: ${source}`)
   const args = [
@@ -344,7 +344,7 @@ async function start(model: string): Promise<ChildProcess> {
 }
 
 /** The environment commands run in: this machine's, not the AppImage's (its library path and
- *  Electron's variables would leak into whatever Claude builds or runs), with the Node that builds vaporTV. */
+ *  Electron's variables would leak into whatever Claude builds or runs), with the Node that builds pistonTV. */
 export function toolEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {}
   const appDir = env.APPDIR
@@ -371,7 +371,7 @@ function git(args: string[]): Promise<string> {
   )
 }
 
-/** Brings vaporTV's code up to date from GitHub before Claude sees it; says how that went, for Claude. */
+/** Brings pistonTV's code up to date from GitHub before Claude sees it; says how that went, for Claude. */
 export async function syncSource(): Promise<string> {
   if (!existsSync(join(SOURCE_DIR, '.git'))) return `It isn't set up on this machine yet (no ${SOURCE_DIR}), so code changes can't be made; say so if asked.`
   try {

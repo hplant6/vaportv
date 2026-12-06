@@ -41,7 +41,7 @@ export const DOT_WAVE_COLORS: { id: Settings['dotWaveColor']; name: string; deta
 ]
 
 export const HEX_FIELD_COLORS: { id: Settings['hexFieldColor']; name: string; detail: string }[] = [
-  { id: 'vaportv', name: 'vaporTV', detail: 'The theme’s own orange, warming to gold' },
+  { id: 'vaportv', name: 'pistonTV', detail: 'The theme’s own orange, warming to gold' },
   { id: 'ocean', name: 'Ocean', detail: 'Blue and cyan, warming to pink' },
   { id: 'violet', name: 'Violet', detail: 'Purple and lilac, with a touch of blue' },
   { id: 'emerald', name: 'Emerald', detail: 'Deep green to mint' },

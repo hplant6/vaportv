@@ -10,7 +10,7 @@ import { reportContextLost } from '../gpuRecovery'
 // (SideBar.tsx). The same model, fixes and neon rig as the tab backdrop's product shot
 // (scene.ts), without its mirror floor or glow, on a clear background so the bar's backdrop
 // shows round it. It's small, so drawn plainly: at most the screen's own pixels, 30 frames a
-// second, and not at all while vaporTV's in the background (a game's running).
+// second, and not at all while pistonTV's in the background (a game's running).
 //
 // Every turning view (the left bar's, the More screen's tile under the cursor) draws with one
 // renderer, kept for the session, and copies its picture onto its own canvas: one WebGL context,
@@ -151,7 +151,7 @@ export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: 
     })
     .catch(onError)
 
-  // Stopped while vaporTV's behind a game; the first frame's still drawn so there's a console to see.
+  // Stopped while pistonTV's behind a game; the first frame's still drawn so there's a console to see.
   let away = false
   const onBlur = (): void => {
     away = true
@@ -196,7 +196,7 @@ export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: 
   }
 }
 
-// Warming up: every console drawn once, unseen, a little while after vaporTV starts, so its
+// Warming up: every console drawn once, unseen, a little while after pistonTV starts, so its
 // shaders are built (three's and, on that first frame, the driver's: most of the wait before a
 // console appeared) before it's first wanted. scene.ts keeps them for the session.
 
@@ -234,7 +234,7 @@ async function warmOne(product: Product): Promise<void> {
   }
 }
 
-/** Warms `products`' consoles one at a time, in the background, while vaporTV's in front and idle. Once a session. */
+/** Warms `products`' consoles one at a time, in the background, while pistonTV's in front and idle. Once a session. */
 export function warmConsoles(products: Product[]): void {
   if (warming) return
   warming = true

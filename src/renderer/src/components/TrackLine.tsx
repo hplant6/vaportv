@@ -74,7 +74,7 @@ export function TrackLine({ track }: { track: MusicTrack }) {
 export type SongRow = { heading: 'Yours' | 'Included'; track?: undefined; i?: undefined } | { heading?: undefined; track: MusicTrack; i: number }
 
 /**
- * Tracks in two groups, yours first and then the ones that come with vaporTV, each under its heading (only when
+ * Tracks in two groups, yours first and then the ones that come with pistonTV, each under its heading (only when
  * there are both). `i` numbers the tracks through both, for their rows' ids.
  */
 export function songGroups(tracks: MusicTrack[]): SongRow[] {

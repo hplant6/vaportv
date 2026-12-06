@@ -342,7 +342,7 @@ export function App() {
           screen="switch"
           load={window.steamtv.getSwitchTab}
           onFavorite={window.steamtv.toggleFavorite}
-          empty="No Switch games found. vaporTV looks in your EmuDeck roms/switch folder."
+          empty="No Switch games found. pistonTV looks in your EmuDeck roms/switch folder."
           logos={home.platformLogos}
           onNavigate={setScreen}
         />
@@ -361,7 +361,7 @@ export function App() {
         <Library
           screen="xbox360"
           load={window.steamtv.getXbox360Tab}
-          empty="No Xbox 360 games found. vaporTV looks in your EmuDeck roms/xbox360/roms folder."
+          empty="No Xbox 360 games found. pistonTV looks in your EmuDeck roms/xbox360/roms folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -371,7 +371,7 @@ export function App() {
         <Library
           screen="xbox"
           load={window.steamtv.getXboxTab}
-          empty="No Xbox games found. vaporTV looks in your EmuDeck roms/xbox folder."
+          empty="No Xbox games found. pistonTV looks in your EmuDeck roms/xbox folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -381,7 +381,7 @@ export function App() {
         <Library
           screen="ps2"
           load={window.steamtv.getPs2Tab}
-          empty="No PS2 games found. vaporTV looks in your EmuDeck roms/ps2 folder."
+          empty="No PS2 games found. pistonTV looks in your EmuDeck roms/ps2 folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -391,7 +391,7 @@ export function App() {
         <Library
           screen="gamecube"
           load={window.steamtv.getGameCubeTab}
-          empty="No GameCube games found. vaporTV looks in your EmuDeck roms/gc folder."
+          empty="No GameCube games found. pistonTV looks in your EmuDeck roms/gc folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -401,7 +401,7 @@ export function App() {
         <Library
           screen="wii"
           load={window.steamtv.getWiiTab}
-          empty="No Wii games found. vaporTV looks in your EmuDeck roms/wii folder."
+          empty="No Wii games found. pistonTV looks in your EmuDeck roms/wii folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -411,7 +411,7 @@ export function App() {
         <Library
           screen="dreamcast"
           load={window.steamtv.getDreamcastTab}
-          empty="No Dreamcast games found. vaporTV looks in your EmuDeck roms/dreamcast folder."
+          empty="No Dreamcast games found. pistonTV looks in your EmuDeck roms/dreamcast folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -421,7 +421,7 @@ export function App() {
         <Library
           screen="saturn"
           load={window.steamtv.getSaturnTab}
-          empty="No Saturn games found. vaporTV looks in your EmuDeck roms/saturn folder."
+          empty="No Saturn games found. pistonTV looks in your EmuDeck roms/saturn folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -431,7 +431,7 @@ export function App() {
         <Library
           screen="n64"
           load={window.steamtv.getN64Tab}
-          empty="No N64 games found. vaporTV looks in your EmuDeck roms/n64 folder."
+          empty="No N64 games found. pistonTV looks in your EmuDeck roms/n64 folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -441,7 +441,7 @@ export function App() {
         <Library
           screen="wiiu"
           load={window.steamtv.getWiiUTab}
-          empty="No Wii U games found. vaporTV looks in your EmuDeck roms/wiiu folder."
+          empty="No Wii U games found. pistonTV looks in your EmuDeck roms/wiiu folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -451,7 +451,7 @@ export function App() {
         <Library
           screen="psx"
           load={window.steamtv.getPsxTab}
-          empty="No PSX games found. vaporTV looks in your EmuDeck roms/psx folder."
+          empty="No PSX games found. pistonTV looks in your EmuDeck roms/psx folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -461,7 +461,7 @@ export function App() {
         <Library
           screen="psp"
           load={window.steamtv.getPspTab}
-          empty="No PSP games found. vaporTV looks in your EmuDeck roms/psp folder."
+          empty="No PSP games found. pistonTV looks in your EmuDeck roms/psp folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -471,7 +471,7 @@ export function App() {
         <Library
           screen="nes"
           load={window.steamtv.getNesTab}
-          empty="No NES games found. vaporTV looks in your EmuDeck roms/nes folder."
+          empty="No NES games found. pistonTV looks in your EmuDeck roms/nes folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -481,7 +481,7 @@ export function App() {
         <Library
           screen="snes"
           load={window.steamtv.getSnesTab}
-          empty="No SNES games found. vaporTV looks in your EmuDeck roms/snes folder."
+          empty="No SNES games found. pistonTV looks in your EmuDeck roms/snes folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -491,7 +491,7 @@ export function App() {
         <Library
           screen="genesis"
           load={window.steamtv.getGenesisTab}
-          empty="No Genesis games found. vaporTV looks in your EmuDeck roms/genesis folder."
+          empty="No Genesis games found. pistonTV looks in your EmuDeck roms/genesis folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -501,7 +501,7 @@ export function App() {
         <Library
           screen="sega32x"
           load={window.steamtv.getSega32xTab}
-          empty="No 32X games found. vaporTV looks in your EmuDeck roms/sega32x folder."
+          empty="No 32X games found. pistonTV looks in your EmuDeck roms/sega32x folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -511,7 +511,7 @@ export function App() {
         <Library
           screen="gb"
           load={window.steamtv.getGbTab}
-          empty="No Game Boy games found. vaporTV looks in your EmuDeck roms/gb folder."
+          empty="No Game Boy games found. pistonTV looks in your EmuDeck roms/gb folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -521,7 +521,7 @@ export function App() {
         <Library
           screen="gbc"
           load={window.steamtv.getGbcTab}
-          empty="No Game Boy Color games found. vaporTV looks in your EmuDeck roms/gbc folder."
+          empty="No Game Boy Color games found. pistonTV looks in your EmuDeck roms/gbc folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -531,7 +531,7 @@ export function App() {
         <Library
           screen="psvita"
           load={window.steamtv.getVitaTab}
-          empty="No PS Vita games found. vaporTV lists the games installed in Vita3K: install them there in Desktop Mode (File → Install .pkg or .zip)."
+          empty="No PS Vita games found. pistonTV lists the games installed in Vita3K: install them there in Desktop Mode (File → Install .pkg or .zip)."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -541,7 +541,7 @@ export function App() {
         <Library
           screen="ps4"
           load={window.steamtv.getPs4Tab}
-          empty="No PS4 games found. vaporTV looks in your EmuDeck roms/ps4 folder for game folders (each with eboot.bin and sce_sys inside)."
+          empty="No PS4 games found. pistonTV looks in your EmuDeck roms/ps4 folder for game folders (each with eboot.bin and sce_sys inside)."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -551,7 +551,7 @@ export function App() {
         <Library
           screen="atari7800"
           load={window.steamtv.getAtari7800Tab}
-          empty="No Atari 7800 games found. vaporTV looks in your EmuDeck roms/atari7800 folder."
+          empty="No Atari 7800 games found. pistonTV looks in your EmuDeck roms/atari7800 folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -561,7 +561,7 @@ export function App() {
         <Library
           screen="n3ds"
           load={window.steamtv.getN3dsTab}
-          empty="No Nintendo 3DS games found. vaporTV looks in your EmuDeck roms/n3ds folder for decrypted .3ds, .cci, .cxi and .3dsx files."
+          empty="No Nintendo 3DS games found. pistonTV looks in your EmuDeck roms/n3ds folder for decrypted .3ds, .cci, .cxi and .3dsx files."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -571,7 +571,7 @@ export function App() {
         <Library
           screen="nds"
           load={window.steamtv.getNdsTab}
-          empty="No Nintendo DS games found. vaporTV looks in your EmuDeck roms/nds folder."
+          empty="No Nintendo DS games found. pistonTV looks in your EmuDeck roms/nds folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -581,7 +581,7 @@ export function App() {
         <Library
           screen="jaguar"
           load={window.steamtv.getJaguarTab}
-          empty="No Atari Jaguar games found. vaporTV looks in your EmuDeck roms/atarijaguar folder."
+          empty="No Atari Jaguar games found. pistonTV looks in your EmuDeck roms/atarijaguar folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -591,7 +591,7 @@ export function App() {
         <Library
           screen="mastersystem"
           load={window.steamtv.getMasterSystemTab}
-          empty="No Master System games found. vaporTV looks in your EmuDeck roms/mastersystem folder."
+          empty="No Master System games found. pistonTV looks in your EmuDeck roms/mastersystem folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -601,7 +601,7 @@ export function App() {
         <Library
           screen="tg16"
           load={window.steamtv.getTg16Tab}
-          empty="No TurboGrafx-16 games found. vaporTV looks in your EmuDeck roms/tg16 (HuCards) and roms/tg-cd (CDs) folders."
+          empty="No TurboGrafx-16 games found. pistonTV looks in your EmuDeck roms/tg16 (HuCards) and roms/tg-cd (CDs) folders."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -611,7 +611,7 @@ export function App() {
         <Library
           screen="segacd"
           load={window.steamtv.getSegaCdTab}
-          empty="No Sega CD games found. vaporTV looks in your EmuDeck roms/segacd folder."
+          empty="No Sega CD games found. pistonTV looks in your EmuDeck roms/segacd folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -621,7 +621,7 @@ export function App() {
         <Library
           screen="gamegear"
           load={window.steamtv.getGameGearTab}
-          empty="No Game Gear games found. vaporTV looks in your EmuDeck roms/gamegear folder."
+          empty="No Game Gear games found. pistonTV looks in your EmuDeck roms/gamegear folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -631,7 +631,7 @@ export function App() {
         <Library
           screen="lynx"
           load={window.steamtv.getLynxTab}
-          empty="No Atari Lynx games found. vaporTV looks in your EmuDeck roms/atarilynx folder."
+          empty="No Atari Lynx games found. pistonTV looks in your EmuDeck roms/atarilynx folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -641,7 +641,7 @@ export function App() {
         <Library
           screen="gba"
           load={window.steamtv.getGbaTab}
-          empty="No Game Boy Advance games found. vaporTV looks in your EmuDeck roms/gba folder."
+          empty="No Game Boy Advance games found. pistonTV looks in your EmuDeck roms/gba folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -651,7 +651,7 @@ export function App() {
         <Library
           screen="neogeo"
           load={window.steamtv.getNeoGeoTab}
-          empty="No Neo Geo games found. vaporTV looks in your EmuDeck roms/neogeo folder."
+          empty="No Neo Geo games found. pistonTV looks in your EmuDeck roms/neogeo folder."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}
@@ -661,7 +661,7 @@ export function App() {
         <Library
           screen="arcade"
           load={window.steamtv.getArcadeTab}
-          empty="No arcade games to show. vaporTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the systems switched on in the tab's Customize."
+          empty="No arcade games to show. pistonTV looks in your EmuDeck roms folders (model2, model3, atomiswave, naomi, naomi2, cps and arcade), and shows the systems switched on in the tab's Customize."
           onFavorite={window.steamtv.toggleFavorite}
           logos={home.platformLogos}
           onNavigate={setScreen}

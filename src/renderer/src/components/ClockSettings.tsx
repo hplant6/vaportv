@@ -11,7 +11,7 @@ const NAMES: Record<ClockWidget, string> = {
   time: 'Time',
   date: 'Date',
   weather: 'Weather',
-  logo: 'vaporTV logo',
+  logo: 'pistonTV logo',
   battery: 'Battery',
   cpuUsage: 'CPU use',
   cpuTemp: 'CPU temperature',

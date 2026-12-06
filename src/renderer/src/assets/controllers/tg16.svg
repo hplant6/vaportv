@@ -3,7 +3,7 @@
 <svg version="1.2" syscarouselProfile="tiny"
 	 id="Layer_3" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
 	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="598.189px"
-	 height="350.26px" viewBox="0 0 598.189 350.26" xml:space="preserve"><!-- vaporTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
+	 height="350.26px" viewBox="0 0 598.189 350.26" xml:space="preserve"><!-- pistonTV (2026-12-06): every line thickened evenly by a dilate filter (radius scaled to the drawing's width). --><filter id="vtv-thicken" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="1.0"/></filter><g filter="url(#vtv-thicken)">
 <path id="path3" fill="#F4F4F4" d="M213.29,37.7c-0.172,0-0.176,0.019-0.302,0.031c-0.125,0.013-0.303,0.037-0.513,0.061
 	c-0.42,0.047-1.022,0.091-1.78,0.181c-1.515,0.181-3.666,0.447-6.397,0.785c-5.463,0.674-13.18,1.647-22.391,2.806
 	c-18.42,2.318-42.853,5.423-67.261,8.54c-24.409,3.117-48.809,6.233-67.202,8.63c-9.196,1.199-16.887,2.224-22.33,2.958

@@ -3,7 +3,7 @@ import { glyphDrawing } from './buttonGlyphs'
 
 // Draws the mpv player's controls (playerUi.ts) as ASS for mpv's osd-overlay, on a 1920×1080
 // canvas mpv scales to the screen: the page player's look (MediaPlayer.tsx and app.css) redrawn
-// in vaporTV's fonts and colours. The bar fades up from the bottom over a dark gradient: the
+// in pistonTV's fonts and colours. The bar fades up from the bottom over a dark gradient: the
 // title, the seek bar, and the round buttons (the one with the cursor ringed in gold, its name
 // under it). Audio & subtitles is a glass panel in the lower right. Each line returned is one ASS
 // event; shapes are ASS drawings (\p1), the icons' strokes are outlines of zero-width paths.

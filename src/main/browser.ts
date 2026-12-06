@@ -4,9 +4,9 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { BrowserVisit } from '../shared/types'
 
-// The web browser (a built-in app): pages load in a <webview> on vaporTV's own screen, so its
+// The web browser (a built-in app): pages load in a <webview> on pistonTV's own screen, so its
 // cursor, toolbar and on-screen keyboard can sit over them. Pages get their own session (cookies
-// and sign-ins kept, apart from vaporTV's), no Node, no other windows (a new window opens in the
+// and sign-ins kept, apart from pistonTV's), no Node, no other windows (a new window opens in the
 // same view), no downloads, and none of the permissions a page might ask for beyond going full
 // screen. The renderer side is components/BrowserApp.tsx; preload/browserGuest.ts runs in pages.
 
@@ -25,7 +25,7 @@ export function isWebUrl(url: string): boolean {
  */
 export function plainUserAgent(ua: string): string {
   return ua
-    .replace(/\s(Electron|steamtv|vaporTV|vaportv)\/\S+/gi, '')
+    .replace(/\s(Electron|steamtv|pistonTV|vaportv)\/\S+/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
@@ -78,7 +78,7 @@ export function registerBrowser(log: (line: string) => void): void {
   })
 
   app.on('web-contents-created', (_event, contents) => {
-    // vaporTV's own window: a <webview> it adds gets the browser's settings and nothing else,
+    // pistonTV's own window: a <webview> it adds gets the browser's settings and nothing else,
     // whatever the page asked for.
     contents.on('will-attach-webview', (event, prefs, params) => {
       if (params.partition !== BROWSER_PARTITION || !isWebUrl(params.src)) {

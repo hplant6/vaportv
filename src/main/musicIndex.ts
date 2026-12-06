@@ -30,7 +30,7 @@ export interface IndexedSong extends MusicTags {
 }
 
 let songs: Record<string, IndexedSong> = {}
-/** The music included with vaporTV, always in the library (never on disk in the index). */
+/** The music included with pistonTV, always in the library (never on disk in the index). */
 const INCLUDED = builtInSongs()
 /** Songs on media servers signed in to (Emby, Jellyfin): fetched each scan, kept with the index so they play before the next. */
 let remote: MusicTags[] = []
@@ -152,7 +152,7 @@ export function scanMusic(): Promise<void> {
   return scanning
 }
 
-/** Opening Music: a scan if the last one is old (the first after vaporTV starts, always). */
+/** Opening Music: a scan if the last one is old (the first after pistonTV starts, always). */
 export function freshenMusic(): void {
   if (!scanning && Date.now() - lastScan > RESCAN_MS) void scanMusic().catch(() => {})
 }
@@ -174,7 +174,7 @@ const VARIOUS = 'Various Artists'
 function albumKey(song: MusicTags): string {
   // A media server's: its album artist and album (no folders there).
   if (song.path.startsWith('media:')) return `media|${fold(song.albumArtist ?? song.artist ?? '')}|${fold(song.album ?? song.title)}`
-  // Included with vaporTV: their own albums, apart from any of yours with the same names.
+  // Included with pistonTV: their own albums, apart from any of yours with the same names.
   if (song.path.startsWith('builtin:')) return `builtin|${fold(song.album ?? '')}`
   const folder = dirname(song.path)
   if (!song.album) return `folder|${folder}`

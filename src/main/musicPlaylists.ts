@@ -11,7 +11,7 @@ import { musicFolder, playlists as backgroundPlaylists } from './music'
 
 // Your own playlists: made from a radio station (Save as playlist), by adding songs or albums
 // (Add to playlist), or by asking Claude ("make me a playlist of rainy-day jazz"). Kept with
-// vaporTV's settings, each song by its path and by what it is, as the favorites are, so a
+// pistonTV's settings, each song by its path and by what it is, as the favorites are, so a
 // moved share finds them again. A station's or Claude's playlist remembers how it was made;
 // with Keep it fresh on, it's made again (new albums included) once a day.
 
@@ -132,7 +132,7 @@ async function filePlaylists(all: MusicTags[]): Promise<MusicPlaylist[]> {
   const out: MusicPlaylist[] = []
   for (const file of files) {
     const text = await readFile(file, 'utf8').catch(() => '')
-    // One vaporTV wrote from a playlist of yours: that playlist's already listed.
+    // One pistonTV wrote from a playlist of yours: that playlist's already listed.
     if (text.includes(MARK)) continue
     const songs: MusicTags[] = []
     for (const p of parseM3u(text, file)) {

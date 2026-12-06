@@ -9,7 +9,7 @@ export interface RecentItem {
   platform: string
   /** ISO date (YYYY-MM-DD); missing if never played. */
   lastPlayed?: string
-  /** Total time played, in minutes, where it's known (Steam's count, or vaporTV's for what it launches). */
+  /** Total time played, in minutes, where it's known (Steam's count, or pistonTV's for what it launches). */
   playtime?: number
   /** Portrait art. */
   cover?: string
@@ -253,7 +253,7 @@ export interface GamePlaylist {
   updated?: number
 }
 
-/** A game playlist with its games as cards (the ones vaporTV can find now). */
+/** A game playlist with its games as cards (the ones pistonTV can find now). */
 export interface PlaylistRow {
   id: string
   name: string
@@ -444,7 +444,7 @@ export interface MusicTags {
   year?: number
   /** The first genre its tags name. */
   genre?: string
-  /** Included with vaporTV: where the page plays it from (its path is builtin:…), and its licence's credit. */
+  /** Included with pistonTV: where the page plays it from (its path is builtin:…), and its licence's credit. */
   url?: string
   credit?: string
   /** How loud it is (integrated LUFS): from its ReplayGain tag, or measured once; background music evens songs out by it. */
@@ -492,7 +492,7 @@ export interface MusicAlbum {
   folder: string
   /** Its newest song's file time (ms), for Recently added. */
   added: number
-  /** Included with vaporTV (Ambient, Retro), not from your library. */
+  /** Included with pistonTV (Ambient, Retro), not from your library. */
   included?: boolean
   /** Seconds, as far as its songs' headers say. */
   duration: number
@@ -623,7 +623,7 @@ export interface GameOptions {
   files: { count: number; bytes: number }
   /** Its card's art: the cover, else the wide picture. */
   cover?: string
-  /** Minutes vaporTV has timed it running; missing if never played. */
+  /** Minutes pistonTV has timed it running; missing if never played. */
   playtime?: number
   /** ISO date (YYYY-MM-DD); missing if never played. */
   lastPlayed?: string
@@ -680,7 +680,7 @@ export interface MusicTrack {
   name: string
   /** Who made a built-in track and its licence, shown beside it (CC BY asks for credit). */
   credit?: string
-  /** Ships with vaporTV (else it's one of yours, from the music folder). */
+  /** Ships with pistonTV (else it's one of yours, from the music folder). */
   builtIn?: boolean
   /** Yours: the artist, from a file named "Artist - Title". */
   artist?: string
@@ -755,7 +755,7 @@ export type DotWaveSpeed = 'still' | 'slow' | 'gentle' | 'lively'
 
 export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
 
-/** One of your own backdrops: a picture or video in ~/Pictures/vaporTV Backdrops. */
+/** One of your own backdrops: a picture or video in ~/Pictures/pistonTV Backdrops. */
 export interface CustomBackdrop {
   /** Its file name in the folder; what's saved. */
   file: string
@@ -849,7 +849,7 @@ export interface Settings {
   performanceDetected: PerformanceTier | null
   /** Where music is read from, for the hint in Settings. */
   musicFolder: string
-  /** Switching the controller off puts the box to sleep (while vaporTV is on screen). */
+  /** Switching the controller off puts the box to sleep (while pistonTV is on screen). */
   sleepOnControllerOff: boolean
   /** With sleepOnControllerOff: a few seconds' warning first, cancelled by switching it back on. */
   sleepWarning: boolean
@@ -997,14 +997,14 @@ export interface InstallStatus {
   apps: { id: string; name: string; state: AppState }[]
   /** The AppImage this window was opened from, if any. */
   running: string | null
-  /** The AppImage vaporTV's Steam shortcut runs, if there is one. */
+  /** The AppImage pistonTV's Steam shortcut runs, if there is one. */
   appImage: string | null
   shortcut: boolean
   autostart: boolean
   wake: boolean
-  /** Chrome's policy for vaporTV for Netflix is in place. */
+  /** Chrome's policy for pistonTV for Netflix is in place. */
   netflix: boolean
-  /** Steam's startup movie is vaporTV's intro. */
+  /** Steam's startup movie is pistonTV's intro. */
   bootVideo: boolean
   steamRunning: boolean
 }
@@ -1018,7 +1018,7 @@ export interface BatteryState {
 
 /** Settings → General → Intro, and what the intro plays. */
 export interface IntroSettings {
-  /** 'off', 'default' (vaporTV's own) or a file in the intro folder. */
+  /** 'off', 'default' (pistonTV's own) or a file in the intro folder. */
   choice: string
   /** What to play (page-relative or a local-file URL), or null for none. */
   url: string | null
@@ -1027,7 +1027,7 @@ export interface IntroSettings {
   folder: string
 }
 
-/** A newer vaporTV on GitHub, with what changed in each release since this one. */
+/** A newer pistonTV on GitHub, with what changed in each release since this one. */
 export interface UpdateInfo {
   current: string
   version: string
@@ -1061,9 +1061,9 @@ export interface UpdateState {
 export interface SetupDamage {
   /** The controller wake rule (moved to /etc/previous). */
   wake: boolean
-  /** The Chrome policy that installs vaporTV for Netflix (and turns off websites' notifications). */
+  /** The Chrome policy that installs pistonTV for Netflix (and turns off websites' notifications). */
   netflix: boolean
-  /** That policy is there but from an older vaporTV (a new one changed it), rather than removed by an update. */
+  /** That policy is there but from an older pistonTV (a new one changed it), rather than removed by an update. */
   netflixOutdated?: boolean
   /** The keep list that carries both through updates. */
   keep: boolean
@@ -1072,11 +1072,11 @@ export interface SetupDamage {
 }
 
 export interface InstallOptions {
-  /** Open vaporTV when Gaming Mode starts. */
+  /** Open pistonTV when Gaming Mode starts. */
   autostart: boolean
   /** Let a controller wake the box (needs the admin password). */
   wake: boolean
-  /** Make vaporTV's intro Steam's startup movie. */
+  /** Make pistonTV's intro Steam's startup movie. */
   bootVideo: boolean
   /** Apps to set up as well (ids): installed from Flathub, websites added to Steam. */
   apps: string[]
@@ -1176,7 +1176,7 @@ export interface SteamTvApi {
     setCover(source: string, id: string, pick: { url: string; thumb?: string; provider?: string }): Promise<void>
     /** `codecs`: what the player can decode beyond H.264 ('hevc'), so the server needn't convert it. */
     playback(source: string, itemId: string, choice?: MediaChoice, codecs?: string[]): Promise<MediaPlayback>
-    /** Plays it in mpv, over vaporTV; true once it's been watched and closed, false if mpv couldn't run (play it in the page then). */
+    /** Plays it in mpv, over pistonTV; true once it's been watched and closed, false if mpv couldn't run (play it in the page then). */
     /** Pauses the film or show playing in mpv, if one is. */
     pauseExternal(): Promise<void>
     playExternal(source: string, itemId: string, fromStart?: boolean): Promise<boolean>
@@ -1317,7 +1317,7 @@ export interface SteamTvApi {
   /** Adds or removes a Switch game from Favorites; resolves with whether it's now a favourite. */
   toggleFavorite(id: string): Promise<boolean>
   /** Calls back when new art has been downloaded; returns an unsubscribe. */
-  /** Select + Start held with vaporTV in front (the media player closes its video on it). */
+  /** Select + Start held with pistonTV in front (the media player closes its video on it). */
   onCloseCombo(callback: () => void): () => void
   onArtUpdated(callback: () => void): () => void
   /** Listens once (for a search unless said; in English unless `language` says); what happens comes through onVoice. */
@@ -1380,7 +1380,7 @@ export interface SteamTvApi {
     copyMusic(path: string): Promise<string>
     /** Reads every place again now. */
     rescan(): Promise<void>
-    /** Network shares signed in to from vaporTV (rclone mounts, no root). */
+    /** Network shares signed in to from pistonTV (rclone mounts, no root). */
     shares: {
       list(): Promise<{ name: string; host: string; share: string; user: string; mounted: boolean }[]>
       /** A computer's shares, signed in to with these (rclone fetched the first time). */
@@ -1521,7 +1521,7 @@ export interface SteamTvApi {
   onPasteProgress(callback: (percent: number) => void): () => void
   /** The system woke from sleep (its GPU was reset): WebGL drawing may need starting again. */
   onResume(callback: () => void): () => void
-  /** Every few seconds on the box: whether vaporTV's window is the one gamescope shows. */
+  /** Every few seconds on the box: whether pistonTV's window is the one gamescope shows. */
   onFront(callback: (front: boolean) => void): () => void
   /** Copies a picture or video in as one of your own backdrops; returns its file name. */
   addBackdrop(path: string): Promise<string>
@@ -1603,10 +1603,10 @@ export interface SteamTvApi {
     /** Saves where the tabs go and which are off. */
     set(arrangement: TabArrangement, off: HideableTab[]): Promise<void>
   }
-  /** The intro video as vaporTV opens. */
+  /** The intro video as pistonTV opens. */
   intro: {
     get(): Promise<IntroSettings>
-    /** What to play as vaporTV opens: none just after Steam has played it as its startup movie. */
+    /** What to play as pistonTV opens: none just after Steam has played it as its startup movie. */
     opening(): Promise<string | null>
     set(choice: string): Promise<void>
     /** Copies a video into the intro folder; returns its choice id (its file name there). */
@@ -1619,11 +1619,11 @@ export interface SteamTvApi {
     get(): Promise<UpdateState>
     /** Asks GitHub now. */
     check(): Promise<UpdateState>
-    /** Downloads and installs the update, then restarts vaporTV; resolves with an error message if it fails. */
+    /** Downloads and installs the update, then restarts pistonTV; resolves with an error message if it fails. */
     install(): Promise<string | null>
     /** Later: the window doesn't open by itself again for this version. */
     dismiss(version: string): Promise<void>
-    /** A newer version was found (by the check vaporTV runs every few hours). */
+    /** A newer version was found (by the check pistonTV runs every few hours). */
     onAvailable(callback: (state: UpdateState) => void): () => void
     /** Download progress, in whole percents. */
     onProgress(callback: (percent: number) => void): () => void
@@ -1670,7 +1670,7 @@ export interface SteamTvApi {
   googleDrive: {
     status(): Promise<GoogleDriveStatus>
     folders(): Promise<DriveFolder[]>
-    /** Another folder, or null for the default "vaporTV Screensaver" one. */
+    /** Another folder, or null for the default "pistonTV Screensaver" one. */
     choose(folder: DriveFolder | null): Promise<void>
     syncNow(): Promise<void>
   }

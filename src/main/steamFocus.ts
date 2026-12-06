@@ -4,14 +4,14 @@ import { ownHelper } from './helpers'
 import { STEAMTV_APPID } from './hotkey'
 
 // Steam's menu (the controller's Steam button) takes gamescope's input focus but leaves
-// vaporTV drawn under it, and our window never hears about it: no blur, no focus. So the
-// A that picks something in the menu also reached vaporTV the moment the menu handed focus
+// pistonTV drawn under it, and our window never hears about it: no blur, no focus. So the
+// A that picks something in the menu also reached pistonTV the moment the menu handed focus
 // back, still held, and opened whatever was highlighted. This watches gamescope's
 // GAMESCOPE_FOCUSED_APP (input focus; _GFX is what's drawn) and reports whether something
 // else has it. gamescope rewrites the property every frame, so only changes are passed on.
 
 const RESTART_MS = 5000
-/** Runs xprop so the kernel stops it if vaporTV dies without quitting (a crash, kill -9):
+/** Runs xprop so the kernel stops it if pistonTV dies without quitting (a crash, kill -9):
     outside gamescope it never writes, so it would never find its pipe gone and exit. */
 const SETPRIV = '/usr/bin/setpriv'
 

@@ -8,7 +8,7 @@ import { toast } from './Toast'
 export const WEATHER_CHANGED_EVENT = 'steamtv:weather-changed'
 
 /**
- * Picking where the weather is for: type a town on vaporTV's keyboard, then choose from what
+ * Picking where the weather is for: type a town on pistonTV's keyboard, then choose from what
  * matches; or Automatic, to guess from the connection.
  */
 export function LocationDialog({ onClose }: { onClose: () => void }) {

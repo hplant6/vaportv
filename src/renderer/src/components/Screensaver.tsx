@@ -68,7 +68,7 @@ async function prepare(photo: ScreensaverPhoto, fadeMs: number, details: boolean
   return { id: slideIds++, photo: shown, whole, origin: ORIGINS[Math.floor(Math.random() * ORIGINS.length)], fadeMs }
 }
 
-/** Starts after the delay set in Settings with no input while vaporTV is in front; any input ends it. */
+/** Starts after the delay set in Settings with no input while pistonTV is in front; any input ends it. */
 export function Screensaver() {
   const [up, setUp] = useState(screensaverUp())
   const [photos, setPhotos] = useState<ScreensaverPhoto[]>([])
@@ -99,7 +99,7 @@ export function Screensaver() {
     }
     loadDelay()
     const timer = setInterval(() => {
-      // Only over vaporTV itself: never on top of a game or app.
+      // Only over pistonTV itself: never on top of a game or app.
       const inFront = document.visibilityState === 'visible' && document.hasFocus()
       if (delay.current > 0 && inFront && !screensaverUp() && !keptAwake() && idleMs() > delay.current * 60_000) start()
     }, CHECK_MS)
@@ -217,7 +217,7 @@ const randomSpot = (): React.CSSProperties => {
 /** How far the logo may wander from its corner, in px: too little to see, enough not to burn in. */
 const LOGO_SHIFT = 8
 
-/** vaporTV's logo (the chromatic-aberration one) in the top-right corner, nudged every minute so it never sits still on the panel. */
+/** pistonTV's logo (the chromatic-aberration one) in the top-right corner, nudged every minute so it never sits still on the panel. */
 function ScreensaverLogo() {
   const now = useNow()
   const shift = useRef({ x: 0, y: 0 })

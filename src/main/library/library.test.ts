@@ -319,7 +319,7 @@ describe('collections', () => {
     expect(rows.map((r) => [r.name, r.items.map((i) => i.title), r.notInstalled, !!r.startsHidden])).toEqual([
       // Recently played first (installed games and non-Steam shortcuts, newest first; Proton is a tool, not a game).
       ['Recently played', ['Dead Island 2', 'The Witcher 3', 'Hades', 'Old Game'], 0, false],
-      // Every collection, Steam's own Favorites renamed so it isn't mistaken for vaporTV's; app 99 isn't
+      // Every collection, Steam's own Favorites renamed so it isn't mistaken for pistonTV's; app 99 isn't
       // installed. None chosen by default, so they start hidden (Customize shows them).
       ['Steam favorites', ['Dead Island 2', 'Old Game'], 1, true],
       ['Other', ['Dead Island 2'], 0, true],
@@ -337,7 +337,7 @@ describe('collections', () => {
     expect(both.filter((r) => r.startsHidden).map((r) => r.name)).toEqual([])
   })
 
-  it('puts vaporTV favourites first on the Steam tab, in the order added, starred', async () => {
+  it('puts pistonTV favourites first on the Steam tab, in the order added, starred', async () => {
     const { root } = await fakeSteam()
     const { rows } = await loadSteamTab({ steamRoot: root }, ['switch:x', 'steam:30', 'steam:99', 'shortcut:444', 'steam:10'])
     const favorites = rows[0]
@@ -685,7 +685,7 @@ describe('EmuDeck', () => {
 })
 
 describe('installer', () => {
-  it("updates an existing vaporTV shortcut in place, keeping its id", async () => {
+  it("updates an existing shortcut in place, keeping its id", async () => {
     const { upsertShortcut } = await import('../installer')
     const real = 'fixtures/box/Steam/userdata/19236920/config/shortcuts.vdf'
     if (!existsSync(real)) return
@@ -704,11 +704,21 @@ describe('installer', () => {
     const vdf: VdfObject = { shortcuts: {} }
     const { appid, updated } = upsertShortcut(vdf, '/home/deck/Applications/vaporTV.AppImage')
     expect(updated).toBe(false)
-    expect(appid).toBe(shortcutAppId('"/home/deck/Applications/vaporTV.AppImage"', 'vaporTV'))
+    expect(appid).toBe(shortcutAppId('"/home/deck/Applications/vaporTV.AppImage"', 'pistonTV'))
     const entry = childObject(vdf, 'shortcuts', '0')
-    expect(childString(entry, 'AppName')).toBe('vaporTV')
+    expect(childString(entry, 'AppName')).toBe('pistonTV')
     expect(childString(entry, 'LaunchOptions')).toBe('LD_PRELOAD= %command%')
     expect(childString(entry, 'Exe')).toBe('"/home/deck/Applications/vaporTV.AppImage"')
+  })
+
+  it('renames the shortcut it made as vaporTV, keeping its id', async () => {
+    const { upsertShortcut } = await import('../installer')
+    const vdf: VdfObject = { shortcuts: { '0': { appid: 1234, AppName: 'vaporTV', Exe: '"/opt/somewhere/else"', StartDir: '"/opt"', LaunchOptions: '' } } }
+    const { appid, updated } = upsertShortcut(vdf, '/home/deck/Applications/vaporTV.AppImage')
+    expect(updated).toBe(true)
+    expect(appid).toBe(1234)
+    expect(childString(childObject(vdf, 'shortcuts', '0'), 'AppName')).toBe('pistonTV')
+    expect(Object.keys(childObject(vdf, 'shortcuts') ?? {})).toEqual(['0'])
   })
 })
 
@@ -1178,7 +1188,7 @@ describe('app setup', () => {
     expect(appState('netflix', false)).toEqual({ ready: false, setup: 'web' })
     expect(appState('esde', false)).toEqual({ ready: false, setup: 'emudeck' })
     expect(appState('someone-elses', false)).toEqual({ ready: false, setup: 'shortcut' })
-    // vaporTV's own apps open as they are: no Steam shortcut to ask for.
+    // pistonTV's own apps open as they are: no Steam shortcut to ask for.
     for (const own of ['files', 'claude', 'translator']) expect(appState(own, false)).toEqual({ ready: true })
     expect(webShortcuts(['netflix', 'youtube'])).toEqual([
       {
@@ -1404,13 +1414,13 @@ describe('updater', () => {
     const { signedBy } = await import('../updater')
     const { createHash, generateKeyPairSync, sign } = await import('node:crypto')
     const { privateKey, publicKey } = generateKeyPairSync('ed25519')
-    const digest = createHash('sha256').update('vaporTV').digest()
+    const digest = createHash('sha256').update('pistonTV').digest()
     const signature = sign(null, digest, privateKey).toString('base64') + '\n'
     expect(signedBy(digest, signature, publicKey)).toBe(true)
     expect(signedBy(createHash('sha256').update('something else').digest(), signature, publicKey)).toBe(false)
     expect(signedBy(digest, sign(null, digest, generateKeyPairSync('ed25519').privateKey).toString('base64'), publicKey)).toBe(false)
     expect(signedBy(digest, 'not a signature', publicKey)).toBe(false)
-    // vaporTV's own key, not a test one, by default.
+    // pistonTV's own key, not a test one, by default.
     expect(signedBy(digest, signature)).toBe(false)
   })
 

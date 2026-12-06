@@ -41,7 +41,7 @@ function size(bytes: number): string {
 
 const date = (ms: number): string => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** "Video", or the extension for what vaporTV can't open ("PDF"), or just "File". */
+/** "Video", or the extension for what pistonTV can't open ("PDF"), or just "File". */
 function typeName(entry: BrowseEntry): string {
   if (entry.media) return MEDIA_NAME[entry.media]
   const ext = /\.([^.]{1,6})$/.exec(entry.name)?.[1]
@@ -425,7 +425,7 @@ function FilesBrowser({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** A file's own address (null while it loads, or for one vaporTV can't show). */
+/** A file's own address (null while it loads, or for one pistonTV can't show). */
 function useFileUrl(entry: BrowseEntry): string | null {
   const [url, setUrl] = useState<{ path: string; url: string } | null>(null)
   useEffect(() => {
@@ -649,7 +649,7 @@ function Viewer({
           <p className="settings-help">
             {[typeName(entry), entry.size !== undefined && size(entry.size), entry.modified && date(entry.modified)].filter(Boolean).join(' · ')}
           </p>
-          <p className="settings-help">vaporTV can only open pictures, videos and songs.</p>
+          <p className="settings-help">pistonTV can only open pictures, videos and songs.</p>
         </div>
       )}
 

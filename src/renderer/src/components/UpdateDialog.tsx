@@ -3,8 +3,8 @@ import type { UpdateState } from '../../../shared/types'
 import { focus, useTrapClose } from '../input/focus'
 import { toast } from './Toast'
 
-// A newer vaporTV: what changed in each release since this one, then Update now (download,
-// swap in, restart) or Later. Opens by itself once per version, when vaporTV is in front
+// A newer pistonTV: what changed in each release since this one, then Update now (download,
+// swap in, restart) or Later. Opens by itself once per version, when pistonTV is in front
 // with nothing else open; Settings → General → Updates opens it any time.
 
 /** Settings asks for the window (with the state it has). */
@@ -15,7 +15,7 @@ type Phase = { kind: 'ready' } | { kind: 'downloading'; percent: number } | { ki
 export function UpdateDialog() {
   const [state, setState] = useState<UpdateState | null>(null)
   const [open, setOpen] = useState(false)
-  /** Found while a game or another window was in front: open when vaporTV is free. */
+  /** Found while a game or another window was in front: open when pistonTV is free. */
   const pending = useRef<UpdateState | null>(null)
 
   const tryOpen = useCallback(() => {
@@ -88,7 +88,7 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
     phase.kind === 'downloading'
       ? `Downloading… ${phase.percent}%`
       : phase.kind === 'restarting'
-        ? 'Restarting vaporTV…'
+        ? 'Restarting pistonTV…'
         : phase.kind === 'failed'
           ? `Couldn't update: ${phase.message}`
           : `You have ${update.current}. The download is ${Math.round(update.size / 1e6)} MB.`
@@ -96,7 +96,7 @@ function Update({ state, onClose }: { state: UpdateState; onClose: () => void })
   return (
     <div className="dialog-backdrop">
       <div className="dialog-panel update-panel" ref={panel} data-focus-trap="">
-        <h2 className="section-label display">vaporTV {update.version} is out</h2>
+        <h2 className="section-label display">pistonTV {update.version} is out</h2>
         <div className="update-notes">
           {update.notes.map((release) => (
             <section

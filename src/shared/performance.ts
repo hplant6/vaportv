@@ -2,7 +2,7 @@ import type { ConsoleBackdropQuality, VisualizerPower } from './types'
 
 // Settings → Performance: a game-style preset (made for a fast, average or slow computer) that
 // sets every control below it, or Custom once one's changed by hand. The preset isn't stored:
-// it's whichever one the controls match. vaporTV picks one for the machine on its first run.
+// it's whichever one the controls match. pistonTV picks one for the machine on its first run.
 
 export type PerformanceTier = 'fast' | 'average' | 'slow'
 /** Live backdrops: full (as drawn; a 4K screen gets 4K where a backdrop can), balanced (at most 1080p), light (720p, 30 frames a second). */

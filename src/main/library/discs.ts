@@ -145,7 +145,7 @@ export async function scanDiscImages(root: string, options: DiscOptions): Promis
     .sort((a, b) => a.title.localeCompare(b.title))
 }
 
-// Disc lists vaporTV writes for multi-disc games (the ROM folders are left alone).
+// Disc lists pistonTV writes for multi-disc games (the ROM folders are left alone).
 const DISC_LISTS = join(homedir(), '.local', 'share', 'steamtv', 'disc-lists')
 
 /**

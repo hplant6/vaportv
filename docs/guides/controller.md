@@ -1,10 +1,10 @@
 # The controller
 
-Every button on the controller and what it does in vaporTV, and how to move them to other buttons.
+Every button on the controller and what it does in pistonTV, and how to move them to other buttons.
 
 ## The buttons
 
-This guide uses Xbox names. vaporTV shows your own controller's buttons on screen: on a PlayStation controller **Cross** is A, **Circle** is B, **Square** is X and **Triangle** is Y. On a Nintendo controller the buttons go by where they sit, so the bottom one (Nintendo's B) chooses.
+This guide uses Xbox names. pistonTV shows your own controller's buttons on screen: on a PlayStation controller **Cross** is A, **Circle** is B, **Square** is X and **Triangle** is Y. On a Nintendo controller the buttons go by where they sit, so the bottom one (Nintendo's B) chooses.
 
 | Button | What it does |
 |---|---|
@@ -21,7 +21,7 @@ This guide uses Xbox names. vaporTV shows your own controller's buttons on scree
 | **L3** (click the left stick) | Voice search |
 | **R3** (click the right stick) | The music controls under the top bar |
 | **Both sticks clicked in** | Sound off, or back on |
-| **Hold Select + Start** | Close the game or app in front and come back to vaporTV |
+| **Hold Select + Start** | Close the game or app in front and come back to pistonTV |
 | **Hold R3 + RT** (right stick in, right trigger) | Report a problem, from wherever you are |
 | **Steam button** (the Xbox or PS button) | Steam's menu |
 
@@ -32,11 +32,11 @@ A few notes on these:
 - **Both sticks** turn off the background music and ambience, and anything playing in Files. Do it again to bring the music back.
 - **Hold Select + Start** for about a second. It works whatever is in front: a game, a streaming app or an emulator.
 - **R2** shows your buttons as they're set now, so a button you've moved shows in its new place.
-- **Hold R3 + RT** for about a second to open **Report a problem** straight over the screen you're on, so its details show where the problem is. It works while vaporTV is on screen: from a game or app, close it first.
+- **Hold R3 + RT** for about a second to open **Report a problem** straight over the screen you're on, so its details show where the problem is. It works while pistonTV is on screen: from a game or app, close it first.
 
 ## In a game or app
 
-Once a game or app is open, the controller belongs to it. vaporTV doesn't act on any button until you're back, except two:
+Once a game or app is open, the controller belongs to it. pistonTV doesn't act on any button until you're back, except two:
 
 - **Hold Select + Start** closes it.
 - The **Steam** button opens Steam's menu, as always.
@@ -61,7 +61,7 @@ The buttons mostly do the same everywhere. Where they don't:
 
 ### The on-screen keyboard
 
-When vaporTV needs text (a Wi-Fi password, a search), its keyboard slides up from the bottom. Each shortcut is shown on its key.
+When pistonTV needs text (a Wi-Fi password, a search), its keyboard slides up from the bottom. Each shortcut is shown on its key.
 
 | Button | What it does |
 |---|---|
@@ -107,7 +107,7 @@ What can't be moved: the **D-pad** and **sticks** always move, and the **Steam**
 
 **Reset to defaults** appears at the end of the list once you've moved something. It puts the two-button presses back too.
 
-Your buttons are kept when vaporTV updates. If an update adds a new action, it goes on a free button and yours stay where you put them.
+Your buttons are kept when pistonTV updates. If an update adds a new action, it goes on a free button and yours stay where you put them.
 
 > **Tip:** to stop waiting for a button without changing anything, press the D-pad or wait a few seconds.
 
@@ -135,7 +135,7 @@ For TV remotes, see [TV remotes](remotes.md).
 ## If something's wrong
 
 - **A button does the wrong thing:** check **Settings → Controller**. It may have been moved; **Reset to defaults** puts everything back.
-- **vaporTV doesn't react after closing a game:** let go of every button. vaporTV waits until nothing is held, so the press that closed the game doesn't also act here.
+- **pistonTV doesn't react after closing a game:** let go of every button. pistonTV waits until nothing is held, so the press that closed the game doesn't also act here.
 - **The controller does nothing in a streaming website:** it needs a layout in Steam. See [Streaming apps](streaming-apps.md).
 - **Hold Select + Start doesn't close a game:** hold both for a full second. If it still stays open, use **Settings → Help → Report a problem**.
-- **The buttons on screen don't match your controller:** vaporTV goes by the maker the controller reports, and shows Xbox buttons for any it doesn't know. Report it with **Settings → Help → Report a problem**, saying which controller it is.
+- **The buttons on screen don't match your controller:** pistonTV goes by the maker the controller reports, and shows Xbox buttons for any it doesn't know. Report it with **Settings → Help → Report a problem**, saying which controller it is.

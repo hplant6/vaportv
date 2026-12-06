@@ -33,7 +33,7 @@ import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 // filled from the music index (musicIndex.ts: every song's tags, across ~/Music, drives and
 // shares). The lists: Recently played, Recently added, Favorites (Liked songs, then albums),
 // Albums (the grid, at the bottom, unless changed), Artists and Folders (the places, opening the
-// folder browser); then the Playlists made in vaporTV, as one section of them. The toolbar's Sort
+// folder browser); then the Playlists made in pistonTV, as one section of them. The toolbar's Sort
 // orders the albums and Genre narrows them all. The bar's Add music opens the music sources over
 // the tab. The bar turns Henry's turntable. A on an album opens its page (Play all, Shuffle, its
 // songs), which plays straight from the index; playing opens Now playing. Voice search here (R3,
@@ -287,7 +287,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     {
       id: 'recent-added',
       name: 'Recently added',
-      // Your newest albums (by their newest song's file), not the ones vaporTV comes with.
+      // Your newest albums (by their newest song's file), not the ones pistonTV comes with.
       items: asAlbums(shown.filter((a) => !a.included).sort((a, b) => b.added - a.added).slice(0, RECENTLY_ADDED)),
       empty: inGenre || (albums?.length ? 'Music you add shows up here.' : noneYet)
     },
@@ -683,7 +683,7 @@ function MusicCard({
   const hiddenAlbum = card.kind === 'album' && look.hidden.has(card.album.id)
   const [key, title, sub, cover] =
     card.kind === 'album'
-      ? [card.album.id, card.album.title, [card.album.artist, card.album.included ? 'Included with vaporTV' : card.album.year].filter(Boolean).join(' · '), card.album.cover]
+      ? [card.album.id, card.album.title, [card.album.artist, card.album.included ? 'Included with pistonTV' : card.album.year].filter(Boolean).join(' · '), card.album.cover]
       : card.kind === 'artist'
         ? [`artist:${card.artist.name}`, card.artist.name, `${card.artist.albums.length} ${card.artist.albums.length === 1 ? 'album' : 'albums'}`, look.photos[card.artist.name] ?? card.artist.albums.find((a) => a.cover)?.cover]
         : [`place:${card.place.path}`, card.place.name, card.place.kind === 'network' ? 'Network share' : card.place.kind === 'drive' ? 'Drive' : 'Folder', undefined]
@@ -797,7 +797,7 @@ function cardCover(card: Card, photos: Record<string, string>): string | undefin
 /** A card's name and its line of facts, for the Spotlight banner. */
 function cardWords(card: Card): { name: string; facts: string[] } {
   const songs = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
-  if (card.kind === 'album') return { name: card.album.title, facts: [card.album.artist, card.album.year, card.album.genre, card.album.included ? 'Included with vaporTV' : undefined].filter((f): f is string => !!f).map(String) }
+  if (card.kind === 'album') return { name: card.album.title, facts: [card.album.artist, card.album.year, card.album.genre, card.album.included ? 'Included with pistonTV' : undefined].filter((f): f is string => !!f).map(String) }
   if (card.kind === 'artist') return { name: card.artist.name, facts: [`${card.artist.albums.length} ${card.artist.albums.length === 1 ? 'album' : 'albums'}`] }
   if (card.kind === 'liked') return { name: 'Liked songs', facts: [songs(card.songs.length)] }
   if (card.kind === 'playlist') return { name: card.playlist.name, facts: [songs(card.playlist.songs.length)] }
@@ -907,7 +907,7 @@ function AlbumOptions({
         )
       )}
       {row(favorite ? 'Remove from Favorites' : 'Add to Favorites', favorite ? 'A favorite' : '', () => void toggleFavoriteAlbum(album.id, album.title))}
-      {row('Background music', background === backgroundChoice ? 'Playing behind vaporTV' : 'Play it behind vaporTV', () => void setBackground(backgroundChoice, album.title))}
+      {row('Background music', background === backgroundChoice ? 'Playing behind pistonTV' : 'Play it behind pistonTV', () => void setBackground(backgroundChoice, album.title))}
       {album.artist && row('Go to artist', album.artist, then(onArtist))}
       {row(hidden ? 'Unhide' : 'Hide', hidden ? 'Bring it back to the Music tab' : 'Keep it off the Music tab (Customize can show it again)', then(() => onHide(!hidden)))}
     </GamePanel>
@@ -997,7 +997,7 @@ function AlbumPage({ album, onPlay, onBack }: { album: MusicAlbum; onPlay: (at: 
       .then(setSongs)
       .catch(() => setSongs([]))
   }, [album.id])
-  const facts = [album.included && 'Included with vaporTV', album.year, album.genre, `${album.songs} ${album.songs === 1 ? 'song' : 'songs'}`, album.duration > 0 && albumLength(album.duration)].filter(Boolean).join(' · ')
+  const facts = [album.included && 'Included with pistonTV', album.year, album.genre, `${album.songs} ${album.songs === 1 ? 'song' : 'songs'}`, album.duration > 0 && albumLength(album.duration)].filter(Boolean).join(' · ')
   const favorite = favorites.albumIds.has(album.id)
   return (
     <SongsPage

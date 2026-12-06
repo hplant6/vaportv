@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fetches sherpa-onnx (the engine that runs Kokoro, the Claude app's speaking voice) into
 # build/voice/kokoro/, which electron-builder ships beside the app: its Node addon and Linux
-# libraries (onnxruntime included), and the worker vaporTV runs it in (scripts/kokoro-worker.cjs).
+# libraries (onnxruntime included), and the worker pistonTV runs it in (scripts/kokoro-worker.cjs).
 # Pinned to 1.12.40: from 2.0 on, Kokoro skips any word missing from its dictionary (game
 # titles, names), where 1.12 spells it out with eSpeak. The voice model itself (~350 MB)
 # downloads on first use (see src/main/speech.ts). Skipped when it's already here.

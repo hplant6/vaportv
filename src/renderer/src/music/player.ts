@@ -9,7 +9,7 @@ import { heldFactor, SOUND_HOLD_EVENT } from '../soundHold'
 import { MUSIC_CHANGED_EVENT } from './musicEvents'
 import { isSoundOff, SOUND_TOGGLED_EVENT } from './soundOff'
 
-// vaporTV's music: one player, one audio element, for background music and for what you play
+// pistonTV's music: one player, one audio element, for background music and for what you play
 // alike. With nothing picked it plays background music (Settings' choice); play an album, a
 // playlist or a station and that takes over, and when it ends (or is stopped) background music
 // comes back where it left off. Either way it's the same volume (Music's one level, evened out
@@ -45,7 +45,7 @@ export interface PlayerState {
 /** Back goes to the start of the song after this long in; before it, the song before. */
 const RESTART_AFTER_S = 3
 const SKIP_S = 10
-/** Coming in from silence, and going when vaporTV goes behind a game or app. */
+/** Coming in from silence, and going when pistonTV goes behind a game or app. */
 const FADE_MS = 1200
 /** Changing songs by hand, pausing, playing: out (and in) this quickly. */
 const QUICK_FADE_MS = 300
@@ -275,7 +275,7 @@ async function load(at: number, fadeInMs = QUICK_FADE_MS): Promise<void> {
   songGain = gainFor(song)
   mix()
   try {
-    // Included with vaporTV: played from the page's own files.
+    // Included with pistonTV: played from the page's own files.
     const url = song.url ?? (await window.steamtv.openFile(song.path))
     // Another song since (its tags filling in doesn't count).
     if (current()?.path !== song.path) return

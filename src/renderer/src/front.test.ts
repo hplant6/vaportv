@@ -33,7 +33,7 @@ describe('front', () => {
     vi.unstubAllGlobals()
   })
 
-  it('comes back when gamescope shows vaporTV again without a focus event', async () => {
+  it('comes back when gamescope shows pistonTV again without a focus event', async () => {
     const box = fakeWindow(true)
     const { isFront, onFrontChange } = await load()
     const seen: boolean[] = []

@@ -7,7 +7,7 @@ import { ownHelper } from './helpers'
 
 // Signing Claude Code in from a phone. `claude auth login` prints a sign-in address and then
 // waits for the code Anthropic shows after signing in. The TV shows a QR code for a one-off
-// page vaporTV serves on the home network: it links to the sign-in, and takes the code back
+// page pistonTV serves on the home network: it links to the sign-in, and takes the code back
 // (pasted on the phone) to hand to `claude auth login`. A wrong code starts a fresh sign-in.
 
 /** The page stops answering after this long. */
@@ -40,7 +40,7 @@ const escape = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCo
 
 function page(body: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in to Claude · vaporTV</title><style>
+<title>Sign in to Claude · pistonTV</title><style>
 :root{color-scheme:dark}body{margin:0;padding:28px 20px 48px;background:#0b070d;color:#fff;font:18px/1.45 system-ui,sans-serif}
 main{max-width:520px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;color:#ee960d}p{margin:0 0 14px;opacity:.85}
 ol{padding-left:22px;margin:20px 0}li{margin-bottom:22px}

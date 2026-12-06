@@ -4,9 +4,9 @@ Play your own music on the TV, from this box, USB drives, a computer or NAS at h
 
 ## How it works
 
-vaporTV reads the tags in your songs (title, artist, album, year, genre and cover) and builds one library from everywhere your music is. You don't have to sort anything into folders: an album is whatever the tags say it is.
+pistonTV reads the tags in your songs (title, artist, album, year, genre and cover) and builds one library from everywhere your music is. You don't have to sort anything into folders: an album is whatever the tags say it is.
 
-The library looks for new music when the Music tab opens, and every so often. Two albums come with vaporTV, so it's never empty: **Ambient** by Chris Zabriskie and **Retro**, a set of chiptunes.
+The library looks for new music when the Music tab opens, and every so often. Two albums come with pistonTV, so it's never empty: **Ambient** by Chris Zabriskie and **Retro**, a set of chiptunes.
 
 ## 1. Add your music
 
@@ -28,10 +28,10 @@ Each drive, share and server has a switch, so you can leave one out of your libr
 
 1. In **+ Add music**, choose **Add a network share**.
 2. Type the **Computer** (its name or address, like `192.168.1.12`), then the **Username** and **Password** you sign in to it with.
-3. Choose **Find its shares**. The first time, vaporTV downloads its share helper (rclone, about 20 MB).
+3. Choose **Find its shares**. The first time, pistonTV downloads its share helper (rclone, about 20 MB).
 4. Pick the share with your music in it.
 
-The sign-in is kept on the TV, readable only by vaporTV. The share is connected again each time vaporTV starts. To take it away, choose **Remove** *share* **on** *computer* under Network shares (press twice).
+The sign-in is kept on the TV, readable only by pistonTV. The share is connected again each time pistonTV starts. To take it away, choose **Remove** *share* **on** *computer* under Network shares (press twice).
 
 ## The Music tab
 
@@ -93,15 +93,15 @@ On a playlist's page you'll find **Rename** (say the new name or type it), **Sho
 
 Playlists Claude made, and saved stations, also have **Keep it fresh**: Claude makes them again once a day.
 
-`.m3u` playlist files already in your music show up too, even ones made on another computer. They can't be changed from vaporTV, but **Make a copy** gives you one that can.
+`.m3u` playlist files already in your music show up too, even ones made on another computer. They can't be changed from pistonTV, but **Make a copy** gives you one that can.
 
 ## Radio and asking for music
 
-These need **Claude Code** set up on the box, and some music of your own (the included albums aren't enough). See [Claude on vaporTV](claude.md).
+These need **Claude Code** set up on the box, and some music of your own (the included albums aren't enough). See [Claude on pistonTV](claude.md).
 
 - **Radio:** choose **Start radio** from a song's menu, or the radio button in Now playing. Claude picks songs from your library that sound like it. Press the radio button again to see the station's songs.
 - **Thumbs down** skips a song and keeps it off stations for good. New stations also take into account what you've liked.
-- **Ask for music:** on the Music tab, press **L3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Claude plays, shuffles or shows the albums it picks. Without Claude, vaporTV just searches the names.
+- **Ask for music:** on the Music tab, press **L3** (or **Menu** on a TV remote) and say what you want, like "play all my vintage Japanese music". Claude plays, shuffles or shows the albums it picks. Without Claude, pistonTV just searches the names.
 
 ## Background music
 
@@ -133,7 +133,7 @@ The Music tab's **Customize → Look** has two groups. **Albums**: **Plastic sle
 | Button | What it does |
 |---|---|
 | **R3** (click the right stick) | The music controls under the top bar (the cursor on Next) |
-| **Both sticks** | vaporTV's sound off, then on again |
+| **Both sticks** | pistonTV's sound off, then on again |
 | **L3** on the Music tab | Ask for music |
 
 Change them in **Settings → Controller**.
@@ -144,5 +144,5 @@ Change them in **Settings → Controller**.
 - **An album is split in two, or has the wrong name:** the songs' tags differ. Fix the tags on a computer, then look for new music.
 - **A share won't connect:** check the computer is on and its name or address is right. Use the account you sign in to it with. If a share says it **can't reach it now**, the computer may be asleep.
 - **Your phone can't open the code's page:** the phone must be on the same Wi-Fi as the TV.
-- **No radio button, or nothing happens when you ask for music:** that needs Claude Code on the box. See [Claude on vaporTV](claude.md).
+- **No radio button, or nothing happens when you ask for music:** that needs Claude Code on the box. See [Claude on pistonTV](claude.md).
 - **No sound at all:** you may have clicked both sticks. Do it again.

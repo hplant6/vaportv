@@ -20,7 +20,7 @@ import { toast } from './Toast'
 // X on a game opens it straight on Playlists, where B closes it rather than going back.
 
 const STEAM_GAME = /^steam:/
-/** Recents cards that are apps: one vaporTV opened itself, or a Steam shortcut (an app's, or a game's that isn't ours). */
+/** Recents cards that are apps: one pistonTV opened itself, or a Steam shortcut (an app's, or a game's that isn't ours). */
 const APP_CARD = /^(app|shortcut):/
 /** Delete waits this long for its second press. */
 const CONFIRM_MS = 4000

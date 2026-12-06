@@ -3,7 +3,7 @@
 # Run by steamtv-autostart.service; does nothing if steamtv is already open.
 set -u
 
-# vaporTV's non-Steam shortcut ids. vaporTV writes them to steam-shortcut.env each time
+# pistonTV's non-Steam shortcut ids. pistonTV writes them to steam-shortcut.env each time
 # Steam starts it (Steam passes them in), so this works whatever the shortcut's id is.
 SHORTCUT_ENV="$HOME/.config/steamtv/steam-shortcut.env"
 # shellcheck source=/dev/null
@@ -14,7 +14,7 @@ ATTEMPTS=3
 
 log() { echo "steamtv-autostart: $*"; }
 
-# The program was called steamtv before the rename; either is vaporTV.
+# The program was called steamtv before the rename; either is pistonTV.
 steamtv_running() { pgrep '^(steamtv|vaportv)$' >/dev/null; }
 
 # The shortcut's 32-bit app id (GAME_ID >> 32), for telling what's on screen.
@@ -53,12 +53,12 @@ if steamtv_running; then
 fi
 
 if [ -z "$GAME_ID" ] || [ -z "$STEAMTV_APPID" ]; then
-  log "vaporTV hasn't been opened from Steam yet, so its shortcut id isn't known; open it once from the library"
+  log "pistonTV hasn't been opened from Steam yet, so its shortcut id isn't known; open it once from the library"
   exit 0
 fi
 
 # At boot Steam can take a while; once it has been up a few minutes (a deploy, a restart of
-# vaporTV) its UI is either listed already or never will be until something launches.
+# pistonTV) its UI is either listed already or never will be until something launches.
 steam_pid=$(pgrep -o -f 'ubuntu12_32/steam' || true)
 steam_age=$(ps -o etimes= -p "${steam_pid:-0}" 2>/dev/null | tr -d ' ')
 wait_s=120

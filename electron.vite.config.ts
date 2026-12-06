@@ -20,7 +20,7 @@ export default defineConfig({
   preload: {
     build: {
       rollupOptions: {
-        // vaporTV's own, and the one that runs in the web browser's pages (sandboxed: each must
+        // pistonTV's own, and the one that runs in the web browser's pages (sandboxed: each must
         // stay one file, so they share nothing but electron).
         input: { index: resolve('src/preload/index.ts'), browserGuest: resolve('src/preload/browserGuest.ts') }
       }

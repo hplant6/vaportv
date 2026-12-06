@@ -1,6 +1,6 @@
-// The Claude app's voice: Kokoro (through sherpa-onnx), run apart from vaporTV (Electron as plain
-// Node) so a crash in the engine can't take vaporTV with it, and its work doesn't hold up
-// vaporTV's main process. Loads the model once, then reads a sentence a line on stdin, writes
+// The Claude app's voice: Kokoro (through sherpa-onnx), run apart from pistonTV (Electron as plain
+// Node) so a crash in the engine can't take pistonTV with it, and its work doesn't hold up
+// pistonTV's main process. Loads the model once, then reads a sentence a line on stdin, writes
 // each as a WAV in the output folder and prints its path, in order. Shipped beside the app by
 // scripts/kokoro.sh; started by src/main/speech.ts.
 //
@@ -50,7 +50,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     sherpa.writeWave(file, { samples: audio.samples, sampleRate: audio.sampleRate })
     process.stdout.write(`${file}\n`)
   } catch (err) {
-    // Said nothing for this one: an empty line keeps vaporTV's count of what's on its way right.
+    // Said nothing for this one: an empty line keeps pistonTV's count of what's on its way right.
     process.stderr.write(`kokoro: ${err}\n`)
     process.stdout.write('\n')
   }

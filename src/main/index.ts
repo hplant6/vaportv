@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron'
 import { pauseExternal } from './media/externalPlayer'
 import { appendFile, chmod, mkdir, rename, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { cpus, homedir, totalmem } from 'node:os'
 import { classifyMachine, PERFORMANCE_KEYS, PRESETS, type BackdropQuality, type PanelEffects, type PerformanceTier } from '../shared/performance'
 import { join, resolve } from 'node:path'
@@ -146,6 +147,12 @@ import { arrangeTabs, TAB_LIST } from '../shared/tabs'
 // Every call the page makes to main goes in Report a problem's activity trail (trail.ts): before any handler is registered.
 traceIpc(ipcMain)
 
+// Renamed pistonTV (2026-12-06; was vaporTV). Electron keeps its own data (the streaming sites'
+// sign-ins, and what the screens remember) in a folder named for the product, so a copy that's
+// already been used goes on keeping it where it was; a new one starts it under the new name.
+const formerData = join(app.getPath('appData'), 'vaporTV')
+if (app.isPackaged && existsSync(formerData)) app.setPath('userData', formerData)
+
 const devUrl = process.env.ELECTRON_RENDERER_URL
 /**
  * Setup mode: the AppImage opened outside Steam (double-clicked in Desktop Mode), or
@@ -173,7 +180,7 @@ const INPUT_LOG = join(homedir(), '.cache', 'steamtv', 'input.log')
 const inputLogReady = mkdir(join(homedir(), '.cache', 'steamtv'), { recursive: true })
   .then(() => rename(`${INPUT_LOG}.1`, `${INPUT_LOG}.2`).catch(() => {}))
   .then(() => rename(INPUT_LOG, `${INPUT_LOG}.1`).catch(() => {}))
-  .then(() => writeFile(INPUT_LOG, `steamtv started ${new Date().toISOString()} (vaporTV ${app.getVersion()})\n`, { mode: 0o600 }))
+  .then(() => writeFile(INPUT_LOG, `steamtv started ${new Date().toISOString()} (pistonTV ${app.getVersion()})\n`, { mode: 0o600 }))
   // Owner-only, as config.json; an older log already there keeps its mode otherwise.
   .then(() => chmod(INPUT_LOG, 0o600))
 function logInput(line: string): void {
@@ -205,7 +212,7 @@ let claudeOpen = false
 let translatorOpen = false
 // The music index: how its scan goes, to the window; and a first scan a minute after starting, in the background.
 setMusicIndexListener((status) => toWindow('music:index', status))
-// Shares signed in to from vaporTV mounted again first, so the scan finds them.
+// Shares signed in to from pistonTV mounted again first, so the scan finds them.
 void mountShares(logInput).catch(() => {})
 setTimeout(() => freshenMusic(), 60_000)
 /** The Music tab or the Music screen is up (counted: the screen opens over the tab): a remote's Menu searches music (through Claude) instead. */
@@ -340,7 +347,7 @@ function createWindow(): void {
     useContentSize: true,
     fullscreen: !devUrl && !screenshot && !setupMode,
     frame: !!devUrl || setupMode,
-    title: setupMode ? 'vaporTV Setup' : 'vaporTV',
+    title: setupMode ? 'pistonTV Setup' : 'pistonTV',
     backgroundColor: '#0B070D',
     icon: app.isPackaged ? join(process.resourcesPath, 'library-art', 'icon.png') : join(app.getAppPath(), 'build', 'icon.png'),
     webPreferences: {
@@ -428,7 +435,7 @@ function hexFieldColor(config: Config): NonNullable<Config['hexFieldColor']> {
 }
 
 /**
- * Notes the Steam shortcut vaporTV was launched from (Steam passes its ids), so the
+ * Notes the Steam shortcut pistonTV was launched from (Steam passes its ids), so the
  * Gaming Mode autostart script can relaunch it without knowing them in advance.
  */
 async function recordSteamShortcut(): Promise<void> {
@@ -581,13 +588,13 @@ const WEB_QUERY: Record<string, string> = {
   arcade: 'arcade flyer'
 }
 
-/** Every app vaporTV knows how to open, in the Apps tab's order. */
+/** Every app pistonTV knows how to open, in the Apps tab's order. */
 
 /**
  * Home's Favorite Apps until you choose your own: two rows of four on a fresh box, so Home's
  * full from the first boot. The ones not set up yet show a Set up badge (A sets them up).
  * Native programs where there are any (YouTube, Plex, Kodi, Jellyfin), then websites and
- * vaporTV's own.
+ * pistonTV's own.
  */
 export const DEFAULT_FAVORITE_APPS = ['youtube', 'netflix', 'plex', 'kodi', 'jellyfin', 'files', 'tubi', 'browser']
 
@@ -654,7 +661,7 @@ ipcMain.handle('appSetup:addToSteam', async (event, ids: string[]) => {
   return setupRun(
     event.sender,
     async (report) => {
-      if (!(await inGamingMode())) throw new Error('Outside Gaming Mode, add apps from the vaporTV setup window (open the AppImage in Desktop Mode).')
+      if (!(await inGamingMode())) throw new Error('Outside Gaming Mode, add apps from the pistonTV setup window (open the AppImage in Desktop Mode).')
       report('Steam is restarting to add them…')
       await addShortcutsWithRestart(config, ids)
     },
@@ -677,9 +684,9 @@ ipcMain.handle('location:unit', (_event, unit: TemperatureUnit) => setTemperatur
 // Screenshots skip it (STEAMTV_WELCOME=1 shows it, to take one of the tour itself).
 /** An app's first moments, when its windows may come and go (see the focus handler). */
 const APP_SETTLE_MS = 20_000
-/** How long vaporTV must stay in front before an app behind it counts as left. */
+/** How long pistonTV must stay in front before an app behind it counts as left. */
 const FOCUS_SETTLE_MS = 3000
-/** How often to look, while an app vaporTV opened may be running behind it. */
+/** How often to look, while an app pistonTV opened may be running behind it. */
 const BEHIND_CHECK_MS = 2500
 
 // Updates: checked a minute after start and every few hours; see updater.ts.
@@ -745,10 +752,10 @@ ipcMain.handle('intro:set', (_event, choice: string) => saveConfig({ introVideo:
 ipcMain.handle('intro:add', (_event, path: string) => addIntro(path))
 ipcMain.handle('intro:remove', async (_event, file: string) => {
   await removeIntro(file)
-  // Removing the one that's chosen puts vaporTV's own back.
+  // Removing the one that's chosen puts pistonTV's own back.
   if ((await loadConfig()).introVideo === file) await saveConfig({ introVideo: 'default' })
 })
-// As vaporTV opens: not straight after Steam played the same intro as its startup movie.
+// As pistonTV opens: not straight after Steam played the same intro as its startup movie.
 ipcMain.handle('intro:opening', async () => {
   const config = await loadConfig()
   const settings = await introSettings(config)
@@ -847,7 +854,7 @@ ipcMain.handle('sun:get', async (): Promise<SunTimes | null> => {
   return location ? sunTimes(new Date(), location.latitude, location.longitude) : null
 })
 ipcMain.handle('launch', async (_event, kind: LaunchKind, id: string, name?: string) => {
-  // Netflix, Twitch: a Chrome that has closed since vaporTV started gets the extension's newest version now.
+  // Netflix, Twitch: a Chrome that has closed since pistonTV started gets the extension's newest version now.
   if (kind === 'app' && EXTENSION_SITES.includes(id)) await stageNetflixExtension().catch((err) => logInput(`netflix extension: ${err}`))
   // The streaming websites' Chrome: its flags (sound without a click first) in place before it starts.
   if (kind === 'app') await ensureChromeFlags().catch((err) => logInput(`chrome flags: ${err}`))
@@ -986,7 +993,7 @@ ipcMain.handle('settings:ambienceLevel', (_event, level: number) => saveConfig({
 ipcMain.handle('settings:musicVolume', (_event, kind: MusicKind, volume: MusicVolume) =>
   saveConfig(kind === 'music' ? { musicVolume: volume } : { ambienceVolume: volume })
 )
-// Adding your own: the browser leaves out vaporTV's own folders (files there are already in).
+// Adding your own: the browser leaves out pistonTV's own folders (files there are already in).
 ipcMain.handle('files:browse', async (_event, dir: string | null, kind: BrowseKind) =>
   browseFiles(dir, kind, kind === 'all' ? [] : [musicFolder(await loadConfig()), BACKDROP_FOLDER, INTRO_FOLDER])
 )
@@ -1058,7 +1065,7 @@ ipcMain.handle('music:copy', async (_event, path: string) => {
   return to
 })
 ipcMain.handle('music:rescan', () => void scanMusic().catch(() => {}))
-// Network shares signed in to from vaporTV (rclone, no root): find a computer's shares, add one, remove one.
+// Network shares signed in to from pistonTV (rclone, no root): find a computer's shares, add one, remove one.
 ipcMain.handle('shares:list', () => listShares())
 ipcMain.handle('shares:find', (_event, s: ShareSignIn) => findShares({ host: String(s.host), user: String(s.user), password: String(s.password) }, logInput))
 ipcMain.handle('shares:add', async (_event, s: ShareSignIn & { share: string }) => {
@@ -1176,7 +1183,7 @@ ipcMain.handle('settings:screensaverDelay', (_event, minutes: number) => saveCon
 ipcMain.handle('gphotos:status', async () => googlePhotosStatus(await loadConfig()))
 ipcMain.handle('gphotos:signIn', async () => {
   const ok = await googleSignIn()
-  // The sign-in window had the screen; bring vaporTV back to the front.
+  // The sign-in window had the screen; bring pistonTV back to the front.
   win?.focus()
   if (ok) void syncDrive()
   return ok
@@ -1350,7 +1357,7 @@ ipcMain.handle('game:steam', async (_event, id: string): Promise<SteamGameDetail
     achievements: facts.achievements
   }
 })
-// Start on an app: its tile id, or a Recents card's (an app vaporTV opened, or the Steam shortcut one opens through).
+// Start on an app: its tile id, or a Recents card's (an app pistonTV opened, or the Steam shortcut one opens through).
 async function appOfCard(config: Config, cardId: string): Promise<string | undefined> {
   const catalog = appCatalog(config)
   const plain = cardId.replace(/^app:/, '')
@@ -1369,7 +1376,7 @@ ipcMain.handle('app:details', async (_event, cardId: string): Promise<AppDetails
   const program = appProgram(id)
   const url = await launchUrl(config, 'app', id)
   const shortcut = url && /^steam:\/\/rungameid\/(\d+)$/.exec(url)?.[1]
-  // Opened through its Steam shortcut, Steam counts its use; opened directly, vaporTV does.
+  // Opened through its Steam shortcut, Steam counts its use; opened directly, pistonTV does.
   let lastPlayed = 0
   let playtime = 0
   const userDir = shortcut ? await activeUserDir(steamRoot(config)) : null
@@ -1504,7 +1511,7 @@ ipcMain.handle('power:sleepBlocker', () => sleepBlocker())
 ipcMain.handle('volume:step', (_event, direction: 1 | -1) => stepVolume(direction === 1 ? 1 : -1))
 
 /**
- * The settings that explain how vaporTV behaves, for Report a problem's details: choices as
+ * The settings that explain how pistonTV behaves, for Report a problem's details: choices as
  * they are, lists as counts, and keys, paths and sign-ins only as whether they're set. Nothing
  * personal (no place, names, files, keys or accounts).
  */
@@ -1534,7 +1541,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   return out
 }
 
-/** How often gamescope's asked whether vaporTV is on screen. */
+/** How often gamescope's asked whether pistonTV is on screen. */
 const FRONT_CHECK_MS = 2000
 
 /**
@@ -1608,13 +1615,13 @@ app.whenReady().then(async () => {
       closeCombo: () => closeCombo,
       log: logInput
     })
-    // A remote's power button (sleep) and Home (back to vaporTV, as Select + Start).
+    // A remote's power button (sleep) and Home (back to pistonTV, as Select + Start).
     // YouTube's TV app (VacuumTube) goes back on Escape only; remotes' Back sends Backspace.
-    // Not while vaporTV is in front, where Escape would go back a second time.
-    // Menu tapped is voice search (over vaporTV, for now); held, it's Settings.
+    // Not while pistonTV is in front, where Escape would go back a second time.
+    // Menu tapped is voice search (over pistonTV, for now); held, it's Settings.
     startRemoteKeys(logInput, foreground, async () => !win?.isFocused() && (await foreground.runs(/vacuumtube/i)), {
       tap: async () => {
-        if (!(await foreground.ownInFront())) return logInput('remote menu: voice search only works over vaporTV for now')
+        if (!(await foreground.ownInFront())) return logInput('remote menu: voice search only works over pistonTV for now')
         if (claudeOpen) return send('claude:talk')
         if (translatorOpen) return send('translator:talk')
         listen((state, why) => send('voice', state, why), logInput, musicOpens > 0 ? 'music' : 'search')
@@ -1627,12 +1634,12 @@ app.whenReady().then(async () => {
       logInput(away ? 'steam focus: away' : 'steam focus: back')
       send('steam-focus', away)
     }, logInput)
-    // Whether vaporTV is what's on screen, by gamescope's word: the window's focus events miss
+    // Whether pistonTV is what's on screen, by gamescope's word: the window's focus events miss
     // gamescope switching back to it (from an app, or on waking), which left the music paused.
     // Sent every check (the page decides what's news); logged when it changes.
     let front: boolean | null = null
     registerDiagnostics('gamescope', async () => ({
-      vaporTVInFront: front,
+      pistonTVInFront: front,
       inFrontNow: await foreground.frontState(),
       inFront: await foreground.kind(),
       openedAppSeconds: directAppAge() === null ? null : Math.round(directAppAge()! / 1000)
@@ -1644,12 +1651,12 @@ app.whenReady().then(async () => {
       front = now
       send('front', now)
     }, FRONT_CHECK_MS)
-    // Back in vaporTV some other way (Steam's menu) with an app it opened still running
+    // Back in pistonTV some other way (Steam's menu) with an app it opened still running
     // behind: that app is done with, so it's closed rather than left running unseen.
     // Not in an app's first seconds (Kodi's window comes and goes as it starts), and
-    // only if vaporTV stays in front a moment. Looked for rather than waited for: Kodi
-    // runs in vaporTV's Steam session, and gamescope can switch between the two without
-    // vaporTV's window getting a focus event (Kodi was once left running for 50 minutes).
+    // only if pistonTV stays in front a moment. Looked for rather than waited for: Kodi
+    // runs in pistonTV's Steam session, and gamescope can switch between the two without
+    // pistonTV's window getting a focus event (Kodi was once left running for 50 minutes).
     let inFrontSince = 0
     setInterval(async () => {
       const age = directAppAge()

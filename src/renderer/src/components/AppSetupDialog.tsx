@@ -110,7 +110,7 @@ function Setup({ app, otherSites, onClose }: { app: AppItem; otherSites: AppItem
   } else if (phase === 'working') {
     body = <p className="dialog-message">{progress ?? 'Starting…'}</p>
   } else if (phase === 'restarting') {
-    body = <p className="dialog-message">{progress ?? 'Steam is restarting…'} vaporTV will be back in a moment.</p>
+    body = <p className="dialog-message">{progress ?? 'Steam is restarting…'} pistonTV will be back in a moment.</p>
   } else if (phase === 'confirmSteam') {
     body = (
       <>
@@ -131,8 +131,8 @@ function Setup({ app, otherSites, onClose }: { app: AppItem; otherSites: AppItem
       <>
         <p className="dialog-message">
           {setup === 'install'
-            ? `${app.name} opens in ${app.state?.program ?? 'an app'}, which isn't installed. vaporTV can install it from Flathub; it then opens from here.`
-            : `${app.name} opens in Google Chrome as a Steam shortcut. vaporTV installs Chrome if it's missing, then adds ${app.name} to Steam.`}
+            ? `${app.name} opens in ${app.state?.program ?? 'an app'}, which isn't installed. pistonTV can install it from Flathub; it then opens from here.`
+            : `${app.name} opens in Google Chrome as a Steam shortcut. pistonTV installs Chrome if it's missing, then adds ${app.name} to Steam.`}
         </p>
         <div className="setting-list">
           {button(setup === 'install' ? `Install ${app.state?.program ?? app.name}` : `Set up ${app.name}`, install)}

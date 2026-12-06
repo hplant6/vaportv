@@ -1,4 +1,4 @@
-// vaporTV for Twitch (in the same extension as Netflix, so it installs with no new policy): the
+// pistonTV for Twitch (in the same extension as Netflix, so it installs with no new policy): the
 // D-pad (arrow keys, or a controller's, read below) moves between what's on Twitch's website, as on
 // a TV app, and a channel's stream fills the screen.
 //

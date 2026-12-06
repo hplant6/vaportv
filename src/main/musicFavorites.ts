@@ -8,7 +8,7 @@ import { fold, readTags } from './musicLibrary'
 // Liked songs and favorite albums (the Favorite button; the heart in Now playing), and songs
 // given a thumbs down (never on a radio station again; Claude hears what you liked and didn't),
 // kept with
-// vaporTV's settings. Each is saved by its path and what it is (title, artist, album, length),
+// pistonTV's settings. Each is saved by its path and what it is (title, artist, album, length),
 // so when a share mounts somewhere new or folders are tidied, it's found again in the index
 // by what it is rather than lost.
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="build/library-art/header.png" alt="vaporTV" width="640">
+  <img src="build/library-art/header.png" alt="pistonTV" width="640">
 </p>
 
 <p align="center">
@@ -15,19 +15,19 @@
   <a href="#controller">Controller</a>
 </p>
 
-![vaporTV's Home screen: Recents and Favorite Apps over a backdrop](docs/screenshots/home.jpg)
+![pistonTV's Home screen: Recents and Favorite Apps over a backdrop](docs/screenshots/home.jpg)
 
-> **Status: early.** vaporTV runs daily on its author's living-room box. Expect rough edges, and please [report them](https://github.com/hplant6/vaportv/issues): **Settings → Help → Report a problem** fills in the details for you.
+> **Status: early.** pistonTV runs daily on its author's living-room box. Expect rough edges, and please [report them](https://github.com/hplant6/vaportv/issues): **Settings → Help → Report a problem** fills in the details for you.
 
 ## Before you start
 
-vaporTV is a front end: it shows and opens what's already on your box. Here's what each part needs.
+pistonTV is a front end: it shows and opens what's already on your box. Here's what each part needs.
 
 | You want | You need |
 |---|---|
-| **vaporTV itself** | SteamOS 3.7 or later, in Gaming Mode, on a TV. A Steam Deck works docked to a TV; in your hands it's **experimental** (it runs and shows the battery, but it's laid out for a TV). Installing it takes one visit to **Desktop Mode**. |
-| **Your Steam games** | Nothing more: vaporTV reads your Steam library and collections. |
-| **Emulated console games** | **[EmuDeck](https://www.emudeck.com/)**, with its emulators installed and your games in its `Emulation/roms` folders. vaporTV doesn't emulate anything itself; a console's tab appears once its emulator and its games are there. The [emulators guide](docs/guides/emulators.md) lists every console's folder, emulator and file types. |
+| **pistonTV itself** | SteamOS 3.7 or later, in Gaming Mode, on a TV. A Steam Deck works docked to a TV; in your hands it's **experimental** (it runs and shows the battery, but it's laid out for a TV). Installing it takes one visit to **Desktop Mode**. |
+| **Your Steam games** | Nothing more: pistonTV reads your Steam library and collections. |
+| **Emulated console games** | **[EmuDeck](https://www.emudeck.com/)**, with its emulators installed and your games in its `Emulation/roms` folders. pistonTV doesn't emulate anything itself; a console's tab appears once its emulator and its games are there. The [emulators guide](docs/guides/emulators.md) lists every console's folder, emulator and file types. |
 | **Cover art and app tiles** | A free **[SteamGridDB](https://www.steamgriddb.com/) API key** (sign in there, then Preferences → API), added in **Settings → Artwork**. Console games also get box art from RetroArch's thumbnails without one. Until art arrives, a card shows its name. |
 | **Streaming apps** | Internet, and the setup's app picks: Netflix, Disney+ and the other services open in Google Chrome (setup installs it from Flathub); YouTube, Emby, Jellyfin, Plex and Kodi install their own apps. See the [streaming apps guide](docs/guides/streaming-apps.md). |
 | **Controller or remote wake; Netflix with a controller or remote** (optional) | An admin password, which SteamOS doesn't have until you set one: open Konsole in Desktop Mode and run `passwd`. Without it, setup skips just these steps. |
@@ -39,14 +39,14 @@ A controller is all you need to use it; a TV remote (such as a Sofabaton) or a k
 
 1. In **Desktop Mode**, download `vaporTV.AppImage` from the [latest release](https://github.com/hplant6/vaportv/releases/latest).
 2. Open it from Dolphin (your Downloads folder). If Plasma asks whether to run it, allow it; if nothing happens, right-click it → **Properties** → **Permissions** → tick **Is executable**, then open it again.
-3. The **vaporTV setup** window opens. Choose:
-   - **Open vaporTV when Gaming Mode starts** (recommended)
+3. The **pistonTV setup** window opens. Choose:
+   - **Open pistonTV when Gaming Mode starts** (recommended)
    - **Let my controller wake the box from sleep**: needs the admin password (see above).
    - **Apps** to set up: streaming services, media apps and Kodi.
-4. Click **Install**. Steam closes for a moment while vaporTV is added to your library.
+4. Click **Install**. Steam closes for a moment while pistonTV is added to your library.
 5. Click **Return to Gaming Mode**. A short welcome tour shows the buttons.
 
-After that, vaporTV updates itself: it checks for new versions, shows what changed, and installs them from the couch (**Settings → General → Updates**). Updates are signed, so it installs only ones that came from vaporTV. To remove vaporTV, open the AppImage in Desktop Mode and click **Uninstall**. Apps can also be set up later from the **Apps** tab: anything not set up yet is dimmed with a **Set up** label.
+After that, pistonTV updates itself: it checks for new versions, shows what changed, and installs them from the couch (**Settings → General → Updates**). Updates are signed, so it installs only ones that came from pistonTV. To remove pistonTV, open the AppImage in Desktop Mode and click **Uninstall**. Apps can also be set up later from the **Apps** tab: anything not set up yet is dimmed with a **Set up** label.
 
 ## A look around
 
@@ -86,13 +86,13 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 - **Steam:** your Steam collections, including dynamic ones, and recently played
 - **Consoles:** Switch, PS3, Xbox, Xbox 360, PS2, PSX, PSP, GameCube, Wii, Wii U, Dreamcast, Saturn, N64, NES, SNES, Genesis, 32X and Neo Geo, each opening its games in the right emulator; a tab only shows when its emulator and games are there. Cards show the icon of the emulator a game opens in
 - **Arcade:** Atomiswave, NAOMI, NAOMI 2, CPS1, CPS2, CPS3 and MAME sets, named from MAME's list (and Capcom's sorted by board from it), each in RetroArch with the right core (and a choice of core per game)
-- **Apps:** streaming services and media apps, with setup for anything missing, and **Files**, for browsing your folders, USB drives and SD cards, and copying games onto the box. **Netflix** works with a controller or a TV remote through vaporTV's own extension, with its pop-ups and scrollbars out of the way
+- **Apps:** streaming services and media apps, with setup for anything missing, and **Files**, for browsing your folders, USB drives and SD cards, and copying games onto the box. **Netflix** works with a controller or a TV remote through pistonTV's own extension, with its pop-ups and scrollbars out of the way
 - **The top bar:** Home and up to nine tabs, with the rest as tiles on the **More** screen (any number); **Settings → Tabs** puts each tab where you want it, or switches it off. When a song starts, a second row drops down under the bar for a few seconds with what's playing and what's up next (Down from the bar brings it back; Settings → Music & sounds can keep it open or switch it off)
 
 **Games**
 - **Game options** (Start on any game or app): its cover, how long and when you last played, its size; rename it, choose its emulator, replace its art, or delete it from the drive
 - Steam games show their playtime, achievements and size from Steam's own records, with **Open in Steam** and **Verify files**
-- Time played on every card: Steam's count for Steam games, vaporTV's for the console games it starts
+- Time played on every card: Steam's count for Steam games, pistonTV's for the console games it starts
 - **Search** across every tab and app, typed or spoken: **voice search** understands "Metroid Prime" or "play Halo 2" (which starts it straight away)
 
 **Art**
@@ -100,7 +100,7 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 - Pick any game's art by hand: SteamGridDB, RetroArch's box art, or a web image search (with a free [Brave Search API](https://brave.com/search/api/) key, added in **Settings → Artwork**)
 
 **Backdrops**
-- **Continue watching** from your Emby and Jellyfin servers on Home, merged into one row: the films and episodes you're part way through, played full screen in vaporTV from where you left off (with a choice of audio and subtitles), your progress saved back to the server (**Settings → General → Connect your media library** to sign in)
+- **Continue watching** from your Emby and Jellyfin servers on Home, merged into one row: the films and episodes you're part way through, played full screen in pistonTV from where you left off (with a choice of audio and subtitles), your progress saved back to the server (**Settings → General → Connect your media library** to sign in)
 - **Consoles in 3D:** each console's tab (Steam's a Steam Deck, Arcade's a Taito Egret 29 cabinet) shows that console turning slowly in its list on the left, lit in neon (**Settings → Backdrop → Spinning consoles** turns them off on a slower machine). The Consoles screensaver shows every console full screen, black on a mirror floor, the camera slowly swinging round it like a product shot. **Settings → Backdrop → Console backdrops** trades its sharpness for less work on the GPU
 - **Eight live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Northern Lights, Gradient Drift, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
 - **Home backdrop and Tabs backdrop**, chosen apart
@@ -111,11 +111,11 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 - A **screensaver**: a slideshow of your game art, Steam screenshots and photos; the backdrop with a big clock; **your consoles**, one after another; or a clock with the weather. The clock moves around (kind to OLED TVs) or stays put in a corner or the middle
 
 **Around the room**
-- **Select + Start** (held) closes whatever is running and comes back to vaporTV
+- **Select + Start** (held) closes whatever is running and comes back to pistonTV
 - Volume on the triggers, and every button can be reassigned
 - Switching the controller off puts the box to sleep; switching it on wakes it. TV remotes work too: see the [remotes guide](docs/guides/remotes.md)
 - Weather for your area, Wi-Fi and Bluetooth settings, a power menu, an intro video, and a welcome tour
-- **Settings → Help:** the [guides](docs/guides/README.md), readable full screen or on your phone by QR code, and **Report a problem**, which opens a bug report on your phone with vaporTV's details filled in (and what's personal taken out)
+- **Settings → Help:** the [guides](docs/guides/README.md), readable full screen or on your phone by QR code, and **Report a problem**, which opens a bug report on your phone with pistonTV's details filled in (and what's personal taken out)
 
 ## Controller
 
@@ -134,13 +134,13 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 | R3 | Voice search |
 | L3 | Next song |
 | L3 + R3 (both sticks in) | Sound off, or back on |
-| Select + Start (hold) | Close the game or app and return to vaporTV |
+| Select + Start (hold) | Close the game or app and return to pistonTV |
 
 All but the D-pad and Select + Start can be moved to other buttons in **Settings → Controller**.
 
 ## Guides
 
-Step-by-step help for [streaming apps](docs/guides/streaming-apps.md), [emulators](docs/guides/emulators.md), the [Netflix extension](docs/guides/netflix-extension.md), [TV remotes](docs/guides/remotes.md), [what to do when an update breaks something](docs/guides/updates.md), and [privacy](docs/guides/privacy.md). The same guides are built into vaporTV under **Settings → Help**.
+Step-by-step help for [streaming apps](docs/guides/streaming-apps.md), [emulators](docs/guides/emulators.md), the [Netflix extension](docs/guides/netflix-extension.md), [TV remotes](docs/guides/remotes.md), [what to do when an update breaks something](docs/guides/updates.md), and [privacy](docs/guides/privacy.md). The same guides are built into pistonTV under **Settings → Help**.
 
 ## Building
 
@@ -155,6 +155,6 @@ npm run dist         # build the AppImage (dist/vaporTV.AppImage)
 
 ## Licence
 
-vaporTV is free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party fonts, sounds, artwork and code it includes, and their licences, are listed in [NOTICE.md](NOTICE.md).
+pistonTV is free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party fonts, sounds, artwork and code it includes, and their licences, are listed in [NOTICE.md](NOTICE.md).
 
-vaporTV ships no service logos: app tiles are downloaded from SteamGridDB on your box, and show the app's name until then. Service, console and game names belong to their owners; vaporTV is not affiliated with them. Privacy policy: https://itshenry.me/vaportv/privacy/
+pistonTV ships no service logos: app tiles are downloaded from SteamGridDB on your box, and show the app's name until then. Service, console and game names belong to their owners; pistonTV is not affiliated with them. Privacy policy: https://itshenry.me/vaportv/privacy/

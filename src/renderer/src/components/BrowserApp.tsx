@@ -10,7 +10,7 @@ import { OnScreenKeyboard } from './Keyboard'
 import { useSoundHold } from '../soundHold'
 
 // The web browser, a built-in app. Pages load in a <webview> (main/browser.ts decides what it
-// may do; preload/browserGuest.ts runs in its pages) under a toolbar, on vaporTV's own screen,
+// may do; preload/browserGuest.ts runs in its pages) under a toolbar, on pistonTV's own screen,
 // so the cursor and the on-screen keyboard can be drawn over them.
 // On a controller: the left stick moves a cursor and A clicks; the right stick scrolls; the
 // D-pad jumps between links (the cursor goes to each). X types an address or a search; L1/R1 go
@@ -206,7 +206,7 @@ function Browser({ onClose }: { onClose: () => void }) {
     drawCursor()
     cursorEl.current?.classList.add('pressed')
     setTimeout(() => cursorEl.current?.classList.remove('pressed'), 150)
-    // The page may take the focus: vaporTV keeps it, so the controller and keys still come here.
+    // The page may take the focus: pistonTV keeps it, so the controller and keys still come here.
     setTimeout(() => surface.current && focus(surface.current), 60)
   }, [drawCursor])
 
@@ -316,7 +316,7 @@ function Browser({ onClose }: { onClose: () => void }) {
     }
   }, [onPage, scroll])
 
-  // Where the cursor (vaporTV's) goes: the page surface on a page, the search button on the start page.
+  // Where the cursor (pistonTV's) goes: the page surface on a page, the search button on the start page.
   useEffect(() => {
     if (typing) return
     requestAnimationFrame(() => {
@@ -326,7 +326,7 @@ function Browser({ onClose }: { onClose: () => void }) {
   }, [onPage, typing])
 
   // A keyboard's usual browser keys: Ctrl+L the address, Alt+arrows back and forward, Ctrl+R
-  // reload, Ctrl +/- zoom. Before vaporTV's own key handling, so they don't also move.
+  // reload, Ctrl +/- zoom. Before pistonTV's own key handling, so they don't also move.
   useEffect(() => {
     if (typing) return
     const onKey = (event: KeyboardEvent): void => {
@@ -412,7 +412,7 @@ function Browser({ onClose }: { onClose: () => void }) {
       {onPage ? (
         <div className="browser-page" style={{ top: fullScreen ? 0 : TOOLBAR_H }}>
           <webview ref={attach as (el: HTMLElement | null) => void} src={url} partition="persist:browser" className="browser-view" />
-          {/* Where vaporTV's own focus sits on a page: A or Enter clicks at the cursor. */}
+          {/* Where pistonTV's own focus sits on a page: A or Enter clicks at the cursor. */}
           <button ref={surface} className="browser-surface" tabIndex={-1} data-focusable="" data-select-sound="none" aria-label="page" onClick={click} />
           <div ref={cursorEl} className="browser-cursor" aria-hidden="true" />
           {error && <p className="browser-error">{error}</p>}

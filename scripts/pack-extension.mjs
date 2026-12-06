@@ -1,4 +1,4 @@
-// Packs vaporTV for Netflix (extensions/netflix) into a signed .crx for Chrome to install:
+// Packs pistonTV for Netflix (extensions/netflix) into a signed .crx for Chrome to install:
 // build/netflix/vaportv-netflix.crx, plus build/netflix/extension.json (its id, version and
 // a hash of the sources it was packed from, so a release can tell it's out of date).
 //
@@ -119,7 +119,7 @@ async function main() {
   await writeFile(join(OUT, 'vaportv-netflix.crx'), Buffer.concat([prefix, header, archive]))
   const info = { id: extensionId(publicKey), version: manifest.version, source: await sourceHash() }
   await writeFile(join(OUT, 'extension.json'), JSON.stringify(info, null, 2) + '\n')
-  console.log(`packed vaporTV for Netflix ${info.version} (${info.id})`)
+  console.log(`packed pistonTV for Netflix ${info.version} (${info.id})`)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main()

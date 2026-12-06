@@ -3,7 +3,7 @@ import { focus } from '../input/focus'
 import { OnScreenKeyboard } from './Keyboard'
 
 /**
- * A text setting as a row: what's typed (or `placeholder`), and A opens vaporTV's keyboard to type it.
+ * A text setting as a row: what's typed (or `placeholder`), and A opens pistonTV's keyboard to type it.
  * Never a real text box: in Gaming Mode Steam pops its own keyboard up over one, and the controller
  * then types into both (every press twice).
  *

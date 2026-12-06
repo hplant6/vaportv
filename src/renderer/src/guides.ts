@@ -1,6 +1,6 @@
 import { guideIndex, guideTitle, parseMarkdown, type Block } from '../../shared/markdown'
 
-// The guides in docs/guides, built into vaporTV: the same Markdown GitHub shows, so the
+// The guides in docs/guides, built into pistonTV: the same Markdown GitHub shows, so the
 // two never disagree. Their order is the index's (docs/guides/README.md).
 
 const sources = import.meta.glob<string>('../../../docs/guides/*.md', { query: '?raw', import: 'default', eager: true })
@@ -22,7 +22,7 @@ export interface Guide {
 
 /** Guides whose QR code opens something other than the guide. */
 const QR: Record<string, Guide['qr']> = {
-  'support.md': { url: 'https://ko-fi.com/vaportv', text: "Scan to open vaporTV's Ko-fi page on your phone." },
+  'support.md': { url: 'https://ko-fi.com/vaportv', text: "Scan to open pistonTV's Ko-fi page on your phone." },
 }
 
 const byFile = new Map(Object.entries(sources).map(([path, text]) => [path.split('/').pop() ?? path, text]))

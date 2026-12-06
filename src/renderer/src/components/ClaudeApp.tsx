@@ -13,7 +13,7 @@ import { useSoundHold } from '../soundHold'
 // The Claude app (its tile is in Apps): a spoken conversation with Claude Code. It listens,
 // Claude answers aloud and in large type, then it listens again, until nothing is said. A
 // on the big button (or R3, or a remote's Menu) talks, or talks over a reply; B closes.
-// The conversation is kept while vaporTV runs; New chat starts another. While Claude works
+// The conversation is kept while pistonTV runs; New chat starts another. While Claude works
 // (reading files, running commands) the spinner and a line say what it's doing; anything that
 // changes or runs something waits for Allow or Deny here (B denies).
 
