@@ -64,7 +64,7 @@ interface Props {
 
 /** What the tab's first group holds, under its heading. */
 function libraryNote(tab: LayoutTab): string {
-  if (tab === "media") return "From your media servers";
+  if (tab === "media") return "From your folders and media servers";
   if (tab === "music") return "From your music";
   return "Made by vaporTV";
 }

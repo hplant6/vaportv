@@ -17,6 +17,27 @@ export function useSpinningConsoles(): boolean | null {
   return on
 }
 
+/** How long after vaporTV starts its consoles begin warming up (spin.ts's warmConsoles). */
+const WARM_AFTER_MS = 10_000
+
+/**
+ * Warms every console's shaders in the background, a while after start (App's), so each turning
+ * view draws at once when it's first wanted. Not while Spinning consoles is off.
+ */
+export function useWarmConsoles(): void {
+  const on = useSpinningConsoles()
+  useEffect(() => {
+    if (!on) return
+    const timer = setTimeout(() => {
+      const products = [...new Map(Object.values(PRODUCTS).flatMap((p) => (p ? [[p.model, p] as const] : []))).values()]
+      import('./product/spin')
+        .then(({ warmConsoles }) => warmConsoles(products))
+        .catch((err) => console.error('steamtv: warming consoles:', err))
+    }, WARM_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [on])
+}
+
 /**
  * `tab`'s console turning slowly (product/spin.ts), faded in once drawn: in the left bar, and on
  * the More screen's tile under the cursor (`className` sizes it). Nothing if it has no model (or

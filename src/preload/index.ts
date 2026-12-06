@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { ClaudeEvent, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState } from '../shared/types'
+import type { ClaudeEvent, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
 
 const api: SteamTvApi = {
   getHome: () => ipcRenderer.invoke('home:get'),
@@ -18,6 +18,7 @@ const api: SteamTvApi = {
   setFavoritesLayout: (layout) => ipcRenderer.invoke('settings:favoritesLayout', layout),
   setBraveSearchKey: (key) => ipcRenderer.invoke('settings:braveSearchKey', key),
   setSteamGridDbKey: (key) => ipcRenderer.invoke('settings:steamGridDbKey', key),
+  setSteamGridDbAsked: () => ipcRenderer.invoke('settings:steamGridDbAsked'),
   setMusic: (kind, choice) => ipcRenderer.invoke('settings:music', kind, choice),
   setPlaylists: (playlists) => ipcRenderer.invoke('settings:playlists', playlists),
   setMusicVolume: (kind, volume) => ipcRenderer.invoke('settings:musicVolume', kind, volume),
@@ -135,6 +136,12 @@ const api: SteamTvApi = {
   setKeys: (keys) => ipcRenderer.invoke('settings:keys', keys),
   setSleepWarning: (on) => ipcRenderer.invoke('settings:sleepWarning', on),
   art: {
+    progress: () => ipcRenderer.invoke('art:progress'),
+    onProgress: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, progress: ArtProgress): void => callback(progress)
+      ipcRenderer.on('art:progress', listener)
+      return () => ipcRenderer.removeListener('art:progress', listener)
+    },
     search: (id, query) => ipcRenderer.invoke('art:search', id, query),
     covers: (id, gameId) => ipcRenderer.invoke('art:covers', id, gameId),
     choose: (id, gameId, cover) => ipcRenderer.invoke('art:choose', id, gameId, cover),
@@ -149,6 +156,10 @@ const api: SteamTvApi = {
     check: (address) => ipcRenderer.invoke('media:check', address),
     signIn: (server, user, password) => ipcRenderer.invoke('media:signIn', server, user, password),
     signOut: (key) => ipcRenderer.invoke('media:signOut', key),
+    localFolders: () => ipcRenderer.invoke('media:localFolders'),
+    addLocalFolder: (path) => ipcRenderer.invoke('media:addLocalFolder', path),
+    removeLocalFolder: (path) => ipcRenderer.invoke('media:removeLocalFolder', path),
+    rescanLocal: () => ipcRenderer.invoke('media:rescanLocal'),
     resume: () => ipcRenderer.invoke('media:resume'),
     lists: () => ipcRenderer.invoke('media:lists'),
     libraries: () => ipcRenderer.invoke('media:libraries'),

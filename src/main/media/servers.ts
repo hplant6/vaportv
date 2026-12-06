@@ -7,11 +7,13 @@ import { previewOf, webCover } from '../library/webImages'
 import { playInMpv, type PlayerHooks } from './externalPlayer'
 import { loadTrackMemory, recall, remember, saveTrackMemory } from './trackMemory'
 import { mediaKey, parseMediaKey } from '../../shared/mediaKey'
+import * as local from './localVideos'
 
 // Media servers for Home's Continue watching: every server signed in to (Emby and Jellyfin
 // today, through mediaBrowser.ts; Plex would be another module beside it), their part-watched
 // films and episodes merged into one row, newest first, and each played from its own server.
-// A server that's off or refuses just drops out of the row; the others still show.
+// A server that's off or refuses just drops out of the row; the others still show. Videos in
+// folders of your own (localVideos.ts) come in beside them as one more source, `local`.
 //
 // The page reaches them (pictures, video, subtitles) through steamtv-media://<account>/<path>:
 // the account's real address and its token are added here, so the token never sits in the
@@ -104,12 +106,13 @@ export function merged(lists: MediaItem[][]): MediaItem[] {
 export async function resume(limit = 20): Promise<MediaItem[]> {
   const all = await accounts()
   const id = await device()
-  const results = await Promise.allSettled(
-    all.map(async (a) => (await mediaBrowser.resume(a, base(a), id, version(), limit)).map((item) => ({ ...item, source: a.key })))
-  )
+  const [results, mine] = await Promise.all([
+    Promise.allSettled(all.map(async (a) => (await mediaBrowser.resume(a, base(a), id, version(), limit)).map((item) => ({ ...item, source: a.key })))),
+    local.lists().then((l) => l.continueWatching, () => [] as MediaItem[])
+  ])
   const got = results.filter((r): r is PromiseFulfilledResult<MediaItem[]> => r.status === 'fulfilled').map((r) => r.value)
-  if (all.length && !got.length) throw (results[0] as PromiseRejectedResult).reason
-  return merged(got).slice(0, limit)
+  if (all.length && !got.length && !mine.length) throw (results[0] as PromiseRejectedResult).reason
+  return merged([...got, mine]).slice(0, limit)
 }
 
 /** Each server's part of a list (marked with its account), those that failed left out. */
@@ -124,12 +127,18 @@ const newestFirst = (key: 'lastPlayed' | 'added') => (a: MediaItem, b: MediaItem
 
 /** The Media tab's top lists, every server's merged: what's watched most lately or newest first, Favorites by name. */
 export async function lists(): Promise<MediaLists> {
-  const [continueWatching, nextUp, recentlyAdded, favorites] = await Promise.all([
+  const empty: MediaLists = { continueWatching: [], nextUp: [], recentlyAdded: [], favorites: [] }
+  const [continueWatching, nextUp, recentlyAdded, favorites, mine] = await Promise.all([
     fromEvery((a, b, d, v) => mediaBrowser.resume(a, b, d, v, 40)),
     fromEvery(mediaBrowser.nextUp),
     fromEvery(mediaBrowser.latest),
-    fromEvery(mediaBrowser.favorites)
+    fromEvery(mediaBrowser.favorites),
+    local.lists().catch(() => empty)
   ])
+  continueWatching.push(mine.continueWatching)
+  nextUp.push(mine.nextUp)
+  recentlyAdded.push(mine.recentlyAdded)
+  favorites.push(mine.favorites)
   return {
     continueWatching: merged(continueWatching),
     // Each server already orders its own by the shows watched most lately.
@@ -146,13 +155,15 @@ export async function lists(): Promise<MediaLists> {
 export async function libraries(): Promise<MediaLibrary[]> {
   const all = await accounts()
   const id = await device()
-  const results = await Promise.allSettled(all.map((a) => mediaBrowser.libraries(a, id, version())))
+  const [results, mine] = await Promise.all([Promise.allSettled(all.map((a) => mediaBrowser.libraries(a, id, version()))), local.libraries().catch(() => [])])
   const several = all.length > 1
-  return results.flatMap((r, i) =>
+  const servers = results.flatMap((r, i) =>
     r.status === 'fulfilled'
       ? r.value.map((lib) => ({ source: all.at(i)!.key, id: lib.id, type: lib.type, name: several ? `${lib.name} · ${all.at(i)!.serverName ?? 'server'}` : lib.name }))
       : []
   )
+  // Your folders after the servers' libraries.
+  return [...servers, ...mine]
 }
 
 /** Most films or shows read from one library for the catalog. */
@@ -182,6 +193,7 @@ export function catalog(): Promise<MediaItem[]> {
 
 /** A page of one library, from its own server. */
 export async function libraryPage(library: Pick<MediaLibrary, 'source' | 'id' | 'type'>, sort: MediaSort, unwatched: boolean, start: number, limit: number): Promise<MediaPage> {
+  if (library.source === local.LOCAL) return local.libraryPage(library.id, sort, unwatched, start, limit)
   const a = await account(library.source)
   // Its type picks what the grid lists (films, or shows rather than every episode).
   const page = await mediaBrowser.libraryPage(a, base(a), library, sort, unwatched, start, limit, await device(), version())
@@ -193,6 +205,8 @@ export async function libraryPage(library: Pick<MediaLibrary, 'source' | 'id' | 
  * show (their sites are outside what it may load). A preview that can't be had leaves its poster out.
  */
 export async function coverChoices(source: string, id: string): Promise<MediaCoverChoice[]> {
+  // Your own videos' pictures are the ones beside them (poster.jpg…); there's no server to ask.
+  if (source === local.LOCAL) return []
   const a = await account(source)
   const found = (await mediaBrowser.remoteCovers(a, id, await device(), version())).slice(0, 30)
   const shown = await Promise.all(
@@ -211,6 +225,7 @@ export async function coverChoices(source: string, id: string): Promise<MediaCov
  * fetches it), or any picture from the web (cropped to a poster here and sent up).
  */
 export async function setCover(source: string, id: string, pick: { url: string; thumb?: string; provider?: string }): Promise<void> {
+  if (source === local.LOCAL) throw new Error('Put a poster.jpg beside the video to give it a cover')
   const a = await account(source)
   if (pick.provider) return mediaBrowser.chooseRemoteCover(a, id, { url: pick.url, provider: pick.provider }, await device(), version())
   // Some sites refuse to hand pictures to anything but their own pages: the search's preview will do.
@@ -220,6 +235,7 @@ export async function setCover(source: string, id: string, pick: { url: string; 
 
 /** A show's page, from its own server. */
 export async function show(source: string, seriesId: string): Promise<MediaShow> {
+  if (source === local.LOCAL) return local.show(seriesId)
   const a = await account(source)
   const page = await mediaBrowser.show(a, base(a), seriesId, await device(), version())
   return { ...page, source, next: page.next && { ...page.next, source } }
@@ -241,8 +257,8 @@ export async function byKeys(keys: string[]): Promise<Map<string, MediaItem>> {
   await Promise.all(
     [...bySource].map(async ([source, ids]) => {
       const a = all.find((x) => x.key === source)
-      if (!a) return
-      const items = await mediaBrowser.byIds(a, base(a), ids, id, version()).catch(() => [])
+      if (!a && source !== local.LOCAL) return
+      const items = await (a ? mediaBrowser.byIds(a, base(a), ids, id, version()) : local.byIds(ids)).catch(() => [])
       for (const item of items) found.set(mediaKey(source, item.id), { ...item, source })
     })
   )
@@ -250,24 +266,29 @@ export async function byKeys(keys: string[]): Promise<Map<string, MediaItem>> {
 }
 
 export async function details(source: string, id: string): Promise<MediaItem> {
+  if (source === local.LOCAL) return local.details(id)
   const a = await account(source)
   return { ...(await mediaBrowser.details(a, base(a), id, await device(), version())), source }
 }
 
 export async function setFavorite(source: string, id: string, on: boolean): Promise<boolean> {
+  if (source === local.LOCAL) return local.setFavorite(id, on)
   return mediaBrowser.setFavorite(await account(source), id, on, await device(), version())
 }
 
 export async function setWatched(source: string, id: string, on: boolean): Promise<void> {
+  if (source === local.LOCAL) return local.setWatched(id, on)
   await mediaBrowser.setWatched(await account(source), id, on, await device(), version())
 }
 
 export async function episodes(source: string, seriesId: string, seasonId: string): Promise<MediaItem[]> {
+  if (source === local.LOCAL) return local.episodes(seriesId, seasonId)
   const a = await account(source)
   return (await mediaBrowser.episodes(a, base(a), seriesId, seasonId, await device(), version())).map((item) => ({ ...item, source }))
 }
 
 export async function playback(source: string, itemId: string, choice: MediaChoice = {}, codecs: string[] = []): Promise<MediaPlayback> {
+  if (source === local.LOCAL) return local.playback(itemId)
   const a = await account(source)
   return { ...(await mediaBrowser.playback(a, base(a), itemId, choice, await device(), version(), codecs)), source }
 }
@@ -282,6 +303,7 @@ export async function playExternal(
   fromStart: boolean,
   hooks: Pick<PlayerHooks, 'controls' | 'combos' | 'log'>
 ): Promise<boolean> {
+  if (source === local.LOCAL) return playLocal(itemId, fromStart, hooks)
   const a = await account(source)
   const dev = await device()
   const info = await mediaBrowser.nativePlayback(a, base(a), itemId, dev, version())
@@ -314,7 +336,25 @@ export async function playExternal(
   return stoppedAt !== null
 }
 
+/** A video of your own in mpv: how far in, and its length, kept on this TV. */
+async function playLocal(itemId: string, fromStart: boolean, hooks: Pick<PlayerHooks, 'controls' | 'combos' | 'log'>): Promise<boolean> {
+  const play = await local.externalPlay(itemId, fromStart)
+  let length = play.durationSeconds
+  const stoppedAt = await playInMpv(play, {
+    ...hooks,
+    onDuration: (seconds) => {
+      length = seconds
+      local.setLength(itemId, seconds).catch((err) => hooks.log(`player: couldn't keep the length: ${err}`))
+    },
+    onPosition: (event, at) => {
+      local.report(itemId, event, at, length).catch((err) => hooks.log(`player: couldn't keep how far in: ${err}`))
+    }
+  })
+  return stoppedAt !== null
+}
+
 export async function report(event: 'start' | 'progress' | 'stop', play: MediaPlayback, positionSeconds: number, paused: boolean): Promise<void> {
+  if (play.source === local.LOCAL) return local.report(play.itemId, event, positionSeconds, play.durationSeconds)
   const a = await account(play.source)
   await mediaBrowser.report(a, event, play, positionSeconds, paused, await device(), version())
 }
@@ -323,6 +363,7 @@ export async function report(event: 'start' | 'progress' | 'stop', play: MediaPl
 export function handleMediaScheme(): void {
   protocol.handle(SCHEME, async (request) => {
     const from = new URL(request.url)
+    if (from.host === local.LOCAL) return local.serve(from, request.headers.get('range'))
     const a = (await accounts()).find((x) => x.key === from.host)
     if (!a) return new Response('not signed in', { status: 404 })
     const { url, headers } = mediaBrowser.proxied(a, `${from.pathname}${from.search}`, await device(), version())

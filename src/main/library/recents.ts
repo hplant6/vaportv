@@ -29,12 +29,12 @@ import { vitaGames } from './vitaTab'
 import { wiiUGames } from './wiiuTab'
 import { psxGames } from './psxTab'
 import { pspGames } from './pspTab'
-import { playedEmulated, type EmulatedGame } from './emulated'
+import { emulatedItem, playedEmulated, type EmulatedGame } from './emulated'
 import { gamecubeGames } from './gamecubeTab'
 import { ps2Games } from './ps2Tab'
 import { xboxGames } from './xboxTab'
 import { wiiGames } from './wiiTab'
-import { activeUserDir, playedShortcuts, playedSteamGames, type Played } from './steam'
+import { activeUserDir, installedSteamGames, playedShortcuts, playedSteamGames, type Played } from './steam'
 import { cachedArt, GAME_ART } from './steamgriddb'
 import { shortcutArtKey } from './steamTab'
 import { ps3Games } from './ps3Tab'
@@ -216,4 +216,70 @@ export async function loadRecents(config: Config, now = Date.now()): Promise<Rec
     if (app.tile) tiles[app.id] = app.tile
   }
   return recent.map((played) => toRecentItem(played, tiles))
+}
+
+/** How many games Home's Your games shows. */
+export const YOUR_GAMES_LIMIT = 20
+
+/**
+ * A few of each console's games, taking turns (one of each, then another of each…), so a
+ * thousand SNES ROMs don't crowd out the rest. Each console's in A–Z order.
+ */
+export function takeTurns<T extends { platform: string; title: string }>(games: T[], limit: number): T[] {
+  const byPlatform = new Map<string, T[]>()
+  for (const game of [...games].sort((a, b) => a.title.localeCompare(b.title))) {
+    const list = byPlatform.get(game.platform) ?? []
+    list.push(game)
+    byPlatform.set(game.platform, list)
+  }
+  const lists = [...byPlatform.values()]
+  const out: T[] = []
+  for (let i = 0; out.length < limit && lists.some((l) => i < l.length); i++) {
+    for (const list of lists) if (i < list.length && out.length < limit) out.push(list[i])
+  }
+  return out
+}
+
+/**
+ * Your games in Home's order: the ones with art first; of those, the last played first (played
+ * a while ago, before Recents' window), then the never played, Steam's before the consoles', A–Z.
+ */
+export function orderYourGames(steam: RecentItem[], consoles: RecentItem[], limit = YOUR_GAMES_LIMIT): RecentItem[] {
+  const hasArt = (item: RecentItem): number => (item.cover || item.wide ? 0 : 1)
+  const ranked = [...steam.map((item) => ({ item, console: 0 })), ...consoles.map((item) => ({ item, console: 1 }))]
+  return ranked
+    .sort(
+      (a, b) =>
+        hasArt(a.item) - hasArt(b.item) ||
+        (b.item.lastPlayed ?? '').localeCompare(a.item.lastPlayed ?? '') ||
+        a.console - b.console ||
+        a.item.title.localeCompare(b.item.title)
+    )
+    .slice(0, limit)
+    .map(({ item }) => item)
+}
+
+/**
+ * Home's Your games, while Recents is empty (a fresh box): the installed Steam games and the
+ * console games vaporTV finds, so Home's top row isn't bare before anything's been played.
+ */
+export async function loadYourGames(config: Config): Promise<RecentItem[]> {
+  const root = steamRoot(config)
+  const userDir = hasSteam(config) ? await activeUserDir(root) : null
+  const [steam, consoles] = await Promise.all([
+    userDir
+      ? installedSteamGames(root, userDir).catch((err) => {
+          console.error('steamtv: reading Steam games failed:', err)
+          return []
+        })
+      : [],
+    emulatedGames(config).catch(() => [] as EmulatedGame[])
+  ])
+  const steamItems = steam.map((played) => {
+    const item = toRecentItem(played)
+    // Never played: no date on its card ("Unplayed").
+    return played.lastPlayed ? item : { ...item, lastPlayed: undefined }
+  })
+  const consoleItems = await Promise.all(takeTurns(consoles, YOUR_GAMES_LIMIT).map((game) => emulatedItem(game)))
+  return orderYourGames(steamItems, consoleItems)
 }

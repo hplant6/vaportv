@@ -9,6 +9,7 @@ import { startKeyboard } from './input/keyboard'
 import { startModalExits } from './modalExit'
 import { Setup } from './screens/Setup'
 import './fonts'
+import './textures'
 
 // The AppImage opened in Desktop Mode: the install window, used with a mouse.
 if (new URLSearchParams(location.search).has('setup')) {

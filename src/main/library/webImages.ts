@@ -48,7 +48,15 @@ const COVER = { width: 600, height: 900 }
  * Downloads a picture and crops it to a card cover (2:3, from the centre), as a PNG.
  * Electron decodes JPEG and PNG; anything else asks for another pick.
  */
-export async function webCover(url: string): Promise<Buffer> {
+/** A raw.githubusercontent.com file that's a symbolic link: where it points, else null. */
+export function gitHubLink(url: string, bytes: Buffer): string | null {
+  if (!url.startsWith('https://raw.githubusercontent.com/') || bytes.length > 512) return null
+  const text = bytes.toString('utf8').trim()
+  if (!/\.(png|jpe?g)$/i.test(text) || /[\0\n]/.test(text)) return null
+  return new URL(text.split('/').map(encodeURIComponent).join('/').replace(/%2E%2E/g, '..'), url).href
+}
+
+export async function webCover(url: string, followed = false): Promise<Buffer> {
   const res = await fetch(url, {
     // Some sites refuse requests that don't look like a browser's.
     headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0 Safari/537.36' },
@@ -58,6 +66,10 @@ export async function webCover(url: string): Promise<Buffer> {
   if (Number(res.headers.get('content-length') ?? 0) > MAX_BYTES) throw new Error('That picture is too big. Try another.')
   const bytes = Buffer.from(await res.arrayBuffer())
   if (bytes.length > MAX_BYTES) throw new Error('That picture is too big. Try another.')
+  // RetroArch's thumbnails on GitHub: some are links to another picture (one region's box for
+  // another's), served as the linked name ("Animal Crossing - New Leaf (USA).png"). Followed once.
+  const link = gitHubLink(url, bytes)
+  if (link && !followed) return webCover(link, true)
   const image = nativeImage.createFromBuffer(bytes)
   if (image.isEmpty()) throw new Error("vaporTV can't read that picture's format (only JPEG and PNG). Try another.")
   const { width, height } = image.getSize()

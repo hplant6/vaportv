@@ -14,6 +14,8 @@ import { usePageScroll } from './usePageScroll'
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
   const scroll = usePageScroll()
 
+  // Home's top row: Recents, or Your games until anything's been played.
+  const topRow = data.recents.length > 0 || data.yourGames.length > 0
   return (
     <div className="page">
       <NavBar active="home" onNavigate={onNavigate} />
@@ -30,7 +32,7 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
             </div>
           ) : (
             <>
-              {data.recents.length > 0 && (
+              {data.recents.length > 0 ? (
                 <CardRow
                   className="recents"
                   title="Recents"
@@ -39,10 +41,22 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
                   memoryKey="recents"
                   hasDefault
                 />
+              ) : (
+                // Nothing played yet (a fresh box): the games there are, in Recents' place.
+                topRow && (
+                  <CardRow
+                    className="recents"
+                    title="Your games"
+                    items={data.yourGames}
+                    logos={data.platformLogos}
+                    memoryKey="your-games"
+                    hasDefault
+                  />
+                )
               )}
               {/* Favorite Apps keeps its place in the Figma frame; playlist rows follow it down the page. */}
-              <div className={`home-lower${data.recents.length ? '' : ' no-recents'}`}>
-                <FavoriteApps data={data} variant={data.recents.length ? undefined : 'no-recents'} />
+              <div className={`home-lower${topRow ? '' : ' no-recents'}`}>
+                <FavoriteApps data={data} variant={topRow ? undefined : 'no-recents'} />
                 <ContinueWatching />
                 <MusicRow />
                 <Playlists data={data} />

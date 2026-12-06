@@ -12,6 +12,7 @@ import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer,
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
+import * as localVideos from './media/localVideos'
 import { forgetGame, readHistory, readPlaytime, toggleFavorite } from './history'
 import {
   createPlaylist,
@@ -94,7 +95,7 @@ import { fillXboxArt, loadXboxTab, xboxGames } from './library/xboxTab'
 import { fillWiiArt, loadWiiTab, wiiGames } from './library/wiiTab'
 import { fillPs3Art, loadPs3Tab, ps3Folders, ps3Games } from './library/ps3Tab'
 import { emulatedItem, fillEmulatedArt } from './library/emulated'
-import { appArt, hasSteam, loadRecents, serviceArtGames, steamRoot } from './library/recents'
+import { appArt, hasSteam, loadRecents, loadYourGames, serviceArtGames, steamRoot } from './library/recents'
 import { activeUserDir, shortcutPlay, steamGameFacts } from './library/steam'
 import { artUrl } from './library/art'
 import { isoDate } from './library/dates'
@@ -135,6 +136,7 @@ import {
 } from './screensaver'
 import { power, sleepBlocker } from './power'
 import { captureAndQuit, screenshotMode } from './screenshot'
+import { artProgress, onArtProgress } from './artProgress'
 import { stepVolume } from './volume'
 import { registerBrowser } from './browser'
 import { registerTerminal } from './terminal'
@@ -263,6 +265,9 @@ ipcMain.handle('spotlight:details', async (_event, id: string) => spotlightDetai
 setTranslatorListeners((event) => toWindow('translator:event', event), logInput)
 registerBrowser(logInput)
 registerTerminal(toWindow, logInput)
+// The background artwork downloads, for the indicator in the corner.
+onArtProgress((progress) => win && !win.isDestroyed() && win.webContents.send('art:progress', progress))
+ipcMain.handle('art:progress', () => artProgress())
 // The Claude app's Japanese is said by the translator's voice too, once it's downloaded.
 if (EXTRAS) setJapaneseVoice((text) => (japaneseVoiceInstalled() ? japaneseWav(text) : Promise.resolve(null)), japaneseVoiceInstalled)
 const extrasOnly = (): void => {
@@ -426,8 +431,9 @@ async function availableTabs(config: Config): Promise<Record<LayoutTab, boolean>
   // A console tab needs its emulator as well as games.
   const tabs = {
     steam: hasSteam(config),
-    // Media: once a media server's signed in to (no asking the server: that's for the tab itself).
-    media: (await media.accounts(config)).length > 0,
+    // Video: once a media server's signed in to (no asking the server: that's for the tab itself),
+    // or there are videos in your folders (~/Videos, or one added).
+    media: (await media.accounts(config)).length > 0 || (await localVideos.hasVideos().catch(() => false)),
     // Music: once there's somewhere with music (~/Music, a drive, a share).
     music: (await musicPlaces()).length > 0,
     switch: sw && emulatorInstalled(config, 'switch'),
@@ -555,9 +561,16 @@ const WEB_QUERY: Record<string, string> = {
 
 /** Every app vaporTV knows how to open, in the Apps tab's order. */
 
-/** Home's Favorite Apps: the ones chosen, or the built-in eight until any are. */
+/**
+ * Home's Favorite Apps until you choose your own: two rows of four on a fresh box, so Home's
+ * full from the first boot. The ones not set up yet show a Set up badge (A sets them up).
+ * Native programs where there are any (YouTube, Plex, Kodi, Jellyfin), then websites and
+ * vaporTV's own.
+ */
+export const DEFAULT_FAVORITE_APPS = ['youtube', 'netflix', 'plex', 'kodi', 'jellyfin', 'files', 'tubi', 'browser']
+
 function favoriteAppIds(config: Config): string[] {
-  return config.favoriteApps ?? home.apps.map((app) => app.id)
+  return config.favoriteApps ?? DEFAULT_FAVORITE_APPS
 }
 
 const RECENTS_TABS: RecentsTab[] = ['home', 'steam', 'switch', 'ps2', 'psx', 'psp', 'psvita', 'ps3', 'ps4', 'xbox', 'xbox360', 'gamecube', 'wii', 'wiiu', 'dreamcast', 'saturn', 'n64', 'nes', 'snes', 'mastersystem', 'genesis', 'sega32x', 'segacd', 'tg16', 'atari7800', 'jaguar', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'gamegear', 'lynx', 'neogeo', 'arcade']
@@ -573,6 +586,8 @@ ipcMain.handle('home:get', async (): Promise<HomeData> => {
     .catch(() => {})
   fillArt()
   const recents = hasSteam(config) ? await loadRecents(config) : []
+  // Nothing played yet: the games there are, so the top row isn't bare.
+  const yourGames = recents.length ? [] : await loadYourGames(config)
   const favorites = favoriteAppIds(config)
   // Tiles and footer icons from SteamGridDB (see appArt); a tile without one shows its name.
   const art = await appArt()
@@ -585,10 +600,11 @@ ipcMain.handle('home:get', async (): Promise<HomeData> => {
       state: appState(app.id, (await launchUrl(config, 'app', app.id)) !== null)
     }))
   )
-  // Home shows only the ones that open; the Apps tab offers to set up the rest.
-  const apps = favorites.flatMap((id) => allApps.filter((app) => app.id === id && app.state.ready))
+  // Not set up yet: on Home all the same, its tile badged Set up (A sets it up, AppTile).
+  const apps = favorites.flatMap((id) => allApps.filter((app) => app.id === id))
   return {
     recents,
+    yourGames,
     apps,
     allApps,
     // Bundled icons win; installed emulators fill in the ones that can't ship (emulatorIcons). A game moved to a
@@ -600,7 +616,7 @@ ipcMain.handle('home:get', async (): Promise<HomeData> => {
       ...Object.fromEntries(Object.keys(config.gameEmulators ?? {}).map((id) => [id, RETROARCH_LOGO]))
     },
     recentsLayout: recentsLayout(config, 'home'),
-    favoritesLayout: config.favoritesLayout ?? 'rows',
+    favoritesLayout: config.favoritesLayout ?? 'grid',
     // Home's rows: the playlists set to show there (the rest are in their tabs' left bars).
     playlists: (await playlistRows(config, (await readPlaylists()).filter((p) => showsOn(p, 'home')))).filter((p) => p.items.length)
   }
@@ -853,7 +869,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     psxLayout: config.psxLayout ?? 'rows',
     pspLayout: config.pspLayout ?? 'rows',
     arcadeLayout: config.arcadeLayout ?? 'rows',
-    favoritesLayout: config.favoritesLayout ?? 'rows',
+    favoritesLayout: config.favoritesLayout ?? 'grid',
     recentsLayouts: Object.fromEntries(RECENTS_TABS.map((tab) => [tab, recentsLayout(config, tab)])) as Record<RecentsTab, SteamLayout>,
     musicTracks: await musicTracks(config),
     // The Music tab's playlists (background music's moved there), as background choices.
@@ -894,6 +910,8 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     screensaverSources: screensaverSources(config),
     screensaverFolder: screensaverFolder(config).replace(homedir(), '~'),
     steamGridDbKeyHint: config.steamGridDbKey ? config.steamGridDbKey.slice(-4) : null,
+    // Screenshots skip it, as they skip the welcome tour.
+    steamGridDbAsked: !!config.steamGridDbAsked || (!!screenshotMode() && !process.env.STEAMTV_WELCOME),
     braveSearchKeyHint: config.braveSearchKey ? config.braveSearchKey.slice(-4) : null
   }
 })
@@ -912,6 +930,7 @@ ipcMain.handle('settings:recentsLayout', async (_event, tab: RecentsTab, layout:
   await saveConfig((config) => ({ recentsLayouts: { ...config.recentsLayouts, [tab]: layout } }))
 })
 ipcMain.handle('settings:braveSearchKey', (_event, key: string) => saveConfig({ braveSearchKey: key.trim() || undefined }))
+ipcMain.handle('settings:steamGridDbAsked', () => saveConfig({ steamGridDbAsked: true }))
 ipcMain.handle('settings:steamGridDbKey', async (_event, key: string) => {
   await saveConfig({ steamGridDbKey: key.trim() || undefined })
   fillArt()
@@ -1202,6 +1221,23 @@ ipcMain.handle('media:signOut', async (_event, key: string) => {
   const accounts = await media.signOut(key)
   tabsCache = null
   return accounts
+})
+// Folders of your own videos (Video tab → Customize → Sources): adding the first brings the tab.
+ipcMain.handle('media:localFolders', () => localVideos.folders())
+ipcMain.handle('media:addLocalFolder', async (_event, path: string) => {
+  const folders = await localVideos.addFolder(path)
+  tabsCache = null
+  return folders
+})
+ipcMain.handle('media:removeLocalFolder', async (_event, path: string) => {
+  const folders = await localVideos.removeFolder(path)
+  tabsCache = null
+  return folders
+})
+ipcMain.handle('media:rescanLocal', async () => {
+  await localVideos.scanned(true)
+  tabsCache = null
+  return localVideos.folders()
 })
 ipcMain.handle('media:resume', () => media.resume())
 ipcMain.handle('media:lists', () => media.lists())

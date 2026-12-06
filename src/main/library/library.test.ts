@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -40,7 +40,7 @@ import { gameBoyCommand, gbcGames, gbGames, loadGbGames } from './gameboyTab'
 import { arcadeCommand, arcadeCoreChoices, arcadeGames, arcadeTitle, loadArcadeTab, loadNeoGeoTab } from './arcade'
 import type { Config } from '../config'
 import { dumpName } from './discs'
-import { libretroCover, libretroCovers, thumbnailName } from './libretroThumbnails'
+import { libretroAvailable, libretroCover, libretroCovers, thumbnailName } from './libretroThumbnails'
 import { customAppFor, customApps } from '../customApps'
 import { appState, webShortcuts } from '../appSetup'
 import { searchPlaces } from '../location'
@@ -1124,9 +1124,29 @@ describe('libretro thumbnails', () => {
       const game = (title: string, thumbnailNames?: string[]) => ({ id: 'gamecube:x', title, platform: 'gamecube', artKey: 'k', thumbnailNames })
       expect((await libretroCover(game('Smash', ['Super Smash Bros. Melee (USA) (Rev 2)'])))?.name).toBe('Super Smash Bros. Melee (USA) (Rev 2)')
       expect((await libretroCover(game('Ikaruga', ['Ikaruga (Brazil)'])))?.name).toBe('Ikaruga (USA)')
-      expect((await libretroCover(game('F-Zero GX')))?.url).toBe('https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/F-Zero%20GX%20(Japan).png')
+      expect((await libretroCover(game('F-Zero GX')))?.url).toBe('https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/F-Zero%20GX%20(Japan).png')
       expect(await libretroCover(game('Metroid Prime'))).toBeNull()
       expect((await libretroCovers(game('Ikaruga'))).map((t) => t.name)).toEqual(['Ikaruga (Europe)', 'Ikaruga (USA)', 'Ikaruga (Japan)'])
+    } finally {
+      vi.unstubAllGlobals()
+      delete process.env.STEAMTV_THUMBNAIL_CACHE
+    }
+  })
+
+  it("keeps using a week-old listing when the server won't give a new one", async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'steamtv-thumbs-'))
+    process.env.STEAMTV_THUMBNAIL_CACHE = dir
+    const file = join(dir, 'Nintendo - Wii.json')
+    await writeFile(file, JSON.stringify(['Super Mario Galaxy (USA)']))
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    await utimes(file, monthAgo, monthAgo)
+    vi.stubGlobal('fetch', async () => new Response('', { status: 404 }))
+    try {
+      const game = { id: 'wii:x', title: 'Super Mario Galaxy', platform: 'wii', artKey: 'k' }
+      expect((await libretroCover(game))?.name).toBe('Super Mario Galaxy (USA)')
+      expect(await libretroAvailable('wii')).toBe(true)
+      // Never listed, and the server's down: not searchable (and not counted as on its way).
+      expect(await libretroAvailable('snes')).toBe(false)
     } finally {
       vi.unstubAllGlobals()
       delete process.env.STEAMTV_THUMBNAIL_CACHE
@@ -1773,5 +1793,17 @@ describe('Steam store facts', () => {
     // Only "not really genres": the first of them, rather than nothing.
     expect(parseAppDetails('10', body(['Free to Play'], 'Coming soon'))).toEqual({ genre: 'Free to Play', year: undefined })
     expect(parseAppDetails('10', { '10': { success: false } })).toEqual({})
+  })
+})
+
+describe('RetroArch thumbnails on GitHub', () => {
+  it('follows a picture that links to another', async () => {
+    const { gitHubLink } = await import('./webImages')
+    const url = 'https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Animal%20Crossing%20-%20New%20Leaf%20(USA)%20(En%2CFr%2CEs).png'
+    expect(gitHubLink(url, Buffer.from('Animal Crossing - New Leaf (USA).png'))).toBe(
+      'https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Animal%20Crossing%20-%20New%20Leaf%20(USA).png'
+    )
+    expect(gitHubLink(url, Buffer.from([0x89, 0x50, 0x4e, 0x47]))).toBeNull()
+    expect(gitHubLink('https://example.com/a.png', Buffer.from('b.png'))).toBeNull()
   })
 })

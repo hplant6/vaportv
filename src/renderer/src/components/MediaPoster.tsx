@@ -85,7 +85,7 @@ export function MediaPoster({
           </>
         ) : (
           <span className="recent-no-art display">
-            <span className="no-art-band">{item.title}</span>
+            <span className="no-art-band" data-title={item.title}>{item.title}</span>
           </span>
         )}
         {item.watched && (

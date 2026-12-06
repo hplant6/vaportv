@@ -1,3 +1,4 @@
+import { startArtJob } from '../artProgress'
 import { stat } from 'node:fs/promises'
 import type { CollectionRow, LibraryTab, RecentItem } from '../../shared/types'
 import { addFavorites, readFavorites } from '../history'
@@ -8,7 +9,7 @@ import { collectionGames, isSupported, readCollections } from './collections'
 import { isoDate } from './dates'
 import { steamRoot } from './recents'
 import { activeUserDir, shortcutGames, steamGameArt, steamGames, type ShortcutGame, type SteamGame } from './steam'
-import { cachedArt, fetchArt } from './steamgriddb'
+import { cachedArt, fetchArt, artPending } from './steamgriddb'
 import { storeFacts } from './steamStore'
 
 /** Steam's own collections shown by default: none, vaporTV's Favorites row takes the place of Steam's. */
@@ -64,20 +65,28 @@ export function fillShortcutArt(config: Config, onUpdate: () => void): void {
   const key = config.steamGridDbKey
   if (!key || fillingShortcuts) return
   fillingShortcuts = true
+  let job: ReturnType<typeof startArtJob> | null = null
   ;(async () => {
     const userDir = await activeUserDir(steamRoot(config))
     if (!userDir) return
     let saved = false
-    for (const game of await shortcutTabGames(config, userDir)) {
-      if (game.art.portrait && game.art.wide) continue
+    const games = []
+    for (const game of await shortcutTabGames(config, userDir))
+      if (!(game.art.portrait && game.art.wide) && (await artPending(shortcutArtKey(game.title)))) games.push(game)
+    job = startArtJob('art:shortcuts', 'Non-Steam games', games.length)
+    for (const game of games) {
       const got = await fetchArt(key, shortcutArtKey(game.title), game.title).catch((err: Error) => {
         console.error(`steamtv: art for ${game.title}:`, err.message)
         return false
       })
+      job.tick()
       saved ||= got
     }
     if (saved) onUpdate()
-  })().finally(() => (fillingShortcuts = false))
+  })().finally(() => {
+    job?.end()
+    fillingShortcuts = false
+  })
 }
 
 /**

@@ -1,3 +1,5 @@
+import { startArtJob } from '../artProgress'
+import { TAB_LIST } from '../../shared/tabs'
 import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { LibraryTab, RecentItem, SteamLayout } from '../../shared/types'
@@ -7,8 +9,8 @@ import { artUrl } from './art'
 import { gameFacts } from './esde'
 import { isoDate } from './dates'
 import type { Played } from './steam'
-import { hasLibretroThumbnails, libretroCover } from './libretroThumbnails'
-import { cachedArt, fetchArt, savePortrait, type ArtKind } from './steamgriddb'
+import { hasLibretroThumbnails, libretroAvailable, libretroCover, libretroMissed, noteLibretroMiss } from './libretroThumbnails'
+import { cachedArt, fetchArt, savePortrait, type ArtKind, artPending } from './steamgriddb'
 
 // What the Switch and PS3 tabs share: games steamtv launches in an emulator,
 // with art from SteamGridDB, and its own play history and favourites.
@@ -108,17 +110,39 @@ export async function playedEmulated(games: EmulatedGame[]): Promise<Played[]> {
 
 const filling = new Set<string>()
 
+/** The indicator's name for a fill ("SNES"; the apps' fill is "App tiles"). */
+function artLabel(name: string): string {
+  if (name === 'services') return 'App tiles'
+  return TAB_LIST.find((t) => t.id === name)?.label ?? name
+}
+
 /** Games already looked for in the libretro thumbnails this run, found or not. */
 const libretroTried = new Set<string>()
 
 /** A cover from the libretro thumbnails, for a game SteamGridDB gave none. */
+/** Whether fillFromLibretro would look: a console it covers, not tried this run, no cover yet. */
+async function libretroPending(game: EmulatedGame): Promise<boolean> {
+  return (
+    hasLibretroThumbnails(game.platform) &&
+    !libretroTried.has(game.artKey) &&
+    (await libretroAvailable(game.platform)) &&
+    !(await cachedArt(game.artKey)).portrait &&
+    !(await libretroMissed(game.artKey))
+  )
+}
+
 async function fillFromLibretro(game: EmulatedGame): Promise<boolean> {
   if (!hasLibretroThumbnails(game.platform)) return false
   if (libretroTried.has(game.artKey)) return false
   libretroTried.add(game.artKey)
   if ((await cachedArt(game.artKey)).portrait) return false
+  if (await libretroMissed(game.artKey)) return false
+  if (!(await libretroAvailable(game.platform))) return false
   const cover = await libretroCover(game)
-  if (!cover) return false
+  if (!cover) {
+    await noteLibretroMiss(game)
+    return false
+  }
   // Loaded here, not at the top: it needs Electron, which the tests run without.
   const { webCover } = await import('./webImages')
   await savePortrait(game.artKey, await webCover(cover.url), cover.url, false)
@@ -137,17 +161,26 @@ export function fillEmulatedArt(name: string, key: string | undefined, load: () 
     console.error(`steamtv: art for ${game.title}:`, err.message)
     return false
   }
+  let job: ReturnType<typeof startArtJob> | null = null
   ;(async () => {
-    const games = await load()
+    const all = await load()
+    // Only the games with something to get: the rest are cached (and the indicator stays down).
+    const games: EmulatedGame[] = []
+    for (const game of all) if ((key && (await artPending(game.artKey, game.artKinds))) || (await libretroPending(game))) games.push(game)
+    job = startArtJob(`art:${name}`, artLabel(name), games.length)
     for (let i = 0; i < games.length; i += 4) {
       const results = await Promise.all(
         games.slice(i, i + 4).map(async (game) => {
           const fromGrid = key ? await fetchArt(key, game.artKey, game.artTitle ?? game.title, game.artKinds).catch(report(game)) : false
           const fromLibretro = await fillFromLibretro(game).catch(report(game))
+          job?.tick()
           return fromGrid || fromLibretro
         })
       )
       if (results.some(Boolean)) onUpdate()
     }
-  })().finally(() => filling.delete(name))
+  })().finally(() => {
+    job?.end()
+    filling.delete(name)
+  })
 }

@@ -1,3 +1,4 @@
+import { PAPER_GRAIN } from '../textures'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
@@ -37,6 +38,51 @@ export const LOOK = {
 }
 
 type RGBA = [number, number, number, number]
+
+/**
+ * The cards' look (PanelSet.card), kept in step with tokens.css: --card-fill's stops top to bottom
+ * (a hint of the orange, gone by halfway, to a dark charcoal), the paper grain over it at the empty
+ * cards' strength (private/card-texture.webp, 800 px a tile: white and black specks on clear), and
+ * --frost-stroke's shine round the edge, at the top-left and bottom-right corners.
+ */
+const CARD = {
+  // Darker, and a warmer orange at the top, after Henry's Photoshop grade (2026-12-06): read off his
+  // picture down a Settings panel, less a step for the grain.
+  stops: [
+    [0, [0x2b, 0x22, 0x19]],
+    [0.12, [0x23, 0x1d, 0x17]],
+    [0.27, [0x1a, 0x17, 0x15]],
+    [0.43, [0x11, 0x10, 0x0f]],
+    [0.6, [0x0c, 0x0b, 0x0b]],
+    [0.78, [0x0a, 0x09, 0x09]],
+    [1, [0x08, 0x08, 0x08]]
+  ] as [number, [number, number, number]][],
+  /** The tabs' column: the cards' orange top a quarter darker, settling to a darker grey (tokens.css --column-fill). */
+  columnStops: [
+    [0, [0x34, 0x2c, 0x23]],
+    [0.25, [0x1c, 0x1a, 0x19]],
+    [0.5, [0x10, 0x0f, 0x0f]],
+    [1, [0x10, 0x0f, 0x0f]]
+  ] as [number, [number, number, number]][],
+  /** Modals': the cards' orange ramp, squeezed into their top quarter by the shader (Henry 2026-12-06:
+   *  back to the orange after trying violet). */
+  modalStops: [
+    [0, [0x45, 0x3a, 0x2e]],
+    [0.25, [0x2f, 0x2b, 0x28]],
+    [0.5, [0x22, 0x21, 0x21]],
+    [1, [0x16, 0x15, 0x15]]
+  ] as [number, [number, number, number]][],
+  grain: 0.38,
+  grainTile: 800,
+  shine: [209, 196, 185] as [number, number, number],
+  shineAlpha: 0.38,
+  /** The bottom-right corner's shine, times this: much fainter than the top-left's (Henry 2026-12-06). */
+  shineBottom: 0.3,
+  /** The column's turn's light and shade, times this (LOOK's near, far and edgeNear were tuned on light glass). */
+  shade: 3.5
+}
+
+const rgb = (c: [number, number, number]): string => `vec3(${c.map((v) => (v / 255).toFixed(4)).join(', ')})`
 /** Settings' panels: --color-panel. */
 const PANEL_FILL: RGBA = [190, 147, 111, 0.08]
 
@@ -57,24 +103,61 @@ export type PanelSet = {
   shadowOnlyMoving?: boolean
   /** Blur what's behind the panel by this much (px), on a layer under the drawing turned with it. */
   blur?: number
+  /** Things on the panel that aren't inside it (siblings, in the same positioned parent): turned with it too, as if on its face. */
+  carry?: string
+  /** The cards' look (CARD) in place of the flat fill: their gradient, grain and edge shine, solid.
+   *  'modal': the same with the orange pulled up into the top quarter (tokens.css --modal-fill).
+   *  'column': the tabs' column's own darker ramp (CARD.columnStops, tokens.css --column-fill). */
+  card?: boolean | 'modal' | 'column'
+  /** With `card`: its colours times this (0–1), darker than the cards'. */
+  darker?: number
+  /** With `card`: no paper grain on it (the tabs' column always has none). */
+  plain?: boolean
+  /** A layer of this class added inside each panel (its look in app.css, a grid say), turned with the drawing. */
+  layer?: string
 }
 
 // Every screen's panels, here with LOOK, so the effect is tuned in one place for all of them.
 
 /** Settings: its sidebar and its pane's panels (the pane fades them at its top, as its mask does in app.css). */
 export const SETTINGS_PANELS: PanelSet[] = [
-  { selector: '.settings-sidebar' },
-  { selector: '.settings-pane .settings-group', fade: { of: '.settings-pane', from: 73, to: 101 } }
+  // The sidebar with the modals' and column's grid (Henry 2026-12-06).
+  // Both without the grain (Henry 2026-12-06, as the tabs' column).
+  { selector: '.settings-sidebar', card: true, plain: true, layer: 'panel-grid' },
+  { selector: '.settings-pane .settings-group', card: true, plain: true, fade: { of: '.settings-pane', from: 73, to: 101 } }
 ]
 
-/** The tabs' left column (SideBar): a warm grey that lifts it to about the empty cards' brightness, a little less of it (darker) while the cursor's in it. */
-export const SIDE_BAR_PANELS: PanelSet[] = [{ selector: '.side-bar-panel', focusIn: '.side-bar', shadowOnlyMoving: true, fill: [122, 106, 92, 0.3], focusFill: [122, 106, 92, 0.2] }]
+/**
+ * The tabs' left column (SideBar): one window in the cards' look (Henry, 2026-12-05; two deep for a
+ * day before), tipping toward the cursor, its logo and console turned with it.
+ */
+export const SIDE_BAR_PANELS: PanelSet[] = [
+  { selector: '.side-bar-panel', focusIn: '.side-bar', carry: '.side-bar-title, .side-bar-model', card: 'column', layer: 'panel-grid' }
+]
 
-/** Modals (DialogPanels, below): their warm glass, blurring what's behind as their CSS did. */
-export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel', fill: [53, 41, 31, 0.5], blur: 30 }]
+/** Modals (DialogPanels, below): the cards' look (Henry 2026-12-05; they were warm glass). */
+/** The file browser (FilesApp): Settings' look, its places down the left with the grid (Henry 2026-12-06). */
+export const FILES_PANELS: PanelSet[] = [
+  { selector: '.files-sidebar', card: true, layer: 'panel-grid' },
+  { selector: '.files-group', card: true }
+]
+
+export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel', card: 'modal', layer: 'panel-grid' }]
 
 // A panel's `.living-blur` child (a backdrop-filter, say) is turned with it, by a CSS
 // transform matching the drawing, so what it blurs keeps the card's shape.
+
+/** Gradient stops as GLSL: the colour at y (0 top, 1 bottom). */
+function cardRamp(stops = CARD.stops): string {
+  const lines: string[] = []
+  for (let k = 1; k < stops.length; k++) {
+    const [a, ca] = stops[k - 1]
+    const [b, cb] = stops[k]
+    lines.push(`if (y <= ${b.toFixed(3)}) return mix(${rgb(ca)}, ${rgb(cb)}, (y - ${a.toFixed(3)}) / ${(b - a).toFixed(3)});`)
+  }
+  lines.push(`return ${rgb(stops[stops.length - 1][1])};`)
+  return lines.join('\n  ')
+}
 
 const FRAGMENT = /*glsl*/ `precision highp float;
 uniform vec2 uR;     // canvas size in pixels
@@ -85,11 +168,25 @@ uniform mat3 uRot[${MAX_PANELS}];    // the slab's turn
 uniform vec4 uBox[${MAX_PANELS}];    // half width, half height, lift, shadow (0–1)
 uniform vec4 uFade[${MAX_PANELS}];   // fade in from y = x to y = y; corner radius; opacity
 uniform vec4 uFill[${MAX_PANELS}];   // flat colour (0–1) and alpha
+uniform float uCard[${MAX_PANELS}];  // 1: the cards' look (CARD) instead; 2: a modal's
+uniform float uDarker[${MAX_PANELS}]; // the cards' look's colours times this
+uniform float uPlain[${MAX_PANELS}]; // 1: no grain on its cards' look
+uniform sampler2D uGrain;
+uniform float uGrainOn;
 uniform vec3 uLight;
 uniform float uDepth, uNear, uFar, uEdge, uEdgeNear, uShadow, uShadowDist;
 float sdBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+vec3 cardColour(float y) {
+  ${cardRamp()}
+}
+vec3 columnColour(float y) {
+  ${cardRamp(CARD.columnStops)}
+}
+vec3 modalColour(float y) {
+  ${cardRamp(CARD.modalStops)}
 }
 vec2 local(mat3 h, vec2 p) {
   vec3 q = h * vec3(p, 1.0);
@@ -118,8 +215,41 @@ void main() {
     // A hairline round the edge, only where it has come toward you, brighter the nearer.
     float line = clamp(0.5 - (abs(sdF + uEdge * 0.5) - uEdge * 0.5) * uPx, 0.0, 1.0);
     float light = clamp(uNear * near + line * uEdgeNear * smoothstep(0.0, 0.6, near), 0.0, 1.0);
+    // The column's near-black hides the light and shade that show its turn: more of both. (Only the
+    // column: on a big modal it washed the near corner out to tan, the text over it hard to read.)
+    if (abs(uCard[i] - 3.0) < 0.5) {
+      dark = clamp(dark * ${CARD.shade.toFixed(2)}, 0.0, 1.0);
+      light = clamp(light * ${CARD.shade.toFixed(2)}, 0.0, 1.0);
+    }
     // The flat fill, darkened, then lit.
     vec4 front = vec4(uFill[i].rgb * uFill[i].a, uFill[i].a);
+    if (uCard[i] > 0.5) {
+      // The cards: their gradient top to bottom, the grain on it, the shine round the edge.
+      float y = clamp((f.y + half_.y) / (2.0 * half_.y), 0.0, 1.0);
+      // A modal's: the ramp's top half (the orange) in its top quarter, the rest stretched below.
+      // Its grey darker than the cards' (×0.72, from none at the top to all by a quarter down), for
+      // contrast with the boxes on it (tokens.css --modal-fill).
+      float darker = 1.0;
+      if (abs(uCard[i] - 2.0) < 0.5) {
+        darker = mix(1.0, 0.72, smoothstep(0.0, 0.25, y));
+        y = y < 0.25 ? y * 2.0 : 0.5 + (y - 0.25) * (0.5 / 0.75);
+      }
+      vec3 ramp = uCard[i] > 2.5 ? columnColour(y) : uCard[i] > 1.5 ? modalColour(y) : cardColour(y);
+      front = vec4(ramp * darker * uDarker[i], 1.0);
+      // No grain on the tabs' column, nor on a panel set plain (Henry 2026-12-06, trying them plain).
+      if (uGrainOn > 0.5 && abs(uCard[i] - 3.0) >= 0.5 && uPlain[i] < 0.5) {
+        vec4 g = texture2D(uGrain, fract((f + half_) / ${CARD.grainTile.toFixed(1)}));
+        // Modals' grain 10% fainter (Henry 2026-12-05).
+        float a = g.a * ${CARD.grain.toFixed(3)} * (abs(uCard[i] - 2.0) < 0.5 ? 0.9 : 1.0);
+        front = vec4(g.rgb * a, a) + front * (1.0 - a);
+      }
+      vec2 dir = vec2(0.5299, 0.8480); // --frost-stroke's 148deg
+      float ext = abs(half_.x * dir.x) + abs(half_.y * dir.y);
+      float at = (dot(f, dir) + ext) / (2.0 * ext);
+      float rim = clamp(0.5 - (abs(sdF + 0.5) - 0.5) * uPx, 0.0, 1.0)
+        * ${CARD.shineAlpha.toFixed(2)} * (max(1.0 - at / 0.33, 0.0) + max((at - 0.71) / 0.29, 0.0) * ${CARD.shineBottom.toFixed(2)});
+      front = vec4(${rgb(CARD.shine)} * rim, rim) + front * (1.0 - rim);
+    }
     front = vec4(0.0, 0.0, 0.0, dark) + front * (1.0 - dark);
     front = vec4(uLight * light, light) + front * (1.0 - light);
 
@@ -231,6 +361,35 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
   const uBox = u('uBox[0]')
   const uFade = u('uFade[0]')
   const uFill = u('uFill[0]')
+  const uCard = u('uCard[0]')
+  const cards = new Float32Array(MAX_PANELS)
+  const uDarker = u('uDarker[0]')
+  const darkers = new Float32Array(MAX_PANELS)
+  const uPlain = u('uPlain[0]')
+  const plains = new Float32Array(MAX_PANELS)
+  // The cards' grain: its tile, once it has loaded (a build without it has none).
+  const uGrainOn = u('uGrainOn')
+  gl.uniform1i(u('uGrain'), 0)
+  gl.uniform1f(uGrainOn, 0)
+  let grainReady = false
+  if (PAPER_GRAIN && panels.some((set) => set.card)) {
+    const image = new Image()
+    image.onload = () => {
+      if (gl.isContextLost()) return
+      const texture = gl.createTexture()
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+      // Not a power of two: no mipmaps, no wrapping (the shader wraps it).
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.uniform1f(uGrainOn, 1)
+      grainReady = true
+    }
+    image.src = new URL('private/card-texture.webp', document.baseURI).href
+  }
   const fronts = new Float32Array(MAX_PANELS * 9)
   const rots = new Float32Array(MAX_PANELS * 9)
   const boxes = new Float32Array(MAX_PANELS * 4)
@@ -241,6 +400,10 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
   const springs = new Map<Element, Spring>()
   // Blur layers (PanelSet.blur), just under the canvas, one per panel.
   const blurs = new Map<Element, HTMLDivElement>()
+  // Things turned with a panel (PanelSet.carry), to put back when this stops.
+  const carried = new Set<HTMLElement>()
+  // Layers added to panels (PanelSet.layer), to take out when this stops.
+  const layers = new Set<HTMLElement>()
 
   let raf = 0
   let last: number | null = null
@@ -322,6 +485,9 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
         const focusFill = set.focusFill ?? fill
         const t = LOOK.lift ? Math.max(0, Math.min(1, s.z / LOOK.lift)) : 0
         fills.set([0, 1, 2].map((k) => (fill[k] + (focusFill[k] - fill[k]) * t) / 255).concat(fill[3] + (focusFill[3] - fill[3]) * t), count * 4)
+        cards[count] = set.card === 'column' ? 3 : set.card === 'modal' ? 2 : set.card ? 1 : 0
+        darkers[count] = set.darker ?? 1
+        plains[count] = set.plain ? 1 : 0
         const style = getComputedStyle(el)
         const radius = parseFloat(style.borderTopLeftRadius) || 0
         const opacity = parseFloat(style.opacity)
@@ -344,12 +510,39 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
           layer.style.opacity = `${opacity}`
           blur = layer
         }
-        if (blur) {
-          // Into the panel's own CSS px: from its corner to its middle, through the drawing, back to its corner.
-          const m = multiply(multiply([1, 0, -x, 0, 1, -y, 0, 0, 1], projection(R, centre, 0, eye, LOOK.perspective)), [1, 0, -w / 2, 0, 1, -h / 2, 0, 0, 1])
+        // Into the panel's own CSS px: from its corner to its middle, through the drawing, back to its corner.
+        const local = multiply(multiply([1, 0, -x, 0, 1, -y, 0, 0, 1], projection(R, centre, 0, eye, LOOK.perspective)), [1, 0, -w / 2, 0, 1, -h / 2, 0, 0, 1])
+        const css = (m: M3): string => {
           const [a, b, c, d, e, f, g, hh, i] = m.map((v) => v / m[8])
-          const transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c},${f},0,${i})`
+          return `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c},${f},0,${i})`
+        }
+        if (blur) {
+          const transform = css(local)
           if (blur.style.transform !== transform) blur.style.transform = transform
+        }
+        // Its layer (PanelSet.layer): last in it, turned the same way.
+        if (set.layer) {
+          let layer = el.querySelector<HTMLElement>(`:scope > .${set.layer}`)
+          if (!layer) {
+            layer = document.createElement('div')
+            layer.className = set.layer
+            el.append(layer)
+            layers.add(layer)
+          }
+          const transform = css(local)
+          if (layer.style.transform !== transform) layer.style.transform = transform
+        }
+        // Its passengers (the column's logo and console): the same turn, from where each sits on it
+        // (layout offsets, which their own transform doesn't move, so this doesn't chase itself).
+        if (set.carry && el instanceof HTMLElement && el.parentElement) {
+          for (const rider of el.parentElement.querySelectorAll<HTMLElement>(`:scope > :is(${set.carry})`)) {
+            const ox = rider.offsetLeft - el.offsetLeft
+            const oy = rider.offsetTop - el.offsetTop
+            const transform = css(multiply(multiply([1, 0, -ox, 0, 1, -oy, 0, 0, 1], local), [1, 0, ox, 0, 1, oy, 0, 0, 1]))
+            rider.style.transformOrigin = '0 0'
+            if (rider.style.transform !== transform) rider.style.transform = transform
+            carried.add(rider)
+          }
         }
         boxes.set([w / 2, h / 2, s.z, set.shadowOnlyMoving ? t : 1], count * 4)
         fades.set([from, to, radius, Number.isFinite(opacity) ? opacity : 1], count * 4)
@@ -364,7 +557,7 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
     }
 
     // Nothing to draw again once it has all come to rest where it was last drawn.
-    const key = `${count}:${boxes.join(',')}:${fills.join(',')}:${fades.join(',')}:${fronts.join(',')}`
+    const key = `${count}:${grainReady}:${cards.join(',')}:${darkers.join(',')}:${plains.join(',')}:${boxes.join(',')}:${fills.join(',')}:${fades.join(',')}:${fronts.join(',')}`
     const changed = key !== previous
     if (!moving && !changed) return
     if (!pace(now)) return
@@ -375,6 +568,9 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
     gl.uniform4fv(uBox, boxes)
     gl.uniform4fv(uFade, fades)
     gl.uniform4fv(uFill, fills)
+    gl.uniform1fv(uCard, cards)
+    gl.uniform1fv(uDarker, darkers)
+    gl.uniform1fv(uPlain, plains)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
@@ -383,6 +579,8 @@ function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () =>
   return () => {
     cancelAnimationFrame(raf)
     for (const layer of blurs.values()) layer.remove()
+    for (const rider of carried) rider.style.transform = ''
+    for (const layer of layers) layer.remove()
     markReleased(canvas)
     gl.getExtension('WEBGL_lose_context')?.loseContext()
   }

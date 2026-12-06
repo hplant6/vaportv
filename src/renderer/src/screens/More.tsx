@@ -6,6 +6,14 @@ import { NavBar, TABS, type Screen } from '../components/NavBar'
 import { LOGOS } from '../components/SideBar'
 import { usePageScroll } from './usePageScroll'
 
+/** Each console's controller in outline (from Henry's ES-DE theme, cathode-es-de), by tab id: the tiles' line drawings. */
+const CONTROLLERS = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../assets/controllers/*.svg', { query: '?url', import: 'default', eager: true })).map(([path, url]) => [
+    path.slice(path.lastIndexOf('/') + 1, -'.svg'.length),
+    url
+  ])
+)
+
 /** The More tab you last opened: back on More, the cursor starts on it. */
 let lastPicked: Screen | null = null
 
@@ -28,6 +36,7 @@ const SLIDE_OUT_MS = 400
  */
 function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string; isDefault: boolean; onOpen: () => void }) {
   const logo = LOGOS[id]
+  const controller = CONTROLLERS[id]
   const hasModel = !!PRODUCTS[id]
   const spinning = useSpinningConsoles()
   const [focused, setFocused] = useState(false)
@@ -59,6 +68,11 @@ function MoreTile({ id, label, isDefault, onOpen }: { id: Screen; label: string;
       onBlur={() => setFocused(false)}
       onClick={onOpen}
     >
+      {/* The logo again, huge and faint across the top, fading out (Henry's layout, 2026-12-06). */}
+      <span className="more-tile-ghost" aria-hidden="true">
+        {logo ? <img src={logo} alt="" /> : <span className="display">{label}</span>}
+      </span>
+      {controller && <img className="more-tile-controller" src={controller} alt="" />}
       <span className="more-tile-head">{logo ? <img className="more-tile-logo" src={logo} alt="" /> : <span className="more-tile-name display">{label}</span>}</span>
       {hasModel && (
         <span className="more-tile-console">

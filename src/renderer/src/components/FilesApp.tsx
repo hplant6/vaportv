@@ -8,6 +8,7 @@ import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { errorText } from './GooglePhotos'
 import { MUSIC_HOLD_EVENT } from './MusicPreview'
 import { ICONS as PLAYER_ICONS, PlayerButton, ShortcutsPanel, stepAlong } from './PlayerControls'
+import { FILES_PANELS, LivingPanels } from './LivingPanels'
 import { toast } from './Toast'
 
 // The Files app (its tile is in Apps): everything in the home folders and on any USB drive or
@@ -290,6 +291,7 @@ function FilesBrowser({ onClose }: { onClose: () => void }) {
   return (
     <div className="files-app" ref={root} data-focus-trap="">
       <div className="settings-scrim" aria-hidden="true" />
+      <LivingPanels panels={FILES_PANELS} />
       <div className="settings-sidebar files-sidebar">
         <h2 className="settings-title display">Files</h2>
         <div className="settings-categories files-places" data-nav-scope="">

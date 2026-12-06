@@ -7,6 +7,7 @@ import { StarTunnelBackground, type TunnelColors } from './background/StarTunnel
 import { ForestBackground } from './background/ForestBackground'
 import { CityRainBackground } from './background/CityRainBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
+import { useWarmConsoles } from './background/ConsoleSpin'
 import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { WavesBackground } from './background/WavesBackground'
@@ -30,6 +31,8 @@ import { UpdateDialog } from './components/UpdateDialog'
 import { Intro } from './components/Intro'
 import { AppSetupDialog } from './components/AppSetupDialog'
 import { Welcome } from './components/Welcome'
+import { FirstRunKeyPrompt } from './components/KeyPrompt'
+import { ArtProgress } from './components/ArtProgress'
 import { FilesApp } from './components/FilesApp'
 import { ClaudeApp } from './components/ClaudeApp'
 import { TranslatorApp } from './components/TranslatorApp'
@@ -82,6 +85,8 @@ function useStageFit(): { scale: number; x: number; y: number; height: number } 
 }
 
 export function App() {
+  // Every console's shaders built in the background a while after start, so they appear at once.
+  useWarmConsoles()
   const fit = useStageFit()
   const [home, setHome] = useState<HomeData | null>(null)
   const [screen, setScreen] = useState<Screen>('home')
@@ -675,12 +680,14 @@ export function App() {
       <GuideReader />
       <AppSetupDialog apps={home?.allApps ?? []} />
       <Welcome />
+      <FirstRunKeyPrompt />
       <Screensaver />
       <BackgroundMusic />
       <MediaPlayerHost />
       <MediaDetailsHost />
       <Intro />
       <VolumeOsd />
+      <ArtProgress />
       <Toast />
       <ControlsGuide />
     </div>

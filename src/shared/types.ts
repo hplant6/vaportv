@@ -125,6 +125,19 @@ export interface MediaShow {
   next?: MediaItem
 }
 
+/** A folder of your own videos (Video tab → Customize → Sources): ~/Videos, or one added. */
+export interface LocalVideoFolder {
+  path: string
+  name: string
+  /** ~/Videos: always read, can't be removed. */
+  builtIn: boolean
+  /** It's there (a drive's folder isn't while the drive's unplugged). */
+  present: boolean
+  movies: number
+  shows: number
+  episodes: number
+}
+
 /** A library on a media server (Movies, TV Shows…), as the Media tab's bar lists it. */
 export interface MediaLibrary {
   /** The account it's on. */
@@ -193,8 +206,21 @@ export interface MediaPlayback {
   subtitleUrl?: string
 }
 
+/** The background artwork downloads, for the indicator in the corner. */
+export interface ArtProgress {
+  /** Anything downloading. */
+  active: boolean
+  /** Of the covers, tiles and photos still to get, how many are done. */
+  done: number
+  total: number
+  /** What's being got: "SNES", "App tiles", "Artist photos". */
+  label: string
+}
+
 export interface HomeData {
   recents: RecentItem[]
+  /** While Recents is empty (a fresh box): installed games, played or not, as Home's top row. */
+  yourGames: RecentItem[]
   /** Favorite Apps on Home, in the order they were added. */
   apps: AppItem[]
   /** Every app, for the Apps tab, favorites marked. */
@@ -832,6 +858,8 @@ export interface Settings {
   screensaverFolder: string
   /** Last 4 characters of the SteamGridDB key, or null if none is set. */
   steamGridDbKeyHint: string | null
+  /** The first-launch SteamGridDB key window has been shown. */
+  steamGridDbAsked: boolean
   /** Last 4 characters of the Brave Search API key, or null if none is set. */
   braveSearchKeyHint: string | null
 }
@@ -1065,6 +1093,10 @@ export interface SteamTvApi {
   getSettings(): Promise<Settings>
   /** Artwork window for console games: SteamGridDB matches, covers, and choosing one by hand. */
   art: {
+    /** The background downloads now. */
+    progress(): Promise<ArtProgress>
+    /** The background downloads as they go (a few times a second at most). */
+    onProgress(callback: (progress: ArtProgress) => void): () => void
     /** SteamGridDB's matches (none without its key), and the web search to offer. */
     search(
       id: string,
@@ -1102,6 +1134,12 @@ export interface SteamTvApi {
     signIn(server: MediaServer, user: string, password: string): Promise<MediaAccountInfo[]>
     signOut(key: string): Promise<MediaAccountInfo[]>
     /** Continue watching from every server, newest first: empty when signed in to none; throws if every one failed. */
+    /** Folders of your own videos: ~/Videos and those added; adding or removing one gives the list again. */
+    localFolders(): Promise<LocalVideoFolder[]>
+    addLocalFolder(path: string): Promise<LocalVideoFolder[]>
+    removeLocalFolder(path: string): Promise<LocalVideoFolder[]>
+    /** Reads the folders again now (they're read every minute or so anyway). */
+    rescanLocal(): Promise<LocalVideoFolder[]>
     resume(): Promise<MediaItem[]>
     /** The Media tab's top lists; a server that fails just drops out. */
     lists(): Promise<MediaLists>
@@ -1446,6 +1484,8 @@ export interface SteamTvApi {
   setFavoritesLayout(layout: SteamLayout): Promise<void>
   setBraveSearchKey(key: string): Promise<void>
   setSteamGridDbKey(key: string): Promise<void>
+  /** The first-launch SteamGridDB key window's been shown: not again. */
+  setSteamGridDbAsked(): Promise<void>
   /** A layer's choice: a track's file, 'shuffle', or null for none. */
   setMusic(kind: MusicKind, choice: string | null): Promise<void>
   /** Saves every playlist (new, changed, or without the ones deleted). */

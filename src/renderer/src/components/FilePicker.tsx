@@ -24,6 +24,7 @@ export function FilePicker({
   kind,
   ask,
   folders = false,
+  folderRow,
   add,
   onClose
 }: {
@@ -32,6 +33,8 @@ export function FilePicker({
   ask?: { question: (entry: BrowseEntry) => string; choices: PickerChoice[] }
   /** Inside a folder, a first row adds the whole folder (Music sources: copy an album). */
   folders?: boolean
+  /** That row's words, when it doesn't copy (the Video tab adds the folder itself). */
+  folderRow?: { label: (name: string) => string; detail: string }
   add: (entry: BrowseEntry, choice: string | null) => Promise<void>
   onClose: () => void
 }) {
@@ -120,7 +123,7 @@ export function FilePicker({
             {entries && entries.length === 0 && !error && <p className="dialog-message">No folders or files to add here.</p>}
             {(entries && entries.length > 0) || (folders && here) ? (
               <div className="artwork-list browse-list">
-                {folders && here && row(`all:${here.path}`, `Copy all of “${here.name}”`, 'This folder and everything in it', () => finish(here, null))}
+                {folders && here && row(`all:${here.path}`, folderRow ? folderRow.label(here.name) : `Copy all of “${here.name}”`, folderRow?.detail ?? 'This folder and everything in it', () => finish(here, null))}
                 {(entries ?? []).map((e) =>
                   row(
                     e.path,

@@ -55,7 +55,7 @@ export function CollectionGrid({
                 </>
               ) : (
                 <span className="wide-card-title display">
-                  <span className="no-art-band">{item.title}</span>
+                  <span className="no-art-band" data-title={item.title}>{item.title}</span>
                 </span>
               )}
               <CardFooter item={item} logo={logos[item.id] ?? logos[item.platform]} className="wide-card-bar" />

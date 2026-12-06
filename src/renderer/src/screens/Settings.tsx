@@ -3,6 +3,7 @@ import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClo
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
 import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
+import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
 import { RowSelect } from '../components/RowSelect'
 import { AmbienceVolumeSlider, MusicVolumeSlider } from '../components/MusicVolumeSlider'
@@ -31,7 +32,6 @@ import { RowLabel } from '../components/RowLabel'
 import { OnScreenKeyboard } from '../components/Keyboard'
 import { TrackLine } from '../components/TrackLine'
 import { toast } from '../components/Toast'
-import { AberrationLogo } from '../components/AberrationLogo'
 import { LivingPanels, SETTINGS_PANELS } from '../components/LivingPanels'
 import { GamePlaylistsSettings, HomePlaylistsSettings } from '../components/GamePlaylists'
 import { ChevronIcon, NextIcon, PlayIcon, PreviousIcon, StopIcon } from '../components/icons'
@@ -870,10 +870,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <div className="settings-group">
           <h3 className="settings-heading display">SteamGridDB</h3>
           <p className="settings-help">Cover art for emulated games comes from SteamGridDB. Its key is free:</p>
-          <KeyHelp
-            url="https://www.steamgriddb.com/profile/preferences/api"
-            steps={['Scan the code, or go to the address under it on a computer.', 'Log in (with your Steam account is quickest).', 'Under Preferences → API, generate a key.', 'Choose API key below and type it in.']}
-          />
+          <KeyHelp url={KEY_SERVICES.steamgriddb.url} steps={KEY_SERVICES.steamgriddb.steps} />
           <div className="setting-list" data-focus-memory="settings-key">
             {settings && <KeyRow service="SteamGridDB" hint={settings.steamGridDbKeyHint} onSave={saveKey} />}
           </div>
@@ -886,10 +883,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               ? "X on a game, then Search the web, for any picture as its cover. Free through DuckDuckGo, which has no official API and may stop working; with a Brave Search API key it uses Brave's API instead:"
               : 'X on a game, then Search the web, for any picture as its cover. Uses the Brave Search API (about 1,000 free searches a month):'}
           </p>
-          <KeyHelp
-            url="https://api-dashboard.search.brave.com"
-            steps={['Scan the code, or go to the address under it on a computer.', 'Sign up, and subscribe to the free plan.', 'Under API Keys, add a key.', 'Choose API key below and type it in.']}
-          />
+          <KeyHelp url={KEY_SERVICES.brave.url} steps={KEY_SERVICES.brave.steps} />
           <div className="setting-list" data-focus-memory="settings-brave-key">
             {settings && <KeyRow service="Brave Search" hint={settings.braveSearchKeyHint} onSave={saveBraveKey} />}
           </div>
@@ -907,7 +901,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <section className="settings">
         <LivingPanels panels={SETTINGS_PANELS} />
         <div className="settings-sidebar">
-          <AberrationLogo className="settings-logo" />
+          {/* The title again, huge and faint behind it, fading down (as the empty cards'; Henry 2026-12-06). */}
+          <span className="settings-title-ghost display" aria-hidden="true">
+            Settings
+          </span>
           <h2 className="settings-title display">Settings</h2>
           <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="">
             {categories.map((c, i) => (

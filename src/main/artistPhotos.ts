@@ -3,6 +3,7 @@
 // picture, downloaded once to ~/.cache/steamtv/artist-photos. An artist Deezer doesn't have (or
 // has no picture of) is remembered, and asked about again after a month. Only names are sent.
 
+import { startArtJob } from './artProgress'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
@@ -76,6 +77,7 @@ async function fetchPhoto(name: string): Promise<string | null> {
 
 let queue: string[] = []
 let running = false
+let job: ReturnType<typeof startArtJob> | null = null
 
 /**
  * The photos known now for these artists (name → URL); the rest are looked up in the background,
@@ -85,16 +87,22 @@ export async function artistPhotos(names: string[], onFound: (name: string, url:
   const idx = await load()
   const out: Record<string, string> = {}
   const now = Date.now()
+  let added = 0
   for (const name of names) {
     const k = artistKey(name)
     if (!k || SKIP.has(k)) continue
     const url = known(idx[k])
     if (url) out[name] = url
-    else if (!idx[k]?.missed || now - idx[k].missed! > RETRY_MS) queue.push(name)
+    else if ((!idx[k]?.missed || now - idx[k].missed! > RETRY_MS) && !queue.includes(name)) {
+      queue.push(name)
+      added++
+    }
   }
-  queue = [...new Set(queue)]
+  // The download indicator: queued while already fetching, they join its count.
+  if (running) job?.add(added)
   if (!running && queue.length) {
     running = true
+    job = startArtJob('art:artists', 'Artist photos', queue.length)
     void (async () => {
       while (queue.length) {
         const name = queue.shift()!
@@ -108,9 +116,12 @@ export async function artistPhotos(names: string[], onFound: (name: string, url:
         } catch {
           // Offline or refused: left to try again next time the tab opens.
         }
+        job?.tick()
         await new Promise((r) => setTimeout(r, GAP_MS))
       }
       running = false
+      job?.end()
+      job = null
     })()
   }
   return out

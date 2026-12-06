@@ -174,7 +174,30 @@ async function loadConsole(product: Product): Promise<THREE.Object3D> {
   for (const screen of [product.screen ?? []].flat()) {
     await showScreen(model, screen).catch((err) => console.error(`steamtv: ${screen.image}:`, err))
   }
+  plainGlass(model)
   return model
+}
+
+/**
+ * The models' see-through parts (the GBA's and DS's screen covers and shells) made plainly
+ * transparent: three draws a scene twice for "transmission" (glass that bends what's behind it),
+ * and compiles more shaders for it, which made those consoles the slowest to appear and to draw.
+ * Too small on screen for the bending to show; how clear they were is kept as their opacity.
+ */
+function plainGlass(model: THREE.Object3D): void {
+  model.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    for (const material of [m.material].flat()) {
+      const glass = material as THREE.MeshPhysicalMaterial
+      if (!glass.isMeshPhysicalMaterial || !(glass.transmission > 0)) continue
+      glass.opacity = Math.min(glass.opacity, 1 - glass.transmission * 0.75)
+      glass.transmission = 0
+      glass.transparent = true
+      glass.depthWrite = false
+      glass.needsUpdate = true
+    }
+  })
 }
 
 /** Puts `model` in `scene`, its base centred on the origin. Returns its size. */
@@ -196,11 +219,18 @@ export async function buildConsole(scene: THREE.Object3D, product: Product): Pro
 // again, nor (as they share a renderer) send it to the GPU again. Each view shows a copy
 // sharing the model's geometry and textures; a model's let go of only when no view shows it.
 
-/** How many models are kept once nothing shows them. */
-const KEEP = 4
+/** How many models are kept once nothing shows them (each a few MB of textures on the GPU). */
+const KEEP = 8
 type Kept = { model: Promise<THREE.Object3D>; users: number; used: number }
 const kept = new Map<string, Kept>()
 
+/**
+ * Lets go of a model's geometry and textures. Its materials aren't disposed: disposing the last
+ * material of a kind throws away its compiled shaders, and building those again (most of all the
+ * driver's half, on the first frame) was most of the wait when a console was shown again. Kept,
+ * the next console with that kind of material draws at once. There are a few dozen kinds in all,
+ * so what stays is small.
+ */
 function disposeModel(model: THREE.Object3D): void {
   model.traverse((o) => {
     const m = o as THREE.Mesh
@@ -208,7 +238,6 @@ function disposeModel(model: THREE.Object3D): void {
     m.geometry.dispose()
     for (const mat of [m.material].flat()) {
       for (const value of Object.values(mat)) if (value instanceof THREE.Texture) value.dispose()
-      mat.dispose()
     }
   })
 }

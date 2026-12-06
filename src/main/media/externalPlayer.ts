@@ -29,7 +29,7 @@ import { OSD_H, OSD_W, renderOsd, type OsdFonts } from './playerOsd'
 // sandbox, whose process ids gamescope can't trace back to vaporTV's Steam session, so its window
 // is tagged with vaporTV's app id (STEAM_GAME), as soon as mpv says which window it is.
 
-const MPV = 'io.mpv.Mpv'
+export const MPV = 'io.mpv.Mpv'
 /** mpv's own config folder for vaporTV, inside its Flatpak's data (so the sandbox can read it), apart from the user's own mpv settings. */
 const CONFIG_DIR = join(homedir(), '.var', 'app', MPV, 'config', 'vaportv')
 const FONTS_DIR = join(CONFIG_DIR, 'fonts')
@@ -75,9 +75,11 @@ export interface ExternalPlay {
   /** The server's tracks, in the file's order (and subtitle files beside it). */
   audioStreams: { index: number; name: string }[]
   subtitleStreams: { index: number; name: string; url?: string }[]
-  /** The ones the server would pick (Emby's stream index; subtitle -1: none). */
+  /** The ones the server would pick (Emby's stream index; subtitle -1: none; unset: mpv's own choice). */
   audio?: number
-  subtitleTrack: number
+  subtitleTrack?: number
+  /** A file of your own (local videos): its folder, which mpv's sandbox is let read. */
+  readable?: string
 }
 
 export interface PlayerHooks {
@@ -90,6 +92,8 @@ export interface PlayerHooks {
   report?: (line: string) => void
   /** Audio or subtitles picked in the menu: what's playing now (the server's stream indexes; subtitle -1 off; unset where it can't be told). */
   onTracks?: (audio: number | undefined, subtitle: number | undefined) => void
+  /** How long it is (seconds), once mpv knows: local videos keep it, for how far in they are. */
+  onDuration?: (seconds: number) => void
 }
 
 /** vaporTV's fonts, copied where mpv's sandbox can read them; the families' names for the drawing. */
@@ -239,6 +243,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     // X11, not Wayland: gamescope tells apps apart by X window properties (see above).
     '--nosocket=wayland',
     '--die-with-parent',
+    ...(play.readable ? [`--filesystem=${play.readable}:ro`] : []),
     MPV,
     `--config-dir=${CONFIG_DIR}`,
     `--input-ipc-server=${socket}`,
@@ -391,7 +396,10 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
         }
         break
       case 'duration':
-        if (typeof data === 'number' && data > 0) state = { ...state, duration: data }
+        if (typeof data === 'number' && data > 0) {
+          state = { ...state, duration: data }
+          hooks.onDuration?.(data)
+        }
         break
       case 'pause':
         state = { ...state, paused: data === true }
@@ -418,7 +426,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
           const aid = play.audio !== undefined ? matched.audioIndex.get(play.audio) : undefined
           if (aid !== undefined) ipc.send('set_property', 'aid', aid)
           if (play.subtitleTrack === -1) ipc.send('set_property', 'sid', 'no')
-          else {
+          else if (play.subtitleTrack !== undefined) {
             const sid = matched.subtitleIndex.get(play.subtitleTrack)
             if (sid !== undefined) ipc.send('set_property', 'sid', sid)
           }

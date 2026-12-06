@@ -195,3 +195,65 @@ export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: 
     release?.()
   }
 }
+
+// Warming up: every console drawn once, unseen, a little while after vaporTV starts, so its
+// shaders are built (three's and, on that first frame, the driver's: most of the wait before a
+// console appeared) before it's first wanted. scene.ts keeps them for the session.
+
+/** Gaps between consoles, so the warming never holds the screen up for long. */
+const WARM_GAP_MS = 1200
+/** Waits while the remote's been used this recently: no hitch while moving about. */
+const WARM_QUIET_MS = 1500
+let warming = false
+let lastInput = 0
+
+/** Builds one console's shaders: put in a scene lit as startSpin's, compiled, and drawn to one pixel. */
+async function warmOne(product: Product): Promise<void> {
+  const s = sharedRenderer()
+  const renderer = s.renderer
+  const scene = new THREE.Scene()
+  scene.environment = s.environment
+  scene.environmentIntensity = 0.6
+  const stand = new THREE.Group()
+  scene.add(stand)
+  const { size, release } = await borrowConsole(stand, product)
+  try {
+    const target = new THREE.Vector3(0, size.y / 2, 0)
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 50)
+    camera.position.copy(target).add(new THREE.Vector3(0, size.y, Math.max(size.x, size.y, size.z) * 3))
+    camera.lookAt(target)
+    addRig(scene, Math.max(size.x, size.z) / 0.29, target, product.white ?? 1)
+    await compileScene(renderer, scene, camera, () => renderer.getContext().isContextLost())
+    if (renderer.getContext().isContextLost()) return
+    // One pixel of the shared canvas's corner: every view redraws all of its own before it copies it.
+    renderer.setViewport(0, 0, 1, 1)
+    renderer.setScissor(0, 0, 1, 1)
+    renderer.render(scene, camera)
+  } finally {
+    release()
+  }
+}
+
+/** Warms `products`' consoles one at a time, in the background, while vaporTV's in front and idle. Once a session. */
+export function warmConsoles(products: Product[]): void {
+  if (warming) return
+  warming = true
+  const note = (): void => {
+    lastInput = performance.now()
+  }
+  for (const type of ['keydown', 'pointerdown', 'wheel']) window.addEventListener(type, note, { capture: true, passive: true })
+  const queue = [...products]
+  const next = (): void => {
+    const product = queue.shift()
+    if (!product) return
+    if (document.hidden || !document.hasFocus() || performance.now() - lastInput < WARM_QUIET_MS) {
+      queue.unshift(product)
+      setTimeout(next, WARM_GAP_MS)
+      return
+    }
+    warmOne(product)
+      .catch((err) => console.error(`steamtv: warming ${product.model}:`, err))
+      .finally(() => setTimeout(next, WARM_GAP_MS))
+  }
+  setTimeout(next, 0)
+}

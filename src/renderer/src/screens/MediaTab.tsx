@@ -10,6 +10,7 @@ import { MediaSpotlightSection } from '../components/MediaSpotlight'
 import { NavBar, type Screen } from '../components/NavBar'
 import { SideBar, sideListId, type SideList } from '../components/SideBar'
 import { TabCustomize } from '../components/TabCustomize'
+import { VideoSources } from '../components/VideoSources'
 import { focus, focusContentDefault } from '../input/focus'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
@@ -22,7 +23,8 @@ import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
 // time as the cursor nears the end of its row or grid, sorted and filtered by the server. The
 // toolbar's Sort and Show (all, or unwatched only) apply to Favorites and the libraries. A plays
 // a film or episode from where it was left, in vaporTV's player; a show opens its seasons. The
-// bar turns the pile of VHS tapes Apps shows.
+// bar turns the pile of VHS tapes Apps shows. Folders of your own videos come in as libraries
+// beside the servers'; Customize → Sources adds them, and explains Emby and Jellyfin.
 
 const SCREEN = 'media'
 /** A library's titles come this many at a time; the next page is asked for two rows (of four) from the end. */
@@ -77,6 +79,7 @@ const SHOW_OPTIONS = [
 export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
   const [lists, setLists] = useState<MediaLists | null>(null)
   const [libraries, setLibraries] = useState<MediaLibrary[]>([])
+  const [librariesLoaded, setLibrariesLoaded] = useState(false)
   // Playlists set to show here (Settings → Home → a playlist → Show on), their films and episodes.
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   const open = useSideBarOpen(SCREEN)
@@ -85,7 +88,8 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [unwatched, setUnwatched] = useState(() => (remembered().filters[SCREEN] ?? []).includes(UNWATCHED))
   /** The tab's sections as saved in Customize (undefined: never changed). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(undefined)
-  const [customizing, setCustomizing] = useState(false)
+  // Open, and on which page (Sources, from the empty tab's Add videos).
+  const [customizing, setCustomizing] = useState<false | 'lists' | 'sources'>(false)
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
   /** What the cursor's on (or was last on) in a Spotlight section, and which section. */
@@ -113,6 +117,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
         .libraries()
         .then(setLibraries)
         .catch(() => setLibraries([]))
+        .finally(() => setLibrariesLoaded(true))
     }
     load()
     loadLibraries()
@@ -175,7 +180,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     return () => window.removeEventListener(MEDIA_CHANGED_EVENT, onChanged)
   }, [])
 
-  const loaded = lists !== null
+  const loaded = lists !== null && librariesLoaded
   useEffect(() => {
     if (loaded) focusContentDefault()
   }, [loaded])
@@ -238,7 +243,12 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     savedSections,
     'rows'
   )
-  const shownSections = sections.filter((section) => !section.hidden)
+  // Continue watching and Next up only once there's something in them (Henry 2026-12-06): empty,
+  // they're left out of the tab and its bar (still in Customize, to order and turn off).
+  const ONLY_WHEN_FULL = new Set(['continue', 'nextup'])
+  const shownSections = sections.filter(
+    (section) => !section.hidden && !(ONLY_WHEN_FULL.has(section.id) && !all.find((list) => list.id === section.id)?.items.length)
+  )
   // The bar lists the sections shown, each group together: what the servers give (the libraries
   // under Libraries), then the playlists made here, under Playlists.
   const barLists: MediaList[] = listOrder(shownSections).map((section) => all.find((list) => list.id === section.id)!)
@@ -308,13 +318,22 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           setJump((was) => ({ id: sectionId(id), n: (was?.n ?? 0) + 1 }))
         }}
         targetOf={(id) => `#${sectionId(id)} [data-focusable]`}
-        onCustomize={() => setCustomizing(true)}
+        onCustomize={() => setCustomizing('lists')}
       />
       <div className="page-viewport">
         <SideGrid backTo={open && current ? `#${sideListId(current.id)}` : undefined} jump={jump}>
           <LibraryToolbar menus={menus} />
           {!loaded ? (
-            <p className="empty-note">Asking your media servers…</p>
+            <p className="empty-note">Looking for your videos…</p>
+          ) : !libraries.length && !all.some((list) => list.items.length) ? (
+            // Nothing anywhere yet (a server with no libraries, or a folder emptied): where to add some.
+            <section className="stack-section empty video-empty">
+              <h2 className="section-label display">No videos yet</h2>
+              <p className="empty-note">Add a folder of videos, or sign in to an Emby or Jellyfin server.</p>
+              <button className="dialog-button display video-empty-add" tabIndex={-1} data-focusable="" data-focus-default="" onClick={() => setCustomizing('sources')}>
+                Add videos
+              </button>
+            </section>
           ) : (
             shownSections.map((section, index) => {
               const list = all.find((l) => l.id === section.id)!
@@ -377,6 +396,8 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <TabCustomize
           tab={SCREEN}
           label="Video"
+          pages={[{ id: 'sources', name: 'Sources', content: <VideoSources /> }]}
+          startPage={customizing === 'sources' ? 'sources' : undefined}
           lists={all}
           sections={sections}
           onSections={(next) => {

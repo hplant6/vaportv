@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { inMore, useTabArrangement } from '../availableTabs'
-import navLine from '../assets/nav-line.svg'
 import { GearIcon, PowerIcon } from './icons'
 import { ClockCorner } from './ClockCorner'
 import { PowerMenu } from './PowerMenu'
@@ -141,15 +140,54 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       <ClockCorner side="left" />
       {/* Up from the second row goes to the tab above it. */}
       <nav ref={navRef} className={`nav${open ? ' more-open' : ''}${rowFocused ? ' music-selecting' : ''}`} data-focus-direct="">
-        <img className="nav-line" src={navLine} alt="" />
-        {/* The lower line, drawn here so it can drop down to make room for the second row. */}
-        <svg className="nav-line-lower" width="1848" height="96" viewBox="0 0 1848 96" fill="none" aria-hidden="true">
-          <path stroke="url(#nav-line-lower-paint)" strokeWidth="2" strokeOpacity="0.14" />
+        {/* The bar's shade (Henry's design): lighter than the cards, filled from the top of the screen down
+            to the upper curve, a soft shadow under it and a 1px edge. Under it a second, fainter layer that
+            peeks out below and slides down to hold the second row (the music). */}
+        <svg className="nav-shade" width="1848" height="96" viewBox="0 0 1848 96" fill="none" aria-hidden="true">
+          <path className="nav-shade-lower" fill="url(#nav-shade-paint)" />
+          {/* The music row selected: the lamp's glow inside the lower layer, rising from its line (clipped to it). */}
+          <path className="nav-line-lower nav-line-glow" fill="none" />
+          <path className="nav-line-lower" stroke="url(#nav-edge-paint)" strokeWidth="4" />
+          <path className="nav-shade-fill" fill="url(#nav-shade-paint)" />
+          {/* Its bottom edge: a 4px line in the same gradient (Henry 2026-12-06). */}
+          <path className="nav-shade-edge" stroke="url(#nav-edge-paint)" strokeWidth="4" />
           <defs>
-            <linearGradient id="nav-line-lower-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#BE936F" stopOpacity="0.1" />
-              <stop offset="0.5" stopColor="#BE936F" />
-              <stop offset="1" stopColor="#BE936F" stopOpacity="0.1" />
+            {/* The empty cards' frosted colours (tokens.css --frost-*): warm taupe fill, its paler edge.
+                Gone by the ends (Henry's drawing), so it doesn't run past the corners' clock and weather. */}
+            <linearGradient id="nav-shade-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#A8927F" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#A8927F" />
+              <stop offset="1" stopColor="#A8927F" stopOpacity="0" />
+            </linearGradient>
+            {/* The lower layer's glow while the cursor's in the music row: the accent, gone by the ends. */}
+            <linearGradient id="nav-glow-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
+              {/* Only along the middle, none on the curved ends (Henry 2026-12-06). */}
+              <stop offset="0.2" stopColor="#EE960D" stopOpacity="0" />
+              <stop offset="0.32" stopColor="#EE960D" />
+              <stop offset="0.68" stopColor="#EE960D" />
+              <stop offset="0.8" stopColor="#EE960D" stopOpacity="0" />
+            </linearGradient>
+            {/* The inner glow's colour: the lamp's core along the middle only, none on the curved ends. */}
+            <linearGradient id="nav-lamp-mid-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
+              <stop offset="0.2" stopColor="#FFF1C9" stopOpacity="0" />
+              {/* The cream at 40% (Henry 2026-12-06: halved, then 20% less again). */}
+              <stop offset="0.32" stopColor="#FFF1C9" stopOpacity="0.4" />
+              <stop offset="0.68" stopColor="#FFF1C9" stopOpacity="0.4" />
+              <stop offset="0.8" stopColor="#FFF1C9" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id="nav-lower-clip">
+              <path className="nav-shade-lower" />
+            </clipPath>
+            {/* The lower line lit (the music row selected): the lamp's hot core, gone by the ends. */}
+            <linearGradient id="nav-lamp-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFF1C9" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#FFF1C9" />
+              <stop offset="1" stopColor="#FFF1C9" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="nav-edge-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#D1C4B9" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#D1C4B9" />
+              <stop offset="1" stopColor="#D1C4B9" stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>

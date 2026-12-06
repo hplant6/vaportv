@@ -3,7 +3,7 @@ import type { IntroSettings, LocationSettings, SystemUpdate, TemperatureUnit, Up
 import { OverStage } from './GooglePhotos'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
-import { MediaServerSettings } from './MediaServerSettings'
+import { VideoSources } from './VideoSources'
 import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
 import { toast } from './Toast'
@@ -133,7 +133,7 @@ export function GeneralSettings() {
 
   return (
     <>
-      <MediaServerSettings />
+      <VideoSources inSettings />
       <div className="settings-group">
         <h3 className="settings-heading display">Weather</h3>
         <div className="setting-list" data-focus-memory="settings-weather">

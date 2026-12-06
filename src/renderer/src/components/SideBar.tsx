@@ -128,12 +128,17 @@ export function SideBar({
   return (
     // One column for up and down: Sort and the lists (the grid beside it is another).
     <aside className="side-bar" aria-hidden={!open} data-nav-scope="">
-      {/* Its panel, drawn (moving, lit) by LivingPanels; the blur inside is turned with it. */}
-      <div className="side-bar-panel">
-        <div className="living-blur" />
-      </div>
       <LivingPanels panels={SIDE_BAR_PANELS} />
-      <h1 className="side-bar-title display">{logoUrl ? <img className="side-bar-logo" src={logoUrl} alt={title} /> : title}</h1>
+      {/* Its panel, drawn (moving, lit) by LivingPanels: after the drawing, so its grid (a layer
+          LivingPanels adds to it and turns with it) lies on the drawing. */}
+      <div className="side-bar-panel" />
+      <h1 className="side-bar-title display">
+        {/* The logo again, huge and faint behind it, fading down (as the empty cards' names; Henry 2026-12-06). */}
+        <span className="side-bar-ghost" aria-hidden="true">
+          {logoUrl ? <img src={logoUrl} alt="" /> : <span>{title}</span>}
+        </span>
+        {logoUrl ? <img className="side-bar-logo" src={logoUrl} alt={title} /> : <span className="side-bar-name">{title}</span>}
+      </h1>
       {/* Hidden, the bar doesn't draw it. */}
       {spinning && <ConsoleSpin tab={tab} />}
       {sort !== undefined && (

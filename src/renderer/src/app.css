@@ -122,7 +122,9 @@ button {
   content: '';
   position: absolute;
   z-index: 10;
-  top: 0;
+  /* A few px down: the bar's second layer, open, ends just inside the viewport, and the blur
+     smeared its bottom line away (Henry 2026-12-06). */
+  top: 4px;
   left: 0;
   right: 0;
   height: 24px;
@@ -161,6 +163,34 @@ button {
   line-height: 1.2;
   letter-spacing: 1px;
   text-transform: uppercase;
+}
+
+/* With Marvin Visions in, the header bar (tabs, Now playing, the power menu) is its Bold and
+   every other title its Regular (--display-weight 400; Henry, 2026-12-04). */
+.licensed-display {
+  --nav-weight: 700;
+}
+
+.licensed-display .nav .display {
+  font-weight: 700;
+}
+
+/* Windows' and panes' titles (32–36px: Game settings, a setting's heading) in Bold (Henry,
+   2026-12-06; Medium from 12-05, Light before); buttons in the display font (Customize, Sort) in DemiBold (2026-12-04). */
+.licensed-display :is(.settings-heading, .settings-title, .game-settings-title, .music-section, .phone-upload-title, .claude-title, .terminal-title, .station-title, .update-version) {
+  font-weight: 700;
+}
+
+/* The 24px headings inside Customize are labels, not titles: Regular. */
+.licensed-display :is(.customize-own-page, .customize-list) .settings-heading {
+  font-weight: 400;
+}
+
+/* …and the small (16px) titles get DemiBold, below. */
+
+/* …and the small (16px) titles over columns and lists (Controller / Keyboard, the sidebar's headings) too. */
+.licensed-display :is(.side-bar-customize, .side-bar-sort-button, .side-bar-sort-option, .claude-new, .media-skip, .launch-label, .control-columns-label, .side-bar-heading, .playlist-section) {
+  font-weight: 600;
 }
 
 /* Marvin Visions is for the header bar and titles. Everything else that used it (names in
@@ -321,14 +351,10 @@ button {
   pointer-events: none;
 }
 
-/* The upper line (Henry's drawing), centred where the old one was. */
-.nav .nav-line {
-  left: 5.5px;
-  top: 0;
-}
-
-/* The lower line, inline so its dip can deepen for the second row (the music); the row fades in after. */
-.nav .nav-line-lower {
+/* The bar's shade (Henry's design, 2026-12-04): lighter than the cards, from the top of the screen
+   down to the upper curve (his drawing) and out to both edges, a soft shadow under it; the lower
+   line below, which drops to make room for the music row. */
+.nav .nav-shade {
   position: absolute;
   left: 5.5px;
   top: 0;
@@ -336,16 +362,55 @@ button {
   pointer-events: none;
 }
 
-.nav-line-lower path {
-  d: path('M0 9.48108H239.76C252.43 9.48108 264.681 14.0203 274.293 22.276L298.344 42.9346C307.956 51.1904 320.207 55.7296 332.878 55.7296H1508.67C1521.45 55.7296 1533.81 51.1099 1543.45 42.7219L1566.72 22.4888C1576.36 14.1007 1588.71 9.48108 1601.5 9.48108H1846.43');
-  /* Closing: the row fades first, then the line rises. */
+.nav-shade-fill {
+  d: path('M-36 -21H1.04V2H242.8C255.47 2 267.721 6.5392 277.333 14.7949L301.385 35.4535C310.996 43.7093 323.247 48.2485 335.918 48.2485H1506.71C1519.49 48.2485 1531.85 43.6289 1541.49 35.2408L1564.76 15.0077C1574.4 6.61965 1586.75 2 1599.54 2H1890V-21Z');
+  fill-opacity: 0.32;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* The shade's bottom edge, along the same curve: the fill's 22% plus 20. */
+.nav-shade-edge {
+  d: path('M1.04 2H242.8C255.47 2 267.721 6.5392 277.333 14.7949L301.385 35.4535C310.996 43.7093 323.247 48.2485 335.918 48.2485H1506.71C1519.49 48.2485 1531.85 43.6289 1541.49 35.2408L1564.76 15.0077C1574.4 6.61965 1586.75 2 1599.54 2H1847.47');
+  stroke-opacity: 0.22;
+  /* Removed (Henry 2026-12-06): only the lower layer's line now. */
+  display: none;
+}
+
+/* The second layer: between the upper curve and the same curve moved straight down 11px (so the gap
+   stays even round the bends, Henry 2026-12-04), fainter than the shade; its lower
+   edge drops to make room for the music row (the row fades in after). Its 1px edge, the old
+   lower line, goes with it. */
+.nav-shade-lower,
+.nav-line-lower {
+  /* Closing: the row fades first, then the layer rises. */
   transition:
     d var(--dur-more) var(--ease-focus) var(--dur-more-fade),
+    fill-opacity var(--dur-focus) var(--ease-focus),
     stroke-opacity var(--dur-focus) var(--ease-focus);
 }
 
-.nav.more-open .nav-line-lower path {
-  d: path('M0 9.48108H232.738C249.555 9.48108 265.375 17.46 275.372 30.9838L297.444 60.8447C307.44 74.3685 323.26 82.3474 340.078 82.3474H1502.03C1518.96 82.3474 1534.87 74.2638 1544.85 60.5917L1566.28 31.2368C1576.26 17.5647 1592.17 9.48108 1609.1 9.48108H1847');
+.nav-shade-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 12.54 277.33 20.79L301.38 41.45C311 49.71 323.25 54.25 335.92 54.25H1506.71C1519.49 54.25 1531.85 49.63 1541.49 41.24L1564.76 21.01C1574.4 12.62 1586.75 8 1599.54 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 6.61965 1564.76 15.0077L1541.49 35.2408C1531.85 43.6289 1519.49 48.2485 1506.71 48.2485H335.918C323.247 48.2485 310.996 43.7093 301.385 35.4535L277.333 14.7949C267.721 6.5392 255.47 2 242.8 2H1.04Z');
+  /* Clear while closed, only its line showing (Henry 2026-12-06); filled once open. */
+  fill-opacity: 0;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+}
+
+.nav-line-lower {
+  d: path('M1.04 8H242.8C255.47 8 267.72 12.54 277.33 20.79L301.38 41.45C311 49.71 323.25 54.25 335.92 54.25H1506.71C1519.49 54.25 1531.85 49.63 1541.49 41.24L1564.76 21.01C1574.4 12.62 1586.75 8 1599.54 8H1847.47');
+  /* Back, and plainer (Henry 2026-12-06, after his mockups): as clear as the bar's own edge. */
+  stroke-opacity: 0.425;
+}
+
+.nav.more-open .nav-shade-lower {
+  /* Open, its bend longer and steeper than the bar's, its top flat staying where it was (Henry's mockup, 2026-12-06). */
+  d: path('M1.04 8H256C269.61 8 282.77 14.81 293.09 27.19L318.92 58.16C329.24 70.54 342.4 77.35 356.01 77.35H1486.33C1499.94 77.35 1513.1 70.54 1523.42 58.16L1549.25 27.19C1559.57 14.81 1572.73 8 1586.34 8H1847.47L1847.47 2H1599.54C1586.75 2 1574.4 6.61965 1564.76 15.0077L1541.49 35.2408C1531.85 43.6289 1519.49 48.2485 1506.71 48.2485H335.918C323.247 48.2485 310.996 43.7093 301.385 35.4535L277.333 14.7949C267.721 6.5392 255.47 2 242.8 2H1.04Z');
+  fill-opacity: 0.17;
+  transition-delay: 0ms;
+}
+
+.nav.more-open .nav-line-lower {
+  d: path('M1.04 8H256C269.61 8 282.77 14.81 293.09 27.19L318.92 58.16C329.24 70.54 342.4 77.35 356.01 77.35H1486.33C1499.94 77.35 1513.1 70.54 1523.42 58.16L1549.25 27.19C1559.57 14.81 1572.73 8 1586.34 8H1847.47');
   transition-delay: 0ms;
 }
 
@@ -367,7 +432,9 @@ button {
 .nav-more-list {
   position: absolute;
   left: 340.82px;
-  top: 49.8px;
+  /* Centred between the bar's shape (its foot 48.25px down the shade) and the open layer's 4px line
+     (77.35px, so its top at 75.35): 61.8px, less half its 32px (Henry 2026-12-06). */
+  top: 45.8px;
   width: 1177px;
   height: 32px;
 }
@@ -389,16 +456,34 @@ button {
     box-shadow var(--dur-focus) var(--ease-focus);
 }
 
-/* The music button (R3) took the cursor here: the row lights as a warm band (the pill the
-   controls once sat in, run the row's length) with an accent edge, and the bar's lower line
-   glows, so it's plain the buttons in it are what you're on. */
-.nav.music-selecting .nav-now {
-  background: rgba(190, 147, 111, 0.2);
-  box-shadow: inset 0 0 0 2px rgba(252, 161, 15, 0.55);
+/* The music button (R3) took the cursor here: no pill round the row now (Henry 2026-12-06); the
+   lower layer it sits in glows orange inside instead, and its line brightens, so it's plain the
+   buttons in it are what you're on. */
+.nav.music-selecting .nav-shade-lower {
+  fill: url(#nav-glow-paint);
+  fill-opacity: 0.088;
 }
 
-.nav.music-selecting .nav-line-lower path {
-  stroke-opacity: 0.45;
+.nav.music-selecting .nav-line-lower:not(.nav-line-glow) {
+  stroke-opacity: 0.55;
+}
+
+/* The lamp's glow (as the gear and power icons'), inside the layer only (Henry 2026-12-06): a wide,
+   blurred line of its colours along the lower line, clipped to the layer, so it rises into it. */
+.nav-line-glow {
+  stroke: url(#nav-lamp-mid-paint);
+  stroke-width: 14px;
+  stroke-opacity: 0;
+  /* Its halo our accent orange (#EE960D), not the lamp's red-orange (Henry 2026-12-06). */
+  filter: blur(5px) drop-shadow(0 0 8px rgba(238, 150, 13, 1)) drop-shadow(0 0 16px rgba(238, 150, 13, 0.8));
+  clip-path: url(#nav-lower-clip);
+  pointer-events: none;
+}
+
+.nav.music-selecting .nav-line-glow {
+  stroke-opacity: 1;
+  /* The whole glow at 40% (Henry 2026-12-06: halved, then 20% less again). */
+  opacity: 0.4;
 }
 
 /* Now playing and the song, against the left; the song gives way (…) before the controls do. */
@@ -481,7 +566,9 @@ button {
 .nav-tabs {
   position: absolute;
   left: 340.82px;
-  top: 9.09px;
+  /* Centred top to bottom on the bar's shade where it dips under them (the screen's top to its
+     curve, ~63px down): 6px above where the two lines had them. */
+  top: 3.09px;
   width: 1177px;
   padding: 0 8px;
   /* Settings pinned to the left end, power to the right, the tabs centred between. */
@@ -525,10 +612,11 @@ button {
     text-shadow var(--dur-focus) var(--ease-focus);
 }
 
-/* The tab you're on: gold, glowing and underlined. */
+/* The tab you're on: gold and glowing. No underline now (Henry, 2026-12-04: the bar's shade does
+   that work); its border's kept, see-through, so the words sit where they did. */
 .nav-tab.active:not(.nav-icon-tab) {
   height: 40px;
-  border-bottom: 3px solid var(--color-accent-line);
+  border-bottom: 3px solid transparent;
 }
 
 .nav-tab.active {
@@ -562,6 +650,24 @@ button {
 
 .nav-icon-tab.open {
   color: var(--color-accent);
+}
+
+/* At rest, etched into the bar (Henry 2026-12-06): a dark groove, lit along its lower edge and shaded
+   along its upper. The cursor on it, open, or the page it's on, it lights as before. */
+/* Selected (the cursor on it, open, or the page it's on): a lamp turned on (Henry 2026-12-06, after his
+   reference): a near-white hot core, a tight yellow-orange glow round it and a wide red-orange halo. */
+.nav-icon-tab:is(.active, .open, :focus) .nav-icon {
+  color: #fff1c9;
+  filter:
+    drop-shadow(0 0 1px #fffbe8)
+    drop-shadow(0 0 3px #ffc13a)
+    drop-shadow(0 0 8px rgba(255, 110, 30, 0.85))
+    drop-shadow(0 0 16px rgba(255, 70, 30, 0.5));
+}
+
+.nav-icon-tab:not(.active):not(.open):not(:focus) .nav-icon {
+  color: rgba(255, 255, 255, 0.15);
+  filter: drop-shadow(0 1px 0 rgba(255, 236, 214, 0.34)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.5));
 }
 
 /* ── Power menu ─────────────────────────────────────── */
@@ -626,6 +732,11 @@ button {
   font-size: var(--text-label);
 }
 
+/* The rows' and grids' titles (All games, Favorites, More) heavier: DemiBold (Henry 2026-12-06; Regular before, then Medium). */
+.licensed-display .section-label {
+  font-weight: 600;
+}
+
 .recents {
   position: absolute;
   left: 36px;
@@ -683,7 +794,10 @@ button {
    its own whose middle is masked out (the mask is the layer's alone, so the blur still works). */
 .recent-card:has(.recent-no-art)::after,
 .app-tile-name::after,
+.app-tile.more-tile::after,
 .wide-card-title::after,
+.side-bar-sort-button::after,
+.osk-close::after,
 .music-no-cover::after,
 .music-cover-none::after {
   content: '';
@@ -702,9 +816,37 @@ button {
    the same glass, so it reads as glass rather than a black hole. */
 .recent-card:has(.recent-no-art) {
   position: relative;
-  background: var(--frost-fill);
-  backdrop-filter: var(--frost-blur);
-  box-shadow: var(--frost-shadow);
+  /* Solid, no longer glass (Henry 2026-12-05); isolate keeps the grain (::before, z-index -1) inside. */
+  background: var(--card-fill-tab);
+  isolation: isolate;
+  box-shadow: var(--tile-shadow);
+}
+
+/* Paper over the glass (Henry 2026-12-05): his cardboard texture; only its fibres and flecks show, so
+   the glass keeps its colour. Under the title and the edge. */
+/* The title strip under a card with art too (an empty card's strip is on its own grain already). */
+.recent-card:not(:has(.recent-no-art)) .recent-footer {
+  position: relative;
+  isolation: isolate;
+}
+
+.licensed-noise :is(.osk-tray, .browser-bar, .recent-card:has(.recent-no-art), .recent-card:not(:has(.recent-no-art)) .recent-footer, .app-tile-name, .wide-card-title, .music-no-cover, .music-cover-none)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* At its own size. The tile is its fibres as white and its flecks as black, each as see-through
+     as it was near the grey (private-assets: cardboard.webp), so it lies on the glass as it is. */
+  background: var(--noise) 0 0 / 800px 800px;
+  opacity: 0.38;
+  pointer-events: none;
+  /* Behind the card's content, over its own glass (isolation makes the card its stacking context). */
+  z-index: -1;
+}
+
+/* TEMPORARY (Henry 2026-12-06, trying the cards see-through): no grain on the tabs' cards. Delete to bring it back. */
+.licensed-noise :is(.recent-card:has(.recent-no-art), .recent-card:not(:has(.recent-no-art)) .recent-footer, .app-tile-name, .wide-card-title, .music-no-cover, .music-cover-none)::before {
+  display: none;
 }
 
 .recent-card:has(.recent-no-art):focus {
@@ -726,6 +868,81 @@ button {
 .app-tile-name .no-art-band,
 .wide-card-title .no-art-band {
   padding: 24px;
+}
+
+/* Henry's empty-card look (2026-12-06), on the tall cards (games, posters) and the wide ones (apps,
+   collections): the name small at the top left in the display face, glowing white like a lit sign,
+   over a huge faint copy of it that runs off the card and fades downward. Sized by the card
+   (container units), so it sits the same on every size. Music's square covers keep theirs. */
+:is(.recent-no-art, .app-tile-name, .wide-card-title):has(> .no-art-band[data-title]) {
+  position: relative;
+  container-type: size;
+}
+
+.no-art-band[data-title] {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  top: 17cqh;
+  width: auto;
+  padding: 0;
+  /* The header bar's Bold (Marvin Visions Big Bold), as the mockups. */
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: var(--display-width);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.05;
+  font-size: min(8cqh, 40px);
+  text-align: left;
+  color: #fff;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.45),
+    0 0 8px rgba(255, 255, 255, 0.3),
+    0 0 18px rgba(255, 255, 255, 0.17);
+}
+
+.no-art-band[data-title]::before {
+  content: attr(data-title);
+  position: absolute;
+  left: -2px;
+  top: -15cqh;
+  white-space: nowrap;
+  font-size: 19cqh;
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.08);
+  text-shadow: none;
+  mask-image: linear-gradient(180deg, #000 25%, transparent 95%);
+  pointer-events: none;
+}
+
+/* vaporTV's own tools (Web Browser, Terminal, Files: AppTile's TOOL_ICONS) as empty cards, with a
+   line icon in the bottom right corner, lit as the name is (Henry 2026-12-06). */
+.app-tool-icon {
+  position: absolute;
+  right: 6%;
+  bottom: 9cqh;
+  width: 26cqh;
+  height: 26cqh;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.17));
+  pointer-events: none;
+}
+
+/* Wide: shorter, so both larger against its height, and lower down. */
+:is(.app-tile-name, .wide-card-title) > .no-art-band[data-title] {
+  top: 36cqh;
+  font-size: min(12cqh, 40px);
+}
+
+:is(.app-tile-name, .wide-card-title) > .no-art-band[data-title]::before {
+  font-size: 38cqh;
+  top: -30cqh;
 }
 
 .recent-art img {
@@ -754,7 +971,14 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-card-footer);
+  /* The empty cards' colour, not black (Henry 2026-12-04; solid 2026-12-05). */
+  background: var(--card-solid-tab);
+}
+
+/* Cards with no logo slot (Video's, Music's): their title as far in as the game cards', whose
+   titles sit after the slot (6px in, the 30px slot, the 6px gap; Henry 2026-12-06). */
+.recent-footer:not(:has(> .recent-logo)) {
+  padding-left: 42px;
 }
 
 .recent-logo {
@@ -909,8 +1133,10 @@ button {
   transform: translateX(-50%);
   padding: 6px 18px;
   border-radius: 999px;
-  background: rgba(6, 4, 8, 0.85);
-  color: var(--color-accent);
+  /* Outlined (Henry 2026-12-06; frosted taupe before): a 2px light edge on nothing. */
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  color: #fff;
   font-size: var(--text-body);
   white-space: nowrap;
 }
@@ -1423,8 +1649,8 @@ button {
   height: 100%;
   font-size: var(--text-title);
   text-align: center;
-  background: var(--frost-fill);
-  backdrop-filter: var(--frost-blur);
+  background: var(--card-fill-tab);
+  isolation: isolate;
   position: relative;
   border-radius: inherit;
 }
@@ -1437,8 +1663,8 @@ button {
   width: 100%;
   font-size: var(--text-label);
   text-align: center;
-  background: var(--frost-fill);
-  backdrop-filter: var(--frost-blur);
+  background: var(--card-fill-tab);
+  isolation: isolate;
   position: relative;
   border-radius: inherit;
 }
@@ -1478,7 +1704,7 @@ button {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(6, 4, 8, 0.8);
+  background: rgba(6, 4, 8, 0.5);
   color: var(--color-accent-line);
   font-size: var(--text-label);
   line-height: 1;
@@ -1593,7 +1819,7 @@ button {
 
 /* ── Modals ─────────────────────────────────────────── */
 
-/* Every modal: warm frosted glass lifted over a dimmed screen. It rises in as the screen dims,
+/* Every modal: lifted over a dimmed screen. It rises in as the screen dims,
    and sinks away as it brightens (modalExit.ts plays the leaving half). */
 .dialog-backdrop {
   position: fixed;
@@ -1614,12 +1840,12 @@ button {
   width: 720px;
   padding: 52px;
   border-radius: 52px;
-  background: rgba(53, 41, 31, 0.5);
+  /* The cards' look with less orange (Henry 2026-12-05); LivingPanels draws it, with the grain, when it can. */
+  background: var(--modal-fill);
   /* A soft lift: a faint close shadow and a wide, light one below, with no dark halo at the edge. */
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.18),
     0 30px 90px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(30px);
   animation: modal-in var(--dur-more) var(--ease-focus);
 }
 
@@ -1669,13 +1895,32 @@ button {
 .dialog-panel > .artwork-list,
 .game-settings {
   border-radius: 28px;
-  background: rgba(190, 147, 111, 0.16);
-  box-shadow: 0 4px 84px rgba(49, 26, 5, 0.29);
+  /* Opaque, so the modal's grid stays under it (Henry 2026-12-05): a warm grey tint, the grain on it. */
+  background:
+    var(--grain-layer),
+    linear-gradient(rgba(176, 160, 146, 0.13), rgba(176, 160, 146, 0.13)),
+    linear-gradient(180deg, #2a2726 0%, #1c1b1b 100%);
+  /* Lifted off the modal's charcoal (Henry 2026-12-05): a close dark shadow and a wider soft one. */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 .dialog-panel > .setting-list,
 .dialog-panel > .artwork-list {
   padding: 29px;
+}
+
+/* Only one choice (the file picker's Home): no box around it, just the row (Henry 2026-12-05). */
+.dialog-panel > :is(.setting-list, .artwork-list):has(> :only-child) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* That row opaque, so the modal's grid doesn't show through it: its amber over the modal's charcoal. */
+.dialog-panel > :is(.setting-list, .artwork-list):has(> :only-child) > :focus {
+  background: linear-gradient(rgba(238, 150, 13, 0.4), rgba(238, 150, 13, 0.4)), #1c1b1b;
 }
 
 .gphotos-qr {
@@ -1831,9 +2076,27 @@ button {
   position: relative;
   width: 100%;
   padding: 28px 0 36px;
-  background: rgba(16, 11, 18, 0.97);
+  /* The modals' look (Henry 2026-12-05) without their orange: a neutral charcoal, a little lighter at
+     the top, the grain (::before, with the cards'), the grid (::after), and a light along its top edge. */
+  background: linear-gradient(180deg, #161616 0%, #101010 30%, #0b0b0b 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  /* The keys are neutral greys like the tray; the modifier keys clearly lighter than the letters. */
+  --osk-key: #393939;
+  --osk-fn: #636363;
+  --osk-focus: linear-gradient(var(--color-focus-tint), var(--color-focus-tint)), var(--osk-key);
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  isolation: isolate;
   animation: osk-up 260ms var(--ease-focus);
+}
+
+.osk-tray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--panel-grid) 0 0 / 34px 34px;
+  opacity: 0.05;
+  pointer-events: none;
 }
 
 .osk-dock.leaving {
@@ -1886,7 +2149,8 @@ button {
   height: 64px;
   border-radius: 50%;
   outline: 3px solid transparent;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--osk-key);
+  box-shadow: var(--key-shadow);
   transition:
     outline-color var(--dur-focus) var(--ease-focus),
     background-color var(--dur-focus) var(--ease-focus);
@@ -1900,7 +2164,7 @@ button {
 .osk-close:hover,
 .osk-close:focus {
   outline-color: var(--color-accent-line);
-  background: var(--color-focus-tint);
+  background: var(--osk-focus);
 }
 
 /* Settings → Artwork: where to get a key, the steps beside a code to scan. */
@@ -1958,14 +2222,17 @@ button {
   min-height: 72px;
   padding: 16px 24px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  /* Set into the tray: solid, darker than it, shaded at the top. */
+  background: #040404;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
   font-family: var(--font-body);
   font-size: var(--text-large);
   overflow-wrap: anywhere;
 }
 
 .osk-field.empty {
-  opacity: 0.5;
+  /* The hint dimmed, not the field (which stays solid). */
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .osk-rows {
@@ -1991,22 +2258,28 @@ button {
   justify-content: center;
   height: 76px;
   padding: 0;
-  border-radius: 10px;
+  /* Steam's keyboard's keys (Henry 2026-12-05), in our colours: tight corners, a 1px light line
+     along the top, a 1px dark one along the bottom, a close shadow under. */
+  border-radius: 5px;
   font-family: var(--font-body);
   font-size: var(--text-large);
   color: #fff;
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--osk-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(0, 0, 0, 0.35);
   transition: background-color var(--dur-focus) var(--ease-focus), color var(--dur-focus) var(--ease-focus);
 }
 
-/* Shift, delete, symbols and show: a shade darker, as Steam's are. */
+/* Shift, delete and symbols: a tone lighter, as Steam's modifier keys are. */
 .osk-key.fn {
   font-size: var(--text-label);
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--osk-fn);
 }
 
 .osk-key:focus {
-  background: var(--color-focus-tint);
+  background: var(--osk-focus);
   color: var(--color-accent);
 }
 
@@ -2033,10 +2306,11 @@ button {
   background: rgba(0, 0, 0, 0.8);
 }
 
-/* The panels: a faint warm tint, no shadow (LivingPanels lights and shadows them, when it can). */
+/* The panels: the cards' look (Henry 2026-12-05), no shadow (LivingPanels draws them, with the
+   grain, lit and shadowed, when it can). */
 .settings-sidebar,
 .settings-pane .settings-group {
-  background: var(--color-panel);
+  background: var(--card-fill);
   border-radius: 18px;
 }
 
@@ -2067,15 +2341,8 @@ button {
   align-items: flex-end;
   gap: 9px;
   padding: 10px 43px 16px;
-}
-
-/* The logo in the empty left of the sidebar, its top level with the top of the Settings
-   lettering, measured at 40px below the sidebar's top in Marvin Visions at 36px. */
-.settings-sidebar .settings-logo {
-  position: absolute;
-  left: 135px;
-  top: 40px;
-  width: 220px;
+  /* Its grid (LivingPanels' panel-grid layer) under the content. */
+  isolation: isolate;
 }
 
 /* ── Chromatic-aberration logo (AberrationLogo.tsx) ──
@@ -2120,6 +2387,38 @@ button {
 @keyframes aberration-green-y { from { transform: translateY(1.4px); } to { transform: translateY(-1.4px); } }
 @keyframes aberration-blue-x { from { transform: translateX(4.5px); } to { transform: translateX(-0.9px); } }
 @keyframes aberration-blue-y { from { transform: translateY(2.2px); } to { transform: translateY(-1.8px); } }
+
+/* Settings' title lit as the empty cards' names, over a huge faint copy that runs from its left
+   edge off the panel's right one, fading downward (Henry 2026-12-06). */
+.settings-sidebar > .settings-title {
+  position: relative;
+  /* Down (and the list with it) so its letters' feet sit on the faint copy's (Henry 2026-12-06). */
+  margin-top: 33px;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.45),
+    0 0 8px rgba(255, 255, 255, 0.3),
+    0 0 18px rgba(255, 255, 255, 0.17);
+}
+
+.settings-title-ghost {
+  position: absolute;
+  /* The screen's edge (the sidebar starts 99px off it) to the panel's right edge. */
+  left: 99px;
+  right: 0;
+  top: 0;
+  height: 112px;
+  overflow: hidden;
+  border-top-right-radius: var(--panel-radius);
+  /* From the title's left edge: the sidebar's width less its 43px padding and the title's 256px. */
+  padding-left: calc(711px - 43px - 256px - 99px - 4px);
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.08);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+  pointer-events: none;
+}
 
 .settings-title {
   flex: none;
@@ -2991,6 +3290,13 @@ button {
 
 .customize-own-page .setting-row {
   flex: none;
+  /* Solid, as the Lists page's options are (Henry 2026-12-05). */
+  border-radius: 12px;
+  background: var(--panel-solid-option);
+}
+
+.customize-own-page .setting-row:focus {
+  background: var(--panel-solid-focus);
 }
 
 /* Its groups' titles as the Lists page's (white, label size), the gaps as there: 41px between groups. */
@@ -3288,7 +3594,13 @@ button {
   width: auto;
   border-radius: 18px 0 0 18px;
   padding: 9px 43px 24px;
-  background: var(--color-panel);
+  /* Settings' panels' look (Henry 2026-12-06); LivingPanels draws it, with the grain, when it can. */
+  background: var(--card-fill);
+}
+
+.files-app.living .files-sidebar,
+.files-app.living .files-group {
+  background: transparent;
 }
 
 .files-group .settings-heading {
@@ -4074,10 +4386,14 @@ button {
 /* The logo, centred in the bar: 80% of the bar's width at most, and of the mock-up's Switch logo's height. */
 .side-bar-logo {
   display: block;
-  max-width: 80%;
-  max-height: 83px;
+  position: relative;
+  /* Lit, as the empty cards' names (Henry 2026-12-06). */
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.17));
+  /* A little smaller, and (the title's padding) lower: clear of the inner window's top edge (Henry, 2026-12-04). */
+  max-width: 72%;
+  max-height: 72px;
   object-fit: contain;
-  object-position: center;
+  object-position: left bottom;
 }
 
 /* The console turning under its logo, faded in once drawn. */
@@ -4102,13 +4418,58 @@ button {
   opacity: 1;
 }
 
+.side-bar-name {
+  position: relative;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.45),
+    0 0 8px rgba(255, 255, 255, 0.3),
+    0 0 18px rgba(255, 255, 255, 0.17);
+}
+
+/* The giant faint copy (Henry 2026-12-06): centred on the panel as it shows (from the screen's
+   edge to its right edge), cut off at both and at its rounded corner, from near the panel's top,
+   fading downward; the logo sits low on it, as the empty cards' names do. Placed on the bar
+   itself, not the title. */
+.side-bar-ghost {
+  position: absolute;
+  /* The screen's edge (the bar's 36px in) to the panel's right edge (.side-bar-panel: 43px past the bar). */
+  left: -36px;
+  right: -43px;
+  top: -8px;
+  height: 140px;
+  overflow: hidden;
+  border-top-right-radius: var(--panel-radius);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  opacity: 0.1;
+  mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+  pointer-events: none;
+}
+
+.side-bar-ghost img {
+  flex: none;
+  width: auto;
+  height: 130px;
+  max-width: none;
+}
+
+.side-bar-ghost span {
+  font-size: 120px;
+  line-height: 0.85;
+  white-space: nowrap;
+}
+
 .side-bar-title {
-  /* The same height whatever the logo's shape, so the console and totals sit at the same place on every tab. */
+  /* The same height whatever the logo's shape, so the console and totals sit at the same place on every tab.
+     Its logo at the left, low, on the faint copy (Henry 2026-12-06; centred before). */
   flex: none;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-start;
+  box-sizing: border-box;
   height: 104px;
+  padding: 20px 0 0 24px;
   margin: 0;
   font-size: var(--text-display);
   line-height: 1.1;
@@ -4172,28 +4533,13 @@ button {
   bottom: -26px;
   border-radius: var(--panel-radius);
   /* As LivingPanels' SIDE_BAR_PANELS, for when it can't draw. */
-  background: rgba(122, 106, 92, 0.3);
-  backdrop-filter: blur(12px);
+  background: var(--column-fill);
   pointer-events: none;
-  transition: background-color var(--dur-focus) var(--ease-focus);
 }
 
-.side-bar:focus-within .side-bar-panel {
-  background: rgba(122, 106, 92, 0.2);
-}
-
-/* While LivingPanels draws it (its colours are in LivingPanels.tsx), only its blur stays, turned with the drawing. */
+/* While LivingPanels draws it (its look is in LivingPanels.tsx). */
 .side-bar.living .side-bar-panel {
   background: transparent;
-  backdrop-filter: none;
-}
-
-.side-bar.living .living-blur {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--panel-radius);
-  backdrop-filter: blur(12px);
-  transform-origin: 0 0;
 }
 
 /* Over the panel, under the bar's options. */
@@ -4219,10 +4565,44 @@ button {
   backdrop-filter: none;
 }
 
+/* The grid on modals and the tabs' column (Henry 2026-12-05, after the Syne card): faint 1px lines
+   on a 34px square, an SVG, on the drawn panel (LivingPanels adds the layer and turns it with it)
+   under the content. */
+.dialog-panel {
+  position: relative;
+  isolation: isolate;
+}
+
+.panel-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--panel-grid) 0 0 / 34px 34px;
+  opacity: 0.05;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* The tabs' column: the grid only behind the logo and the console, ending just under the console's
+   slot with a short fade (Henry 2026-12-06). The logo and console sit at the same height on every tab. */
+.side-bar-panel > .panel-grid {
+  bottom: auto;
+  height: 350px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 48px), transparent);
+}
+
 /* The games over the bar, so a selected card in the first column grows over it rather than
    under. The screen-wide layers they're in let the cursor and taps through to the bar. */
 .side-layout .page-viewport {
   z-index: 2;
+}
+
+/* The top's soft blur only over the grid, not the bar beside it: the bar's panel doesn't scroll,
+   and sits just under the line, so the blur smeared its top edge up into a hard-topped strip. */
+.side-layout:not(.closed) .page-viewport::after {
+  left: calc(var(--side-grid-left) - 24px);
 }
 
 .side-layout .page-viewport,
@@ -4284,22 +4664,29 @@ button {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 55px;
-  padding: 0 24px;
-  border-radius: var(--control-radius);
-  font-size: 24px;
+  /* 10px taller, with the Settings categories' 8px corners (Henry 2026-12-06). */
+  height: 58px;
+  padding: 0 20px;
+  /* Frosted glass, not an amber pill (Henry 2026-12-04); amber only with the cursor on it or
+     open. Its light edge is the ::after the cards use. */
+  position: relative;
+  border-radius: 8px;
+  font-size: var(--text-body);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: capitalize;
   white-space: nowrap;
   color: var(--color-text);
-  background: rgba(238, 150, 13, 0.15);
+  background: var(--frost-fill);
+  background-color: transparent;
+  backdrop-filter: var(--frost-blur);
+  box-shadow: var(--frost-shadow);
   transition: background-color var(--dur-focus) var(--ease-focus);
 }
 
 .side-bar-sort-button:focus,
 .side-bar-sort-button.open {
-  background: rgba(238, 150, 13, 0.4);
+  background-color: rgba(238, 150, 13, 0.4);
 }
 
 /* A small triangle, pointing down; up while the drop-down is open. */
@@ -4315,6 +4702,12 @@ button {
   transition: transform var(--dur-focus) var(--ease-focus);
 }
 
+/* The Sort buttons' 10% smaller (Henry 2026-12-06): 14px → 12.6px. */
+.side-bar-sort-button .side-bar-sort-arrow {
+  width: 12.6px;
+  height: 12.6px;
+}
+
 .side-bar-sort-button.open .side-bar-sort-arrow {
   transform: rotate(180deg);
 }
@@ -4328,21 +4721,22 @@ button {
   flex-direction: column;
   gap: 7px;
   width: 100%;
-  padding: 24px;
-  border-radius: 20px;
-  background: rgba(238, 150, 13, 0.15);
-  /* Blurs the lists it opens over, so its own options read. */
-  backdrop-filter: blur(24px);
-  box-shadow: var(--shadow-card);
+  padding: 10px;
+  /* The cards' shape and frosted glass (Henry 2026-12-04): the button's corners, and the
+     empty cards' fill over a taupe veil, blurred hard so the lists it opens over don't show through. */
+  border-radius: var(--card-radius);
+  background: var(--frost-fill), var(--frost-menu);
+  backdrop-filter: blur(40px);
+  box-shadow: var(--frost-shadow);
 }
 
 .side-bar-sort-option {
   display: flex;
   align-items: center;
-  height: 55px;
-  padding: 0 24px;
-  border-radius: 8px;
-  font-size: 24px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: var(--text-body);
   letter-spacing: 0.04em;
   text-transform: capitalize;
   text-align: left;
@@ -4365,6 +4759,16 @@ button {
   line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: capitalize;
+}
+
+/* The Sort button itself in Marvin Visions, DemiBold as the display face's other buttons (Henry
+   2026-12-06); its menu's options keep the body face. */
+.licensed-display .side-bar-sort-button.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: var(--display-width);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* The lists (All games, playlists, collections, systems) in the same type as Sort, their names
@@ -4432,7 +4836,7 @@ button {
   flex: none;
   display: flex;
   gap: 24px;
-  margin-top: 24px;
+  margin-top: 33px;
 }
 
 .playlist-new {
@@ -5951,8 +6355,8 @@ button {
   display: grid;
   place-items: center;
   font-size: 96px;
-  background: var(--frost-fill);
-  backdrop-filter: var(--frost-blur);
+  background: var(--card-fill-tab);
+  isolation: isolate;
   position: relative;
 }
 
@@ -6297,8 +6701,8 @@ button {
   display: grid;
   place-items: center;
   font-size: 220px;
-  background: var(--frost-fill);
-  backdrop-filter: var(--frost-blur);
+  background: var(--card-fill-tab);
+  isolation: isolate;
   position: relative;
 }
 
@@ -6444,7 +6848,6 @@ button {
   max-height: 560px;
   overflow-y: auto;
   scrollbar-width: none;
-  background: rgba(30, 22, 10, 0.85);
 }
 
 .music-genre-none {
@@ -6473,7 +6876,9 @@ button {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(6, 4, 8, 0.89);
+  /* Over the cover: the frosted glass, a touch denser so the text holds. */
+  background: var(--frost-fill), rgba(36, 28, 22, 0.55);
+  backdrop-filter: var(--frost-blur);
   transform: translateY(100%);
   transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -7048,47 +7453,127 @@ button {
 /* ── More ───────────────────────────────────────────── */
 
 /* A tab's tile on the More screen, on the console tabs' left bar's panel (its blur, and its
-   darker shade, from under the cursor): its logo (or name) large in the middle. Picked, the logo
-   shrinks up to the top and its console slides up from below, turning (More.tsx). */
+   darker shade, from under the cursor): its logo (or name) at the top left over a faint giant copy,
+   its controller in outline at the bottom right. Picked, its console slides up in the controller's
+   place, turning (More.tsx). */
 .app-tile.more-tile {
-  background: rgba(16, 12, 9, 0.72);
-  backdrop-filter: blur(12px);
+  /* Opaque, under the modals' grid at 85% of its size (29px squares, its lines kept 1px and as faint,
+     5%: drawn so here, as a layer of the tile's own; Henry 2026-12-06), over the cards' charcoal with
+     the accent's amber glowing at the top, the same on every tile (a colour each was tried, 12-06). */
+  /* The grid (a 29px faint-line SVG layer first in this list) taken off to try it without (Henry 2026-12-06). */
+  background:
+    linear-gradient(180deg, var(--tile-glow) 0%, transparent 55%),
+    linear-gradient(180deg, #1b1a19 0%, #141313 35%, #0c0b0b 65%, #080808 100%);
+  /* Half as strong as it was (Henry 2026-12-06: more subtle). */
+  --tile-glow: rgba(238, 150, 13, 0.08);
+  isolation: isolate;
   --logo-move: 420ms;
 }
 
-.more-tile-head {
+/* The cards' paper grain over it, behind the logo (as the empty cards'). */
+.licensed-noise .app-tile.more-tile::before {
+  content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
+  background: var(--noise) 0 0 / 800px 800px;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.more-tile-head {
+  /* Henry's layout (2026-12-06): the logo small at the top left, over a faint giant copy of it,
+     the console's controller drawn in outline at the bottom right. */
+  position: absolute;
+  left: 7.5%;
+  top: 16%;
+  width: 42%;
+  height: 22%;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+/* Selected, it rises a little (Henry 2026-12-06), clear of the console coming up below it. */
+.more-tile-head {
   transition: transform var(--logo-move) var(--ease-focus);
 }
 
-/* Up to the top: its middle 42px down, at about the size the tiles' logos were. */
-.more-tile.picked .more-tile-head {
-  transform: translateY(calc(42px - var(--tile-h) / 2)) scale(0.62);
+.app-tile.more-tile:focus .more-tile-head {
+  transform: translateY(calc(var(--tile-h) * -0.1));
 }
 
 .app-tile img.more-tile-logo {
   width: auto;
   height: auto;
-  max-width: 340px;
-  max-height: 110px;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  /* Chromatic aberration (Henry 2026-12-06), as the vaporTV logo's: a red fringe left, a cyan right. */
+  filter: drop-shadow(-2px 0 1px rgba(255, 35, 65, 0.88)) drop-shadow(2px 0.5px 1px rgba(35, 200, 255, 0.8));
 }
 
 .more-tile-name.display {
-  font-size: var(--text-display);
+  font-size: calc(var(--text-display) * 0.85);
+  line-height: 1;
+  text-shadow: -2px 0 1px rgba(255, 35, 65, 0.88), 2px 0.5px 1px rgba(35, 200, 255, 0.8);
 }
 
-/* The console's place, under the logo once it's up. */
+/* The giant copy: nearly the tile's width, from near its top, its upper part only, fading downward. */
+.more-tile-ghost {
+  position: absolute;
+  left: 7.5%;
+  right: 5.5%;
+  top: 9%;
+  height: 34%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  opacity: 0.1;
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.app-tile .more-tile-ghost img {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.more-tile-ghost .display {
+  font-size: 150px;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+/* The controller, faint grey lines; it fades as the console comes up in its place. */
+.app-tile img.more-tile-controller {
+  position: absolute;
+  right: 4%;
+  bottom: 7%;
+  width: 64%;
+  height: 54%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: right center;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+
+.more-tile.drawn img.more-tile-controller {
+  opacity: 0;
+}
+
+/* The console's place: where the controller is. */
 .more-tile-console {
   position: absolute;
-  left: calc(50% - 178px);
-  top: 74px;
-  width: 356px;
-  height: 170px;
+  right: 4%;
+  bottom: 5%;
+  width: 60%;
+  height: 64%;
 }
 
 /* Below the tile until it's drawn, then up into place; back down when the tile's left. It
@@ -7301,8 +7786,6 @@ button {
 }
 
 .library-toolbar .side-bar-sort-menu {
-  /* Over a game's picture and words: solid enough that its options read. */
-  background: rgba(36, 25, 16, 0.94);
   max-height: 520px;
   overflow-y: auto;
   scrollbar-width: none;
@@ -7414,13 +7897,17 @@ button {
   width: 260px;
   padding: 10px;
   border-radius: 24px;
-  background: var(--color-panel);
+  background: var(--panel-solid);
+  /* Lifted off the window, as the modals' boxes are. */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 10px 28px rgba(0, 0, 0, 0.45);
   transition: background-color var(--dur-focus) var(--ease-focus);
 }
 
 /* The cursor's in the box (Left from the page): the box lifts, so it's plain which column you're in. */
 .customize-nav:focus-within {
-  background: rgba(190, 147, 111, 0.2);
+  background: var(--panel-solid-lift);
 }
 
 /* Only there for its data-nav-left-out (TabCustomize): the page lays out as if it weren't. */
@@ -7443,11 +7930,21 @@ button {
 
 .customize-nav-item.active {
   color: var(--color-accent);
-  background: var(--color-focus-tint);
+  background: var(--panel-solid-focus);
 }
 
+/* Its pages' names in the body face, bold, as written (Henry 2026-12-05; Marvin Visions before). */
+.customize-nav-item.display {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-stretch: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* No outline with the cursor on it (Henry 2026-12-05): the page it's on shows in amber. */
 .customize-nav-item:focus {
-  outline-color: var(--color-accent-line);
+  outline-color: transparent;
 }
 
 .customize-page {
@@ -7486,7 +7983,7 @@ button {
   border-radius: 12px;
   border: 2px solid transparent;
   color: var(--color-text);
-  background: var(--color-panel);
+  background: var(--panel-solid-option);
   text-align: left;
   transition:
     border-color var(--dur-focus) var(--ease-focus),
@@ -7496,7 +7993,7 @@ button {
 .customize-option:focus {
   outline: none;
   border-color: var(--color-accent-line);
-  background: var(--color-focus-tint);
+  background: var(--panel-solid-focus);
 }
 
 .customize-option-text {
@@ -7579,7 +8076,7 @@ button {
   border-radius: 12px;
   font-size: var(--text-body);
   color: var(--color-text);
-  background: var(--color-panel);
+  background: var(--panel-solid-option);
   border: 2px solid transparent;
   text-align: center;
   transition:
@@ -7619,7 +8116,7 @@ button {
 .customize-row button:focus {
   outline: none;
   border-color: var(--color-accent-line);
-  background: var(--color-focus-tint);
+  background: var(--panel-solid-focus);
 }
 
 /* The style: a drop-down, as Sort is elsewhere, its arrow up while it's open. */
@@ -7701,8 +8198,12 @@ button {
   bottom: calc(100% + 4px);
 }
 
-.customize-row.hidden .customize-name,
-.customize-row.hidden .customize-style {
+/* Hidden: its words dimmed, its boxes still solid (the grid stays under them). */
+.customize-row.hidden :is(.customize-name, .customize-style) {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.customize-row.hidden :is(.customize-name, .customize-style) > * {
   opacity: 0.45;
 }
 
@@ -7713,14 +8214,20 @@ button {
 
 .customize-row.moving .customize-name {
   border-color: var(--color-accent-line);
-  background: var(--color-focus-tint);
+  background: var(--panel-solid-focus);
   box-shadow: var(--shadow-card);
 }
 
 /* An automatic section's Rename and Delete: there, so the rows line up, but not to be pressed. */
 .customize-icon:disabled {
-  opacity: 0.3;
   pointer-events: none;
+  /* A faint box (Henry 2026-12-05): --panel-solid-option at 40%, the window showing through. */
+  background: var(--panel-solid-faint, rgba(66, 59, 54, 0.4));
+}
+
+/* Its icon dimmed. */
+.customize-icon:disabled > * {
+  opacity: 0.3;
 }
 
 .customize-icon.danger {
@@ -7771,8 +8278,10 @@ button {
   align-items: center;
   gap: 36px;
   padding: 0 48px;
-  background: var(--color-card-footer);
-  border-bottom: 1px solid var(--color-panel-line);
+  /* The keyboard tray's charcoal and grain (::before), without its grid (Henry 2026-12-05). */
+  background: linear-gradient(180deg, #161616 0%, #101010 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  isolation: isolate;
 }
 
 .browser-app.full .browser-bar {
@@ -7790,10 +8299,11 @@ button {
   display: flex;
   align-items: baseline;
   gap: 18px;
-  padding: 12px 28px;
+  padding: 14px 30px;
   border-radius: 999px;
-  border: 2px solid var(--color-panel-line);
-  background: var(--color-panel);
+  /* Solid and set in, no border, like the keyboard's field, so the bar's grid doesn't show through. */
+  background: #040404;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -7942,51 +8452,42 @@ button {
   opacity: 0.8;
 }
 
+/* The sites: a list of see-through rows, filled and edged as the old tiles were. */
 .browser-sites {
-  display: grid;
-  grid-template-columns: repeat(4, 260px);
-  gap: var(--card-gap);
+  width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .browser-site {
-  width: 260px;
-  height: auto;
+  width: 100%;
+  height: 64px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 22px 24px;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
   border-radius: var(--card-radius);
-  border: 2px solid var(--color-panel-line);
   background: var(--color-panel);
   color: var(--color-text);
   font-family: var(--font-body);
   text-align: left;
 }
 
-.browser-site-letter {
-  width: 56px;
-  height: 56px;
-  margin-bottom: 8px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  background: var(--color-accent);
-  font-size: var(--text-large);
-}
-
 .browser-site-title {
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-body);
-  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .browser-site-host {
+  flex-shrink: 0;
+  max-width: 40%;
   font-size: var(--text-small);
-  opacity: 0.6;
-  width: 100%;
+  opacity: 0.55;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8006,11 +8507,17 @@ button {
 }
 
 .browser-search:focus,
-.browser-site:focus,
 .browser-forget:focus {
   outline: none;
   border-color: var(--color-accent-line);
   background: var(--color-focus-tint);
+}
+
+/* The selected site: Settings' selected category, solid (amber tint on its card colour) and amber text. */
+.browser-site:focus {
+  outline: none;
+  background: linear-gradient(var(--color-focus-tint), var(--color-focus-tint)), var(--card-solid);
+  color: var(--color-accent);
 }
 
 .browser-help {
@@ -8141,4 +8648,131 @@ button {
 
 .terminal-end {
   margin-top: 18px;
+}
+
+/* The API key window (KeyPrompt.tsx): wide enough for the steps beside the QR code. */
+.key-prompt .dialog-panel {
+  width: 1080px;
+  padding: 44px 52px;
+}
+
+.key-prompt .key-help {
+  margin: 8px 0 24px;
+}
+
+.key-prompt .key-help-steps {
+  flex: 1;
+}
+
+.key-prompt .setting-list {
+  margin-top: 0;
+}
+
+/* The artwork indicator (ArtProgress.tsx): a frosted pill in the bottom-right corner, out of
+   the toast's way (bottom middle), while covers and tiles download. */
+.art-progress {
+  position: absolute;
+  right: 36px;
+  bottom: 36px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 340px;
+  padding: 14px 22px 14px 16px;
+  border-radius: var(--card-radius);
+  background: var(--frost-fill);
+  backdrop-filter: var(--frost-blur);
+  box-shadow: var(--frost-shadow);
+  font-family: var(--font-body);
+  color: var(--color-text);
+  pointer-events: none;
+  animation: art-progress-in 0.3s var(--ease-focus, ease) both;
+}
+
+.art-progress.done {
+  animation: art-progress-out 0.4s ease 2.1s both;
+}
+
+@keyframes art-progress-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes art-progress-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* A turning ring while it works; a tick in the accent once it's done. */
+.art-progress-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 4px solid var(--color-panel-line);
+  border-top-color: var(--color-accent);
+  animation: art-progress-spin 0.9s linear infinite;
+  font-size: var(--text-small);
+}
+
+.art-progress.done .art-progress-icon {
+  border-color: transparent;
+  background: var(--color-accent);
+  animation: none;
+}
+
+@keyframes art-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.art-progress-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.art-progress-title {
+  font-size: var(--text-body);
+}
+
+.art-progress-detail {
+  font-size: var(--text-small);
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.art-progress-bar {
+  width: 260px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--color-panel-line);
+}
+
+.art-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+
+.art-progress.done .art-progress-bar {
+  display: none;
+}
+
+/* The Video tab with nothing in it yet: Add videos opens Customize → Sources. */
+.video-empty-add {
+  width: auto;
+  height: auto;
+  margin-top: 28px;
 }

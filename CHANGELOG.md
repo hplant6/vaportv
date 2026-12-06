@@ -9,6 +9,11 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 ## Unreleased
 
 ### Added
+- **Your own video folders**: the Video tab shows films and shows from folders on the TV (~/Videos, always, and any you add: a USB drive, an SD card, a network share), beside Emby and Jellyfin, or without them. Episodes are put into shows by their names ("Show S01E02", or a "Season 1" folder); a poster.jpg beside a video is its cover, otherwise vaporTV takes a still from it. Add folders in the Video tab's **Customize → Sources** or **Settings → General**.
+- **Artwork indicator**: while covers, app tiles and artist photos download in the background, a small panel in the bottom-right corner says what it's getting and how far along it is ("Getting artwork · SNES · 120 of 800"), then "Artwork up to date".
+- **Artwork from the start**: the first time vaporTV opens, it offers to add a free SteamGridDB key (scan the code, type the key) so covers, logos and app tiles download straight away. **Search the web** for a cover without a search key now shows how to get a free Brave Search key, and searches as soon as it's added.
+- **Your games on Home**: until you've played something recently, Home's top row shows your games instead of an empty Recents: installed Steam games and the console games vaporTV finds, the last played first.
+- **Home is full from the first boot**: Favorite Apps starts with YouTube, Netflix, Plex, Kodi, Jellyfin, Files, Tubi and the Web Browser in two rows. The ones not set up yet show **Set up**: press A and vaporTV sets them up. (Your own favorites, once you've chosen any, are kept as they are.)
 - **Terminal**, a new app (Apps tab, or **F11**): the box's command line, with the controller. **X** types a command with the on-screen keyboard (a password box when `sudo` asks for one), **A** is Enter, the D-pad is the arrow keys, **Y** is Tab, **View** is Ctrl+C and **Menu** has the other keys. Closing it leaves the shell running, and it's all still there when you come back.
 - **Web Browser**, a new app (Apps tab, or **F10**): browse the web with the controller. The left stick moves a cursor and **A** clicks; the D-pad jumps between links; the right stick scrolls; **X** types an address or a search; **L1/R1** go back and forward; **L2/R2** zoom. Clicking a text box brings up the on-screen keyboard. The start page shows the sites you visited lately. Paid streaming sites (Netflix and the like) don't play in it: use their own apps.
 - **Settings → Performance**: one choice, **Made for** a fast, average or slow computer, sets how hard vaporTV works: backdrop quality (full, 1080p, or 720p at 30 fps), panel effects (full or simple), the consoles' sharpness, the visualizer, and whether the consoles spin. It's picked for your machine the first time, and changing any one control on its own makes it Custom.
@@ -37,6 +42,9 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A **volume slider** on Now playing (beside Settings) and in Settings → Music & sounds: press A to grab it, left and right to turn it down and up, A to let go (B puts it back).
 
 ### Changed
+- **A new look**: cards are dark charcoal with a warm glow at the top and a fine shine round the edge. A card with no art shows its name small and lit at the top left, over a huge faint copy of it; the Web Browser, Terminal and Files get an icon too. The **More** tab's tiles show each console's logo at the top left, a faint giant copy across the top and its controller drawn in outline; picked, the logo rises and the console turns in the controller's place. Each console tab's logo, and Settings' title, sit the same way over a faint copy. The top bar's lower edge is a line again, and the music row glows from inside when selected; the Settings and power icons look etched, and light up when selected. Settings and the file browser have the grid down their left side. Titles over rows and grids are bolder, and Sort is in the display face.
+- **Consoles appear sooner**: a console's turning model used to take up to two seconds to show the first time (and again later), while its shaders were built. vaporTV now builds them quietly in the background soon after it starts and keeps them, so the More tab's consoles and the left bar's appear in well under a second.
+- The Video tab's **Continue watching** and **Next up** rows only show when they have something in them.
 - **Voice search is on L3** (and Ask for music, on the Music tab), as R3 now opens the music controls. A button you'd chosen for Next song goes to the music controls. Change either in Settings → Controller.
 - The music row under the top bar no longer opens when you move Down from the bar: it shows by itself for four seconds as each song starts, or on R3. The song's name is a size smaller.
 - **Windows don't stack**: one opened from another hides it until it closes, and B closes only the one on top, with the cursor back where you left it underneath.
@@ -48,6 +56,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - What you play fades out behind a game or app and comes back when you return, like background music always did. Claude and Translate turn all music well down instead of stopping background music.
 
 ### Fixed
+- **RetroArch box art works again**: RetroArch's thumbnail server stopped answering (every picture missing), so console covers stopped arriving. vaporTV now gets them from the same collection on GitHub, keeps using its last listing if neither answers, and remembers the games that have no picture so they aren't looked for on every start.
 - A Customize page longer than the window (Sources, Look, Backdrop) scrolls to keep the cursor in view, so its last row isn't cut off.
 - The selected card in a row above a **Spotlight** no longer slips under the Spotlight's picture.
 - Back from **Now playing** goes back to the album (or playlist) it was started from, rather than into a list of other albums.

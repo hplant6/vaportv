@@ -194,6 +194,20 @@ export async function shortcutPlay(userDir: string, appid: number): Promise<{ la
   return { lastPlayed, playtime: minutesPlayed(await localApps(userDir), String(appid | 0)) }
 }
 
+/** Every installed Steam game, played or not (Home's Your games, before there are Recents). */
+export async function installedSteamGames(steamRoot: string, userDir: string): Promise<Played[]> {
+  return Promise.all(
+    (await steamGames(steamRoot, userDir)).map(async (game) => ({
+      id: `steam:${game.appid}`,
+      title: game.title,
+      platform: 'steam',
+      lastPlayed: game.lastPlayed,
+      playtime: game.playtime,
+      art: await steamGameArt(steamRoot, userDir, game.appid)
+    }))
+  )
+}
+
 export async function playedSteamGames(steamRoot: string, userDir: string): Promise<Played[]> {
   // Uninstalled games can't be launched from here, so they don't belong in Recents.
   const played = (await steamGames(steamRoot, userDir)).filter((game) => game.lastPlayed > 0)

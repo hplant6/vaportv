@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ARTWORK_EVENT, focus, useTrapClose } from '../input/focus'
 import { TextRow } from './TextRow'
+import { KeyPrompt } from './KeyPrompt'
 import { toast } from './Toast'
 
 // Fixing a console game's art by hand. X on a card opens it: first where the cover comes
@@ -76,6 +77,8 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
   const [saving, setSaving] = useState(false)
   /** The keyboard is up for the picture search: it has the cursor and B, not this dialog. */
   const [typing, setTyping] = useState(false)
+  /** Search the web chosen with no way to search: the key window, then back to that row. */
+  const [askKey, setAskKey] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
     window.steamtv.art
@@ -127,7 +130,7 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
       setError(null)
       setStep({ kind: 'matches' })
     } else onClose()
-  }, !typing)
+  }, !typing && !askKey)
 
   // The cursor starts on the first choice of each step, once it has loaded (on a picture
   // step, the first picture, so the search box doesn't take it).
@@ -175,7 +178,7 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
 
   return (
     <div className="dialog-backdrop">
-      <div className="dialog-panel artwork-panel" ref={panel} {...(typing ? {} : { 'data-focus-trap': '' })}>
+      <div className="dialog-panel artwork-panel" ref={panel} {...(typing || askKey ? {} : { 'data-focus-trap': '' })}>
         <h2 className="section-label display">{heading}</h2>
         {error && <p className="dialog-message">{error}</p>}
 
@@ -216,10 +219,10 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
                     data-focusable=""
                     data-select-sound="move"
                     onFocus={(e) => reveal(e.currentTarget)}
-                    onClick={() => openPictures('web')}
+                    onClick={(e) => (webSource ? openPictures('web') : setAskKey(e.currentTarget))}
                   >
                     <span className="setting-name display">Search the web</span>
-                    <span className="setting-detail">{webSource ? `Any picture · ${webSource}` : 'Needs a Brave Search key (Settings → Artwork)'}</span>
+                    <span className="setting-detail">{webSource ? `Any picture · ${webSource}` : 'Any picture · needs a free Brave Search key'}</span>
                   </button>
                 </>
               )}
@@ -319,6 +322,23 @@ function Artwork({ id, onClose }: { id: string; onClose: () => void }) {
           </>
         )}
       </div>
+      {askKey && (
+        <KeyPrompt
+          service="brave"
+          title="Search the web for covers"
+          message="Searching the web for a cover uses the Brave Search API: about 1,000 free searches a month with a free key."
+          onSaved={() => {
+            setWebSource('Brave')
+            openPictures('web')
+          }}
+          onClose={() => {
+            const row = askKey
+            setAskKey(null)
+            // Saved: the search step has the cursor. Not now: back on the row.
+            requestAnimationFrame(() => row.isConnected && !panel.current?.querySelector('.artwork-cover') && focus(row))
+          }}
+        />
+      )}
     </div>
   )
 }

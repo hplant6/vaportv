@@ -12,6 +12,9 @@ import { introDone } from './Intro'
 /** Settings fires this to show the tour again. */
 export const OPEN_WELCOME_EVENT = 'steamtv:open-welcome'
 
+/** The welcome tour has closed (the first-launch key window waits for it, KeyPrompt.tsx). */
+export const WELCOME_CLOSED_EVENT = 'steamtv:welcome-closed'
+
 export function Welcome() {
   const [open, setOpen] = useState(false)
 
@@ -27,6 +30,7 @@ export function Welcome() {
     setOpen(false)
     void window.steamtv.welcome.done()
     focusDefault()
+    window.dispatchEvent(new Event(WELCOME_CLOSED_EVENT))
   }, [])
 
   return open ? <Tour onClose={close} /> : null

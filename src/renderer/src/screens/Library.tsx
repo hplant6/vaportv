@@ -144,7 +144,11 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
       tab?.layout ?? 'rows',
       new Set(rows.filter((row) => row.startsHidden).map((row) => `row:${row.id}`))
     )
-    const shownSections = sections.filter((section) => !section.hidden)
+    // Only lists with something in them (Henry 2026-12-05: no "Recents (0)" with a hint under it),
+    // in the grid and the bar alike; all of them if every one's empty, so the tab isn't blank.
+    const turnedOn = sections.filter((section) => !section.hidden)
+    const withItems = turnedOn.filter((section) => lists.find((list) => list.id === section.id)!.items.length)
+    const shownSections = withItems.length ? withItems : turnedOn
     // The bar lists the sections shown, each group together: the library (what the tab brings in
     // under a heading of its own: From Steam, Systems), then the playlists made here, under Playlists.
     const barLists: SideList[] = listOrder(shownSections).map((section) => lists.find((list) => list.id === section.id)!)

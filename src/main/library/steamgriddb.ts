@@ -152,14 +152,24 @@ export async function cachedArt(cacheKey: string): Promise<{ portrait?: string; 
  * Finds and downloads art (`kinds`) for `title` unless already cached (or recently not
  * found). Returns true if anything new was saved.
  */
-export async function fetchArt(key: string, cacheKey: string, title: string, kinds: ArtKind[] = GAME_ART): Promise<boolean> {
-  const all = await loadIndex()
-  const entry = all[cacheKey]
+/** Whether fetchArt would look anything up: not picked by hand, not recently not found, not all there. */
+function wantsArt(entry: IndexEntry | undefined, kinds: ArtKind[]): boolean {
   if (entry?.manual) return false
   const recentMiss = entry?.gameId === null && Date.now() - entry.checkedAt < RETRY_MISSES
   // Entries from before a kind was fetched (heroes, icons) just get it added.
   const complete = entry?.gameId != null && kinds.every((kind) => entry[kind] !== undefined)
-  if (recentMiss || complete) return false
+  return !recentMiss && !complete
+}
+
+/** Whether fetchArt has anything to do for this game (the download indicator counts only those). */
+export async function artPending(cacheKey: string, kinds: ArtKind[] = GAME_ART): Promise<boolean> {
+  return wantsArt((await loadIndex())[cacheKey], kinds)
+}
+
+export async function fetchArt(key: string, cacheKey: string, title: string, kinds: ArtKind[] = GAME_ART): Promise<boolean> {
+  const all = await loadIndex()
+  const entry = all[cacheKey]
+  if (!wantsArt(entry, kinds)) return false
 
   let gameId = entry?.gameId ?? null
   if (gameId === null) gameId = await findGame(key, title)

@@ -347,8 +347,12 @@ export interface Config {
   musicFolder?: string
   /** steamgriddb.com API key, for emulated games' art. Set from Settings. */
   steamGridDbKey?: string
+  /** The first-launch window asking for a SteamGridDB key has been shown (saved or Not now). */
+  steamGridDbAsked?: boolean
   /** Brave Search API key, for the Artwork window's web image search. */
   braveSearchKey?: string
+  /** Folders of your own videos for the Video tab, besides ~/Videos (always read). */
+  videoFolders?: string[]
   /** Media servers signed in to, for Home's Continue watching (their access tokens, never passwords). */
   mediaServers?: MediaAccount[]
   /** vaporTV's id as a device on them, made the first time it talks to one. */

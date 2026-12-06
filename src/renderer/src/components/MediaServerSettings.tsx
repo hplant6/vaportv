@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { MediaAccountInfo, MediaKind, MediaServer } from '../../../shared/types'
 import { refreshTabs } from '../availableTabs'
 import { focus } from '../input/focus'
@@ -16,7 +16,7 @@ type Step = { kind: 'idle' } | { kind: 'address' } | { kind: 'user'; server: Med
 const KIND_NAMES: Record<MediaKind, string> = { emby: 'Emby', jellyfin: 'Jellyfin' }
 const ROW = 'media-server-row'
 
-export function MediaServerSettings() {
+export function MediaServerSettings({ heading = 'Connect your media library', help }: { heading?: string; help?: ReactNode } = {}) {
   const [accounts, setAccounts] = useState<MediaAccountInfo[] | null>(null)
   const [servers, setServers] = useState<MediaServer[] | null>(null)
   const [step, setStep] = useState<Step>({ kind: 'idle' })
@@ -112,11 +112,13 @@ export function MediaServerSettings() {
 
   return (
     <div className="settings-group">
-      <h3 className="settings-heading display">Connect your media library</h3>
-      <p className="settings-help">
-        Sign in to your Emby or Jellyfin server to watch your films and shows in vaporTV. They get their own Video tab, and what you’re
-        part way through shows on Home under Continue watching, ready to pick up where you left off.
-      </p>
+      <h3 className="settings-heading display">{heading}</h3>
+      {help ?? (
+        <p className="settings-help">
+          Sign in to your Emby or Jellyfin server to watch your films and shows in vaporTV. They get their own Video tab, and what you’re
+          part way through shows on Home under Continue watching, ready to pick up where you left off.
+        </p>
+      )}
       <div className="setting-list" data-focus-memory="settings-media-servers">
         {accounts?.map((account) => (
           <button

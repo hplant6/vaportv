@@ -459,11 +459,8 @@ function StartPage({
       </button>
       <h3 className="browser-section display">{recent && recent.length ? 'Recent' : 'Try'}</h3>
       <div className="browser-sites">
-        {sites.slice(0, 12).map((site) => (
+        {sites.slice(0, 6).map((site) => (
           <button key={site.url} className="browser-site" tabIndex={-1} data-focusable="" onClick={() => onOpen(site.url)}>
-            <span className="browser-site-letter display" aria-hidden="true">
-              {(site.title || shortAddress(site.url)).trim().charAt(0).toUpperCase()}
-            </span>
             <span className="browser-site-title">{site.title || shortAddress(site.url)}</span>
             <span className="browser-site-host">{shortAddress(site.url)}</span>
           </button>

@@ -28,6 +28,15 @@ const SOURCE = join(homedir(), '.config', 'vaportv')
 const OUT = 'src/renderer/public/private'
 const ASSETS = [
   { from: 'fonts/marvin-visions-big-bold.woff2', to: 'display.woff2', name: 'Marvin Visions Big Bold' },
+  // Its other weights (Henry, 2026-12-04): Regular for titles outside the header bar, Medium for windows'
+  // titles (Light until 2026-12-05), DemiBold for buttons. Check the licence covers them (a family licence) before a release.
+  { from: 'fonts/marvin-visions-big-regular.otf', to: 'display-regular.otf', name: 'Marvin Visions Big Regular' },
+  { from: 'fonts/marvin-visions-big-medium.otf', to: 'display-medium.otf', name: 'Marvin Visions Big Medium' },
+  { from: 'fonts/marvin-visions-big-demibold.otf', to: 'display-demibold.otf', name: 'Marvin Visions Big DemiBold' },
+  // The paper texture over the empty cards (Henry, 2026-12-05): his "cardboard-2" (800 px,
+  // seamless) as light and dark specks on clear (each pixel's distance from the
+  // mean grey as white or black, its alpha that distance), so it can lie on glass. WebP. (textures/noise.png, the film grain tried first, is kept there unused.)
+  { from: 'textures/cardboard.webp', to: 'card-texture.webp', name: 'Card texture' },
   { from: 'models/ps3-slim.glb', to: 'ps3-slim.vtm', name: 'PS3 Slim model' },
   { from: 'models/switch.glb', to: 'switch.vtm', name: 'Switch model' },
   { from: 'models/wii.glb', to: 'wii.vtm', name: 'Wii model' },
