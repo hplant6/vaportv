@@ -10,8 +10,13 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 
 ### Changed
 - **vaporTV is now pistonTV**, with a new logo, icon and Steam library art. Settings, sign-ins, play time and the Steam shortcut all carry over: the shortcut is renamed in place, and updates keep arriving as before.
+- **Dot Wave** is in focus across the middle of the screen, the dots nearer and farther soft and out of focus, and its Cyan and Violet are neon gradients (cyan, blue and pink; violet, pink and cyan).
+- Every card and tile has the glass's shine round its edge, with art or without.
+- **Gradient Drift** is gone. If you had it (as the backdrop, Home's or a tab's), you'll see the Sea there instead.
 
 ### Added
+- **Prism**, a new backdrop: a beam of light fanning out into a spectrum (Settings → Backdrop).
+- **Diamond**, a new backdrop: looking into a square-cut diamond as it slowly turns, its facets throwing colour; light it pistonTV orange, white, ice, violet or holographic (Settings → Backdrop).
 - **Hex Field**, a new backdrop: a floor of hexagonal columns rising and falling in slow waves, in the theme’s own orange and gold, or in Ocean (blue to pink), Violet, Emerald or Graphite (Settings → Backdrop).
 - **Dot Wave**, a new backdrop: a field of dots rolling in slow swells out to a dark horizon, with its own Colour and Speed (Settings → Backdrop).
 - **Your own video folders**: the Video tab shows films and shows from folders on the TV (~/Videos, always, and any you add: a USB drive, an SD card, a network share), beside Emby and Jellyfin, or without them. Episodes are put into shows by their names ("Show S01E02", or a "Season 1" folder); a poster.jpg beside a video is its cover, otherwise vaporTV takes a still from it. Add folders in the Video tab's **Customize → Sources** or **Settings → General**.
@@ -47,7 +52,7 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - A **volume slider** on Now playing (beside Settings) and in Settings → Music & sounds: press A to grab it, left and right to turn it down and up, A to let go (B puts it back).
 
 ### Changed
-- The **Forest** backdrop is gone. If you had it (as the default, Home's or a tab's), you'll see the Sea there instead. Gradient Drift's Forest colours are still there.
+- The **Forest** backdrop is gone. If you had it (as the default, Home's or a tab's), you'll see the Sea there instead.
 - **A new look**: cards are dark charcoal with a warm glow at the top and a fine shine round the edge. A card with no art shows its name small and lit at the top left, over a huge faint copy of it; the Web Browser, Terminal and Files get an icon too. The **More** tab's tiles show each console's logo at the top left, a faint giant copy across the top and its controller drawn in outline; picked, the logo rises and the console turns in the controller's place. Each console tab's logo, and Settings' title, sit the same way over a faint copy. The top bar's lower edge is a line again, and the music row glows from inside when selected; the Settings and power icons look etched, and light up when selected. Settings and the file browser have the grid down their left side. Titles over rows and grids are bolder, and Sort is in the display face.
 - **Consoles appear sooner**: a console's turning model used to take up to two seconds to show the first time (and again later), while its shaders were built. vaporTV now builds them quietly in the background soon after it starts and keeps them, so the More tab's consoles and the left bar's appear in well under a second.
 - The Video tab's **Continue watching** and **Next up** rows only show when they have something in them.
@@ -62,6 +67,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - What you play fades out behind a game or app and comes back when you return, like background music always did. Claude and Translate turn all music well down instead of stopping background music.
 
 ### Fixed
+- **Settings**: Left in a row with drop-downs (Dot Wave's Colour and Speed, say) goes back along the row before leaving it, so every drop-down can be reached.
+- **Customize**: Right from the top of the left column reaches what's beside it.
 - **RetroArch box art works again**: RetroArch's thumbnail server stopped answering (every picture missing), so console covers stopped arriving. vaporTV now gets them from the same collection on GitHub, keeps using its last listing if neither answers, and remembers the games that have no picture so they aren't looked for on every start.
 - A Customize page longer than the window (Sources, Look, Backdrop) scrolls to keep the cursor in view, so its last row isn't cut off.
 - The selected card in a row above a **Spotlight** no longer slips under the Spotlight's picture.

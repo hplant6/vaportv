@@ -54,8 +54,8 @@ After that, pistonTV updates itself: it checks for new versions, shows what chan
 |---|---|
 | ![The Arcade tab: Recently played and Atomiswave games over an arcade stick lit in neon](docs/screenshots/arcade.jpg) | ![Settings: categories on the left, the Home backdrop choices on the right](docs/screenshots/settings.jpg) |
 | **Arcade:** Atomiswave, NAOMI, CPS and MAME sets, named and with cover art | **Settings:** everything from the controller, in two columns |
-| ![Home over the Gradient Drift backdrop](docs/screenshots/home-drift.jpg) | ![The welcome tour's button guide](docs/screenshots/welcome.jpg) |
-| **Home**, here over the Gradient Drift backdrop | **A welcome tour** on the first start, showing the buttons |
+| ![Home](docs/screenshots/home-drift.jpg) | ![The welcome tour's button guide](docs/screenshots/welcome.jpg) |
+| **Home** | **A welcome tour** on the first start, showing the buttons |
 | ![Game options for Detroit: Become Human: its cover, playtime, last played and size, with Open in Steam and Verify files](docs/screenshots/game-options.jpg) | ![The Consoles screensaver: a PS3 lit in neon, with the time and date in the corner](docs/screenshots/screensaver-consoles.jpg) |
 | **Game options** (Start on any game): its cover, playtime and size. Steam games open in Steam or verify their files; console games can be renamed, moved to another emulator, given new art, or deleted | **The Consoles screensaver:** each of your consoles in turn, with the clock where you want it |
 
@@ -75,9 +75,9 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 
 ### Backdrops
 
-| ![Sea](docs/screenshots/backdrop-sea.jpg) | ![City Rain](docs/screenshots/backdrop-cityrain.jpg) | ![Gradient Drift](docs/screenshots/backdrop-drift.jpg) | ![Chromatic Waves](docs/screenshots/backdrop-waves.jpg) | ![Star Tunnel](docs/screenshots/backdrop-tunnel.jpg) |
-|:--:|:--:|:--:|:--:|:--:|
-| **Sea**, following the time of day | **City Rain**, a wet street at night | **Gradient Drift** | **Chromatic Waves** | **Star Tunnel**, four colourings |
+| ![Sea](docs/screenshots/backdrop-sea.jpg) | ![City Rain](docs/screenshots/backdrop-cityrain.jpg) | ![Chromatic Waves](docs/screenshots/backdrop-waves.jpg) | ![Star Tunnel](docs/screenshots/backdrop-tunnel.jpg) |
+|:--:|:--:|:--:|:--:|
+| **Sea**, following the time of day | **City Rain**, a wet street at night | **Chromatic Waves** | **Star Tunnel**, four colourings |
 
 ## Features
 
@@ -102,7 +102,7 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 **Backdrops**
 - **Continue watching** from your Emby and Jellyfin servers on Home, merged into one row: the films and episodes you're part way through, played full screen in pistonTV from where you left off (with a choice of audio and subtitles), your progress saved back to the server (**Settings → General → Connect your media library** to sign in)
 - **Consoles in 3D:** each console's tab (Steam's a Steam Deck, Arcade's a Taito Egret 29 cabinet) shows that console turning slowly in its list on the left, lit in neon (**Settings → Backdrop → Spinning consoles** turns them off on a slower machine). The Consoles screensaver shows every console full screen, black on a mirror floor, the camera slowly swinging round it like a product shot. **Settings → Backdrop → Console backdrops** trades its sharpness for less work on the GPU
-- **Ten live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Prism, Diamond, Northern Lights, Gradient Drift, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
+- **Nine live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Prism, Diamond, Northern Lights, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
 - **Home backdrop and Tabs backdrop**, chosen apart
 
 **Sound and screensaver**

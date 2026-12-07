@@ -11,16 +11,8 @@ export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = 
   { id: 'prism', name: 'Prism', detail: 'A beam of light fanning out into a spectrum' },
   { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
-  { id: 'drift', name: 'Gradient Drift', detail: 'Bold gradients folding through each other' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
   { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' }
-]
-
-/** Gradient Drift's speeds: how long its pretend pointer takes to go once round the screen. */
-export const DRIFT_SPEEDS: { id: Settings['driftSpeed']; name: string; detail: string }[] = [
-  { id: 'slow', name: 'Slow', detail: 'Once round every two minutes' },
-  { id: 'gentle', name: 'Gentle', detail: 'Once round every minute' },
-  { id: 'lively', name: 'Lively', detail: 'Once round every 30 seconds' }
 ]
 
 export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail: string }[] = [

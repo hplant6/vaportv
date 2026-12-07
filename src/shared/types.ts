@@ -752,11 +752,9 @@ export type DotWaveColor = 'grey' | 'orange' | 'cyan' | 'violet'
 /** Hex Field's colours. */
 export type HexFieldColor = 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
 export type DiamondColor = 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
-/** How fast Gradient Drift's pretend pointer goes round the screen. */
-export type DriftSpeed = 'slow' | 'gentle' | 'lively'
 export type DotWaveSpeed = 'still' | 'slow' | 'gentle' | 'lively'
 
-export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'prism' | 'diamond' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
+export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'prism' | 'diamond' | 'aurora' | 'waves' | 'tunnel' | 'custom'
 
 /** One of your own backdrops: a picture or video in ~/Pictures/pistonTV Backdrops. */
 export interface CustomBackdrop {
@@ -832,8 +830,6 @@ export interface Settings {
   backdropShuffleOff: string[]
   customBackdrops: CustomBackdrop[]
   backdropTime: BackdropTime
-  /** How fast Gradient Drift moves. */
-  driftSpeed: DriftSpeed
   /** Star Tunnel's colours. */
   tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
   /** Dot Wave's colour and how fast its swells roll. */
@@ -1534,7 +1530,6 @@ export interface SteamTvApi {
     /** Tabs with a backdrop of their own (Customize → Backdrop), by tab id; the rest show `style`. */
     tabStyles: Partial<Record<string, BackdropStyle>>
     time: BackdropTime
-    driftSpeed: DriftSpeed
     tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
     dotWaveColor: DotWaveColor
     dotWaveSpeed: DotWaveSpeed
@@ -1554,7 +1549,6 @@ export interface SteamTvApi {
   removeBackdrop(file: string): Promise<void>
   /** Which of your own backdrops the shuffle leaves out (their files). */
   setBackdropShuffleOff(files: string[]): Promise<void>
-  setDriftSpeed(speed: DriftSpeed): Promise<void>
   setTunnelColors(colors: 'nebula' | 'starlight' | 'ice' | 'ember'): Promise<void>
   setDotWave(options: { color?: DotWaveColor; speed?: DotWaveSpeed }): Promise<void>
   setHexFieldColor(color: HexFieldColor): Promise<void>

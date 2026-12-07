@@ -59,7 +59,6 @@ const api: SteamTvApi = {
   setBackdropQuality: (quality) => ipcRenderer.invoke('settings:backdropQuality', quality),
   setPanelEffects: (effects) => ipcRenderer.invoke('settings:panelEffects', effects),
   setPerformancePreset: (tier) => ipcRenderer.invoke('settings:performancePreset', tier),
-  setDriftSpeed: (speed) => ipcRenderer.invoke('settings:driftSpeed', speed),
   setBackdropTime: (time) => ipcRenderer.invoke('settings:backdropTime', time),
   getMusic: () => ipcRenderer.invoke('music:get'),
   musicTrackUrl: (file) => ipcRenderer.invoke('music:trackUrl', file),

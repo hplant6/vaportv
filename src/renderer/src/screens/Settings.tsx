@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -470,12 +470,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     if (!settings) return null
     if (TIMED_BACKDROPS.includes(style))
       return <RowSelect id={`backdrop-time-${style}`} label="Time" value={settings.backdropTime} options={BACKDROP_TIMES} onPick={chooseBackdropTime} />
-    if (style === 'drift')
-      return (
-        <>
-          <RowSelect id="backdrop-drift-speed" label="Speed" value={settings.driftSpeed} options={DRIFT_SPEEDS} onPick={chooseDriftSpeed} />
-        </>
-      )
     if (style === 'dotwave')
       return (
         <>
@@ -529,12 +523,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setTunnelColors(colors).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
-
-  const chooseDriftSpeed = (speed: SettingsData['driftSpeed']): void => {
-    if (!settings || settings.driftSpeed === speed) return
-    setSettings({ ...settings, driftSpeed: speed })
-    window.steamtv.setDriftSpeed(speed).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
-  }
 
   const chooseBackdropTime = (time: BackdropTime): void => {
     if (!settings || settings.backdropTime === time) return
