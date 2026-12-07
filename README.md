@@ -102,7 +102,7 @@ PSX, PSP, Xbox 360, Wii U, N64, NES, SNES, Saturn and 32X have theirs too, and t
 **Backdrops**
 - **Continue watching** from your Emby and Jellyfin servers on Home, merged into one row: the films and episodes you're part way through, played full screen in pistonTV from where you left off (with a choice of audio and subtitles), your progress saved back to the server (**Settings → General → Connect your media library** to sign in)
 - **Consoles in 3D:** each console's tab (Steam's a Steam Deck, Arcade's a Taito Egret 29 cabinet) shows that console turning slowly in its list on the left, lit in neon (**Settings → Backdrop → Spinning consoles** turns them off on a slower machine). The Consoles screensaver shows every console full screen, black on a mirror floor, the camera slowly swinging round it like a product shot. **Settings → Backdrop → Console backdrops** trades its sharpness for less work on the GPU
-- **Nine live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Prism, Diamond, Northern Lights, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
+- **Eight live backdrops**: Sea (following the time of day), City Rain, Dot Wave, Hex Field, Diamond, Northern Lights, Chromatic Waves and Star Tunnel; or **your own videos and pictures**, looped or shuffled
 - **Home backdrop and Tabs backdrop**, chosen apart
 
 **Sound and screensaver**

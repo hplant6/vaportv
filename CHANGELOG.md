@@ -12,10 +12,10 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **vaporTV is now pistonTV**, with a new logo, icon and Steam library art. Settings, sign-ins, play time and the Steam shortcut all carry over: the shortcut is renamed in place, and updates keep arriving as before.
 - **Dot Wave** is in focus across the middle of the screen, the dots nearer and farther soft and out of focus, and its Cyan and Violet are neon gradients (cyan, blue and pink; violet, pink and cyan).
 - Every card and tile has the glass's shine round its edge, with art or without.
+- A fresher look: the tab you're on glows like a lamp, Settings has the pistonTV logo at the foot of its menu, and the Video and Music tabs' titles are bigger and bold.
 - **Gradient Drift** is gone. If you had it (as the backdrop, Home's or a tab's), you'll see the Sea there instead.
 
 ### Added
-- **Prism**, a new backdrop: a beam of light fanning out into a spectrum (Settings → Backdrop).
 - **Diamond**, a new backdrop: looking into a square-cut diamond as it slowly turns, its facets throwing colour; light it pistonTV orange, white, ice, violet or holographic (Settings → Backdrop).
 - **Hex Field**, a new backdrop: a floor of hexagonal columns rising and falling in slow waves, in the theme’s own orange and gold, or in Ocean (blue to pink), Violet, Emerald or Graphite (Settings → Backdrop).
 - **Dot Wave**, a new backdrop: a field of dots rolling in slow swells out to a dark horizon, with its own Colour and Speed (Settings → Backdrop).

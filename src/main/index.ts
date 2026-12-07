@@ -402,7 +402,7 @@ function customBackdropFile(config: Config, items: CustomBackdrop[]): string | n
  */
 async function backdropChoice(config: Config, chosen = config.backdrop): Promise<{ style: BackdropStyle; custom: Awaited<ReturnType<typeof customChoice>> }> {
   const wanted = (chosen as string) === 'rain' ? 'cityrain' : chosen
-  const offered: BackdropStyle[] = ['sea', 'cityrain', 'dotwave', 'hexfield', 'prism', 'diamond', 'aurora', 'waves', 'tunnel']
+  const offered: BackdropStyle[] = ['sea', 'cityrain', 'dotwave', 'hexfield', 'diamond', 'aurora', 'waves', 'tunnel']
   if (wanted === 'custom') {
     const custom = await customChoice(config)
     return custom ? { style: 'custom', custom } : { style: 'sea', custom: null }

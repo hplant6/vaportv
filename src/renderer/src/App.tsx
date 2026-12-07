@@ -10,7 +10,6 @@ import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { DotWaveBackground } from './background/DotWaveBackground'
 import { HexFieldBackground } from './background/HexFieldBackground'
-import { PrismBackground } from './background/PrismBackground'
 import { DiamondBackground } from './background/DiamondBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
@@ -310,8 +309,6 @@ export function App() {
           <HexFieldBackground color={hexFieldColor} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'diamond' ? (
           <DiamondBackground color={diamondColor} onUnavailable={backdropUnavailable} />
-        ) : shownBackdrop === 'prism' ? (
-          <PrismBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'aurora' ? (
           <AuroraBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'waves' ? (

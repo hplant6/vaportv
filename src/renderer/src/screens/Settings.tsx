@@ -39,6 +39,7 @@ import { ActionRow, OverStage } from '../components/GooglePhotos'
 import { openMusicCustomize } from '../music/musicCustomize'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
+import { AberrationLogo } from '../components/AberrationLogo'
 
 const LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
   { id: 'rows', name: 'Rows', detail: 'Poster art · scroll sideways' },
@@ -912,10 +913,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <section className="settings">
         <LivingPanels panels={SETTINGS_PANELS} />
         <div className="settings-sidebar">
-          {/* The title again, huge and faint behind it, fading down (as the empty cards'; Henry 2026-12-06). */}
-          <span className="settings-title-ghost display" aria-hidden="true">
-            Settings
-          </span>
           <h2 className="settings-title display">Settings</h2>
           <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="">
             {categories.map((c, i) => (
@@ -939,6 +936,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               </button>
             ))}
           </div>
+          {/* The logo at the foot of the column, its left edge on the title's (Henry 2026-12-07). */}
+          <AberrationLogo className="settings-logo" />
         </div>
         <SettingsPane key={category} backTo={`#settings-category-${category}`}>
           {panes[category]}

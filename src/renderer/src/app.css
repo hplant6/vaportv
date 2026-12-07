@@ -181,6 +181,17 @@ button {
   font-weight: 700;
 }
 
+/* A tab's own title in its side bar when it has no logo (Video, Music), and its faint copy, in Bold
+   (Henry 2026-12-07; Regular before). */
+.licensed-display .side-bar-title {
+  font-weight: 700;
+}
+
+/* The game's name while it launches, in Bold too (Henry 2026-12-07; DemiBold before). */
+.licensed-display .launch-label {
+  font-weight: 700;
+}
+
 /* The 24px headings inside Customize are labels, not titles: Regular. */
 .licensed-display :is(.customize-own-page, .customize-list) .settings-heading {
   font-weight: 400;
@@ -189,7 +200,7 @@ button {
 /* …and the small (16px) titles get DemiBold, below. */
 
 /* …and the small (16px) titles over columns and lists (Controller / Keyboard, the sidebar's headings) too. */
-.licensed-display :is(.side-bar-customize, .side-bar-sort-button, .side-bar-sort-option, .claude-new, .media-skip, .launch-label, .control-columns-label, .side-bar-heading, .playlist-section) {
+.licensed-display :is(.side-bar-customize, .side-bar-sort-button, .side-bar-sort-option, .claude-new, .media-skip, .control-columns-label, .side-bar-heading, .playlist-section) {
   font-weight: 600;
 }
 
@@ -550,11 +561,11 @@ button {
     filter var(--dur-focus) var(--ease-focus);
 }
 
-/* Under the cursor: the pale yellow of a tab under the cursor. */
+/* Under the cursor: the orange of a tab under the cursor. */
 .nav-now-icon:focus {
   outline: none;
-  color: var(--color-nav-hover);
-  filter: drop-shadow(0 0 6px rgba(241, 203, 77, 0.6));
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 6px var(--color-accent-line));
 }
 
 .nav-now-glyph {
@@ -612,21 +623,28 @@ button {
     text-shadow var(--dur-focus) var(--ease-focus);
 }
 
-/* The tab you're on: gold and glowing. No underline now (Henry, 2026-12-04: the bar's shade does
+/* The tab you're on: lit like the Settings gear when selected. No underline now (Henry, 2026-12-04: the bar's shade does
    that work); its border's kept, see-through, so the words sit where they did. */
 .nav-tab.active:not(.nav-icon-tab) {
   height: 40px;
   border-bottom: 3px solid transparent;
 }
 
+/* A lamp turned on, as the selected gear (Henry 2026-12-07): a near-white hot core, a tight
+   yellow-orange glow round it and a wide red-orange halo. */
 .nav-tab.active {
-  color: var(--color-accent);
-  text-shadow: 0 0 18px var(--color-accent-line);
+  color: #fff1c9;
+  text-shadow:
+    0 0 1px #fffbe8,
+    0 0 3px #ffc13a,
+    0 0 8px rgba(255, 110, 30, 0.85),
+    0 0 16px rgba(255, 70, 30, 0.5);
 }
 
-/* The tab the cursor is on: pale yellow, no glow (the one you're on glows). */
+/* The tab the cursor is on: the theme's orange, no glow (the one you're on glows; Henry 2026-12-07,
+   was pale yellow). */
 .nav-tab:focus:not(.active) {
-  color: var(--color-nav-hover);
+  color: var(--color-accent);
 }
 
 /* Icon tabs (Settings gear, power): same colours as the text tabs. */
@@ -2403,36 +2421,19 @@ button {
 @keyframes aberration-blue-x { from { transform: translateX(4.5px); } to { transform: translateX(-0.9px); } }
 @keyframes aberration-blue-y { from { transform: translateY(2.2px); } to { transform: translateY(-1.8px); } }
 
-/* Settings' title lit as the empty cards' names, over a huge faint copy that runs from its left
-   edge off the panel's right one, fading downward (Henry 2026-12-06). */
+/* Level with the first heading in the pane on the right: its text centred on the same line and
+   the dividers under both at the same height (Henry 2026-12-07). */
 .settings-sidebar > .settings-title {
-  position: relative;
-  /* Down (and the list with it) so its letters' feet sit on the faint copy's (Henry 2026-12-06). */
-  margin-top: 33px;
-  text-shadow:
-    0 0 2px rgba(255, 255, 255, 0.45),
-    0 0 8px rgba(255, 255, 255, 0.3),
-    0 0 18px rgba(255, 255, 255, 0.17);
+  margin-top: -2px;
 }
 
-.settings-title-ghost {
-  position: absolute;
-  /* The screen's edge (the sidebar starts 99px off it) to the panel's right edge. */
-  left: 99px;
-  right: 0;
-  top: 0;
-  height: 112px;
-  overflow: hidden;
-  border-top-right-radius: var(--panel-radius);
-  /* From the title's left edge: the sidebar's width less its 43px padding and the title's 256px. */
-  padding-left: calc(711px - 43px - 256px - 99px - 4px);
-  font-size: 112px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.08);
-  mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
-  pointer-events: none;
+/* pistonTV's logo at the foot of the sidebar, left-aligned under the title and the categories. */
+.settings-logo {
+  flex: none;
+  width: 256px;
+  margin-top: auto;
+  /* Up off the panel's bottom edge by about the gap above the title. */
+  margin-bottom: 22px;
 }
 
 .settings-title {
@@ -4435,6 +4436,9 @@ button {
 
 .side-bar-name {
   position: relative;
+  /* As big as the console tabs' logos (about 240px wide, 50-72px tall; Henry 2026-12-07, 48px before). */
+  font-size: 80px;
+  line-height: 1;
   text-shadow:
     0 0 2px rgba(255, 255, 255, 0.45),
     0 0 8px rgba(255, 255, 255, 0.3),

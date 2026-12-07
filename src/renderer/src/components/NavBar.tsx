@@ -147,7 +147,8 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
           <path className="nav-shade-lower" fill="url(#nav-shade-paint)" />
           {/* The music row selected: the lamp's glow inside the lower layer, rising from its line (clipped to it). */}
           <path className="nav-line-lower nav-line-glow" fill="none" />
-          <path className="nav-line-lower" stroke="url(#nav-edge-paint)" strokeWidth="4" />
+          {/* Its line 2px, half what it was (Henry 2026-12-07). */}
+          <path className="nav-line-lower" stroke="url(#nav-edge-paint)" strokeWidth="2" />
           <path className="nav-shade-fill" fill="url(#nav-shade-paint)" />
           {/* Its bottom edge: a 4px line in the same gradient (Henry 2026-12-06). */}
           <path className="nav-shade-edge" stroke="url(#nav-edge-paint)" strokeWidth="4" />

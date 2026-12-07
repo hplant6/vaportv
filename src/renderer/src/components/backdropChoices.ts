@@ -8,7 +8,6 @@ export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = 
   { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
   { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells, in focus across the middle' },
   { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves' },
-  { id: 'prism', name: 'Prism', detail: 'A beam of light fanning out into a spectrum' },
   { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },

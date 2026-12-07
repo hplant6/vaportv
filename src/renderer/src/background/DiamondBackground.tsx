@@ -224,7 +224,7 @@ function start(canvas: HTMLCanvasElement, color: DiamondColor, onReady: () => vo
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' })
   if (!gl) throw new Error('WebGL2 not supported')
   // Traced at half the stage's size and stretched to fill it: a quarter of the pixels (the
-  // tracing is ~40x Prism's work per pixel), and it's broad facets behind the cards, so the
+  // tracing is many times a simple shader's work per pixel), and it's broad facets behind the cards, so the
   // softening doesn't show. Smaller still at Light backdrop quality (Settings → Performance).
   const scale = RENDER_SCALE * backdropScale()
   canvas.width = Math.round(WIDTH * scale)
