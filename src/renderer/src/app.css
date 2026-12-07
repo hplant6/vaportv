@@ -791,11 +791,13 @@ button {
 }
 
 /* Frosted glass's edge: a 1px gradient line (--frost-stroke) round the inside, drawn by a layer of
-   its own whose middle is masked out (the mask is the layer's alone, so the blur still works). */
-.recent-card:has(.recent-no-art)::after,
-.app-tile-name::after,
-.app-tile.more-tile::after,
-.wide-card-title::after,
+   its own whose middle is masked out (the mask is the layer's alone, so the blur still works).
+   Every card and tile has it, art or not (Henry 2026-12-07): over the art, the title strip and the
+   music cards' sliding footer, so each card is its own stacking context (isolation, below) and the
+   edge can't land on a neighbour the focused card grows over. */
+.recent-card::after,
+.app-tile::after,
+.wide-card::after,
 .side-bar-sort-button::after,
 .osk-close::after,
 .music-no-cover::after,
@@ -810,6 +812,19 @@ button {
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
   pointer-events: none;
+}
+
+.recent-card::after,
+.app-tile::after,
+.wide-card::after {
+  z-index: 3;
+}
+
+.recent-card,
+.app-tile,
+.wide-card {
+  position: relative;
+  isolation: isolate;
 }
 
 /* No art yet: the whole card is frosted glass, its title over the art's place and its footer on
