@@ -3373,7 +3373,7 @@ button {
   flex: 1;
   font-family: var(--font-body);
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: 400; /* Regular: ExtraBold (700 renders as 800) crowded the letters at this size */
   color: #fff;
   white-space: nowrap;
 }
