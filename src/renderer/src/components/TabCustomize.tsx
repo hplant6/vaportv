@@ -378,11 +378,14 @@ export function TabCustomize({
         <h2 className="section-label display">Customize {label}</h2>
         <div className="customize-body">
           {/* The window's pages, down the left in their own box; resting on one shows it (as
-              Settings' categories do). Up and down stay in the box. */}
+              Settings' categories do). Up and down stay in the box. Right goes into the page,
+              to what lines up best: the top name sits a little above the page's first row, so
+              it lines up with nothing, and Right from it used to go nowhere. */}
           <nav
             className="customize-nav"
             aria-label="Customize"
             data-nav-scope=""
+            data-nav-right="nearest:.customize-main [data-focusable]"
           >
             {pages.map((p) => (
               <button
