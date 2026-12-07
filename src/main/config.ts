@@ -322,16 +322,15 @@ export interface Config {
   /** Your own backdrops the shuffle leaves out. */
   backdropShuffleOff?: string[]
   backdropTime?: BackdropTime
-  /** Gradient Drift's colours (a preset name, or 'random'); default molten. */
-  driftPreset?: string
-  /** Which way its glass ribs run (default vertical). */
-  driftDirection?: 'vertical' | 'horizontal'
+  /** How fast Gradient Drift moves (default gentle). Its old driftPreset and driftDirection, from before it was replaced (2026-12-07), are left in old configs, unread. */
+  driftSpeed?: 'slow' | 'gentle' | 'lively'
   /** Star Tunnel's colours (default nebula). */
   tunnelColors?: 'nebula' | 'starlight' | 'ice' | 'ember'
   /** Dot Wave's colour (default grey) and speed (default gentle). */
   dotWaveColor?: 'grey' | 'orange' | 'cyan' | 'violet'
   /** Hex Field's colours (default vaportv, the theme's own). */
   hexFieldColor?: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+  diamondColor?: 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
   dotWaveSpeed?: 'still' | 'slow' | 'gentle' | 'lively'
   /** The consoles' own tab backdrops: how sharp, and how much work (default high). */
   consoleBackdropQuality?: ConsoleBackdropQuality

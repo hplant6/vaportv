@@ -402,7 +402,7 @@ function customBackdropFile(config: Config, items: CustomBackdrop[]): string | n
  */
 async function backdropChoice(config: Config, chosen = config.backdrop): Promise<{ style: BackdropStyle; custom: Awaited<ReturnType<typeof customChoice>> }> {
   const wanted = (chosen as string) === 'rain' ? 'cityrain' : chosen
-  const offered: BackdropStyle[] = ['sea', 'cityrain', 'dotwave', 'hexfield', 'aurora', 'drift', 'waves', 'tunnel']
+  const offered: BackdropStyle[] = ['sea', 'cityrain', 'dotwave', 'hexfield', 'prism', 'diamond', 'aurora', 'drift', 'waves', 'tunnel']
   if (wanted === 'custom') {
     const custom = await customChoice(config)
     return custom ? { style: 'custom', custom } : { style: 'sea', custom: null }
@@ -426,9 +426,17 @@ async function ownTabBackdrops(config: Config): Promise<[string, Awaited<ReturnT
   return tabs.filter((t): t is [string, Awaited<ReturnType<typeof backdropChoice>>] => t[1] !== null)
 }
 
-const DEFAULT_DRIFT_PRESET = 'molten'
+/** Gradient Drift's speed: gentle unless another's chosen. */
+function driftSpeed(config: Config): NonNullable<Config['driftSpeed']> {
+  return config.driftSpeed === 'slow' || config.driftSpeed === 'lively' ? config.driftSpeed : 'gentle'
+}
 
-/** Hex Field's colours: the theme's own unless another's chosen (Ember, since folded into it, too). */
+/** Diamond's light: the theme's own orange unless another's chosen. */
+function diamondColor(config: Config): NonNullable<Config['diamondColor']> {
+  const offered: NonNullable<Config['diamondColor']>[] = ['pistontv', 'white', 'ice', 'violet', 'holo']
+  return config.diamondColor && offered.includes(config.diamondColor) ? config.diamondColor : 'pistontv'
+}
+
 function hexFieldColor(config: Config): NonNullable<Config['hexFieldColor']> {
   const offered: NonNullable<Config['hexFieldColor']>[] = ['vaportv', 'ocean', 'violet', 'emerald', 'graphite']
   return config.hexFieldColor && offered.includes(config.hexFieldColor) ? config.hexFieldColor : 'vaportv'
@@ -921,12 +929,11 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     backdropShuffleOff: config.backdropShuffleOff ?? [],
     customBackdrops: await customBackdrops(),
     backdropTime: config.backdropTime ?? 'auto',
-    driftPreset: config.driftPreset ?? DEFAULT_DRIFT_PRESET,
-    driftDirection: config.driftDirection ?? 'vertical',
+    driftSpeed: driftSpeed(config),
     tunnelColors: config.tunnelColors ?? 'nebula',
     dotWaveColor: config.dotWaveColor ?? 'grey',
     dotWaveSpeed: config.dotWaveSpeed ?? 'gentle',
-    hexFieldColor: hexFieldColor(config),
+    hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config),
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
     backdropQuality: config.backdropQuality ?? 'full',
@@ -1137,8 +1144,9 @@ ipcMain.handle('settings:tabBackdrop', (_event, tab: string, style: BackdropStyl
     return { tabBackdrops: tabs }
   })
 )
-ipcMain.handle('settings:driftPreset', (_event, name: string) => saveConfig({ driftPreset: name }))
+ipcMain.handle('settings:driftSpeed', (_event, speed: 'slow' | 'gentle' | 'lively') => saveConfig({ driftSpeed: speed }))
 ipcMain.handle('settings:tunnelColors', (_event, colors: 'nebula' | 'starlight' | 'ice' | 'ember') => saveConfig({ tunnelColors: colors }))
+ipcMain.handle('settings:diamondColor', (_event, color: 'pistontv' | 'white' | 'ice' | 'violet' | 'holo') => saveConfig({ diamondColor: color }))
 ipcMain.handle('settings:hexFieldColor', (_event, color: 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite') => saveConfig({ hexFieldColor: color }))
 ipcMain.handle('settings:dotWave', (_event, options: { color?: 'grey' | 'orange' | 'cyan' | 'violet'; speed?: 'still' | 'slow' | 'gentle' | 'lively' }) =>
   saveConfig({ ...(options.color && { dotWaveColor: options.color }), ...(options.speed && { dotWaveSpeed: options.speed }) })
@@ -1148,14 +1156,13 @@ ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig(
 ipcMain.handle('settings:backdropQuality', (_event, quality: BackdropQuality) => saveConfig({ backdropQuality: quality }))
 ipcMain.handle('settings:panelEffects', (_event, effects: PanelEffects) => saveConfig({ panelEffects: effects }))
 ipcMain.handle('settings:performancePreset', (_event, tier: PerformanceTier) => saveConfig({ ...PRESETS[tier] }))
-ipcMain.handle('settings:driftDirection', (_event, direction: 'vertical' | 'horizontal') => saveConfig({ driftDirection: direction }))
 ipcMain.handle('backdrop:get', async () => {
   const config = await loadConfig()
   const main = await backdropChoice(config)
   const home = await ownBackdropChoice(config, config.homeBackdrop)
   const tabs = await ownTabBackdrops(config)
   const custom = main.custom ?? home?.custom ?? tabs.find(([, t]) => t.custom)?.[1].custom ?? null
-  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', drift: config.driftPreset ?? DEFAULT_DRIFT_PRESET, driftDirection: config.driftDirection ?? 'vertical', tunnelColors: config.tunnelColors ?? 'nebula', dotWaveColor: config.dotWaveColor ?? 'grey', dotWaveSpeed: config.dotWaveSpeed ?? 'gentle', hexFieldColor: hexFieldColor(config), consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
+  return { style: main.style, homeStyle: home?.style ?? null, tabStyles: Object.fromEntries(tabs.map(([tab, t]) => [tab, t.style])), custom, time: config.backdropTime ?? 'auto', driftSpeed: driftSpeed(config), tunnelColors: config.tunnelColors ?? 'nebula', dotWaveColor: config.dotWaveColor ?? 'grey', dotWaveSpeed: config.dotWaveSpeed ?? 'gentle', hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config), consoleBackdropQuality: config.consoleBackdropQuality ?? 'high' }
 })
 ipcMain.handle('music:get', async () => {
   const config = await loadConfig()
@@ -1521,7 +1528,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftPreset', 'driftDirection', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
+    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]

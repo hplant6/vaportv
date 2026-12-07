@@ -6,24 +6,21 @@ import type { BackdropStyle, BackdropTime, Settings } from '../../../shared/type
 export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = [
   { id: 'sea', name: 'Sea', detail: 'Follows the time of day' },
   { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
-  { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells' },
+  { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells, in focus across the middle' },
   { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves' },
+  { id: 'prism', name: 'Prism', detail: 'A beam of light fanning out into a spectrum' },
+  { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
-  { id: 'drift', name: 'Gradient Drift', detail: 'Colours drifting behind ribbed glass' },
+  { id: 'drift', name: 'Gradient Drift', detail: 'Bold gradients folding through each other' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
   { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' }
 ]
 
-/** Gradient Drift's looks (the pen's presets); light ones sit behind white text, so they're marked. */
-export const DRIFT_PRESETS: { id: string; name: string; detail: string }[] = [
-  { id: 'molten', name: 'Molten', detail: 'Reds and golds' },
-  { id: 'deep sea', name: 'Deep sea', detail: 'Blues and teals' },
-  { id: 'neon', name: 'Neon', detail: 'Pinks, cyans and violets' },
-  { id: 'aurora', name: 'Aurora', detail: 'Greens and purples' },
-  { id: 'sunset', name: 'Sunset', detail: 'Peach, gold and rose' },
-  { id: 'forest', name: 'Forest', detail: 'Greens and earth' },
-  { id: 'twilight', name: 'Twilight', detail: 'Indigo and lilac' },
-  { id: 'random', name: 'Random', detail: 'A different one each start' }
+/** Gradient Drift's speeds: how long its pretend pointer takes to go once round the screen. */
+export const DRIFT_SPEEDS: { id: Settings['driftSpeed']; name: string; detail: string }[] = [
+  { id: 'slow', name: 'Slow', detail: 'Once round every two minutes' },
+  { id: 'gentle', name: 'Gentle', detail: 'Once round every minute' },
+  { id: 'lively', name: 'Lively', detail: 'Once round every 30 seconds' }
 ]
 
 export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail: string }[] = [
@@ -36,8 +33,8 @@ export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail
 export const DOT_WAVE_COLORS: { id: Settings['dotWaveColor']; name: string; detail: string }[] = [
   { id: 'grey', name: 'Grey', detail: 'Quiet light grey' },
   { id: 'orange', name: 'Orange', detail: 'The highlight colour' },
-  { id: 'cyan', name: 'Cyan', detail: 'Electric blue' },
-  { id: 'violet', name: 'Violet', detail: 'Deep purple' }
+  { id: 'cyan', name: 'Cyan', detail: 'Neon cyan, blue and pink' },
+  { id: 'violet', name: 'Violet', detail: 'Neon violet, pink and cyan' }
 ]
 
 export const HEX_FIELD_COLORS: { id: Settings['hexFieldColor']; name: string; detail: string }[] = [
@@ -48,16 +45,19 @@ export const HEX_FIELD_COLORS: { id: Settings['hexFieldColor']; name: string; de
   { id: 'graphite', name: 'Graphite', detail: 'Greys, quiet and neutral' }
 ]
 
+export const DIAMOND_COLORS: { id: Settings['diamondColor']; name: string; detail: string }[] = [
+  { id: 'pistontv', name: 'pistonTV', detail: 'Lit in the theme’s own orange' },
+  { id: 'white', name: 'White', detail: 'Plain white light: the stone as it is' },
+  { id: 'ice', name: 'Ice', detail: 'Cool blue light' },
+  { id: 'violet', name: 'Violet', detail: 'Purple light' },
+  { id: 'holo', name: 'Holographic', detail: 'Violet, blue, cyan and pink, drifting' }
+]
+
 export const DOT_WAVE_SPEEDS: { id: Settings['dotWaveSpeed']; name: string; detail: string }[] = [
   { id: 'still', name: 'Still', detail: 'Frozen swells, no motion' },
   { id: 'slow', name: 'Slow', detail: 'Barely drifting' },
   { id: 'gentle', name: 'Gentle', detail: 'Slow rolling swells' },
   { id: 'lively', name: 'Lively', detail: 'Rolling twice as fast' }
-]
-
-export const DRIFT_DIRECTIONS: { id: 'vertical' | 'horizontal'; name: string; detail: string }[] = [
-  { id: 'vertical', name: 'Vertical', detail: 'Ribs running up and down' },
-  { id: 'horizontal', name: 'Horizontal', detail: 'Ribs running across' }
 ]
 
 /** Backdrops that follow the time of day, so the time can be held. */

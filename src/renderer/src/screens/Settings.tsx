@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BackdropStyle, BackdropTime, LayoutTab, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Playlist, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DRIFT_DIRECTIONS, DRIFT_PRESETS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -173,13 +173,16 @@ const PANE_HEIGHT = stageHeight()
 
 /**
  * One category's settings. It scrolls on its own, so the categories stay put; B in
- * here goes back to its category (`backTo`), and B there goes Home.
+ * here goes back to its category (`backTo`), and B there goes Home. Left goes back to it too,
+ * once there's nothing further left in the row: from a row's drop-downs (Dot Wave's Speed),
+ * Left steps back along the row first (it used to jump straight out, so Colour, beside Speed,
+ * couldn't be reached from it).
  */
 function SettingsPane({ backTo, children }: { backTo: string; children: ReactNode }) {
   // The cursor stays near the middle of the screen as it moves down a long list.
   const scroll = usePageScroll(PANE_HEIGHT, { center: true })
   return (
-    <div className="settings-pane" data-back-focus={backTo} data-nav-left={backTo} data-nav-scope="">
+    <div className="settings-pane" data-back-focus={backTo} data-nav-left-out={backTo} data-nav-scope="">
       <div className="settings-pane-content" {...scroll}>
         {children}
       </div>
@@ -470,8 +473,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     if (style === 'drift')
       return (
         <>
-          <RowSelect id="backdrop-drift-colours" label="Colours" value={settings.driftPreset} options={DRIFT_PRESETS} onPick={chooseDriftPreset} />
-          <RowSelect id="backdrop-drift-ribs" label="Ribs" value={settings.driftDirection} options={DRIFT_DIRECTIONS} onPick={chooseDriftDirection} />
+          <RowSelect id="backdrop-drift-speed" label="Speed" value={settings.driftSpeed} options={DRIFT_SPEEDS} onPick={chooseDriftSpeed} />
         </>
       )
     if (style === 'dotwave')
@@ -482,6 +484,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         </>
       )
     if (style === 'hexfield') return <RowSelect id="backdrop-hexfield-colours" label="Colours" value={settings.hexFieldColor} options={HEX_FIELD_COLORS} onPick={chooseHexFieldColor} />
+    if (style === 'diamond') return <RowSelect id="backdrop-diamond-colours" label="Colours" value={settings.diamondColor} options={DIAMOND_COLORS} onPick={chooseDiamondColor} />
     if (style === 'tunnel') return <RowSelect id="backdrop-tunnel-colours" label="Colours" value={settings.tunnelColors} options={TUNNEL_COLORS} onPick={chooseTunnelColors} />
     if (style === 'custom')
       return (
@@ -509,6 +512,11 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setDotWave(options).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
+  const chooseDiamondColor = (color: SettingsData['diamondColor']): void => {
+    if (!settings || settings.diamondColor === color) return
+    setSettings({ ...settings, diamondColor: color })
+    window.steamtv.setDiamondColor(color).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  }
   const chooseHexFieldColor = (color: SettingsData['hexFieldColor']): void => {
     if (!settings || settings.hexFieldColor === color) return
     setSettings({ ...settings, hexFieldColor: color })
@@ -522,16 +530,10 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
   }
 
 
-  const chooseDriftDirection = (direction: 'vertical' | 'horizontal'): void => {
-    if (!settings || settings.driftDirection === direction) return
-    setSettings({ ...settings, driftDirection: direction })
-    window.steamtv.setDriftDirection(direction).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
-  }
-
-  const chooseDriftPreset = (name: string): void => {
-    if (!settings || settings.driftPreset === name) return
-    setSettings({ ...settings, driftPreset: name })
-    window.steamtv.setDriftPreset(name).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
+  const chooseDriftSpeed = (speed: SettingsData['driftSpeed']): void => {
+    if (!settings || settings.driftSpeed === speed) return
+    setSettings({ ...settings, driftSpeed: speed })
+    window.steamtv.setDriftSpeed(speed).then(() => window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT)))
   }
 
   const chooseBackdropTime = (time: BackdropTime): void => {

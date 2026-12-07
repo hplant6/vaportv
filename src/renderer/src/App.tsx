@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { BackdropStyle, CustomBackdrop, DotWaveColor, DotWaveSpeed, HexFieldColor } from '../../shared/types'
+import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData } from '../../shared/types'
 import { DriftBackground } from './background/DriftBackground'
@@ -11,6 +11,8 @@ import { describeElement, registerDiagnostics } from './diagnostics'
 import { AuroraBackground } from './background/AuroraBackground'
 import { DotWaveBackground } from './background/DotWaveBackground'
 import { HexFieldBackground } from './background/HexFieldBackground'
+import { PrismBackground } from './background/PrismBackground'
+import { DiamondBackground } from './background/DiamondBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
 import { useBackdropQuality } from './performanceLook'
@@ -106,10 +108,10 @@ export function App() {
   const [failed, setFailed] = useState<ReadonlySet<BackdropStyle>>(new Set())
   const chosenBackdrop = backdrop && ((screen === 'home' ? homeBackdrop : tabBackdrops[screen]) ?? backdrop)
   const shownBackdrop = chosenBackdrop && failed.has(chosenBackdrop) ? 'sea' : chosenBackdrop
-  const [driftPreset, setDriftPreset] = useState('molten')
-  const [driftDirection, setDriftDirection] = useState<'vertical' | 'horizontal'>('vertical')
+  const [driftSpeed, setDriftSpeed] = useState<DriftSpeed>('gentle')
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
   const [hexFieldColor, setHexFieldColor] = useState<HexFieldColor>('vaportv')
+  const [diamondColor, setDiamondColor] = useState<DiamondColor>('pistontv')
   const [dotWave, setDotWave] = useState<{ color: DotWaveColor; speed: DotWaveSpeed }>({ color: 'grey', speed: 'gentle' })
   const [custom, setCustom] = useState<{ items: CustomBackdrop[]; start: string; shuffle: boolean } | null>(null)
   const shownRef = useRef(shownBackdrop)
@@ -121,16 +123,16 @@ export function App() {
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, drift, driftDirection, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, driftSpeed, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, diamondColor, custom }) => {
         setHexFieldColor(hexFieldColor)
+        setDiamondColor(diamondColor)
         setTunnelColors(tunnelColors)
         setDotWave((was) => (was.color === dotWaveColor && was.speed === dotWaveSpeed ? was : { color: dotWaveColor, speed: dotWaveSpeed }))
         setCustom(custom)
         setBackdrop(style)
         setHomeBackdrop(homeStyle)
         setTabBackdrops(tabStyles ?? {})
-        setDriftPreset(drift)
-        setDriftDirection(driftDirection)
+        setDriftSpeed(driftSpeed)
       })
     }
     load()
@@ -309,6 +311,10 @@ export function App() {
           <DotWaveBackground color={dotWave.color} speed={dotWave.speed} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'hexfield' ? (
           <HexFieldBackground color={hexFieldColor} onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'diamond' ? (
+          <DiamondBackground color={diamondColor} onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'prism' ? (
+          <PrismBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'aurora' ? (
           <AuroraBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'waves' ? (
@@ -316,7 +322,7 @@ export function App() {
         ) : shownBackdrop === 'tunnel' ? (
           <StarTunnelBackground colors={tunnelColors} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'drift' ? (
-          <DriftBackground preset={driftPreset} direction={driftDirection} onUnavailable={backdropUnavailable} />
+          <DriftBackground speed={driftSpeed} />
         ) : (
           shownBackdrop === 'sea' && <SeaBackground onUnavailable={disableWebgl} />
         )}

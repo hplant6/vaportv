@@ -751,9 +751,12 @@ export type ConsoleBackdropQuality = 'high' | 'medium' | 'low'
 export type DotWaveColor = 'grey' | 'orange' | 'cyan' | 'violet'
 /** Hex Field's colours. */
 export type HexFieldColor = 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphite'
+export type DiamondColor = 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
+/** How fast Gradient Drift's pretend pointer goes round the screen. */
+export type DriftSpeed = 'slow' | 'gentle' | 'lively'
 export type DotWaveSpeed = 'still' | 'slow' | 'gentle' | 'lively'
 
-export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
+export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'prism' | 'diamond' | 'aurora' | 'drift' | 'waves' | 'tunnel' | 'custom'
 
 /** One of your own backdrops: a picture or video in ~/Pictures/pistonTV Backdrops. */
 export interface CustomBackdrop {
@@ -829,10 +832,8 @@ export interface Settings {
   backdropShuffleOff: string[]
   customBackdrops: CustomBackdrop[]
   backdropTime: BackdropTime
-  /** Gradient Drift's colours: a preset name, or 'random' for a new one each start. */
-  driftPreset: string
-  /** Which way Gradient Drift's glass ribs run. */
-  driftDirection: 'vertical' | 'horizontal'
+  /** How fast Gradient Drift moves. */
+  driftSpeed: DriftSpeed
   /** Star Tunnel's colours. */
   tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
   /** Dot Wave's colour and how fast its swells roll. */
@@ -840,6 +841,7 @@ export interface Settings {
   dotWaveSpeed: DotWaveSpeed
   /** Hex Field's colours. */
   hexFieldColor: HexFieldColor
+  diamondColor: DiamondColor
   consoleBackdropQuality: ConsoleBackdropQuality
   /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
@@ -1532,12 +1534,12 @@ export interface SteamTvApi {
     /** Tabs with a backdrop of their own (Customize → Backdrop), by tab id; the rest show `style`. */
     tabStyles: Partial<Record<string, BackdropStyle>>
     time: BackdropTime
-    drift: string
-    driftDirection: 'vertical' | 'horizontal'
+    driftSpeed: DriftSpeed
     tunnelColors: 'nebula' | 'starlight' | 'ice' | 'ember'
     dotWaveColor: DotWaveColor
     dotWaveSpeed: DotWaveSpeed
     hexFieldColor: HexFieldColor
+    diamondColor: DiamondColor
     consoleBackdropQuality: ConsoleBackdropQuality
     /** With style or homeStyle 'custom': your pictures and videos, the one to start on, and whether to shuffle them (else it loops). */
     custom: { items: CustomBackdrop[]; start: string; shuffle: boolean } | null
@@ -1552,11 +1554,11 @@ export interface SteamTvApi {
   removeBackdrop(file: string): Promise<void>
   /** Which of your own backdrops the shuffle leaves out (their files). */
   setBackdropShuffleOff(files: string[]): Promise<void>
-  setDriftPreset(name: string): Promise<void>
-  setDriftDirection(direction: 'vertical' | 'horizontal'): Promise<void>
+  setDriftSpeed(speed: DriftSpeed): Promise<void>
   setTunnelColors(colors: 'nebula' | 'starlight' | 'ice' | 'ember'): Promise<void>
   setDotWave(options: { color?: DotWaveColor; speed?: DotWaveSpeed }): Promise<void>
   setHexFieldColor(color: HexFieldColor): Promise<void>
+  setDiamondColor(color: DiamondColor): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
   setSpinningConsoles(on: boolean): Promise<void>
   setBackdropQuality(quality: BackdropQuality): Promise<void>
