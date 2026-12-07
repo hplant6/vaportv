@@ -2351,7 +2351,7 @@ button {
    fall into step. Transforms only, so the drift runs on the compositor at sub-pixel precision. */
 .aberration-logo {
   position: relative;
-  aspect-ratio: 841 / 227;
+  aspect-ratio: 315 / 115;
   isolation: isolate;
 }
 
