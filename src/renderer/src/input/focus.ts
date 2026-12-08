@@ -199,8 +199,12 @@ export function move(direction: Direction, source: InputSource): void {
   // list it shows, wherever the card sits up or down.
   const outKey = `${key}Out` as const
   const edge = !named ? from.parentElement?.closest<HTMLElement>(`[data-nav-${direction}-out]`) : null
+  // What lies that way inside it, if anything: that, and never something outside nearer by. A
+  // card a carousel has slid under the left bar (holding left outruns the row's slide) is nearer
+  // the bar's list than the card before it, so left jumped out of the row halfway along.
+  let inside: HTMLElement | undefined
   if (edge && (direction === 'left' || direction === 'right')) {
-    const inside = horizontal(rect, candidates.filter((el) => edge.contains(el)), direction === 'right' ? 1 : -1)
+    inside = horizontal(rect, candidates.filter((el) => edge.contains(el)), direction === 'right' ? 1 : -1)
     const out = inside ? null : within(namedTarget(edge.dataset[outKey] ?? '', rect, direction))
     if (out) {
       focus(out)
@@ -210,6 +214,7 @@ export function move(direction: Direction, source: InputSource): void {
   }
   let target =
     (named ? within(namedTarget(named, rect, direction)) : null) ??
+    inside ??
     (direction === 'left' || direction === 'right'
       ? horizontal(rect, candidates, direction === 'right' ? 1 : -1)
       : upDown(direction === 'down' ? 1 : -1))
