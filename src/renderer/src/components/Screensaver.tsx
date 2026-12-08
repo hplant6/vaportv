@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ScreensaverPhoto, ScreensaverClockSpot, ScreensaverStyle } from '../../../shared/types'
 import { idleMs, keptAwake, onScreensaver, onScreensaverStep, screensaverUp, setScreensaverUp } from '../input/idle'
 import { useNow } from './useNow'
-import { AberrationLogo } from './AberrationLogo'
+import { PistonLogo } from './PistonLogo'
 import { ConsoleShow } from './ConsoleShow'
 
 /** Settings fires this after changing the delay, or to preview the screensaver (detail: 'preview'). */
@@ -217,7 +217,7 @@ const randomSpot = (): React.CSSProperties => {
 /** How far the logo may wander from its corner, in px: too little to see, enough not to burn in. */
 const LOGO_SHIFT = 8
 
-/** pistonTV's logo (the chromatic-aberration one) in the top-right corner, nudged every minute so it never sits still on the panel. */
+/** pistonTV's full-colour logo in the top-right corner, nudged every minute so it never sits still on the panel. */
 function ScreensaverLogo() {
   const now = useNow()
   const shift = useRef({ x: 0, y: 0 })
@@ -229,7 +229,7 @@ function ScreensaverLogo() {
   }
   return (
     <div className="screensaver-logo" style={{ transform: `translate(${shift.current.x}px, ${shift.current.y}px)` }}>
-      <AberrationLogo />
+      <PistonLogo />
     </div>
   )
 }

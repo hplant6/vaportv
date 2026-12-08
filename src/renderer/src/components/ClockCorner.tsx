@@ -4,7 +4,7 @@ import { DEFAULT_CLOCK_CORNERS } from '../../../shared/clock'
 import { WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { useNow } from './useNow'
 import { useBattery } from '../power'
-import { AberrationLogo } from './AberrationLogo'
+import { PistonLogo } from './PistonLogo'
 import charging from '../assets/battery/charg.svg'
 import full from '../assets/battery/full.svg'
 import high from '../assets/battery/high.svg'
@@ -174,10 +174,10 @@ export function ClockLayout({ id, side, preview = false }: { id: ClockWidget; si
     case 'battery':
       return <Battery side={side} />
     case 'logo':
-      // pistonTV's logo, its colours drifting apart and back (as in Settings).
+      // pistonTV's full-colour logo (as in Settings).
       return (
         <span className={`clock-widget clock-logo ${side}`}>
-          <AberrationLogo className="clock-logo-mark" />
+          <PistonLogo className="clock-logo-mark" />
         </span>
       )
     default:
