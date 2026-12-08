@@ -29,7 +29,7 @@ export function StudioBackground({
   onUnavailable: () => void
   fadeMs: number
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const holder = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
   const callbacks = useRef({ onReady, onUnavailable })
   useLayoutEffect(() => {
@@ -49,10 +49,15 @@ export function StudioBackground({
       console.error(`steamtv: studio ${product.model} unavailable:`, err)
       callbacks.current.onUnavailable()
     }
+    // A new canvas each start: a stopped scene lets its WebGL context go (forceContextLoss), and
+    // one started on the same canvas (a setting changed, a hot reload) would get that lost context.
+    const canvas = document.createElement('canvas')
+    canvas.className = 'studio-canvas'
+    holder.current?.appendChild(canvas)
     import('./studio/scene')
       .then(({ startStudio }) => {
-        if (cancelled || !canvas.current) return
-        stop = startStudio(canvas.current, product, tab, quality, () => shownAt.current, side, placement, () => {
+        if (cancelled) return
+        stop = startStudio(canvas, product, tab, quality, () => shownAt.current, side, placement, () => {
           setReady(true)
           callbacks.current.onReady()
         }, fail)
@@ -61,8 +66,9 @@ export function StudioBackground({
     return () => {
       cancelled = true
       stop?.()
+      canvas.remove()
     }
   }, [product, tab, quality, side, placement])
 
-  return <canvas className="stage-canvas" ref={canvas} style={{ opacity: ready && show ? 1 : 0, transition: `opacity ${fadeMs}ms ease-in-out` }} />
+  return <div className="stage-canvas" ref={holder} style={{ opacity: ready && show ? 1 : 0, transition: `opacity ${fadeMs}ms ease-in-out` }} />
 }

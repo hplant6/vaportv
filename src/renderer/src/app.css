@@ -52,6 +52,14 @@ button {
   height: 100%;
 }
 
+/* The Studio backdrop's canvas, made afresh each time its scene starts (StudioBackground). */
+.studio-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* A backdrop coming in (another tab's own, or a new choice) fades up from the dark: the one
    going out has already stopped, so only one ever runs. */
 .stage-canvas,
