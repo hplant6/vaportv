@@ -64,14 +64,6 @@ const CARD = {
     [0.5, [0x10, 0x0f, 0x0f]],
     [1, [0x10, 0x0f, 0x0f]]
   ] as [number, [number, number, number]][],
-  /** Modals': the cards' orange ramp, squeezed into their top quarter by the shader (Henry 2026-12-06:
-   *  back to the orange after trying violet). */
-  modalStops: [
-    [0, [0x45, 0x3a, 0x2e]],
-    [0.25, [0x2f, 0x2b, 0x28]],
-    [0.5, [0x22, 0x21, 0x21]],
-    [1, [0x16, 0x15, 0x15]]
-  ] as [number, [number, number, number]][],
   grain: 0.38,
   grainTile: 800,
   shine: [209, 196, 185] as [number, number, number],
@@ -106,7 +98,7 @@ export type PanelSet = {
   /** Things on the panel that aren't inside it (siblings, in the same positioned parent): turned with it too, as if on its face. */
   carry?: string
   /** The cards' look (CARD) in place of the flat fill: their gradient, grain and edge shine, solid.
-   *  'modal': the same with the orange pulled up into the top quarter (tokens.css --modal-fill).
+   *  'modal': the same colours as Settings' panels (Henry 2026-12-08: they'd been lighter and greyer), the grain a little fainter.
    *  'column': the tabs' column's own darker ramp (CARD.columnStops, tokens.css --column-fill). */
   card?: boolean | 'modal' | 'column'
   /** With `card`: its colours times this (0–1), darker than the cards'. */
@@ -185,9 +177,6 @@ vec3 cardColour(float y) {
 vec3 columnColour(float y) {
   ${cardRamp(CARD.columnStops)}
 }
-vec3 modalColour(float y) {
-  ${cardRamp(CARD.modalStops)}
-}
 vec2 local(mat3 h, vec2 p) {
   vec3 q = h * vec3(p, 1.0);
   return q.xy / q.z;
@@ -226,16 +215,8 @@ void main() {
     if (uCard[i] > 0.5) {
       // The cards: their gradient top to bottom, the grain on it, the shine round the edge.
       float y = clamp((f.y + half_.y) / (2.0 * half_.y), 0.0, 1.0);
-      // A modal's: the ramp's top half (the orange) in its top quarter, the rest stretched below.
-      // Its grey darker than the cards' (×0.72, from none at the top to all by a quarter down), for
-      // contrast with the boxes on it (tokens.css --modal-fill).
-      float darker = 1.0;
-      if (abs(uCard[i] - 2.0) < 0.5) {
-        darker = mix(1.0, 0.72, smoothstep(0.0, 0.25, y));
-        y = y < 0.25 ? y * 2.0 : 0.5 + (y - 0.25) * (0.5 / 0.75);
-      }
-      vec3 ramp = uCard[i] > 2.5 ? columnColour(y) : uCard[i] > 1.5 ? modalColour(y) : cardColour(y);
-      front = vec4(ramp * darker * uDarker[i], 1.0);
+      vec3 ramp = uCard[i] > 2.5 ? columnColour(y) : cardColour(y);
+      front = vec4(ramp * uDarker[i], 1.0);
       // No grain on the tabs' column, nor on a panel set plain (Henry 2026-12-06, trying them plain).
       if (uGrainOn > 0.5 && abs(uCard[i] - 3.0) >= 0.5 && uPlain[i] < 0.5) {
         vec4 g = texture2D(uGrain, fract((f + half_) / ${CARD.grainTile.toFixed(1)}));

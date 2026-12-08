@@ -44,9 +44,8 @@
   --card-solid-tab: rgba(14, 13, 13, 0.8);
   /* The tabs' column: the cards' orange top a quarter darker, settling to Henry's darker grey. */
   --column-fill: linear-gradient(180deg, #342c23 0%, #1c1a19 25%, #100f0f 50%, #100f0f 100%);
-  /* Modals: the same, the orange pulled up into the top quarter (they're big, so half read as
-     orange), and the grey under it darker, for more contrast with the boxes on it. */
-  --modal-fill: linear-gradient(180deg, #453a2e 0%, #221f1d 12.5%, #181818 25%, #100f0f 100%);
+  /* Modals: Settings' colours, the cards' ramp (Henry 2026-12-08: they'd been lighter and greyer). */
+  --modal-fill: var(--card-fill);
   --frost-stroke: linear-gradient(148deg, rgba(209, 196, 185, 0.38) 0%, rgba(130, 117, 107, 0) 33%, rgba(130, 117, 107, 0) 71%, rgba(209, 196, 185, 0.11) 100%);
   --frost-shadow: 0 10px 37.5px 0 rgba(52, 35, 21, 0.31);
   /* Under --frost-fill on a drop-down, which opens over busy lists and art: the cards' taupe, denser. */

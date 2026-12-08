@@ -1868,7 +1868,7 @@ button {
   width: 720px;
   padding: 52px;
   border-radius: 52px;
-  /* The cards' look with less orange (Henry 2026-12-05); LivingPanels draws it, with the grain, when it can. */
+  /* Settings' colours (Henry 2026-12-08); LivingPanels draws it, with the grain, when it can. */
   background: var(--modal-fill);
   /* A soft lift: a faint close shadow and a wide, light one below, with no dark halo at the edge. */
   box-shadow:
