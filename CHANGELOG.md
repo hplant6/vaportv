@@ -16,6 +16,8 @@ groups of `- ` points. Collect changes under `## Unreleased` until then.
 - **Gradient Drift** is gone. If you had it (as the backdrop, Home's or a tab's), you'll see the Sea there instead.
 
 ### Added
+- **Studio**, a new backdrop: the amber studio from pistonTV's website, with each console's tab showing that console on the floor in the light (an 8BitDo arcade stick on Home and everywhere else). Dust drifts in the light, and the camera goes the way you scroll, down, up or sideways, coming back when you stop (Settings → Performance → Studio motion turns that off). New installs start with it.
+- **Console Studio**, a new screensaver: your consoles one at a time in the amber studio, the camera coming down onto each. New installs start with it.
 - **Diamond**, a new backdrop: looking into a square-cut diamond as it slowly turns, its facets throwing colour; light it pistonTV orange, white, ice, violet or holographic (Settings → Backdrop).
 - **Hex Field**, a new backdrop: a floor of hexagonal columns rising and falling in slow waves, in the theme’s own orange and gold, or in Ocean (blue to pink), Violet, Emerald or Graphite (Settings → Backdrop).
 - **Dot Wave**, a new backdrop: a field of dots rolling in slow swells out to a dark horizon, with its own Colour and Speed (Settings → Backdrop).

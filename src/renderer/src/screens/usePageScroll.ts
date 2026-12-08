@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react'
+import { useRef, useState, type CSSProperties, type FocusEvent, type RefObject } from 'react'
 import { useGridBend } from '../gridBend'
 import { useDrag } from '../input/drag'
 import { stageHeight } from '../stage'
-import { setScrollDepth } from '../background/studio/scrollDepth'
 
 /** Space kept below the focused element, matching the Figma frame's bottom margin. */
 const BOTTOM_MARGIN = 45
@@ -30,11 +29,6 @@ export function usePageScroll(
   const [scrollY, setScrollY] = useState(0)
   const drag = useDrag('y', scrollY, setScrollY, () => Math.max(0, (ref.current?.scrollHeight ?? 0) - viewportHeight))
   useGridBend(ref, scrollY)
-  // The Studio backdrop's camera follows how far down the page is (back at the top when it goes).
-  useEffect(() => {
-    setScrollDepth(scrollY, (ref.current?.scrollHeight ?? 0) - viewportHeight)
-  }, [scrollY, viewportHeight])
-  useEffect(() => () => setScrollDepth(0, 0), [])
 
   // Layout offsets ignore transforms, so this is stable mid-animation.
   const reveal = (target: HTMLElement): void => {

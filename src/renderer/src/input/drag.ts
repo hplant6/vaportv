@@ -1,4 +1,5 @@
-import { useRef, useState, type PointerEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type MouseEvent } from 'react'
+import { reportScroll } from '../background/studio/scrollMotion'
 import { STAGE_W } from '../stage'
 
 // Dragging a row sideways or a page up and down with a finger (the Steam Deck's screen) or
@@ -47,6 +48,12 @@ export function useDrag(
   const gesture = useRef<Gesture | null>(null)
   const dragged = useRef(false)
   const [dragging, setDragging] = useState(false)
+  // Which way it's scrolling, for the Studio backdrop's camera (with the controller or a drag alike).
+  const was = useRef(offset)
+  useEffect(() => {
+    if (Math.abs(offset - was.current) > 0.5) reportScroll(axis, Math.sign(offset - was.current))
+    was.current = offset
+  }, [axis, offset])
 
   const end = (e: PointerEvent<HTMLElement>): void => {
     if (gesture.current?.id !== e.pointerId) return

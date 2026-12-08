@@ -119,15 +119,40 @@ function lighten(material: THREE.Material): void {
  * view's height, and, with `bulk`, sized by its bulk instead (the cube root of its box's volume, as that
  * share), so a long flat PS2 comes out as big as a GameCube rather than half its size.
  */
-export type Placement = 'mark' | { at: [number, number]; width: number; bulk?: number; turn: number; follow?: () => number }
+export type Placement = 'mark' | { at: [number, number]; width: number; bulk?: number; turn: number; follow?: () => ScrollWay }
+
+/** The way you're scrolling on each axis, -1, 0 (still) or 1 (down, or right): studio/scrollMotion.ts. */
+export interface ScrollWay {
+  x: number
+  y: number
+}
 
 /**
- * A still that follows scrolling (`follow`: how far down the page is, 0 … 1): at the page's end the
- * camera's this far below where it rests at the top (a share of the screensaver's rise), aimed the same.
+ * A still that follows scrolling (`follow`): while you scroll down the camera goes down this far (a
+ * share of the screensaver's rise), aimed the same; up, up; and back when you stop.
  */
-const FOLLOW_DROP = 0.3
-/** How quickly the camera catches up with the page (ms to cover about two thirds of the way). */
-const FOLLOW_MS = 260
+const FOLLOW_DROP = 0.25
+/** Scrolling sideways, the camera and where it looks move along together this far (of the view's height at the mark). */
+const FOLLOW_SIDE = 0.08
+/** Each move, there or back, takes this long, eased in and out. */
+const FOLLOW_MS = 2000
+
+/** One axis of the camera's move: from where it was when it last changed course, to where it's going. */
+interface Move {
+  from: number
+  to: number
+  start: number
+  value: number
+}
+
+/** Steps `move` towards `want` at `now`: true while it's still on its way. */
+function step(move: Move, want: number, now: number): boolean {
+  if (want !== move.to) Object.assign(move, { from: move.value, to: want, start: now })
+  const k = Math.min(1, (now - move.start) / FOLLOW_MS)
+  const eased = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2
+  move.value = move.from + (move.to - move.from) * eased
+  return k < 1
+}
 
 const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; shadow: number; fps: number }> = {
   high: { pixels: 'native', shadow: 2048, fps: 60 },
@@ -374,16 +399,30 @@ export function startStudio(
   }
 
   /** The camera `above` (0 … 1) of the way up its rise, aimed as at rest, the mark panned to the middle of the frame. */
+  // A still keeps its resting view's pan: moving sideways, the room then slides past as it would.
   const at = new THREE.Vector3()
-  const aim = (above: number): void => {
+  const target = new THREE.Vector3()
+  const right = new THREE.Vector3()
+  let restPan: number | null = null
+  const aim = (above: number, across = 0): void => {
     camera.position.copy(eye)
     camera.position.y += above * RISE * viewH
-    camera.lookAt(lookAt)
+    target.copy(lookAt)
+    if (across) {
+      right.subVectors(lookAt, eye).cross(camera.up).setY(0).normalize()
+      camera.position.addScaledVector(right, across * viewH)
+      target.addScaledVector(right, across * viewH)
+    }
+    camera.lookAt(target)
     camera.clearViewOffset()
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    const x = at.copy(spot).project(camera).x
-    camera.setViewOffset(WIDTH, HEIGHT, (x * WIDTH) / 2, 0, WIDTH, HEIGHT)
+    let pan = restPan
+    if (pan === null) {
+      pan = (at.copy(spot).project(camera).x * WIDTH) / 2
+      if (still) restPan = pan
+    }
+    camera.setViewOffset(WIDTH, HEIGHT, pan, 0, WIDTH, HEIGHT)
   }
 
   build().catch(onError)
@@ -393,19 +432,21 @@ export function startStudio(
   const pace = pacer(level.fps)
   // A still that follows scrolling is drawn only while its camera is moving; one that doesn't, once.
   const follow = placement === 'mark' ? undefined : placement.follow
-  let depth = follow?.() ?? 0
-  let last = 0
+  const down: Move = { from: 0, to: 0, start: 0, value: 0 }
+  const across: Move = { from: 0, to: 0, start: 0, value: 0 }
+  let settled = false
   const frame = (now: number): void => {
     if (still && shown && !follow) return
     raf = requestAnimationFrame(frame)
     if (document.hidden || !ready || !pace(now)) return
     if (still && follow) {
-      const want = follow()
-      const dt = last ? now - last : 0
-      last = now
-      if (shown && Math.abs(want - depth) < 0.0005) return
-      depth = shown ? want + (depth - want) * Math.exp(-dt / FOLLOW_MS) : want
-      aim(-FOLLOW_DROP * depth)
+      const way = follow()
+      const vertical = step(down, way.y, now)
+      const sideways = step(across, way.x, now)
+      const moving = vertical || sideways
+      if (shown && settled && !moving) return
+      settled = !moving
+      aim(-FOLLOW_DROP * down.value, FOLLOW_SIDE * across.value)
     } else if (!still) {
       const from = shownAt()
       // Eased out, gently: moving from the moment it shows, settling onto its resting view.

@@ -1548,7 +1548,8 @@ const FRONT_CHECK_MS = 2000
 
 /**
  * First run: picks a Performance preset for this machine (from its GPU, CPU threads and memory)
- * and fills in whichever of its controls aren't set yet, so choices already made stay. Once only.
+ * and fills in whichever of its controls aren't set yet, so choices already made stay, and the
+ * backdrop and screensaver a new install starts with. Once only.
  */
 async function detectPerformance(): Promise<void> {
   const config = await loadConfig()
@@ -1564,6 +1565,10 @@ async function detectPerformance(): Promise<void> {
   logInput(`performance: first run, ${tier} (${renderer || 'GPU unknown'}, ${cpus().length} threads, ${Math.round(totalmem() / 1024 ** 3)} GB)`)
   const fill: Partial<typeof config> = { performanceDetected: tier }
   for (const key of PERFORMANCE_KEYS) if (config[key] === undefined) (fill as Record<string, unknown>)[key] = PRESETS[tier][key]
+  // A new install starts in the amber studio (Henry 2026-12-08): the Studio backdrop and the Console
+  // Studio screensaver. Installs from before keep what they had (the sea and the slideshow, unchosen).
+  if (config.backdrop === undefined) fill.backdrop = 'studio'
+  if (config.screensaverStyle === undefined) fill.screensaverStyle = 'studio'
   await saveConfig(fill)
 }
 
