@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BACKDROP_CHANGED_EVENT } from './SeaBackground'
+import { StudioDust } from './StudioDust'
 import { scrollDepth } from './studio/scrollDepth'
 import { StudioBackground } from './StudioBackground'
 import { useBackdropQuality } from '../performanceLook'
@@ -9,17 +10,17 @@ import type { Placement } from './studio/scene'
 // The Studio backdrop: the amber studio of the Console Studio screensaver, still, a model standing
 // on the floor in the lower right where the light falls. A console's tab shows its console (the
 // model its tab spins in the left bar); every other screen, Home included, the 8BitDo arcade stick.
-// The camera follows the page down as you scroll (Settings → Performance → Studio camera), drawn
-// only while it moves; off, each is drawn once. Moving to another tab, the next fades in over the last. Without the models (anyone else's build) it's unavailable.
+// The camera follows the page down as you scroll, drawn only while it moves, and dust drifts in the
+// light (StudioDust); Settings → Performance → Studio motion off, each is drawn once and holds still. Moving to another tab, the next fades in over the last. Without the models (anyone else's build) it's unavailable.
 
 const STICK: Product = { model: 'private/joystick.vtm' }
 const STICK_PLACE = { at: [0.8, 0.9], width: 0.26, turn: -0.7 } satisfies Placement
-/** A console is boxier than the stick: smaller across, so it looks about the same size. */
-const CONSOLE_PLACE = { at: [0.8, 0.9], width: 0.19, turn: -0.6 } satisfies Placement
+/** Consoles by their bulk (a PS2 as big as a GameCube), none longer than 0.36 of the view's height. */
+const CONSOLE_PLACE = { at: [0.8, 0.85], width: 0.36, bulk: 0.2, turn: -0.6 } satisfies Placement
 const MOVING = { stick: { ...STICK_PLACE, follow: scrollDepth }, console: { ...CONSOLE_PLACE, follow: scrollDepth } }
 const STILL = { stick: STICK_PLACE, console: CONSOLE_PLACE }
 
-/** Settings → Performance → Studio camera, kept current as it's changed. */
+/** Settings → Performance → Studio motion, kept current as it's changed. */
 function useStudioMotion(): boolean {
   const [on, setOn] = useState(true)
   useEffect(() => {
@@ -34,9 +35,12 @@ function useStudioMotion(): boolean {
 }
 const FADE_MS = 600
 
+/** Shows the stick, not its own model: Arcade's cabinet would fill the screen at the consoles' scale. */
+const STICK_TABS = new Set([...NOT_CONSOLES, 'arcade'])
+
 /** What stands in the corner on `screen`: its console, or the stick. */
 function shownOn(screen: string): { id: string; product: Product } {
-  const product = NOT_CONSOLES.has(screen) ? undefined : PRODUCTS[screen]
+  const product = STICK_TABS.has(screen) ? undefined : PRODUCTS[screen]
   return product ? { id: screen, product } : { id: 'joystick', product: STICK }
 }
 
@@ -47,7 +51,8 @@ interface Layer {
 
 export function StudioBackdrop({ screen, onUnavailable }: { screen: string; onUnavailable: () => void }) {
   const quality = useBackdropQuality()
-  const places = useStudioMotion() ? MOVING : STILL
+  const motion = useStudioMotion()
+  const places = motion ? MOVING : STILL
   const wanted = shownOn(screen)
   // The one showing and, while it loads, the one coming in over it (a console whose model can't load: the stick).
   const [layers, setLayers] = useState<Layer[]>([wanted])
@@ -85,6 +90,7 @@ export function StudioBackdrop({ screen, onUnavailable }: { screen: string; onUn
           fadeMs={FADE_MS}
         />
       ))}
+      {motion && <StudioDust />}
     </>
   )
 }

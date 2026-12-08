@@ -153,8 +153,8 @@ export function PerformanceSettings() {
             onToggle={() => set('spinningConsoles', !values.spinningConsoles, () => window.steamtv.setSpinningConsoles(!values.spinningConsoles))}
           />
           <ToggleRow
-            label="Studio camera"
-            detail={values.studioMotion ? 'The Studio backdrop’s camera moves as you scroll' : 'Off: the Studio backdrop holds still'}
+            label="Studio motion"
+            detail={values.studioMotion ? 'The Studio backdrop’s camera follows your scrolling, and dust drifts in its light' : 'Off: the Studio backdrop holds still'}
             on={values.studioMotion}
             onToggle={() => set('studioMotion', !values.studioMotion, () => window.steamtv.setStudioMotion(!values.studioMotion))}
           />

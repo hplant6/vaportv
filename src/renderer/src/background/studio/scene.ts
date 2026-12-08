@@ -115,9 +115,11 @@ function lighten(material: THREE.Material): void {
 /**
  * Where the model stands. 'mark': on the set's mark, centred, the camera coming down onto it (the
  * screensaver). Otherwise a still: the camera at rest, the model on the floor where the screen point
- * `at` (0 … 1 across, 0 … 1 down) falls, `width` its share of the view's height, turned `turn`.
+ * `at` (0 … 1 across, 0 … 1 down) falls, turned `turn`: its longest side no more than `width` of the
+ * view's height, and, with `bulk`, sized by its bulk instead (the cube root of its box's volume, as that
+ * share), so a long flat PS2 comes out as big as a GameCube rather than half its size.
  */
-export type Placement = 'mark' | { at: [number, number]; width: number; turn: number; follow?: () => number }
+export type Placement = 'mark' | { at: [number, number]; width: number; bulk?: number; turn: number; follow?: () => number }
 
 /**
  * A still that follows scrolling (`follow`: how far down the page is, 0 … 1): at the page's end the
@@ -353,10 +355,11 @@ export function startStudio(
     })
     const box = new THREE.Box3().setFromObject(model)
     const size = box.getSize(new THREE.Vector3())
-    // A still's model is kept to its share both ways (no taller than three quarters of it: a GameCube or arcade cabinet stays in the corner).
+    // A still's model: by its bulk if given, no longer than its share and no taller than half of it (so it stays in the corner).
     const share = placement === 'mark' ? (pose.width ?? WIDTH_SHARE) : placement.width
-    const tallest = placement === 'mark' ? (pose.height ?? HEIGHT_SHARE) : placement.width * 0.75
-    const s = Math.min((share * viewH) / Math.max(size.x, size.z), (tallest * viewH) / size.y)
+    const tallest = placement === 'mark' ? (pose.height ?? HEIGHT_SHARE) : placement.width * 0.5
+    const bulk = placement !== 'mark' && placement.bulk ? (placement.bulk * viewH) / Math.cbrt(size.x * size.y * size.z) : Infinity
+    const s = Math.min(bulk, (share * viewH) / (placement === 'mark' ? Math.max(size.x, size.z) : Math.max(size.x, size.y, size.z)), (tallest * viewH) / size.y)
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
     const holder = new THREE.Group()
     holder.add(model)

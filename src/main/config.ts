@@ -337,7 +337,7 @@ export interface Config {
   consoleBackdrops?: boolean
   /** Settings → Performance → Spinning consoles: each console's tab shows it turning slowly in its left bar (and on its More tile); off, just its logo. */
   spinningConsoles?: boolean
-  /** Settings → Performance → Studio camera: the Studio backdrop's camera moves as you scroll. */
+  /** Settings → Performance → Studio motion: the Studio backdrop's camera follows your scrolling and dust drifts in it. */
   studioMotion?: boolean
   /** Was Customize → Backdrop → Spinning console, per tab (briefly, in ca3ad0a); no longer read. */
   tabSpin?: Record<string, boolean>

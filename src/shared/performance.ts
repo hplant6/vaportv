@@ -16,7 +16,7 @@ export interface PerformanceValues {
   consoleBackdropQuality: ConsoleBackdropQuality
   musicVisualizerPower: VisualizerPower
   spinningConsoles: boolean
-  /** The Studio backdrop's camera moving as you scroll (off: it holds still, drawn once). */
+  /** The Studio backdrop's camera following your scrolling, and its dust (off: it holds still, drawn once). */
   studioMotion: boolean
 }
 

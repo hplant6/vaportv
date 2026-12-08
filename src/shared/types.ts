@@ -839,7 +839,7 @@ export interface Settings {
   consoleBackdropQuality: ConsoleBackdropQuality
   /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
-  /** Settings → Performance: the Studio backdrop's camera moves as you scroll; off, it holds still. */
+  /** Settings → Performance → Studio motion: the Studio backdrop's camera follows your scrolling and dust drifts in it; off, it holds still. */
   studioMotion: boolean
   backdropQuality: BackdropQuality
   panelEffects: PanelEffects
