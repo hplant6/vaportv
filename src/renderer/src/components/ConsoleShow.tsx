@@ -3,8 +3,6 @@ import type { ConsoleBackdropQuality } from '../../../shared/types'
 import { ProductBackground } from '../background/ProductBackground'
 import { PRODUCTS, type Product } from '../background/products'
 import { allTabs, useTabArrangement } from '../availableTabs'
-import { STANDBY_BROWN } from '../background/FilmGrain'
-import type { ProductLook } from '../background/product/scene'
 
 /** How long one console fades into the next; the one underneath goes once the new one is fully up. */
 const FADE_MS = 2000
@@ -47,10 +45,8 @@ function yourConsoles(): string[] {
 /**
  * The Consoles screensaver: each of your consoles' tab backdrops in turn, from a random one on, each
  * fading in over the last. One that can't load (no model in this build, no WebGL) is skipped.
- * `crane`: the Console crane style instead: each console still, the camera sinking down to it, on the
- * website's brown (Screensaver lays the film grain over it).
  */
-export function ConsoleShow({ crane = false }: { crane?: boolean }) {
+export function ConsoleShow() {
   const arrangement = useTabArrangement()
   const [quality, setQuality] = useState<ConsoleBackdropQuality | null>(null)
   const [down, setDown] = useState<string[]>([])
@@ -132,7 +128,7 @@ export function ConsoleShow({ crane = false }: { crane?: boolean }) {
   return (
     <>
       {shots.map((shot) => (
-        <ShotView key={shot.key} shot={shot} quality={quality} epoch={crane ? undefined : epoch.current} crane={crane} onReady={() => onReady(shot.key)} onFail={() => onFail(shot)} />
+        <ShotView key={shot.key} shot={shot} quality={quality} epoch={epoch.current} onReady={() => onReady(shot.key)} onFail={() => onFail(shot)} />
       ))}
     </>
   )
@@ -143,14 +139,12 @@ function ShotView({
   shot,
   quality,
   epoch,
-  crane,
   onReady,
   onFail
 }: {
   shot: Shot
   quality: ConsoleBackdropQuality
-  epoch: number | undefined
-  crane: boolean
+  epoch: number
   onReady: () => void
   onFail: () => void
 }) {
@@ -160,8 +154,6 @@ function ShotView({
   })
   const unavailable = useCallback(() => fail.current(), [])
   const product = useMemo(() => ({ ...PRODUCTS[shot.id]!, ...SAVER_FRAMING[shot.id] }), [shot.id])
-  // The crane looks from one side, then the other, turn about.
-  const look = useMemo<ProductLook | undefined>(() => (crane ? { motion: 'crane', surface: STANDBY_BROWN, side: shot.key % 2 ? 1 : -1 } : undefined), [crane, shot.key])
   return (
     <ProductBackground
       product={product}
@@ -170,7 +162,6 @@ function ShotView({
       onReady={onReady}
       onUnavailable={unavailable}
       epoch={epoch}
-      look={look}
       fadeMs={FADE_MS}
     />
   )
