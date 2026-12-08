@@ -11,7 +11,8 @@ export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = 
   { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns' },
   { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
   { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
-  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' }
+  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' },
+  { id: 'studio', name: 'Studio', detail: 'An arcade stick in the light of the amber studio' }
 ]
 
 export const TUNNEL_COLORS: { id: Settings['tunnelColors']; name: string; detail: string }[] = [

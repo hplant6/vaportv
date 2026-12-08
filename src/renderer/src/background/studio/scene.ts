@@ -10,7 +10,7 @@ import { stageHeight } from '../../stage'
 import type { ConsoleBackdropQuality } from '../../../../shared/types'
 import type { Product } from '../products'
 
-// The Console Studio screensaver: one console at a time in the website's amber studio, as the
+// The Console Studio screensaver (one console at a time) and the Studio backdrop (the arcade stick, still, lower right; StudioBackdrop.tsx): models in the website's amber studio, as the
 // site's sections show them (vaportv-site scenes3d.js, SetView). The studio is a Blender render of
 // the empty set (an AI-generated scene, its product taken out) projected back onto the set's own
 // floor and wall from the render's camera: from there it looks exactly like the render, and as the
@@ -112,6 +112,13 @@ function lighten(material: THREE.Material): void {
   m.iridescence = 0
 }
 
+/**
+ * Where the model stands. 'mark': on the set's mark, centred, the camera coming down onto it (the
+ * screensaver). Otherwise a still: the camera at rest, the model on the floor where the screen point
+ * `at` (0 … 1 across, 0 … 1 down) falls, `width` its share of the view's height, turned `turn`.
+ */
+export type Placement = 'mark' | { at: [number, number]; width: number; turn: number }
+
 const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; shadow: number; fps: number }> = {
   high: { pixels: 'native', shadow: 2048, fps: 60 },
   medium: { pixels: 1, shadow: 1024, fps: 60 },
@@ -131,6 +138,7 @@ export function startStudio(
   quality: ConsoleBackdropQuality,
   shownAt: () => number | null,
   side: 1 | -1,
+  placement: Placement,
   onReady: () => void,
   onError: (err: unknown) => void
 ): () => void {
@@ -153,7 +161,10 @@ export function startStudio(
   scene.environmentIntensity = 0.45
   const camera = new THREE.PerspectiveCamera(30, WIDTH / HEIGHT, 0.01, 100)
 
+  const still = placement !== 'mark'
   const spot = new THREE.Vector3()
+  /** Where the model stands: the mark, or (a still) the floor under its screen point. */
+  const stand = new THREE.Vector3()
   const eye = new THREE.Vector3()
   const lookAt = new THREE.Vector3()
   let viewH = 1
@@ -189,6 +200,14 @@ export function startStudio(
     camera.near = dist * 0.01
     camera.far = dist * 60
     camera.updateProjectionMatrix()
+
+    stand.copy(spot)
+    if (placement !== 'mark') {
+      aim(0)
+      const ray = new THREE.Raycaster()
+      ray.setFromCamera(new THREE.Vector2(placement.at[0] * 2 - 1, 1 - placement.at[1] * 2), camera)
+      ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -spot.y), stand)
+    }
 
     // The picture on the room's surfaces, from the camera it was rendered with (plus its margins).
     const margin: [number, number] = (mark?.userData?.plate_margin as [number, number]) ?? [0.32, 0.22]
@@ -292,9 +311,9 @@ export function startStudio(
     // The main light's shadow, on a floor that shows only shadow.
     if (main) {
       const caster = new THREE.DirectionalLight(0xffffff, 0)
-      const dir = spot.clone().sub(main.from).normalize()
-      caster.position.copy(spot).addScaledVector(dir, -viewH * 4)
-      caster.target.position.copy(spot)
+      const dir = stand.clone().sub(main.from).normalize()
+      caster.position.copy(stand).addScaledVector(dir, -viewH * 4)
+      caster.target.position.copy(stand)
       caster.castShadow = true
       caster.shadow.mapSize.set(level.shadow, level.shadow)
       const r = viewH * 1.4
@@ -305,7 +324,7 @@ export function startStudio(
       scene.add(caster, caster.target)
       const floor = new THREE.Mesh(new THREE.CircleGeometry(viewH * 1.3, 48), new THREE.ShadowMaterial({ opacity: 0.7, transparent: true, depthWrite: false }))
       floor.rotation.x = -Math.PI / 2
-      floor.position.copy(spot).y += viewH * 0.001
+      floor.position.copy(stand).y += viewH * 0.001
       floor.receiveShadow = true
       scene.add(floor)
     }
@@ -323,16 +342,17 @@ export function startStudio(
     })
     const box = new THREE.Box3().setFromObject(model)
     const size = box.getSize(new THREE.Vector3())
-    const s = Math.min(((pose.width ?? WIDTH_SHARE) * viewH) / Math.max(size.x, size.z), ((pose.height ?? HEIGHT_SHARE) * viewH) / size.y)
+    const share = placement === 'mark' ? (pose.width ?? WIDTH_SHARE) : placement.width
+    const s = Math.min((share * viewH) / Math.max(size.x, size.z), ((pose.height ?? HEIGHT_SHARE) * viewH) / size.y)
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
     const holder = new THREE.Group()
     holder.add(model)
     holder.scale.setScalar(s)
-    holder.rotation.y = pose.turn ?? TURN * side
-    holder.position.copy(spot)
+    holder.rotation.y = placement === 'mark' ? (pose.turn ?? TURN * side) : placement.turn
+    holder.position.copy(stand)
     scene.add(holder)
 
-    aim(1)
+    aim(still ? 0 : 1)
     await compileScene(renderer, scene, camera, () => stopped)
     if (!stopped) ready = true
   }
@@ -356,12 +376,16 @@ export function startStudio(
   let raf = 0
   const pace = pacer(level.fps)
   const frame = (now: number): void => {
+    // A still is drawn once: nothing in it moves.
+    if (still && shown) return
     raf = requestAnimationFrame(frame)
     if (document.hidden || !ready || !pace(now)) return
-    const from = shownAt()
-    // Eased out, gently: moving from the moment it shows, settling onto its resting view.
-    const t = from === null ? 0 : Math.min(1, (now - from) / DESCENT_MS)
-    aim((1 - t) ** 2)
+    if (!still) {
+      const from = shownAt()
+      // Eased out, gently: moving from the moment it shows, settling onto its resting view.
+      const t = from === null ? 0 : Math.min(1, (now - from) / DESCENT_MS)
+      aim((1 - t) ** 2)
+    }
     renderer.render(scene, camera)
     if (!shown) {
       shown = true

@@ -752,7 +752,7 @@ export type HexFieldColor = 'vaportv' | 'ocean' | 'violet' | 'emerald' | 'graphi
 export type DiamondColor = 'pistontv' | 'white' | 'ice' | 'violet' | 'holo'
 export type DotWaveSpeed = 'still' | 'slow' | 'gentle' | 'lively'
 
-export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'diamond' | 'aurora' | 'waves' | 'tunnel' | 'custom'
+export type BackdropStyle = 'sea' | 'cityrain' | 'dotwave' | 'hexfield' | 'diamond' | 'aurora' | 'waves' | 'tunnel' | 'studio' | 'custom'
 
 /** One of your own backdrops: a picture or video in ~/Pictures/pistonTV Backdrops. */
 export interface CustomBackdrop {

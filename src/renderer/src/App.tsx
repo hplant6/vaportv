@@ -14,6 +14,7 @@ import { DiamondBackground } from './background/DiamondBackground'
 import { WavesBackground } from './background/WavesBackground'
 import { BACKDROP_CHANGED_EVENT, SeaBackground } from './background/SeaBackground'
 import { useBackdropQuality } from './performanceLook'
+import { StudioBackdrop } from './background/StudioBackdrop'
 import { BACK_EVENT, FAVORITE_EVENT, focus, focusDefault, keepCursorInBar, SETTINGS_EVENT, TAB_EVENT } from './input/focus'
 import { play } from './input/sounds'
 import { HOME_CHANGED_EVENT } from './screens/Settings'
@@ -313,6 +314,8 @@ export function App() {
           <AuroraBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'waves' ? (
           <WavesBackground onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'studio' ? (
+          <StudioBackdrop onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'tunnel' ? (
           <StarTunnelBackground colors={tunnelColors} onUnavailable={backdropUnavailable} />
         ) : (

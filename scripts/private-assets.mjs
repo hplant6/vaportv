@@ -55,6 +55,8 @@ const ASSETS = [
   { from: 'models/genesis.glb', to: 'genesis.vtm', name: 'Genesis model' },
   { from: 'models/xbox.glb', to: 'xbox.vtm', name: 'Xbox model' },
   { from: 'models/arcade.glb', to: 'arcade.vtm', name: 'Arcade cabinet model' },
+  // The Studio backdrop's arcade stick (background/StudioBackdrop.tsx).
+  { from: 'models/arcade-8bitdo.glb', to: 'joystick.vtm', name: '8BitDo arcade stick model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
