@@ -5,6 +5,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { launchUrl, shortcutGameId } from '../launch'
+
+// pistonTV's own launch history and play time live in ~/.local/share/steamtv: on a machine that has run
+// pistonTV (Henry's PC, the box) they list real apps and games. The tests start from none.
+vi.mock('../history', async (actual) => ({
+  ...(await actual<typeof import('../history')>()),
+  readHistory: async () => ({}),
+  readPlaytime: async () => ({})
+}))
 import { collectionGames, isSupported, readCollections } from './collections'
 import { loadRecents, pickRecent, toRecentItem } from './recents'
 import { loadSteamTab } from './steamTab'
