@@ -913,6 +913,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <section className="settings">
         <LivingPanels panels={SETTINGS_PANELS} />
         <div className="settings-sidebar">
+          {/* pistonTV's logo at the head of the column, above the title, its left edge on the title's (Henry 2026-12-08). */}
+          <PistonLogo className="settings-logo" />
           <h2 className="settings-title display">Settings</h2>
           <div className="settings-categories" data-focus-memory="settings-categories" data-nav-scope="">
             {categories.map((c, i) => (
@@ -936,8 +938,6 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               </button>
             ))}
           </div>
-          {/* The full-colour logo at the foot of the column, still, its left edge on the title's (Henry 2026-12-07/08). */}
-          <PistonLogo className="settings-logo" />
         </div>
         <SettingsPane key={category} backTo={`#settings-category-${category}`}>
           {panes[category]}
