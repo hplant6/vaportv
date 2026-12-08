@@ -9,7 +9,7 @@ import type { Placement } from './studio/scene'
 
 // The Studio backdrop: the amber studio of the Console Studio screensaver, still, a model standing
 // on the floor in the lower right where the light falls. A console's tab shows its console (the
-// model its tab spins in the left bar); every other screen, Home included, the 8BitDo arcade stick.
+// model its tab spins in the left bar), Music its turntable; every other screen, Home included, the 8BitDo arcade stick.
 // The camera goes the way you scroll (down, up or sideways) and back when you stop, drawn only while it moves, and dust drifts in the
 // light (StudioDust); Settings → Performance → Studio motion off, each is drawn once and holds still. Moving to another tab, the next fades in over the last. Without the models (anyone else's build) it's unavailable.
 
@@ -35,8 +35,9 @@ function useStudioMotion(): boolean {
 }
 const FADE_MS = 600
 
-/** Shows the stick, not its own model: Arcade's cabinet would fill the screen at the consoles' scale. */
-const STICK_TABS = new Set([...NOT_CONSOLES, 'arcade'])
+/** Shows the stick, not its own model: Arcade's cabinet would fill the screen at the consoles' scale.
+ *  Music shows its turntable (Henry 2026-12-08). */
+const STICK_TABS = new Set([...[...NOT_CONSOLES].filter((tab) => tab !== 'music'), 'arcade'])
 
 /** What stands in the corner on `screen`: its console, or the stick. */
 function shownOn(screen: string): { id: string; product: Product } {
