@@ -210,7 +210,6 @@ export async function currentMusic(
         // A media server's song plays from its own address; the rest from the file (or the page's, included).
         urls: library.songs.map((s) => s.url ?? songUrl(s.path)),
         files: library.songs.map((s) => s.path),
-        names: library.songs.map((s) => s.title),
         gains: library.songs.map((s) => (s.loudness === undefined ? null : loudnessGain(s.loudness))),
         shuffle: false,
         volume: Math.min(1, MUSIC_VOLUME[volume ?? 'medium'] * MUSIC_GAIN)
@@ -220,8 +219,7 @@ export async function currentMusic(
     // A playlist's tracks in its order, less any no longer there.
     const list = kind === 'music' && choice?.startsWith(PLAYLIST) ? playlists(config).find((p) => PLAYLIST + p.id === choice) : undefined
     const chosen = list ? list.files.filter((f) => files.includes(f)) : choice === SHUFFLE ? files : files.filter((f) => f === choice)
-    const names = chosen.map((file) => tracks[kind].find((t) => t.file === file)?.name ?? file)
-    return { urls: chosen.map(url), files: chosen, names, shuffle: choice === SHUFFLE || !!list?.shuffle, volume: Math.min(1, MUSIC_VOLUME[volume ?? 'medium'] * (kind === 'music' ? MUSIC_GAIN : 1)) }
+    return { urls: chosen.map(url), files: chosen, shuffle: choice === SHUFFLE || !!list?.shuffle, volume: Math.min(1, MUSIC_VOLUME[volume ?? 'medium'] * (kind === 'music' ? MUSIC_GAIN : 1)) }
   }
   const ambience = layer('ambience', config.ambienceVolume)
   // The ambience slider (Settings → Audio → Volume): its level, at half music's gain (50 is the old Medium).

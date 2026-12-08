@@ -1,5 +1,4 @@
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
@@ -246,11 +245,6 @@ export async function libraryAlbums(): Promise<MusicAlbum[]> {
 export async function albumSongs(id: string): Promise<MusicTags[]> {
   await load()
   return albumsNow().byId.get(id) ?? []
-}
-
-/** Whether there's an index on disk yet (a first scan still to finish). */
-export function hasMusicIndex(): boolean {
-  return existsSync(INDEX_FILE)
 }
 
 /** A song in the index by path (its tags), if it's there. */

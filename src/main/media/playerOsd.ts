@@ -240,7 +240,7 @@ function buttonLayout(buttons: PlayerButtonId[]): Map<PlayerButtonId, { x: numbe
   return at
 }
 
-function bar(state: PlayerState, now: number, fonts: OsdFonts): string[] {
+function bar(state: PlayerState, fonts: OsdFonts): string[] {
   const lines: string[] = []
   // The gradient: layers that all reach the bottom, each starting a little lower, so the dark
   // builds up smoothly (clear at the top, about 85% black at the bottom) with no seams between them.
@@ -426,7 +426,7 @@ function spinner(now: number): string[] {
 /** Everything on screen now, as ASS events (one a line); empty when nothing's showing. */
 export function renderOsd(state: PlayerState, now: number, fonts: OsdFonts): string {
   const lines: string[] = []
-  if (barShown(state, now) || state.menu) lines.push(...bar(state, now, fonts))
+  if (barShown(state, now) || state.menu) lines.push(...bar(state, fonts))
   if (state.loading) lines.push(...spinner(now))
   const middle = state.skipped
     ? `${state.skipped.by < 0 ? 'Rewinding' : 'Fast-forwarding'} ${Math.abs(state.skipped.by)} seconds`

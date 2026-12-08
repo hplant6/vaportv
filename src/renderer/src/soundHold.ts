@@ -13,11 +13,6 @@ export const SOUND_HOLD_EVENT = 'steamtv:sound-hold'
 
 let holds = 0
 
-/** Whether something holds the sound now. */
-export function soundHeld(): boolean {
-  return holds > 0
-}
-
 /** What music's volume is multiplied by now: HELD_VOLUME while held, else 1. */
 export function heldFactor(): number {
   return holds > 0 ? HELD_VOLUME : 1

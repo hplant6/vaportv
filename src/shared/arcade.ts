@@ -27,9 +27,3 @@ export const arcadeListName = (id: ArcadeList): string => ARCADE_LISTS.find((lis
 export function arcadeListHidden(hidden: ArcadeRow[], list: ArcadeList): boolean {
   return hidden.includes(list) || (list.startsWith('cps') && hidden.includes('cps'))
 }
-
-/** Saved hidden lists with `list` shown or hidden: an old 'cps' becomes the three boards first. */
-export function toggleArcadeList(hidden: ArcadeRow[], list: ArcadeList): ArcadeRow[] {
-  const lists = ARCADE_LISTS.map((l) => l.id).filter((id) => arcadeListHidden(hidden, id))
-  return lists.includes(list) ? lists.filter((id) => id !== list) : [...lists, list]
-}

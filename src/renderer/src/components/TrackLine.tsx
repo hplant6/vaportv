@@ -70,22 +70,3 @@ export function TrackLine({ track }: { track: MusicTrack }) {
   if (track.builtIn) return <>{track.credit}</>
   return <>{[track.artist, track.album, 'Your file', length].filter(Boolean).join(' · ')}</>
 }
-
-export type SongRow = { heading: 'Yours' | 'Included'; track?: undefined; i?: undefined } | { heading?: undefined; track: MusicTrack; i: number }
-
-/**
- * Tracks in two groups, yours first and then the ones that come with pistonTV, each under its heading (only when
- * there are both). `i` numbers the tracks through both, for their rows' ids.
- */
-export function songGroups(tracks: MusicTrack[]): SongRow[] {
-  const yours = tracks.filter((t) => !t.builtIn)
-  const included = tracks.filter((t) => t.builtIn)
-  const both = yours.length > 0 && included.length > 0
-  const rows: SongRow[] = []
-  let i = 0
-  if (both) rows.push({ heading: 'Yours' })
-  for (const track of yours) rows.push({ track, i: i++ })
-  if (both) rows.push({ heading: 'Included' })
-  for (const track of included) rows.push({ track, i: i++ })
-  return rows
-}

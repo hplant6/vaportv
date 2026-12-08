@@ -52,7 +52,6 @@ const frontListeners = new Set<(f: boolean) => void>()
 let resolveIntro: () => void = () => {}
 
 vi.mock('../components/Intro', () => ({ introDone: new Promise<void>((r) => (resolveIntro = r)) }))
-vi.mock('../components/MusicPreview', () => ({ MUSIC_HOLD_EVENT: 'steamtv:music-hold' }))
 vi.mock('../front', () => ({
   isFront: () => front,
   onFrontChange: (l: (f: boolean) => void) => (frontListeners.add(l), () => frontListeners.delete(l))

@@ -1,12 +1,11 @@
 import type { MusicTags } from '../../../shared/types'
 import { clampLevel, DEFAULT_MUSIC_LEVEL, levelGain, loudnessGain, UNMEASURED_GAIN } from '../../../shared/musicLevel'
 import { introDone } from '../components/Intro'
-import { MUSIC_HOLD_EVENT } from '../components/MusicPreview'
 import { isFront, onFrontChange } from '../front'
 import { registerDiagnostics } from '../diagnostics'
 import { trail } from '../trail'
 import { heldFactor, SOUND_HOLD_EVENT } from '../soundHold'
-import { MUSIC_CHANGED_EVENT } from './musicEvents'
+import { MUSIC_CHANGED_EVENT, MUSIC_HOLD_EVENT } from './musicEvents'
 import { isSoundOff, SOUND_TOGGLED_EVENT } from './soundOff'
 
 // pistonTV's music: one player, one audio element, for background music and for what you play

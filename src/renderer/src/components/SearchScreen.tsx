@@ -8,7 +8,7 @@ import { focus, openSettings, SEARCH_PICK_EVENT, useTrapClose } from '../input/f
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { AppTile } from './AppTile'
-import { MUSIC_HOLD_EVENT } from './MusicPreview'
+import { MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { CollectionGrid } from './CollectionGrid'
 import { Spinner } from './LaunchOverlay'
 import { OnScreenKeyboard } from './Keyboard'

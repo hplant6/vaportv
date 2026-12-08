@@ -1,72 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MusicKind } from '../../../shared/types'
 import { introDone } from './Intro'
-import { MUSIC_HOLD_EVENT } from './MusicPreview'
 import { SOUND_OFF_EVENT } from '../input/focus'
-import { toast } from './Toast'
 import { isFront, onFrontChange } from '../front'
 import { registerDiagnostics } from '../diagnostics'
 import { trail } from '../trail'
 import { heldFactor, SOUND_HOLD_EVENT } from '../soundHold'
-import { MUSIC_CHANGED_EVENT } from '../music/musicEvents'
+import { MUSIC_CHANGED_EVENT, MUSIC_HOLD_EVENT } from '../music/musicEvents'
 import { isSoundOff, SOUND_TOGGLED_EVENT, toggleSoundOff } from '../music/soundOff'
 import { startMusic } from '../music/player'
 
 export { MUSIC_CHANGED_EVENT }
 
-/** Now playing changed on a layer (detail: its kind). */
-export const NOW_PLAYING_EVENT = 'steamtv:now-playing'
-
-/** Settings asks a layer to move on, or back (detail: { kind, step }). */
-const SKIP_EVENT = 'steamtv:music-skip'
-
-/** What a layer has loaded: the track's file (null: nothing), whether it's sounding, and whether there's another to move to. */
-export interface NowPlaying {
-  file: string | null
-  playing: boolean
-  canSkip: boolean
-}
-
-const nowPlaying: Record<MusicKind, NowPlaying> = {
-  music: { file: null, playing: false, canSkip: false },
-  ambience: { file: null, playing: false, canSkip: false }
-}
-
-const publish = (kind: MusicKind, next: Partial<NowPlaying>): void => {
-  nowPlaying[kind] = { ...nowPlaying[kind], ...next }
-  window.dispatchEvent(new CustomEvent(NOW_PLAYING_EVENT, { detail: kind }))
-}
-
-/** What's on a layer, kept up to date (Settings → Music → Now playing). */
-export function useNowPlaying(kind: MusicKind): NowPlaying {
-  const [state, setState] = useState(nowPlaying[kind])
-  useEffect(() => {
-    const onChange = (event: Event): void => {
-      if ((event as CustomEvent<MusicKind>).detail === kind) setState(nowPlaying[kind])
-    }
-    setState(nowPlaying[kind])
-    window.addEventListener(NOW_PLAYING_EVENT, onChange)
-    return () => window.removeEventListener(NOW_PLAYING_EVENT, onChange)
-  }, [kind])
-  return state
-}
-
-/**
- * Move a layer on to its next track (1) or back to the one before (-1). `announce`: say which, in a toast (the
- * controller's Next song, pressed with nothing on screen to show it).
- */
-export function skipTrack(kind: MusicKind, step: 1 | -1, announce = false): void {
-  if (announce && !nowPlaying[kind].canSkip) {
-    toast(nowPlaying[kind].file ? 'Only one song to play' : 'No music playing')
-    return
-  }
-  window.dispatchEvent(new CustomEvent(SKIP_EVENT, { detail: { kind, step, announce } }))
-}
-
 const FADE_MS = 1200
-/** Skipping: the old track fades out this quickly before the next starts. */
-const SKIP_FADE_MS = 250
-/** Held (a preview, Files playing, voice search listening): out quickly, so it's quiet at once. */
+/** Held (Files or a film playing, voice search listening): out quickly, so it's quiet at once. */
 const HOLD_FADE_MS = 300
 /** How often a layer that should be sounding is checked, and started again if it isn't (a missed return to the front, the box waking). */
 const WATCH_MS = 3000
@@ -97,13 +44,10 @@ function Layer({ kind }: { kind: MusicKind }) {
     let fade: ReturnType<typeof setInterval> | undefined
     let playlist: string[] = []
     let files: string[] = []
-    let names: string[] = []
     /** Each track's loudness gain (null: not measured yet); the layer's volume. */
     let gains: (number | null)[] = []
     let base = 0
     let random = false
-    /** Tracks played before this one, newest last, so Previous can go back in a shuffle too. */
-    let history: string[] = []
 
     /**
      * The volume for the track that's on: the layer's, times its loudness gain, so a loud
@@ -126,15 +70,7 @@ function Layer({ kind }: { kind: MusicKind }) {
       }
     }
 
-    const show = (): void => {
-      level()
-      publish(kind, {
-        file: el.src ? (files[playlist.indexOf(el.src)] ?? null) : null,
-        canSkip: playlist.length > 1
-      })
-    }
-    const onPlay = (): void => publish(kind, { playing: true })
-    const onPause = (): void => publish(kind, { playing: false })
+    const show = (): void => level()
 
     const fadeTo = (to: number, then?: () => void, ms = FADE_MS): void => {
       clearInterval(fade)
@@ -153,7 +89,7 @@ function Layer({ kind }: { kind: MusicKind }) {
       }, 50)
     }
 
-    // Not over the intro video: it has its own sound. Nor over a song being previewed in Settings.
+    // Not over the intro video: it has its own sound.
     let introOver = false
     let held = false
     /** The track that last wouldn't play (logged once). */
@@ -194,10 +130,8 @@ function Layer({ kind }: { kind: MusicKind }) {
         gains = layers[kind].gains ?? urls.map(() => 1)
         playlist = urls.map(absolute)
         files = layers[kind].files
-        names = layers[kind].names
         trail(`music ${kind}: loaded ${playlist.length} tracks${shuffle ? ', shuffled' : ''}`)
         if (playlist.length === 0) {
-          history = []
           fadeTo(0, () => {
             el.pause()
             el.removeAttribute('src')
@@ -210,7 +144,6 @@ function Layer({ kind }: { kind: MusicKind }) {
         random = shuffle
         // Keep playing what's on if it's still in the list (a volume change, or Shuffle over the same track).
         if (!playlist.includes(el.src)) {
-          history = []
           el.src = shuffle ? pick() : playlist[0]
           el.volume = 0
         }
@@ -224,36 +157,10 @@ function Layer({ kind }: { kind: MusicKind }) {
 
     const onEnded = (): void => {
       if (el.loop || playlist.length === 0) return
-      history.push(el.src)
       el.src = following()
       show()
       // To this song's own level (a loud master quieter).
       el.play().then(() => fadeTo(target.current)).catch(() => {})
-    }
-
-    // Skipped from Settings: back goes to the last one played (else the one before in the list).
-    const onSkip = (event: Event): void => {
-      const { kind: which, step, announce } = (event as CustomEvent<{ kind: MusicKind; step: 1 | -1; announce: boolean }>).detail
-      if (which !== kind || playlist.length < 2) return
-      let next: string
-      if (step === 1) {
-        history.push(el.src)
-        next = following()
-      } else {
-        const back = history.pop()
-        next = back && playlist.includes(back) ? back : playlist[(playlist.indexOf(el.src) - 1 + playlist.length) % playlist.length]
-      }
-      history = history.slice(-50)
-      const swap = (): void => {
-        el.src = next
-        el.volume = 0
-        show()
-        start()
-        if (announce) toast(`♪ ${names[playlist.indexOf(next)] ?? 'Next song'}`)
-      }
-      // Fade out what's sounding first; a paused layer just changes track.
-      if (el.paused) swap()
-      else fadeTo(0, swap, SKIP_FADE_MS)
     }
 
     const onBlur = (): void => {
@@ -311,9 +218,6 @@ function Layer({ kind }: { kind: MusicKind }) {
       if (!el.paused) el.pause()
     })
     el.addEventListener('ended', onEnded)
-    el.addEventListener('play', onPlay)
-    el.addEventListener('pause', onPause)
-    window.addEventListener(SKIP_EVENT, onSkip)
     window.addEventListener(MUSIC_CHANGED_EVENT, load)
     window.addEventListener(MUSIC_HOLD_EVENT, onHold)
     window.addEventListener(SOUND_TOGGLED_EVENT, onSoundToggled)
@@ -323,9 +227,6 @@ function Layer({ kind }: { kind: MusicKind }) {
       window.removeEventListener(SOUND_TOGGLED_EVENT, onSoundToggled)
       clearInterval(fade)
       el.removeEventListener('ended', onEnded)
-      el.removeEventListener('play', onPlay)
-      el.removeEventListener('pause', onPause)
-      window.removeEventListener(SKIP_EVENT, onSkip)
       window.removeEventListener(MUSIC_CHANGED_EVENT, load)
       stopFront()
       stopResume()

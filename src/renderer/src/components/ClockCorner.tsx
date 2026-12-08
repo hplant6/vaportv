@@ -145,7 +145,7 @@ function Battery({ side }: { side: 'left' | 'right' }) {
 }
 
 /** One layout, as a corner draws it (Settings shows it too, as a preview). */
-export function ClockLayout({ id, side, preview = false }: { id: ClockWidget; side: 'left' | 'right'; preview?: boolean }) {
+export function ClockLayout({ id, side }: { id: ClockWidget; side: 'left' | 'right' }) {
   const now = useNow()
   const weather = useWeather()
   const sensorUnit = useCorners().sensorUnit

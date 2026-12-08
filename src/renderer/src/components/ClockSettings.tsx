@@ -74,7 +74,7 @@ export function ClockSettings() {
         ) : (
           id && (
             <span className="clock-preview display" aria-hidden="true">
-              <ClockLayout id={id} side={side} preview />
+              <ClockLayout id={id} side={side} />
             </span>
           )
         )}
