@@ -185,7 +185,7 @@ button {
 
 /* Windows' and panes' titles (32–36px: Game settings, a setting's heading) in Bold (Henry,
    2026-12-06; Medium from 12-05, Light before); buttons in the display font (Customize, Sort) in DemiBold (2026-12-04). */
-.licensed-display :is(.settings-heading, .settings-title, .game-settings-title, .music-section, .phone-upload-title, .claude-title, .terminal-title, .station-title, .update-version) {
+.licensed-display :is(.settings-heading, .settings-title, .game-settings-title, .music-section, .phone-upload-title, .claude-title, .terminal-title, .station-title, .update-version, .bug-title) {
   font-weight: 700;
 }
 
