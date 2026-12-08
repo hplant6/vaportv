@@ -2430,7 +2430,10 @@ button {
 /* pistonTV's logo at the foot of the sidebar, left-aligned under the title and the categories. */
 .settings-logo {
   flex: none;
-  width: 256px;
+  width: 205px; /* 256 × 0.8 */
+  height: auto;
+  /* Items sit on the right of the 256px column (align-items: flex-end); this puts the logo's left edge on the title's. */
+  margin-right: 51px;
   margin-top: auto;
   /* Up off the panel's bottom edge by about the gap above the title. */
   margin-bottom: 22px;

@@ -39,7 +39,7 @@ import { ActionRow, OverStage } from '../components/GooglePhotos'
 import { openMusicCustomize } from '../music/musicCustomize'
 import { useClaudeReady, useMusicFavorites } from '../music/favorites'
 import { BG_ALBUM, BG_LIBRARY, BG_LIKED, BG_STATION } from '../../../shared/backgroundMusic'
-import { AberrationLogo } from '../components/AberrationLogo'
+import colourLogo from '../assets/pistontv-logo-colour.svg'
 
 const LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
   { id: 'rows', name: 'Rows', detail: 'Poster art · scroll sideways' },
@@ -936,8 +936,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
               </button>
             ))}
           </div>
-          {/* The logo at the foot of the column, its left edge on the title's (Henry 2026-12-07). */}
-          <AberrationLogo className="settings-logo" />
+          {/* The full-colour logo at the foot of the column, still, its left edge on the title's (Henry 2026-12-07/08). */}
+          <img className="settings-logo" src={colourLogo} alt="pistonTV" />
         </div>
         <SettingsPane key={category} backTo={`#settings-category-${category}`}>
           {panes[category]}
