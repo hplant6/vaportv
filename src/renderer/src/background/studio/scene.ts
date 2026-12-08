@@ -135,7 +135,7 @@ const FOLLOW_DROP = 0.25
 /** Scrolling sideways, the camera and where it looks move along together this far (of the view's height at the mark). */
 const FOLLOW_SIDE = 0.08
 /** Each move, there or back, takes this long, eased in and out. */
-const FOLLOW_MS = 2000
+const FOLLOW_MS = 1250
 
 /** One axis of the camera's move: from where it was when it last changed course, to where it's going. */
 interface Move {
