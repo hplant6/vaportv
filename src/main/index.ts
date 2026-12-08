@@ -930,6 +930,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     hexFieldColor: hexFieldColor(config), diamondColor: diamondColor(config),
     consoleBackdropQuality: config.consoleBackdropQuality ?? 'high',
     spinningConsoles: config.spinningConsoles ?? true,
+    studioMotion: config.studioMotion ?? true,
     backdropQuality: config.backdropQuality ?? 'full',
     panelEffects: config.panelEffects ?? 'full',
     performanceDetected: config.performanceDetected ?? null,
@@ -1146,6 +1147,7 @@ ipcMain.handle('settings:dotWave', (_event, options: { color?: 'grey' | 'orange'
 )
 ipcMain.handle('settings:consoleBackdropQuality', (_event, quality: ConsoleBackdropQuality) => saveConfig({ consoleBackdropQuality: quality }))
 ipcMain.handle('settings:spinningConsoles', (_event, on: boolean) => saveConfig({ spinningConsoles: on }))
+ipcMain.handle('settings:studioMotion', (_event, on: boolean) => saveConfig({ studioMotion: on }))
 ipcMain.handle('settings:backdropQuality', (_event, quality: BackdropQuality) => saveConfig({ backdropQuality: quality }))
 ipcMain.handle('settings:panelEffects', (_event, effects: PanelEffects) => saveConfig({ panelEffects: effects }))
 ipcMain.handle('settings:performancePreset', (_event, tier: PerformanceTier) => saveConfig({ ...PRESETS[tier] }))
@@ -1521,7 +1523,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const record = c as unknown as Record<string, unknown>
   const out: Record<string, unknown> = {}
   const CHOICES = [
-    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'backdropQuality', 'panelEffects', 'performanceDetected',
+    'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
     'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]

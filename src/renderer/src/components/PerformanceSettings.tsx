@@ -36,7 +36,7 @@ const CONSOLE_QUALITIES: { id: ConsoleBackdropQuality; name: string }[] = [
 /** What a change needs redrawn: backdrops and panels read Performance's look; the consoles read the backdrop settings. */
 function announce(keys: (keyof PerformanceValues)[]): void {
   if (keys.some((k) => k === 'backdropQuality' || k === 'panelEffects')) window.dispatchEvent(new Event(PERFORMANCE_CHANGED_EVENT))
-  if (keys.some((k) => k === 'consoleBackdropQuality' || k === 'spinningConsoles')) window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT))
+  if (keys.some((k) => k === 'consoleBackdropQuality' || k === 'spinningConsoles' || k === 'studioMotion')) window.dispatchEvent(new Event(BACKDROP_CHANGED_EVENT))
 }
 
 export function PerformanceSettings() {
@@ -49,7 +49,8 @@ export function PerformanceSettings() {
         panelEffects: s.panelEffects,
         consoleBackdropQuality: s.consoleBackdropQuality,
         musicVisualizerPower: s.musicVisualizerPower,
-        spinningConsoles: s.spinningConsoles
+        spinningConsoles: s.spinningConsoles,
+        studioMotion: s.studioMotion
       })
       setRecommended(s.performanceDetected)
     })
@@ -150,6 +151,12 @@ export function PerformanceSettings() {
             detail={values.spinningConsoles ? 'Each console’s tab shows it turning' : 'Off: just the console’s logo'}
             on={values.spinningConsoles}
             onToggle={() => set('spinningConsoles', !values.spinningConsoles, () => window.steamtv.setSpinningConsoles(!values.spinningConsoles))}
+          />
+          <ToggleRow
+            label="Studio camera"
+            detail={values.studioMotion ? 'The Studio backdrop’s camera moves as you scroll' : 'Off: the Studio backdrop holds still'}
+            on={values.studioMotion}
+            onToggle={() => set('studioMotion', !values.studioMotion, () => window.steamtv.setStudioMotion(!values.studioMotion))}
           />
         </div>
       </div>

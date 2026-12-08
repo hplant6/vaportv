@@ -16,14 +16,16 @@ export interface PerformanceValues {
   consoleBackdropQuality: ConsoleBackdropQuality
   musicVisualizerPower: VisualizerPower
   spinningConsoles: boolean
+  /** The Studio backdrop's camera moving as you scroll (off: it holds still, drawn once). */
+  studioMotion: boolean
 }
 
-export const PERFORMANCE_KEYS: (keyof PerformanceValues)[] = ['backdropQuality', 'panelEffects', 'consoleBackdropQuality', 'musicVisualizerPower', 'spinningConsoles']
+export const PERFORMANCE_KEYS: (keyof PerformanceValues)[] = ['backdropQuality', 'panelEffects', 'consoleBackdropQuality', 'musicVisualizerPower', 'spinningConsoles', 'studioMotion']
 
 export const PRESETS: Record<PerformanceTier, PerformanceValues> = {
-  fast: { backdropQuality: 'full', panelEffects: 'full', consoleBackdropQuality: 'high', musicVisualizerPower: 'fast', spinningConsoles: true },
-  average: { backdropQuality: 'balanced', panelEffects: 'full', consoleBackdropQuality: 'medium', musicVisualizerPower: 'fast', spinningConsoles: true },
-  slow: { backdropQuality: 'light', panelEffects: 'simple', consoleBackdropQuality: 'low', musicVisualizerPower: 'slow', spinningConsoles: false }
+  fast: { backdropQuality: 'full', panelEffects: 'full', consoleBackdropQuality: 'high', musicVisualizerPower: 'fast', spinningConsoles: true, studioMotion: true },
+  average: { backdropQuality: 'balanced', panelEffects: 'full', consoleBackdropQuality: 'medium', musicVisualizerPower: 'fast', spinningConsoles: true, studioMotion: true },
+  slow: { backdropQuality: 'light', panelEffects: 'simple', consoleBackdropQuality: 'low', musicVisualizerPower: 'slow', spinningConsoles: false, studioMotion: false }
 }
 
 export const TIERS: PerformanceTier[] = ['fast', 'average', 'slow']

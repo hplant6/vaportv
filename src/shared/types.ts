@@ -839,6 +839,8 @@ export interface Settings {
   consoleBackdropQuality: ConsoleBackdropQuality
   /** Settings → Performance: each console's tab shows it turning slowly; off, just its logo. */
   spinningConsoles: boolean
+  /** Settings → Performance: the Studio backdrop's camera moves as you scroll; off, it holds still. */
+  studioMotion: boolean
   backdropQuality: BackdropQuality
   panelEffects: PanelEffects
   /** The preset picked for this machine on its first run (Performance marks it Recommended). */
@@ -1553,6 +1555,7 @@ export interface SteamTvApi {
   setDiamondColor(color: DiamondColor): Promise<void>
   setConsoleBackdropQuality(quality: ConsoleBackdropQuality): Promise<void>
   setSpinningConsoles(on: boolean): Promise<void>
+  setStudioMotion(on: boolean): Promise<void>
   setBackdropQuality(quality: BackdropQuality): Promise<void>
   setPanelEffects(effects: PanelEffects): Promise<void>
   /** Sets every Performance control to the preset's. */

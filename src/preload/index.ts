@@ -56,6 +56,7 @@ const api: SteamTvApi = {
   setDiamondColor: (color) => ipcRenderer.invoke('settings:diamondColor', color),
   setConsoleBackdropQuality: (quality) => ipcRenderer.invoke('settings:consoleBackdropQuality', quality),
   setSpinningConsoles: (on) => ipcRenderer.invoke('settings:spinningConsoles', on),
+  setStudioMotion: (on) => ipcRenderer.invoke('settings:studioMotion', on),
   setBackdropQuality: (quality) => ipcRenderer.invoke('settings:backdropQuality', quality),
   setPanelEffects: (effects) => ipcRenderer.invoke('settings:panelEffects', effects),
   setPerformancePreset: (tier) => ipcRenderer.invoke('settings:performancePreset', tier),

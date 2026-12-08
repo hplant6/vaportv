@@ -117,7 +117,15 @@ function lighten(material: THREE.Material): void {
  * screensaver). Otherwise a still: the camera at rest, the model on the floor where the screen point
  * `at` (0 … 1 across, 0 … 1 down) falls, `width` its share of the view's height, turned `turn`.
  */
-export type Placement = 'mark' | { at: [number, number]; width: number; turn: number }
+export type Placement = 'mark' | { at: [number, number]; width: number; turn: number; follow?: () => number }
+
+/**
+ * A still that follows scrolling (`follow`: how far down the page is, 0 … 1): at the page's end the
+ * camera's this far below where it rests at the top (a share of the screensaver's rise), aimed the same.
+ */
+const FOLLOW_DROP = 0.3
+/** How quickly the camera catches up with the page (ms to cover about two thirds of the way). */
+const FOLLOW_MS = 260
 
 const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; shadow: number; fps: number }> = {
   high: { pixels: 'native', shadow: 2048, fps: 60 },
@@ -149,6 +157,9 @@ export function startStudio(
   renderer.setSize(WIDTH, HEIGHT, false)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.VSMShadowMap
+  // Only the camera ever moves: the shadow's drawn once, with the first frame.
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
   RectAreaLightUniformsLib.init()
 
   const scene = new THREE.Scene()
@@ -377,12 +388,22 @@ export function startStudio(
   let shown = false
   let raf = 0
   const pace = pacer(level.fps)
+  // A still that follows scrolling is drawn only while its camera is moving; one that doesn't, once.
+  const follow = placement === 'mark' ? undefined : placement.follow
+  let depth = follow?.() ?? 0
+  let last = 0
   const frame = (now: number): void => {
-    // A still is drawn once: nothing in it moves.
-    if (still && shown) return
+    if (still && shown && !follow) return
     raf = requestAnimationFrame(frame)
     if (document.hidden || !ready || !pace(now)) return
-    if (!still) {
+    if (still && follow) {
+      const want = follow()
+      const dt = last ? now - last : 0
+      last = now
+      if (shown && Math.abs(want - depth) < 0.0005) return
+      depth = shown ? want + (depth - want) * Math.exp(-dt / FOLLOW_MS) : want
+      aim(-FOLLOW_DROP * depth)
+    } else if (!still) {
       const from = shownAt()
       // Eased out, gently: moving from the moment it shows, settling onto its resting view.
       const t = from === null ? 0 : Math.min(1, (now - from) / DESCENT_MS)
