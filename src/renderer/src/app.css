@@ -1805,8 +1805,8 @@ button {
   top: 56px;
   right: 64px;
   z-index: 1;
-  /* The same full-colour logo as Settings, in the same place for every style. */
-  width: 216px;
+  /* The same full-colour logo as Settings, in the same place for every style; 25% smaller (Henry 2026-12-08). */
+  width: 162px;
   opacity: 0.85;
   transition: transform 2s ease;
 }
@@ -2368,6 +2368,9 @@ button {
 /* ── pistonTV's logo (PistonLogo.tsx): the full-colour image, still ── */
 .piston-logo {
   display: block;
+  /* Its box's width (the SVG's own 315px would spill out of a narrower one); a class sizes it where it's used. */
+  width: 100%;
+  height: auto;
   aspect-ratio: 315 / 115;
   object-fit: contain;
 }

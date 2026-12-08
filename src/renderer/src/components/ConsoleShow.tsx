@@ -11,8 +11,16 @@ const HOLD_MS = 5000
 /** The next one starts loading this long before its turn, so it's ready to fade straight in. */
 const PRELOAD_MS = 2500
 
-/** Tabs with a backdrop of their own that isn't a console (the Apps tab's VHS tapes). */
-const NOT_CONSOLES = new Set(['apps'])
+/** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
+const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
+
+/**
+ * Framing for the screensaver only, over the tab backdrop's: the arcade cabinet is tall, and the
+ * tab's framing (sized for low, wide consoles) crops its top and bottom, so here it's seen whole.
+ */
+const SAVER_FRAMING: Partial<Record<string, Partial<Product>>> = {
+  arcade: { zoom: 0.5, shiftDown: -0.04 }
+}
 
 /** One console's turn: loading out of sight until `show`. */
 interface Shot {
@@ -145,9 +153,10 @@ function ShotView({
     fail.current = onFail
   })
   const unavailable = useCallback(() => fail.current(), [])
+  const product = useMemo(() => ({ ...PRODUCTS[shot.id]!, ...SAVER_FRAMING[shot.id] }), [shot.id])
   return (
     <ProductBackground
-      product={PRODUCTS[shot.id]!}
+      product={product}
       quality={quality}
       show={shot.show}
       onReady={onReady}
