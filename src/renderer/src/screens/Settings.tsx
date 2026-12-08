@@ -194,6 +194,7 @@ const SCREENSAVER_STYLES: { id: ScreensaverStyle; name: string; detail: string }
   { id: 'slideshow', name: 'Slideshow', detail: 'Game art and photos' },
   { id: 'backdrop', name: 'Living backdrop', detail: 'The backdrop with a big clock' },
   { id: 'consoles', name: 'Consoles', detail: 'Each of your consoles in turn, 5 seconds apiece' },
+  { id: 'crane', name: 'Console crane', detail: 'Each console still as the camera sinks down to it, on brown film grain' },
   { id: 'clock', name: 'Clock & weather', detail: 'On black' }
 ]
 

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ConsoleBackdropQuality } from '../../../shared/types'
 import type { Product } from './products'
+import type { ProductLook } from './product/scene'
 
 /**
  * A console's tab backdrop: the console in neon, the camera swinging round it. Calls onUnavailable if it can't run (or the model isn't in this build).
@@ -13,6 +14,7 @@ export function ProductBackground({
   show = true,
   onReady,
   epoch,
+  look,
   fadeMs = 1200
 }: {
   product: Product
@@ -22,6 +24,8 @@ export function ProductBackground({
   onReady?: () => void
   /** See startProduct: when the shared camera swing began. Read once, when the scene starts. */
   epoch?: number
+  /** The screensaver's Console crane (see startProduct). Read once, when the scene starts. */
+  look?: ProductLook
   /** How long it takes to fade in. */
   fadeMs?: number
 }) {
@@ -30,6 +34,7 @@ export function ProductBackground({
   const [ready, setReady] = useState(false)
   const readyCallback = useRef(onReady)
   const startEpoch = useRef(epoch)
+  const startLook = useRef(look)
   useLayoutEffect(() => {
     readyCallback.current = onReady
   })
@@ -53,7 +58,8 @@ export function ProductBackground({
               readyCallback.current?.()
             },
             fail,
-            startEpoch.current
+            startEpoch.current,
+            startLook.current
           )
       })
       .catch(fail)

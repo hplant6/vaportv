@@ -59,7 +59,51 @@ const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; refle
 /** Bloom: how strong, how wide (0-1), and how bright light has to be before tone mapping to glow. */
 const BLOOM = { strength: 0.6, radius: 0.5, threshold: 0.8 }
 
-/** The mirror floor: its reflection this dark, and fading to black from FLOOR_FADE[0] to [1] metres out. */
+/**
+ * The screensaver's Console crane: the console still, the camera sinking from above it to near its
+ * eye level (CRANE_FROM to CRANE_TO degrees up, over CRANE_SECONDS, from its first frame), seen
+ * CRANE_AZIMUTH off straight on, to `side`; the room `surface` (a CSS colour) in place of black.
+ */
+export interface ProductLook {
+  motion: 'crane'
+  surface: string
+  side: 1 | -1
+}
+const CRANE_FROM = THREE.MathUtils.degToRad(40)
+const CRANE_TO = THREE.MathUtils.degToRad(4)
+const CRANE_SECONDS = 12
+const CRANE_AZIMUTH = THREE.MathUtils.degToRad(24)
+
+/**
+ * three's ACES filmic curve (tonemapping_pars_fragment), linear in and out: what a linear colour
+ * comes out as on screen, before sRGB encoding.
+ */
+function aces(c: [number, number, number], exposure: number): [number, number, number] {
+  const k = exposure / 0.6
+  const [r, g, b] = c.map((x) => x * k)
+  const fit = (v: number): number => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081)
+  const i = [fit(0.59719 * r + 0.35458 * g + 0.04823 * b), fit(0.076 * r + 0.90834 * g + 0.01566 * b), fit(0.0284 * r + 0.13383 * g + 0.83777 * b)]
+  const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+  return [
+    clamp(1.60475 * i[0] - 0.53108 * i[1] - 0.07367 * i[2]),
+    clamp(-0.10208 * i[0] + 1.10813 * i[1] - 0.00605 * i[2]),
+    clamp(-0.00327 * i[0] - 0.07276 * i[1] + 1.07602 * i[2])
+  ]
+}
+
+/** The colour to draw so that, tone mapped at `exposure`, it shows as `css` exactly (the room's surface: the site's brown, not a darker one). */
+function untoned(css: string, exposure: number): THREE.Color {
+  const want = new THREE.Color(css)
+  const target: [number, number, number] = [want.r, want.g, want.b]
+  let x: [number, number, number] = [...target]
+  for (let n = 0; n < 60; n++) {
+    const got = aces(x, exposure)
+    x = x.map((v, i) => (got[i] > 1e-6 ? v * (target[i] / got[i]) : v + 1e-4)) as [number, number, number]
+  }
+  return new THREE.Color(x[0], x[1], x[2])
+}
+
+/** The mirror floor: its reflection this dark, and fading to black (or the crane's surface) from FLOOR_FADE[0] to [1] metres out. */
 const FLOOR_TINT = 0x3a3a3a
 const FLOOR_FADE = [0.3, 1.6]
 
@@ -123,7 +167,10 @@ export function environment(renderer: THREE.WebGLRenderer): THREE.Texture {
  * Black mirror floor: a Reflector, with a disc over it darkening the reflection away from the console.
  * Its reflection is drawn small (`size` of the stage), which softens it like the glossy (not polished) floor in Blender, and costs less.
  */
-function buildFloor(scene: THREE.Scene, size: number): Reflector {
+/** The crane's floor: its surface colour over the reflection this much even at the console's foot, so the floor reads as the room's colour with a soft reflection, not a black mirror. */
+const CRANE_FLOOR_COVER = 0.72
+
+function buildFloor(scene: THREE.Scene, size: number, surface?: THREE.Color): Reflector {
   const mirror = new Reflector(new THREE.PlaneGeometry(20, 20), {
     color: FLOOR_TINT,
     textureWidth: Math.round(WIDTH * size),
@@ -135,9 +182,17 @@ function buildFloor(scene: THREE.Scene, size: number): Reflector {
   const fade = new THREE.Mesh(
     new THREE.PlaneGeometry(20, 20),
     new THREE.ShaderMaterial({
-      uniforms: { uFade: { value: new THREE.Vector2(FLOOR_FADE[0], FLOOR_FADE[1]) } },
+      uniforms: { uFade: { value: new THREE.Vector2(FLOOR_FADE[0], FLOOR_FADE[1]) }, uSurface: { value: surface ?? new THREE.Color(0, 0, 0) }, uCover: { value: surface ? CRANE_FLOOR_COVER : 0 } },
       vertexShader: 'varying vec2 vXZ; void main() { vXZ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec2 uFade; varying vec2 vXZ; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, smoothstep(uFade.x, uFade.y, length(vXZ))); }',
+      // Tone mapped like everything else, so it meets the room's surface without a seam (a no-op on black).
+      fragmentShader: [
+        'uniform vec2 uFade; uniform vec3 uSurface; uniform float uCover; varying vec2 vXZ;',
+        'void main() {',
+        '  gl_FragColor = vec4(uSurface, mix(uCover, 1.0, smoothstep(uFade.x, uFade.y, length(vXZ))));',
+        '  #include <tonemapping_fragment>',
+        '  #include <colorspace_fragment>',
+        '}'
+      ].join('\n'),
       transparent: true,
       depthWrite: false
     })
@@ -373,7 +428,9 @@ export function startProduct(
   onError: (err: unknown) => void,
   /** When the camera's swing began (performance.now() time): set, it joins the swing there rather than starting it,
    *  so the screensaver's consoles share one continuous camera move. */
-  epoch?: number
+  epoch?: number,
+  /** The screensaver's Console crane, in place of the swing. */
+  look?: ProductLook
 ): () => void {
   const level = QUALITY[quality]
   // The screen's own pixels per stage pixel: 2 on a 4K TV, under 1 on a Deck. Medium and low never draw more than the screen has.
@@ -387,11 +444,18 @@ export function startProduct(
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x000000)
+  // The crane's room: a sphere of its surface colour round everything (not scene.background, which
+  // bloom's tone mapping would darken and the plain path wouldn't), so it's the same at every quality.
+  const surface = look ? untoned(look.surface, product.exposure ?? 1) : undefined
+  if (surface) {
+    const room = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: surface, side: THREE.BackSide, depthWrite: false }))
+    scene.add(room)
+  }
   scene.environment = environment(renderer)
   scene.environmentIntensity = 0.6
   const camera = new THREE.PerspectiveCamera(32, WIDTH / HEIGHT, 0.02, 50)
   camera.setViewOffset(WIDTH, HEIGHT, -(product.shiftRight ?? 0) * WIDTH, -(SHIFT_DOWN + (product.shiftDown ?? 0)) * HEIGHT, WIDTH, HEIGHT)
-  const mirror = buildFloor(scene, level.reflection)
+  const mirror = buildFloor(scene, level.reflection, surface)
 
   // With bloom, the scene's drawn in linear light to a multisampled half-float target, glows added, then tone mapped
   // (OutputPass uses the renderer's ACES and exposure) and drawn to the screen.
@@ -445,9 +509,16 @@ export function startProduct(
     // A sine swing slows into each end on its own; `front` is 1 passing straight on, 0 at the ends.
     const phase = (time / SWING_SECONDS) * Math.PI * 2
     const front = Math.cos(phase) ** 2
-    const distance = ((DISTANCE - PUSH_IN * front) * scale) / (product.zoom ?? 1)
-    const elevation = (product.elevation === undefined ? ELEVATION : THREE.MathUtils.degToRad(product.elevation)) + RISE * (1 - front)
-    offset.setFromSphericalCoords(distance, Math.PI / 2 - elevation, SWING * Math.sin(phase))
+    if (look) {
+      // The crane: from above, down towards its eye level, steadily (it's still moving as it fades out).
+      const down = Math.min(1, time / CRANE_SECONDS)
+      const elevation = CRANE_FROM + (CRANE_TO - CRANE_FROM) * down
+      offset.setFromSphericalCoords((DISTANCE * scale) / (product.zoom ?? 1), Math.PI / 2 - elevation, CRANE_AZIMUTH * look.side)
+    } else {
+      const distance = ((DISTANCE - PUSH_IN * front) * scale) / (product.zoom ?? 1)
+      const elevation = (product.elevation === undefined ? ELEVATION : THREE.MathUtils.degToRad(product.elevation)) + RISE * (1 - front)
+      offset.setFromSphericalCoords(distance, Math.PI / 2 - elevation, SWING * Math.sin(phase))
+    }
     camera.position.copy(target).add(offset)
     camera.lookAt(aim)
     if (composer) composer.render()

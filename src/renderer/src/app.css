@@ -1741,6 +1741,21 @@ button {
   animation: screensaver-in 1.2s ease both;
 }
 
+/* Console crane: the site's stand-by brown (FilmGrain's STANDBY_BROWN) until the first console's up. */
+.screensaver-crane {
+  background: #21150d;
+}
+
+/* The film grain and vignette over the crane's consoles (FilmGrain.tsx): an overlay blend, mid-grey changing nothing. */
+.film-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
 @keyframes screensaver-in {
   from {
     opacity: 0;

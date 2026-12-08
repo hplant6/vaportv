@@ -4,6 +4,7 @@ import { idleMs, keptAwake, onScreensaver, onScreensaverStep, screensaverUp, set
 import { useNow } from './useNow'
 import { PistonLogo } from './PistonLogo'
 import { ConsoleShow } from './ConsoleShow'
+import { FilmGrain } from '../background/FilmGrain'
 
 /** Settings fires this after changing the delay, or to preview the screensaver (detail: 'preview'). */
 export const SCREENSAVER_EVENT = 'steamtv:screensaver'
@@ -122,6 +123,17 @@ export function Screensaver() {
   if (style === 'backdrop') {
     return (
       <div className="screensaver over-backdrop">
+        <DriftingClock spot={clockSpot} />
+        <ScreensaverLogo />
+      </div>
+    )
+  }
+  if (style === 'crane') {
+    // On the website's stand-by brown, under its film grain; the clock and logo above the grain.
+    return (
+      <div className="screensaver screensaver-crane">
+        <ConsoleShow crane />
+        <FilmGrain />
         <DriftingClock spot={clockSpot} />
         <ScreensaverLogo />
       </div>
