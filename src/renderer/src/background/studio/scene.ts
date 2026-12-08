@@ -134,24 +134,31 @@ export interface ScrollWay {
 const FOLLOW_DROP = 0.25
 /** Scrolling sideways, the camera and where it looks move along together this far (of the view's height at the mark). */
 const FOLLOW_SIDE = 0.08
-/** Each move, there or back, takes this long, eased in and out. */
+/** Each move, there or back, takes about this long (to within 5%), easing in and out. */
 const FOLLOW_MS = 1250
+/** A critically damped spring's time constant for that: it covers 95% of a move in about 2.37 of them. */
+const SPRING_S = FOLLOW_MS / 1000 / 2.37
 
-/** One axis of the camera's move: from where it was when it last changed course, to where it's going. */
+/**
+ * One axis of the camera's move, as a critically damped spring: it gathers speed from rest,
+ * settles onto where it's going without overshooting, and turning back mid-way (you stopped
+ * scrolling) carries its speed through the turn instead of stopping dead.
+ */
 interface Move {
-  from: number
-  to: number
-  start: number
   value: number
+  speed: number
 }
 
-/** Steps `move` towards `want` at `now`: true while it's still on its way. */
-function step(move: Move, want: number, now: number): boolean {
-  if (want !== move.to) Object.assign(move, { from: move.value, to: want, start: now })
-  const k = Math.min(1, (now - move.start) / FOLLOW_MS)
-  const eased = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2
-  move.value = move.from + (move.to - move.from) * eased
-  return k < 1
+/** Steps `move` towards `want` by `dt` seconds: true while it's still on its way. */
+function step(move: Move, want: number, dt: number): boolean {
+  const omega = 2 / SPRING_S
+  const x = omega * dt
+  const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+  const off = move.value - want
+  const temp = (move.speed + omega * off) * dt
+  move.speed = (move.speed - omega * temp) * decay
+  move.value = want + (off + temp) * decay
+  return Math.abs(move.value - want) > 0.001 || Math.abs(move.speed) > 0.001
 }
 
 const QUALITY: Record<ConsoleBackdropQuality, { pixels: number | 'native'; shadow: number; fps: number }> = {
@@ -432,17 +439,20 @@ export function startStudio(
   const pace = pacer(level.fps)
   // A still that follows scrolling is drawn only while its camera is moving; one that doesn't, once.
   const follow = placement === 'mark' ? undefined : placement.follow
-  const down: Move = { from: 0, to: 0, start: 0, value: 0 }
-  const across: Move = { from: 0, to: 0, start: 0, value: 0 }
+  const down: Move = { value: 0, speed: 0 }
+  const across: Move = { value: 0, speed: 0 }
   let settled = false
+  let last = 0
   const frame = (now: number): void => {
     if (still && shown && !follow) return
     raf = requestAnimationFrame(frame)
     if (document.hidden || !ready || !pace(now)) return
     if (still && follow) {
       const way = follow()
-      const vertical = step(down, way.y, now)
-      const sideways = step(across, way.x, now)
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
+      last = now
+      const vertical = step(down, way.y, dt)
+      const sideways = step(across, way.x, dt)
       const moving = vertical || sideways
       if (shown && settled && !moving) return
       settled = !moving
