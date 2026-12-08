@@ -357,3 +357,6 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     white: 0.45
   }
 }
+
+/** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
+export const NOT_CONSOLES = new Set(['apps', 'media', 'music'])

@@ -342,8 +342,10 @@ export function startStudio(
     })
     const box = new THREE.Box3().setFromObject(model)
     const size = box.getSize(new THREE.Vector3())
+    // A still's model is kept to its share both ways (no taller than three quarters of it: a GameCube or arcade cabinet stays in the corner).
     const share = placement === 'mark' ? (pose.width ?? WIDTH_SHARE) : placement.width
-    const s = Math.min((share * viewH) / Math.max(size.x, size.z), ((pose.height ?? HEIGHT_SHARE) * viewH) / size.y)
+    const tallest = placement === 'mark' ? (pose.height ?? HEIGHT_SHARE) : placement.width * 0.75
+    const s = Math.min((share * viewH) / Math.max(size.x, size.z), (tallest * viewH) / size.y)
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
     const holder = new THREE.Group()
     holder.add(model)

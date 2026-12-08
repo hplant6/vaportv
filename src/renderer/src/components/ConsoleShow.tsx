@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ConsoleBackdropQuality } from '../../../shared/types'
 import { ProductBackground } from '../background/ProductBackground'
 import { StudioBackground } from '../background/StudioBackground'
-import { PRODUCTS, type Product } from '../background/products'
+import { NOT_CONSOLES, PRODUCTS, type Product } from '../background/products'
 import { allTabs, useTabArrangement } from '../availableTabs'
 
 /** How long one console fades into the next; the one underneath goes once the new one is fully up. */
@@ -13,8 +13,6 @@ const STUDIO_HOLD_MS = 8000
 /** The next one starts loading this long before its turn, so it's ready to fade straight in. */
 const PRELOAD_MS = 2500
 
-/** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
-const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
 /** Console Studio's: the tapes are in it (Henry 2026-12-08), as on the website. */
 const NOT_IN_STUDIO = new Set(['apps', 'music'])
 

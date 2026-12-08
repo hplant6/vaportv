@@ -315,7 +315,7 @@ export function App() {
         ) : shownBackdrop === 'waves' ? (
           <WavesBackground onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'studio' ? (
-          <StudioBackdrop onUnavailable={backdropUnavailable} />
+          <StudioBackdrop screen={screen} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'tunnel' ? (
           <StarTunnelBackground colors={tunnelColors} onUnavailable={backdropUnavailable} />
         ) : (
