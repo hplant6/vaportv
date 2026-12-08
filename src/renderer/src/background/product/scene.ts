@@ -161,7 +161,7 @@ async function loadModel(url: string): Promise<ArrayBuffer> {
 }
 
 /** The console as loaded: its model, with the product's fixes and screen. */
-async function loadConsole(product: Product): Promise<THREE.Object3D> {
+export async function loadConsole(product: Product): Promise<THREE.Object3D> {
   // The models' geometry is meshopt-compressed (scripts/private-assets.mjs), their textures WebP.
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(product.model), '')
   const model = gltf.scene

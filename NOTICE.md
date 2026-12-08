@@ -12,6 +12,7 @@ either version 3 of the License, or (at your option) any later version. See
 | What | Where | Author | Licence |
 |---|---|---|---|
 | "Atari Lynx Mk1" 3D model (the Lynx tab's console), laid flat, textures resized and compressed, a game screenshot laid on its screen | `models/lynx.glb`, shipped encrypted as `private/lynx.vtm` | Prix Studios, [sketchfab.com/3d-models/atari-lynx-mk1-19163d8c9a464eda85977f245b3e6525](https://sketchfab.com/3d-models/atari-lynx-mk1-19163d8c9a464eda85977f245b3e6525) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| The amber studio (the Console Studio screensaver's set): a Blender render of the empty set, and its floor, wall, camera and lights | `src/renderer/public/studio/set-b.webp`, `set-b.glb` | Made with an AI generation service (its product taken out), rendered for pistonTV's website | pistonTV's own |
 | Console logos (each console tab's left bar) | `src/renderer/src/assets/logos/` | From the media of the Alpha theme for ES-DE | Trademarks of their owners, used only to name each console |
 | D-pad left and right icon (the video player's Scrub hint) | `src/renderer/src/assets/buttons/dpad_leftright.svg` | From the help icons of the Alpha theme for ES-DE | As the theme's own |
 | "GLSL Sample027" (Chromatic Waves backdrop), with itshenry.me's tuning | `src/renderer/src/background/WavesBackground.tsx` | Web_yuki1027 (CodePen) | MIT (CodePen public pen) |

@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ConsoleBackdropQuality } from '../../../shared/types'
 import { ProductBackground } from '../background/ProductBackground'
+import { StudioBackground } from '../background/StudioBackground'
 import { PRODUCTS, type Product } from '../background/products'
 import { allTabs, useTabArrangement } from '../availableTabs'
 
 /** How long one console fades into the next; the one underneath goes once the new one is fully up. */
 const FADE_MS = 2000
-/** How long each console holds once it's fully faded in. */
+/** How long each console holds once it's fully faded in (Console Studio's: long enough for most of the camera's descent). */
 const HOLD_MS = 5000
+const STUDIO_HOLD_MS = 8000
 /** The next one starts loading this long before its turn, so it's ready to fade straight in. */
 const PRELOAD_MS = 2500
 
 /** Tabs with a backdrop of their own that isn't a console: Apps' TV, Video's VHS tapes, Music's turntable (Henry 2026-12-08). */
 const NOT_CONSOLES = new Set(['apps', 'media', 'music'])
+/** Console Studio's: the tapes are in it (Henry 2026-12-08), as on the website. */
+const NOT_IN_STUDIO = new Set(['apps', 'music'])
 
 /**
  * Framing for the screensaver only, over the tab backdrop's: the arcade cabinet is tall, and the
@@ -32,11 +36,12 @@ interface Shot {
 let shotKeys = 0
 
 /** The consoles you have tabs for, in the bar's order, each once (the 32X shares the Genesis). */
-function yourConsoles(): string[] {
+function yourConsoles(studio: boolean): string[] {
+  const skip = studio ? NOT_IN_STUDIO : NOT_CONSOLES
   const seen = new Set<Product>()
   return allTabs().filter((id) => {
     const product = PRODUCTS[id]
-    if (!product || NOT_CONSOLES.has(id) || seen.has(product)) return false
+    if (!product || skip.has(id) || seen.has(product)) return false
     seen.add(product)
     return true
   })
@@ -46,12 +51,13 @@ function yourConsoles(): string[] {
  * The Consoles screensaver: each of your consoles' tab backdrops in turn, from a random one on, each
  * fading in over the last. One that can't load (no model in this build, no WebGL) is skipped.
  */
-export function ConsoleShow() {
+export function ConsoleShow({ studio = false }: { studio?: boolean }) {
+  const hold = studio ? STUDIO_HOLD_MS : HOLD_MS
   const arrangement = useTabArrangement()
   const [quality, setQuality] = useState<ConsoleBackdropQuality | null>(null)
   const [down, setDown] = useState<string[]>([])
   // `arrangement` changes when the tabs do; allTabs() reads it.
-  const consoles = useMemo(() => yourConsoles().filter((id) => !down.includes(id)), [arrangement, down])
+  const consoles = useMemo(() => yourConsoles(studio).filter((id) => !down.includes(id)), [arrangement, down, studio])
   const [shots, setShots] = useState<Shot[]>([])
   const [ready, setReady] = useState<number[]>([])
   /** The current one's time is up: the next shows as soon as it's ready. */
@@ -82,8 +88,8 @@ export function ConsoleShow() {
     if (!current || !currentReady || consoles.length < 2) return
     setDue(false)
     // Its time counts from when it started to fade in: the fade, then the hold.
-    const load = setTimeout(() => queue(current.id), FADE_MS + HOLD_MS - PRELOAD_MS)
-    const turn = setTimeout(() => setDue(true), FADE_MS + HOLD_MS)
+    const load = setTimeout(() => queue(current.id), FADE_MS + hold - PRELOAD_MS)
+    const turn = setTimeout(() => setDue(true), FADE_MS + hold)
     return () => {
       clearTimeout(load)
       clearTimeout(turn)
@@ -128,7 +134,7 @@ export function ConsoleShow() {
   return (
     <>
       {shots.map((shot) => (
-        <ShotView key={shot.key} shot={shot} quality={quality} epoch={epoch.current} onReady={() => onReady(shot.key)} onFail={() => onFail(shot)} />
+        <ShotView key={shot.key} shot={shot} quality={quality} epoch={epoch.current} studio={studio} onReady={() => onReady(shot.key)} onFail={() => onFail(shot)} />
       ))}
     </>
   )
@@ -139,12 +145,14 @@ function ShotView({
   shot,
   quality,
   epoch,
+  studio,
   onReady,
   onFail
 }: {
   shot: Shot
   quality: ConsoleBackdropQuality
   epoch: number
+  studio: boolean
   onReady: () => void
   onFail: () => void
 }) {
@@ -153,7 +161,22 @@ function ShotView({
     fail.current = onFail
   })
   const unavailable = useCallback(() => fail.current(), [])
-  const product = useMemo(() => ({ ...PRODUCTS[shot.id]!, ...SAVER_FRAMING[shot.id] }), [shot.id])
+  const product = useMemo(() => (studio ? PRODUCTS[shot.id]! : { ...PRODUCTS[shot.id]!, ...SAVER_FRAMING[shot.id] }), [shot.id, studio])
+  if (studio) {
+    // Turned to show one side, then the other, turn about.
+    return (
+      <StudioBackground
+        product={product}
+        tab={shot.id}
+        side={shot.key % 2 ? 1 : -1}
+        quality={quality}
+        show={shot.show}
+        onReady={onReady}
+        onUnavailable={unavailable}
+        fadeMs={FADE_MS}
+      />
+    )
+  }
   return (
     <ProductBackground
       product={product}

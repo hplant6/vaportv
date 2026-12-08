@@ -127,6 +127,15 @@ export function Screensaver() {
       </div>
     )
   }
+  if (style === 'studio') {
+    return (
+      <div className="screensaver">
+        <ConsoleShow studio />
+        <DriftingClock spot={clockSpot} />
+        <ScreensaverLogo />
+      </div>
+    )
+  }
   if (style === 'consoles') {
     return (
       <div className="screensaver">
