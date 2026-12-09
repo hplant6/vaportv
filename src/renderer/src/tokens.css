@@ -72,6 +72,14 @@
   --nav-rule: #a8927f;
   --nav-shine: #fff1c9;
   --nav-rule-lit: #d1c4b9;
+  /* The on-screen keyboard's tray and the Web Browser's bar, their text fields, the keyboard's keys
+     (letters, and Shift, Done and the like); the Terminal's text (TerminalApp reads it). */
+  --tray-fill: linear-gradient(180deg, #161616 0%, #101010 30%, #0b0b0b 100%);
+  --bar-fill: linear-gradient(180deg, #161616 0%, #101010 100%);
+  --field-fill: #040404;
+  --key-fill: #393939;
+  --key-fn-fill: #636363;
+  --terminal-text: #f3ece4;
   /* Display type's case and spacing (menus, titles). */
   --display-transform: uppercase;
   --display-tracking: 1px;
@@ -254,6 +262,12 @@
   --panel-solid-option: var(--grain-layer), #2c2c2c;
   --panel-solid-faint: var(--grain-layer), rgba(44, 44, 44, 0.4);
   --panel-grid: none;
+  --tray-fill: #161616;
+  --bar-fill: #161616;
+  --field-fill: #0a0a0a;
+  --key-fill: #2c2c2c;
+  --key-fn-fill: #4a4a4a;
+  --terminal-text: #ffffff;
   --key-shadow: none;
   --shadow-card: 0 0 0 transparent;
   --tile-shadow: 0 0 0 transparent;
@@ -270,4 +284,11 @@
    layout was set with Bricolage's: text that doesn't set its own keeps that spacing. */
 :root[data-theme='mono'] body {
   line-height: 1.5;
+}
+
+/* Mono has one of each title: no giant faint copy behind a side bar's title (.side-bar-ghost),
+   a More tile's (.more-tile-ghost) or an app tile with no art (.no-art-band's ::before). */
+:root[data-theme='mono'] :is(.side-bar-ghost, .more-tile-ghost),
+:root[data-theme='mono'] .no-art-band[data-title]::before {
+  display: none;
 }

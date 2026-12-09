@@ -8,6 +8,7 @@ import { hookButtons, hookSticks } from '../input/gamepad'
 import { play } from '../input/sounds'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { OnScreenKeyboard } from './Keyboard'
+import { THEME_CHANGED_EVENT } from '../theme'
 import { asksForPassword } from '../../../shared/terminalText'
 
 // The Terminal, a built-in app: a shell on the TV (main/terminal.ts runs it), for fixing things
@@ -46,12 +47,18 @@ const KEYS: { label: string; send: string; detail?: string }[] = [
   { label: 'Page Down', send: '\x1b[6~' }
 ]
 
-const THEME = {
-  background: '#0b070d',
-  foreground: '#f3ece4',
-  cursor: '#ee960d',
-  cursorAccent: '#0b070d',
-  selectionBackground: 'rgba(238, 150, 13, 0.35)'
+/** The terminal's colours, from the theme (tokens.css): its page colour, text, and the cursor's colour. */
+function terminalTheme(): { background: string; foreground: string; cursor: string; cursorAccent: string; selectionBackground: string } {
+  const css = getComputedStyle(document.documentElement)
+  const token = (name: string): string => css.getPropertyValue(name).trim()
+  const accent = token('--accent-rgb').split(/\s+/).join(', ')
+  return {
+    background: token('--color-base'),
+    foreground: token('--terminal-text'),
+    cursor: token('--color-accent'),
+    cursorAccent: token('--color-base'),
+    selectionBackground: `rgba(${accent}, 0.35)`
+  }
 }
 
 export function TerminalApp() {
@@ -107,7 +114,7 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
     const t = new Terminal({
       fontFamily: "'DejaVu Sans Mono', 'Noto Sans Mono', 'Liberation Mono', monospace",
       fontSize: savedSize,
-      theme: THEME,
+      theme: terminalTheme(),
       scrollback: 5000,
       cursorBlink: true
     })
@@ -152,9 +159,15 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
       if (`${t.cols}x${t.rows}` !== before) window.steamtv.terminal.resize(t.cols, t.rows)
     })
     resized.observe(el)
+    // A theme chosen while it's open: its colours follow.
+    const onTheme = (): void => {
+      t.options.theme = terminalTheme()
+    }
+    window.addEventListener(THEME_CHANGED_EVENT, onTheme)
     void start()
     focusTerminal()
     return () => {
+      window.removeEventListener(THEME_CHANGED_EVENT, onTheme)
       resized.disconnect()
       typed.dispose()
       offData()

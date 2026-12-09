@@ -2103,11 +2103,11 @@ button {
   padding: 28px 0 36px;
   /* The modals' look (Henry 2026-12-05) without their orange: a neutral charcoal, a little lighter at
      the top, the grain (::before, with the cards'), the grid (::after), and a light along its top edge. */
-  background: linear-gradient(180deg, #161616 0%, #101010 30%, #0b0b0b 100%);
+  background: var(--tray-fill);
   border-top: 1px solid rgba(255, 255, 255, 0.18);
   /* The keys are neutral greys like the tray; the modifier keys clearly lighter than the letters. */
-  --osk-key: #393939;
-  --osk-fn: #636363;
+  --osk-key: var(--key-fill);
+  --osk-fn: var(--key-fn-fill);
   --osk-focus: linear-gradient(var(--color-focus-tint), var(--color-focus-tint)), var(--osk-key);
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
   isolation: isolate;
@@ -2248,7 +2248,7 @@ button {
   padding: 16px 24px;
   border-radius: 12px;
   /* Set into the tray: solid, darker than it, shaded at the top. */
-  background: #040404;
+  background: var(--field-fill);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
   font-family: var(--font-body);
   font-size: var(--text-large);
@@ -8168,7 +8168,7 @@ button {
   gap: 36px;
   padding: 0 48px;
   /* The keyboard tray's charcoal and grain (::before), without its grid (Henry 2026-12-05). */
-  background: linear-gradient(180deg, #161616 0%, #101010 100%);
+  background: var(--bar-fill);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   isolation: isolate;
 }
@@ -8191,7 +8191,7 @@ button {
   padding: 14px 30px;
   border-radius: 999px;
   /* Solid and set in, no border, like the keyboard's field, so the bar's grid doesn't show through. */
-  background: #040404;
+  background: var(--field-fill);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   white-space: nowrap;
