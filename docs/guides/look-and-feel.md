@@ -18,6 +18,7 @@ Both offer **Same as default**, or any backdrop. So Home can be a quiet sea whil
 | **Dot Wave** | A field of dots rolling in slow swells, in focus across the middle |
 | **Hex Field** | Hexagonal columns rising and falling in waves, in the theme’s orange (or another palette) |
 | **Northern Lights** | A snowy valley under the aurora, always at night |
+| **Gradient Drift** | Bold gradients folding through each other |
 | **Chromatic Waves** | Colour-split lines rolling on navy |
 | **Star Tunnel** | Drifting down a tube of stars |
 | **Your videos** | Your own videos and pictures (see below). Shown once you've added one |
@@ -27,6 +28,7 @@ Some backdrops have their own options, as drop-downs at the end of their row in 
 - **Time** (Sea): **Auto** follows the clock, or pin it to **Dawn**, **Day**, **Sunset** or **Night**.
 - **Colours** (Hex Field): **pistonTV** (the theme’s own orange and gold, and the default), Ocean, Violet, Emerald or Graphite.
 - **Colour** (Dot Wave): Grey, Orange, or the neon gradients Cyan (cyan, blue and pink) and Violet (violet, pink and cyan). **Speed**: Still, Slow, Gentle or Lively (Still freezes the swells and draws nothing more).
+- **Speed** (Gradient Drift): **Slow**, **Gentle** or **Lively**: once round every two minutes, every minute or every 30 seconds.
 - **Colours** (Star Tunnel): Nebula, Starlight, Ice or Ember.
 - **Plays** (Your videos): one to loop, or **Shuffle all**.
 

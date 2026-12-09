@@ -326,6 +326,8 @@ export interface Config {
   /** Your own backdrops the shuffle leaves out. */
   backdropShuffleOff?: string[]
   backdropTime?: BackdropTime
+  /** How fast Gradient Drift moves (default gentle). Its old driftPreset and driftDirection, from before it was replaced (2026-12-07), are left in old configs, unread. */
+  driftSpeed?: 'slow' | 'gentle' | 'lively'
   /** Star Tunnel's colours (default nebula). */
   tunnelColors?: 'nebula' | 'starlight' | 'ice' | 'ember'
   /** Dot Wave's colour (default grey) and speed (default gentle). */

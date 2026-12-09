@@ -1,7 +1,8 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, HexFieldColor } from '../../shared/types'
+import type { BackdropStyle, CustomBackdrop, DiamondColor, DotWaveColor, DotWaveSpeed, DriftSpeed, HexFieldColor } from '../../shared/types'
 import { CustomBackground } from './background/CustomBackground'
 import type { HomeData } from '../../shared/types'
+import { DriftBackground } from './background/DriftBackground'
 import { StarTunnelBackground, type TunnelColors } from './background/StarTunnelBackground'
 import { CityRainBackground } from './background/CityRainBackground'
 import { useGpuGeneration } from './background/gpuRecovery'
@@ -107,6 +108,7 @@ export function App() {
   const [failed, setFailed] = useState<ReadonlySet<BackdropStyle>>(new Set())
   const chosenBackdrop = backdrop && ((screen === 'home' ? homeBackdrop : tabBackdrops[screen]) ?? backdrop)
   const shownBackdrop = chosenBackdrop && failed.has(chosenBackdrop) ? 'sea' : chosenBackdrop
+  const [driftSpeed, setDriftSpeed] = useState<DriftSpeed>('gentle')
   const [tunnelColors, setTunnelColors] = useState<TunnelColors>('nebula')
   const [hexFieldColor, setHexFieldColor] = useState<HexFieldColor>('vaportv')
   const [diamondColor, setDiamondColor] = useState<DiamondColor>('pistontv')
@@ -121,7 +123,7 @@ export function App() {
 
   useEffect(() => {
     const load = (): void => {
-      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, diamondColor, custom }) => {
+      window.steamtv.getBackdrop().then(({ style, homeStyle, tabStyles, driftSpeed, tunnelColors, dotWaveColor, dotWaveSpeed, hexFieldColor, diamondColor, custom }) => {
         setHexFieldColor(hexFieldColor)
         setDiamondColor(diamondColor)
         setTunnelColors(tunnelColors)
@@ -130,6 +132,7 @@ export function App() {
         setBackdrop(style)
         setHomeBackdrop(homeStyle)
         setTabBackdrops(tabStyles ?? {})
+        setDriftSpeed(driftSpeed)
       })
     }
     load()
@@ -318,6 +321,8 @@ export function App() {
           <StudioBackdrop screen={screen} onUnavailable={backdropUnavailable} />
         ) : shownBackdrop === 'tunnel' ? (
           <StarTunnelBackground colors={tunnelColors} onUnavailable={backdropUnavailable} />
+        ) : shownBackdrop === 'drift' ? (
+          <DriftBackground speed={driftSpeed} />
         ) : (
           shownBackdrop === 'sea' && <SeaBackground onUnavailable={disableWebgl} />
         )}

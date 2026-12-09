@@ -15,6 +15,7 @@ either version 3 of the License, or (at your option) any later version. See
 | The amber studio (the Console Studio screensaver's set): a Blender render of the empty set, and its floor, wall, camera and lights | `src/renderer/public/studio/set-b.webp`, `set-b.glb` | Made with an AI generation service (its product taken out), rendered for pistonTV's website | pistonTV's own |
 | Console logos (each console tab's left bar) | `src/renderer/src/assets/logos/` | From the media of the Alpha theme for ES-DE | Trademarks of their owners, used only to name each console |
 | D-pad left and right icon (the video player's Scrub hint) | `src/renderer/src/assets/buttons/dpad_leftright.svg` | From the help icons of the Alpha theme for ES-DE | As the theme's own |
+| Layered blend-mode gradients that follow the pointer (Gradient Drift backdrop), the pointer moved round the screen's edges instead | `src/renderer/src/background/DriftBackground.tsx` | TODO: the pen's author (Henry to supply) | TODO |
 | "GLSL Sample027" (Chromatic Waves backdrop), with itshenry.me's tuning | `src/renderer/src/background/WavesBackground.tsx` | Web_yuki1027 (CodePen) | MIT (CodePen public pen) |
 | "Star Tunnel" (Star Tunnel backdrop), with itshenry.me's tuning | `src/renderer/src/background/StarTunnelBackground.tsx` | alphardex (CodePen, pen XWZKzjE) | MIT (CodePen public pen) |
 | Asphalt textures (`road/`) and HDR sky (`shanghai_bund_2k.hdr`) (City Rain backdrop) | `src/renderer/public/backdrops/rain/` | Poly Haven, via Faraz Shaikh's "Puddle in rain" demo | CC0 |
