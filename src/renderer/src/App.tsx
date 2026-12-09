@@ -33,7 +33,7 @@ import { RepairDialog } from './components/RepairDialog'
 import { UpdateDialog } from './components/UpdateDialog'
 import { Intro } from './components/Intro'
 import { AppSetupDialog } from './components/AppSetupDialog'
-import { Welcome } from './components/Welcome'
+import { Onboarding } from './components/Onboarding'
 import { FirstRunKeyPrompt } from './components/KeyPrompt'
 import { ArtProgress } from './components/ArtProgress'
 import { FilesApp } from './components/FilesApp'
@@ -692,7 +692,7 @@ export function App() {
       <BugReportDialog />
       <GuideReader />
       <AppSetupDialog apps={home?.allApps ?? []} />
-      <Welcome />
+      <Onboarding />
       <FirstRunKeyPrompt />
       <Screensaver />
       <BackgroundMusic />

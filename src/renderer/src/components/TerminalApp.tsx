@@ -20,6 +20,22 @@ import { asksForPassword } from '../../../shared/terminalText'
 
 /** AppTile fires this for the Terminal tile (detail: the tile, to come back to). */
 export const TERMINAL_EVENT = 'steamtv:terminal'
+/** Fired to close the Terminal screen (the shell keeps running), e.g. once a command it was opened for is done. */
+export const TERMINAL_CLOSE_EVENT = 'steamtv:terminal-close'
+/** The Terminal screen has closed. */
+export const TERMINAL_CLOSED_EVENT = 'steamtv:terminal-closed'
+
+/** A command to type into the shell once the screen opens (openTerminal's). */
+let pendingRun: string | null = null
+
+/**
+ * Opens the Terminal, coming back to `from` when it closes; with `run`, types that command into the
+ * shell and runs it, there for you to watch (onboarding's Install Claude Code).
+ */
+export function openTerminal(from: HTMLElement, run?: string): void {
+  pendingRun = run ?? null
+  window.dispatchEvent(new CustomEvent(TERMINAL_EVENT, { detail: from }))
+}
 
 /** Standard-mapping buttons the terminal takes (the controller's own). */
 const PAD = { x: 2, y: 3, l2: 6, r2: 7, view: 8, menu: 9, r3: 11 } as const
@@ -71,9 +87,14 @@ export function TerminalApp() {
   const close = useCallback(() => {
     setFrom((tile) => {
       if (tile?.isConnected) requestAnimationFrame(() => focus(tile))
+      if (tile) window.dispatchEvent(new Event(TERMINAL_CLOSED_EVENT))
       return null
     })
   }, [])
+  useEffect(() => {
+    window.addEventListener(TERMINAL_CLOSE_EVENT, close)
+    return () => window.removeEventListener(TERMINAL_CLOSE_EVENT, close)
+  }, [close])
   return from ? <TerminalScreen onClose={close} /> : null
 }
 
@@ -105,6 +126,12 @@ function TerminalScreen({ onClose }: { onClose: () => void }) {
     const { kept } = await window.steamtv.terminal.open(t.cols, t.rows)
     if (kept) t.write(kept)
     setEnded(false)
+    // Opened to run something (openTerminal): typed in as you would, and run.
+    if (pendingRun) {
+      const run = pendingRun
+      pendingRun = null
+      window.steamtv.terminal.input(`${run}\r`)
+    }
   }, [])
 
   // The terminal itself, and the shell behind it.

@@ -114,7 +114,7 @@ import { emulatorIcons } from './emulatorIcons'
 import { BUILT_IN_PLAYLIST_IDS, currentMusic, loudnessGain, importMusic, musicChoices, musicFolder, musicTracks, PLAYLIST, SHUFFLE, trackUrl } from './music'
 import { browseFiles, openFile, pasteFile, wasOpened } from './browse'
 import { ARTIST_PHOTOS, artistPhotos } from './artistPhotos'
-import { browseMusic, copyMusic, excludedPlaces, readTags, includePlace, MUSIC_COVERS, musicPlaces, musicFolders, musicTags, searchMusic, warmMusicIndex } from './musicLibrary'
+import { browseMusic, copyMusic, excludedPlaces, readTags, includePlace, MUSIC_COVERS, musicPlaces, musicFolders, musicTags, NETWORK_DIR, searchMusic, warmMusicIndex } from './musicLibrary'
 import { askMusic, claudePlaylist, musicRadio } from './claudeMusic'
 import { backgroundSongs } from './backgroundMusic'
 import { startPhoneUpload, stopPhoneUpload } from './phoneUpload'
@@ -1089,9 +1089,14 @@ ipcMain.handle('music:rescan', () => void scanMusic().catch(() => {}))
 // Network shares signed in to from pistonTV (rclone, no root): find a computer's shares, add one, remove one.
 ipcMain.handle('shares:list', () => listShares())
 ipcMain.handle('shares:find', (_event, s: ShareSignIn) => findShares({ host: String(s.host), user: String(s.user), password: String(s.password) }, logInput))
-ipcMain.handle('shares:add', async (_event, s: ShareSignIn & { share: string }) => {
+ipcMain.handle('shares:add', async (_event, s: ShareSignIn & { share: string; video?: boolean }) => {
   const name = await addShare({ host: String(s.host), user: String(s.user), password: String(s.password), share: String(s.share) }, logInput)
   void scanMusic().catch(() => {})
+  // Added for videos (onboarding, Video sources): its folder goes in the Video tab too.
+  if (s.video) {
+    await localVideos.addFolder(join(NETWORK_DIR, name))
+    tabsCache = null
+  }
   return name
 })
 ipcMain.handle('shares:remove', async (_event, name: string) => {

@@ -3477,6 +3477,136 @@ button {
   width: 900px;
 }
 
+/* Onboarding (Onboarding.tsx): one slide at a time, the dots and its state above, the way on below. */
+.onboarding.behind {
+  visibility: hidden;
+}
+
+.onboarding-panel {
+  width: 1120px;
+  height: 940px;
+  gap: 20px;
+  padding: 44px 56px;
+}
+
+.onboarding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-dots li {
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+  transition:
+    width var(--dur-more) ease-out,
+    background var(--dur-more) ease-out;
+}
+
+.onboarding-dots li.done {
+  background: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.onboarding-dots li.here {
+  width: 44px;
+  background: var(--color-accent);
+}
+
+.onboarding-status {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  opacity: 0.6;
+}
+
+.onboarding-status.connected {
+  opacity: 1;
+  color: var(--color-accent);
+}
+
+.onboarding-status.connected::before {
+  content: '✓ ';
+}
+
+.onboarding-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.onboarding-body > .setting-list,
+.onboarding-body .settings-group {
+  width: 100%;
+}
+
+.onboarding-title {
+  margin: 0;
+  font-size: var(--text-title);
+}
+
+.onboarding-message {
+  margin: 0;
+}
+
+.onboarding-controls {
+  max-width: 720px;
+}
+
+.onboarding-command {
+  padding: 14px 24px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.35);
+  font-family: 'DejaVu Sans Mono', 'Noto Sans Mono', monospace;
+  font-size: var(--text-body);
+}
+
+.onboarding-signin .claude-qr {
+  width: 300px;
+  height: 300px;
+}
+
+.dialog-panel > .onboarding-nav {
+  flex: none;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.dialog-panel .onboarding-nav .setting-row {
+  height: 72px;
+  background: var(--color-card-footer);
+}
+
+.dialog-panel .onboarding-nav .setting-row:focus {
+  background: rgb(var(--accent-rgb) / 0.4);
+}
+
+/* Rows in a slide: a little shorter than a modal's, so a slide's choices fit. */
+.onboarding-body .setting-row {
+  height: 84px;
+}
+
 .welcome-step {
   margin: 0;
   font-family: var(--font-body);

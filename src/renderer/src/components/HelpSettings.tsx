@@ -1,7 +1,7 @@
 import { GUIDES } from '../guides'
 import { OPEN_BUG_REPORT_EVENT } from './BugReportDialog'
 import { OPEN_GUIDE_EVENT } from './GuideReader'
-import { OPEN_WELCOME_EVENT } from './Welcome'
+import { OPEN_ONBOARDING_EVENT } from './Onboarding'
 
 /** Settings → Help: the welcome tour, reporting a problem, and the guides (docs/guides). */
 export function HelpSettings() {
@@ -15,10 +15,10 @@ export function HelpSettings() {
             tabIndex={-1}
             data-focusable=""
             data-select-sound="move"
-            onClick={() => window.dispatchEvent(new Event(OPEN_WELCOME_EVENT))}
+            onClick={() => window.dispatchEvent(new Event(OPEN_ONBOARDING_EVENT))}
           >
-            <span className="setting-name display">Show the welcome tour</span>
-            <span className="setting-detail">The buttons, and setting up apps</span>
+            <span className="setting-name display">Set up pistonTV</span>
+            <span className="setting-detail">Getting around, art, your videos and music, and Claude</span>
           </button>
           <button
             className="setting-row"

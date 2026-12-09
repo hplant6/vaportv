@@ -84,3 +84,14 @@ shell), and an exit code back to the page. Network down: say so before starting.
   slide once it's built.
 - **Welcome tour folds in** as the first slide (controls + weather place), one flow.
 - **Claude install runs in the visible in-app Terminal**, in the slide: you watch the commands run.
+
+## Status (2026-12-09)
+
+Built: `components/Onboarding.tsx` replaces the welcome tour on new installs (the same `welcomeSeen` flag,
+so boxes that have seen the tour don't get it) and stands in for the first-launch SteamGridDB window.
+Settings → Help → **Set up pistonTV** opens it again. Terminal: `openTerminal(from, run)` types a command in,
+`TERMINAL_CLOSE_EVENT` / `TERMINAL_CLOSED_EVENT`. `shares:add` takes `video: true` to add the share as a
+Video folder too.
+
+Not done yet: the one-time Home card for existing boxes; the Install Claude Code run checked end to end on the
+box (the installer's `pistonTV: install finished (N)` line is what the slide watches for).

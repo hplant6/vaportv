@@ -1393,8 +1393,8 @@ export interface SteamTvApi {
       list(): Promise<{ name: string; host: string; share: string; user: string; mounted: boolean }[]>
       /** A computer's shares, signed in to with these (rclone fetched the first time). */
       find(signIn: { host: string; user: string; password: string }): Promise<string[]>
-      /** Signs in, mounts it under ~/Network; its folder's name. */
-      add(signIn: { host: string; user: string; password: string; share: string }): Promise<string>
+      /** Signs in, mounts it under ~/Network; its folder's name. `video`: its folder goes in the Video tab too. */
+      add(signIn: { host: string; user: string; password: string; share: string; video?: boolean }): Promise<string>
       remove(name: string): Promise<void>
     }
     /** Send from your phone: the page on (its events follow) or off. */
