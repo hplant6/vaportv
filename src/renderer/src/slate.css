@@ -425,6 +425,13 @@
   padding: 0;
 }
 
+/* Settings and power under the cursor: the cursor's pill is the accent, so the icon takes the pill's
+   text colour as the tabs' words do (pistonTV's lit white would vanish into a white pill). Every top bar. */
+:root[data-theme='slate'] .nav-icon-tab:focus .nav-icon {
+  color: var(--nav-focus-text);
+  filter: none;
+}
+
 /* The page you're on with the cursor on it too: the cursor's pill. */
 :root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-tab.active:focus {
   color: var(--nav-focus-text);
