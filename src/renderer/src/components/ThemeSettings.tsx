@@ -70,7 +70,6 @@ const DENSITIES: Choices<'density'> = [
 ]
 const HOMES: Choices<'home'> = [
   { id: 'rows', name: 'Rows' },
-  { id: 'shelf', name: 'Shelf' },
   { id: 'hero', name: 'Hero' }
 ]
 const TITLES: Choices<'titles'> = [
@@ -210,7 +209,7 @@ export function ThemeSettings() {
             <h3 className="settings-heading display">Layout</h3>
             <div className="setting-list" data-focus-memory="settings-theme-layout">
               {select('density', 'Card size', 'Roomy: bigger cards, fewer across. Compact: smaller, more across', DENSITIES)}
-              {select('home', 'Top of Home', 'Shelf: the selected game’s art above Recents. Hero: a big banner with its name and description', HOMES)}
+              {select('home', 'Top of Home', 'Hero: Recents under a big banner of the selected game, with its name and description', HOMES)}
             </div>
           </div>
 
