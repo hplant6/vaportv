@@ -5,6 +5,13 @@
   src: url('./assets/fonts/TiltWarp.ttf') format('truetype');
 }
 
+/* Inter (SIL Open Font License): the Graphite theme's titles, tabs and clock. Variable, weight 100-900. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  src: url('./assets/fonts/InterVariable.woff2') format('woff2');
+}
+
 /* Big Shoulders (SIL Open Font License): the clock and date. A condensed variable font, weight 100-900. */
 @font-face {
   font-family: 'Big Shoulders';
@@ -16,6 +23,42 @@
   /* Design frame the Figma was drawn at; the stage scales to the display. */
   --stage-w: 1920px;
   --stage-h: 1080px;
+
+  /* Theme colours as RGB triplets, so app.css can use them at any strength: rgb(var(--accent-rgb) / 0.4).
+     A theme (below, [data-theme]) changes these and the ramps; nothing in app.css names a colour of its own. */
+  --accent-rgb: 238 150 13;
+  --base-rgb: 11 7 13;
+  /* Bars over art (a card's title strip, Steam's grid's bar), as --color-card-footer. */
+  --footer-rgb: 6 4 8;
+  /* The warm tint of Settings' panels and rows (--color-panel at 0.08, rows at 0.1–0.16). */
+  --warm-rgb: 190 147 111;
+  /* Pop-overs (volume, tracks, media keys), menus (the music pickers), sheets (phone upload, stations). */
+  --popover-rgb: 31 24 18;
+  --menu-rgb: 30 22 10;
+  --sheet-rgb: 20 14 8;
+  --sheet-deep-rgb: 12 9 6;
+  --album-footer-rgb: 36 28 22;
+  --guide-rgb: 53 41 31;
+  --warm-shadow-rgb: 49 26 5;
+  --taupe-rgb: 176 160 146;
+  --customize-menu: #2a1f17;
+  --game-settings-fill: linear-gradient(180deg, #2a2726 0%, #1c1b1b 100%);
+  --game-settings-solid: #1c1b1b;
+  /* The header bar: the page you're on, a lamp turned on: a hot core, a tight glow and a wide halo. */
+  --nav-active-text: #fff1c9;
+  --nav-glow-core: #fffbe8;
+  --nav-glow: #ffc13a;
+  --nav-halo-rgb: 255 110 30;
+  --nav-halo-wide-rgb: 255 70 30;
+  /* Icons at rest, etched into the bar: the light along their lower edge. */
+  --nav-edge-rgb: 255 236 214;
+  /* The bar's two lines (NavBar.tsx): the faint rule, the accent under the page you're on, its shine. */
+  --nav-rule: #a8927f;
+  --nav-shine: #fff1c9;
+  --nav-rule-lit: #d1c4b9;
+  /* Display type's case and spacing (menus, titles). */
+  --display-transform: uppercase;
+  --display-tracking: 1px;
 
   --color-base: #0b070d;
   --color-text: #ffffff;
@@ -51,9 +94,9 @@
   /* Under --frost-fill on a drop-down, which opens over busy lists and art: the cards' taupe, denser. */
   --frost-menu: rgba(92, 80, 70, 0.55);
   /* Settings' panels: a faint warm tint, a warm hairline, and the amber tint under the cursor. */
-  --color-panel: rgba(190, 147, 111, 0.08);
+  --color-panel: rgb(var(--warm-rgb) / 0.08);
   --color-panel-line: rgba(255, 226, 183, 0.18);
-  --color-focus-tint: rgba(238, 150, 13, 0.15);
+  --color-focus-tint: rgb(var(--accent-rgb) / 0.15);
   /* On modals, opaque (the grid stays under them), a few steps over the modal's charcoal, a step lighter
      with the cursor in the box. Warm greys, each with the grain on it (--noise-faint, set
      by textures.ts, a layer over the colour). The cursor's amber goes over --panel-solid-option. */
@@ -133,4 +176,61 @@
   /* More's row: the bar's lower line dropping, then its band fading in. */
   --dur-more: 320ms;
   --dur-more-fade: 220ms;
+}
+
+/* Graphite: the neutral theme. Cool greys in place of the warm browns, one quiet blue for the cursor,
+   no lamp glow, and Inter in its own case in place of the display face. */
+:root[data-theme='graphite'] {
+  --accent-rgb: 138 176 232;
+  --base-rgb: 12 13 15;
+  --footer-rgb: 7 8 9;
+  --warm-rgb: 150 157 170;
+  --popover-rgb: 26 27 30;
+  --menu-rgb: 24 25 28;
+  --sheet-rgb: 17 18 20;
+  --sheet-deep-rgb: 11 12 13;
+  --album-footer-rgb: 30 32 35;
+  --guide-rgb: 44 46 51;
+  --warm-shadow-rgb: 0 0 0;
+  --taupe-rgb: 160 165 174;
+  --customize-menu: #24262a;
+  --game-settings-fill: linear-gradient(180deg, #2a2c30 0%, #1b1c1f 100%);
+  --game-settings-solid: #1b1c1f;
+  --nav-active-text: #ffffff;
+  --nav-glow-core: #ffffff;
+  --nav-glow: rgba(214, 228, 250, 0.45);
+  --nav-halo-rgb: 70 92 130;
+  --nav-halo-wide-rgb: 30 40 60;
+  --nav-edge-rgb: 225 232 245;
+  --nav-rule: #8e939c;
+  --nav-shine: #ffffff;
+  --nav-rule-lit: #c4c9d2;
+  --display-transform: none;
+  --display-tracking: 0;
+
+  --color-base: #0c0d0f;
+  --color-text: #f3f4f6;
+  --color-accent: #8ab0e8;
+  --color-accent-line: #a6c3ef;
+  --color-nav-hover: #c9d8f2;
+  --color-card-footer: #070809;
+  --gradient-empty: linear-gradient(to bottom, #15161a, #0b0c0e);
+  --frost-fill: linear-gradient(rgba(120, 126, 138, 0.22), rgba(120, 126, 138, 0.22));
+  --card-fill: linear-gradient(180deg, #25272b 0%, #1f2124 12%, #18191c 27%, #111214 43%, #0d0e0f 60%, #0a0a0b 78%, #080809 100%);
+  --card-solid: #0e0f10;
+  --card-fill-tab: linear-gradient(180deg, rgba(37, 39, 43, 0.8) 0%, rgba(31, 33, 36, 0.8) 12%, rgba(24, 25, 28, 0.8) 27%, rgba(17, 18, 20, 0.8) 43%, rgba(13, 14, 15, 0.8) 60%, rgba(10, 10, 11, 0.8) 78%, rgba(8, 8, 9, 0.8) 100%);
+  --card-solid-tab: rgba(14, 15, 16, 0.8);
+  --column-fill: linear-gradient(180deg, #2b2d31 0%, #1a1b1d 25%, #101113 50%, #101113 100%);
+  --frost-stroke: linear-gradient(148deg, rgba(222, 228, 238, 0.36) 0%, rgba(130, 136, 146, 0) 33%, rgba(130, 136, 146, 0) 71%, rgba(222, 228, 238, 0.1) 100%);
+  --frost-shadow: 0 10px 37.5px 0 rgba(0, 0, 0, 0.35);
+  --frost-menu: rgba(70, 74, 82, 0.55);
+  --color-panel-line: rgba(220, 228, 240, 0.16);
+  --panel-solid: var(--grain-layer), #2b2d31;
+  --panel-solid-lift: var(--grain-layer), #33363a;
+  --panel-solid-option: var(--grain-layer), #3a3d42;
+  --panel-solid-faint: var(--grain-layer), rgba(58, 61, 66, 0.4);
+
+  --font-display: 'Inter', sans-serif;
+  --font-clock: 'Inter', sans-serif;
+  --clock-weight: 300;
 }

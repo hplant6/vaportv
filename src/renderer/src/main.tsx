@@ -8,6 +8,7 @@ import { startGamepad } from './input/gamepad'
 import { startKeyboard } from './input/keyboard'
 import { startModalExits } from './modalExit'
 import { Setup } from './screens/Setup'
+import './theme'
 import './fonts'
 import './textures'
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { IntroSettings, LocationSettings, SystemUpdate, TemperatureUnit, UpdateState } from '../../../shared/types'
+import type { IntroSettings, LocationSettings, SystemUpdate, TemperatureUnit, ThemeId, UpdateState } from '../../../shared/types'
 import { OverStage } from './GooglePhotos'
 import { LocationDialog, WEATHER_CHANGED_EVENT } from './LocationDialog'
 import { OPEN_UPDATE_EVENT } from './UpdateDialog'
@@ -8,6 +8,7 @@ import { FilePicker } from './FilePicker'
 import { RemoveFileRow } from './RemoveBackdrop'
 import { toast } from './Toast'
 import { focus } from '../input/focus'
+import { THEMES, chooseTheme, currentTheme } from '../theme'
 
 const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
   { id: 'auto', name: 'Automatic', detail: 'By country' },
@@ -15,7 +16,7 @@ const UNITS: { id: TemperatureUnit; name: string; detail?: string }[] = [
   { id: 'celsius', name: 'Celsius', detail: '°C' }
 ]
 
-/** Settings → General: where the weather is for, its units, the intro video and updates. */
+/** Settings → General: the theme, where the weather is for, its units, the intro video and updates. */
 export function GeneralSettings() {
   const [location, setLocation] = useState<LocationSettings | null>(null)
   const [picking, setPicking] = useState(false)
@@ -33,6 +34,13 @@ export function GeneralSettings() {
     if (!location || location.unit === unit) return
     setLocation({ ...location, unit })
     window.steamtv.location.setUnit(unit).then(() => window.dispatchEvent(new Event(WEATHER_CHANGED_EVENT)))
+  }
+
+  const [theme, setTheme] = useState(currentTheme)
+  const pickTheme = (id: ThemeId): void => {
+    if (id === theme) return
+    setTheme(id)
+    void chooseTheme(id)
   }
 
   const [intro, setIntro] = useState<IntroSettings | null>(null)
@@ -133,6 +141,28 @@ export function GeneralSettings() {
 
   return (
     <>
+      <div className="settings-group">
+        <h3 className="settings-heading display">Theme</h3>
+        <div className="setting-list" data-focus-memory="settings-theme">
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              className={`setting-row${theme === t.id ? ' on' : ''}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={theme === t.id}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => pickTheme(t.id)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{t.name}</span>
+              <span className="setting-detail">{t.detail}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <VideoSources inSettings />
       <div className="settings-group">
         <h3 className="settings-heading display">Weather</h3>

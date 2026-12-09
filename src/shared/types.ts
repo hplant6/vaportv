@@ -691,6 +691,9 @@ export interface MusicTrack {
 export type MusicVolume = 'low' | 'medium' | 'high'
 /** The bar's second row, the song playing: drops down as each starts then folds away, stays open, or never shows. */
 export type MusicBar = 'auto' | 'always' | 'off'
+
+/** The app's look (Settings → General → Theme): colours, panels and type (tokens.css, theme.ts). */
+export type ThemeId = 'pistontv' | 'graphite'
 /** Now playing's visualizer, beside the cover: a broken neon orb, a glowing wave of the spectrum, a ring of light, all of them taking turns on the beat ('both', shown as Mix), or none. */
 export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'both' | 'off'
 /** How much Now playing's cover dances: a lot, a little, or not at all. */
@@ -1593,6 +1596,11 @@ export interface SteamTvApi {
   clock: {
     get(): Promise<ClockCorners>
     set(corners: ClockCorners): Promise<void>
+  }
+  /** Settings → General → Theme. */
+  theme: {
+    get(): Promise<ThemeId>
+    set(id: ThemeId): Promise<void>
   }
   /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
   tabs: {

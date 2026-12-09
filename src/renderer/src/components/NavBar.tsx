@@ -156,39 +156,39 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
             {/* The empty cards' frosted colours (tokens.css --frost-*): warm taupe fill, its paler edge.
                 Gone by the ends (Henry's drawing), so it doesn't run past the corners' clock and weather. */}
             <linearGradient id="nav-shade-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#A8927F" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#A8927F" />
-              <stop offset="1" stopColor="#A8927F" stopOpacity="0" />
+              <stop style={{ stopColor: 'var(--nav-rule)' }} stopOpacity="0" />
+              <stop offset="0.5" style={{ stopColor: 'var(--nav-rule)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--nav-rule)' }} stopOpacity="0" />
             </linearGradient>
             {/* The lower layer's glow while the cursor's in the music row: the accent, gone by the ends. */}
             <linearGradient id="nav-glow-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
               {/* Only along the middle, none on the curved ends (Henry 2026-12-06). */}
-              <stop offset="0.2" stopColor="#EE960D" stopOpacity="0" />
-              <stop offset="0.32" stopColor="#EE960D" />
-              <stop offset="0.68" stopColor="#EE960D" />
-              <stop offset="0.8" stopColor="#EE960D" stopOpacity="0" />
+              <stop offset="0.2" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0" />
+              <stop offset="0.32" style={{ stopColor: 'var(--color-accent)' }} />
+              <stop offset="0.68" style={{ stopColor: 'var(--color-accent)' }} />
+              <stop offset="0.8" style={{ stopColor: 'var(--color-accent)' }} stopOpacity="0" />
             </linearGradient>
             {/* The inner glow's colour: the lamp's core along the middle only, none on the curved ends. */}
             <linearGradient id="nav-lamp-mid-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
-              <stop offset="0.2" stopColor="#FFF1C9" stopOpacity="0" />
+              <stop offset="0.2" style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0" />
               {/* The cream at 40% (Henry 2026-12-06: halved, then 20% less again). */}
-              <stop offset="0.32" stopColor="#FFF1C9" stopOpacity="0.4" />
-              <stop offset="0.68" stopColor="#FFF1C9" stopOpacity="0.4" />
-              <stop offset="0.8" stopColor="#FFF1C9" stopOpacity="0" />
+              <stop offset="0.32" style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0.4" />
+              <stop offset="0.68" style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0.4" />
+              <stop offset="0.8" style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0" />
             </linearGradient>
             <clipPath id="nav-lower-clip">
               <path className="nav-shade-lower" />
             </clipPath>
             {/* The lower line lit (the music row selected): the lamp's hot core, gone by the ends. */}
             <linearGradient id="nav-lamp-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FFF1C9" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#FFF1C9" />
-              <stop offset="1" stopColor="#FFF1C9" stopOpacity="0" />
+              <stop style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0" />
+              <stop offset="0.5" style={{ stopColor: 'var(--nav-shine)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--nav-shine)' }} stopOpacity="0" />
             </linearGradient>
             <linearGradient id="nav-edge-paint" x1="1846.43" y1="35.29" x2="-0.2" y2="35.29" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#D1C4B9" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#D1C4B9" />
-              <stop offset="1" stopColor="#D1C4B9" stopOpacity="0" />
+              <stop style={{ stopColor: 'var(--nav-rule-lit)' }} stopOpacity="0" />
+              <stop offset="0.5" style={{ stopColor: 'var(--nav-rule-lit)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--nav-rule-lit)' }} stopOpacity="0" />
             </linearGradient>
           </defs>
         </svg>

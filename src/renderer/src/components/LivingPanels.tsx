@@ -1,4 +1,5 @@
 import { PAPER_GRAIN } from '../textures'
+import { PANEL_LOOKS, currentTheme, useTheme, type PanelLook } from '../theme'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
@@ -46,27 +47,9 @@ type RGBA = [number, number, number, number]
  * --frost-stroke's shine round the edge, at the top-left and bottom-right corners.
  */
 const CARD = {
-  // Darker, and a warmer orange at the top, after Henry's Photoshop grade (2026-12-06): read off his
-  // picture down a Settings panel, less a step for the grain.
-  stops: [
-    [0, [0x2b, 0x22, 0x19]],
-    [0.12, [0x23, 0x1d, 0x17]],
-    [0.27, [0x1a, 0x17, 0x15]],
-    [0.43, [0x11, 0x10, 0x0f]],
-    [0.6, [0x0c, 0x0b, 0x0b]],
-    [0.78, [0x0a, 0x09, 0x09]],
-    [1, [0x08, 0x08, 0x08]]
-  ] as [number, [number, number, number]][],
-  /** The tabs' column: the cards' orange top a quarter darker, settling to a darker grey (tokens.css --column-fill). */
-  columnStops: [
-    [0, [0x34, 0x2c, 0x23]],
-    [0.25, [0x1c, 0x1a, 0x19]],
-    [0.5, [0x10, 0x0f, 0x0f]],
-    [1, [0x10, 0x0f, 0x0f]]
-  ] as [number, [number, number, number]][],
+  // Its colours (the ramps, the edge's shine) are the theme's: PANEL_LOOKS in theme.ts.
   grain: 0.38,
   grainTile: 800,
-  shine: [209, 196, 185] as [number, number, number],
   shineAlpha: 0.38,
   /** The bottom-right corner's shine, times this: much fainter than the top-left's (Henry 2026-12-06). */
   shineBottom: 0.3,
@@ -75,8 +58,6 @@ const CARD = {
 }
 
 const rgb = (c: [number, number, number]): string => `vec3(${c.map((v) => (v / 255).toFixed(4)).join(', ')})`
-/** Settings' panels: --color-panel. */
-const PANEL_FILL: RGBA = [190, 147, 111, 0.08]
 
 const MAX_PANELS = 8
 
@@ -99,7 +80,7 @@ export type PanelSet = {
   carry?: string
   /** The cards' look (CARD) in place of the flat fill: their gradient, grain and edge shine, solid.
    *  'modal': the same colours as Settings' panels (Henry 2026-12-08: they'd been lighter and greyer), the grain a little fainter.
-   *  'column': the tabs' column's own darker ramp (CARD.columnStops, tokens.css --column-fill). */
+   *  'column': the tabs' column's own darker ramp (PANEL_LOOKS' columnStops, tokens.css --column-fill). */
   card?: boolean | 'modal' | 'column'
   /** With `card`: its colours times this (0–1), darker than the cards'. */
   darker?: number
@@ -140,7 +121,7 @@ export const DIALOG_PANELS: PanelSet[] = [{ selector: '.dialog-panel', card: 'mo
 // transform matching the drawing, so what it blurs keeps the card's shape.
 
 /** Gradient stops as GLSL: the colour at y (0 top, 1 bottom). */
-function cardRamp(stops = CARD.stops): string {
+function cardRamp(stops: PanelLook['stops']): string {
   const lines: string[] = []
   for (let k = 1; k < stops.length; k++) {
     const [a, ca] = stops[k - 1]
@@ -151,7 +132,8 @@ function cardRamp(stops = CARD.stops): string {
   return lines.join('\n  ')
 }
 
-const FRAGMENT = /*glsl*/ `precision highp float;
+/** The panels' shader, in a theme's colours. */
+const fragment = (look: PanelLook): string => /*glsl*/ `precision highp float;
 uniform vec2 uR;     // canvas size in pixels
 uniform float uPx;   // canvas pixels per stage px
 uniform int uCount;
@@ -172,10 +154,10 @@ float sdBox(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 vec3 cardColour(float y) {
-  ${cardRamp()}
+  ${cardRamp(look.stops)}
 }
 vec3 columnColour(float y) {
-  ${cardRamp(CARD.columnStops)}
+  ${cardRamp(look.columnStops)}
 }
 vec2 local(mat3 h, vec2 p) {
   vec3 q = h * vec3(p, 1.0);
@@ -229,7 +211,7 @@ void main() {
       float at = (dot(f, dir) + ext) / (2.0 * ext);
       float rim = clamp(0.5 - (abs(sdF + 0.5) - 0.5) * uPx, 0.0, 1.0)
         * ${CARD.shineAlpha.toFixed(2)} * (max(1.0 - at / 0.33, 0.0) + max((at - 0.71) / 0.29, 0.0) * ${CARD.shineBottom.toFixed(2)});
-      front = vec4(${rgb(CARD.shine)} * rim, rim) + front * (1.0 - rim);
+      front = vec4(${rgb(look.shine)} * rim, rim) + front * (1.0 - rim);
     }
     front = vec4(0.0, 0.0, 0.0, dark) + front * (1.0 - dark);
     front = vec4(uLight * light, light) + front * (1.0 - light);
@@ -303,11 +285,14 @@ type Spring = { x: number; y: number; z: number; vx: number; vy: number; vz: num
 
 /** Draws `panels` on `canvas` (laid over its parent, at stage size); returns a stop function. */
 function startLivingPanels(canvas: HTMLCanvasElement, panels: PanelSet[]): () => void {
+  // Settings' panels' flat colour (--color-panel) and the cards' look, in the theme's colours.
+  const look = PANEL_LOOKS[currentTheme()]
+  const PANEL_FILL = look.panelFill
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   if (!gl) throw new Error('WebGL not supported')
   const program = gl.createProgram()!
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT))
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment(look)))
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`shader link failed: ${gl.getProgramInfoLog(program)}`)
   gl.useProgram(program)
@@ -594,9 +579,10 @@ function Canvas({ panels }: { panels: PanelSet[] }) {
 /** Put first inside the element holding the panels (positioned, stage-sized); it gets `.living` while drawing them. */
 export function LivingPanels({ panels }: { panels: PanelSet[] }) {
   const generation = useGpuGeneration()
+  const theme = useTheme()
   // Simple panel effects (Settings → Performance): the panels keep their flat backgrounds, as when WebGL can't start.
   if (usePanelEffects() === 'simple') return null
-  return <Canvas key={generation} panels={panels} />
+  return <Canvas key={`${generation}:${theme}`} panels={panels} />
 }
 
 /**

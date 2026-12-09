@@ -83,6 +83,10 @@ const api: SteamTvApi = {
     get: () => ipcRenderer.invoke('clock:get'),
     set: (corners) => ipcRenderer.invoke('clock:set', corners)
   },
+  theme: {
+    get: () => ipcRenderer.invoke('theme:get'),
+    set: (id) => ipcRenderer.invoke('theme:set', id)
+  },
   tabs: {
     get: () => ipcRenderer.invoke('tabs:settings'),
     set: (arrangement, off) => ipcRenderer.invoke('tabs:set', arrangement, off)
