@@ -1,3 +1,4 @@
+import type { ThemeId, ThemeOptions } from './theme'
 import type { BackdropQuality, PanelEffects, PerformanceTier } from './performance'
 import type { SectionStyle } from './tabSections'
 import type { Combos, Controls, KeyBinds } from './controls'
@@ -692,8 +693,8 @@ export type MusicVolume = 'low' | 'medium' | 'high'
 /** The bar's second row, the song playing: drops down as each starts then folds away, stays open, or never shows. */
 export type MusicBar = 'auto' | 'always' | 'off'
 
-/** The app's look (Settings → General → Theme): colours, panels and type (tokens.css, theme.ts). */
-export type ThemeId = 'pistontv' | 'mono'
+/** The app's look (Settings → Theme): shared/theme.ts. */
+export type { ThemeId, ThemeOptions } from './theme'
 /** Now playing's visualizer, beside the cover: a broken neon orb, a glowing wave of the spectrum, a ring of light, all of them taking turns on the beat ('both', shown as Mix), or none. */
 export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'both' | 'off'
 /** How much Now playing's cover dances: a lot, a little, or not at all. */
@@ -1597,10 +1598,11 @@ export interface SteamTvApi {
     get(): Promise<ClockCorners>
     set(corners: ClockCorners): Promise<void>
   }
-  /** Settings → General → Theme. */
+  /** Settings → Theme: the theme in use, and Slate's options (all of them, defaults filled in). */
   theme: {
-    get(): Promise<ThemeId>
+    get(): Promise<{ id: ThemeId; slate: ThemeOptions }>
     set(id: ThemeId): Promise<void>
+    setSlate(options: ThemeOptions): Promise<void>
   }
   /** Settings → Tabs: the tabs with something to show, where each sits (bar, More or off), in order. */
   tabs: {

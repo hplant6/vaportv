@@ -4,7 +4,7 @@ import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { ArcadeRow } from '../shared/arcade'
 import type { Combos, Controls, KeyBinds } from '../shared/controls'
-import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, HideableTab, MusicBar, ThemeId, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
+import type { BackdropStyle, MediaKind, BackdropTime, ClockCorners, ConsoleBackdropQuality, HideableTab, MusicBar, ThemeId, ThemeOptions, MusicVolume, VisualizerLook, CoverMotion, VisualizerPower, Playlist, TabArrangement, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, SteamLayout } from '../shared/types'
 
 /** A media server signed in to (media/servers.ts). */
 export interface MediaAccount {
@@ -52,8 +52,10 @@ export interface Config {
   googleDrive?: { folderId?: string; folderName?: string }
   /** What each corner of the top bar shows (default: temperature and date; time and battery). */
   clockCorners?: ClockCorners
-  /** The app's look (default pistontv). */
-  theme?: ThemeId
+  /** The app's look (default pistontv; 'mono' and 'graphite' were Slate's first names). */
+  theme?: ThemeId | 'mono' | 'graphite'
+  /** Each theme's own options (Settings → Theme): Slate's, so far. */
+  themeOptions?: { slate?: Partial<ThemeOptions> }
   /** Minutes of no input before the screensaver; 0 turns it off. */
   screensaverDelay?: number
   screensaverStyle?: ScreensaverStyle

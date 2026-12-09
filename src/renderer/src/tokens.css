@@ -5,7 +5,21 @@
   src: url('./assets/fonts/TiltWarp.ttf') format('truetype');
 }
 
-/* League Spartan (SIL Open Font License): the Mono theme's type. Variable, weight 100-900. */
+/* Slate's fonts (Settings → Theme → Font; slate.css), all SIL Open Font License, all variable 100-900.
+   Google Sans Flex is Google's own file, unmodified: its trademark terms allow the name only so. */
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  src: url('./assets/fonts/InterVariable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 100 1000;
+  src: url('./assets/fonts/GoogleSansFlex.ttf') format('truetype');
+}
+
+/* League Spartan. */
 @font-face {
   font-family: 'League Spartan';
   font-weight: 100 900;
@@ -25,7 +39,7 @@
   --stage-h: 1080px;
 
   /* Theme colours as RGB triplets, so app.css can use them at any strength: rgb(var(--accent-rgb) / 0.4).
-     A theme (below, [data-theme]) changes these and the ramps; nothing in app.css names a colour of its own. */
+     Slate (slate.css) changes these and the ramps; nothing in app.css names a colour of its own. */
   --accent-rgb: 238 150 13;
   --base-rgb: 11 7 13;
   /* Bars over art (a card's title strip, Steam's grid's bar), as --color-card-footer. */
@@ -200,95 +214,4 @@
   /* More's row: the bar's lower line dropping, then its band fading in. */
   --dur-more: 320ms;
   --dur-more-fade: 220ms;
-}
-
-/* Mono: the neutral theme. Flat, in black, greys and white: solid fills (no ramps, glass edges,
-   shadows or glow), the cursor white, the tab under it a white pill, and League Spartan for all the
-   display type. theme.ts turns LivingPanels' 3D panels off for it (PANEL_LOOKS' flat). */
-:root[data-theme='mono'] {
-  --accent-rgb: 255 255 255;
-  --base-rgb: 10 10 10;
-  --footer-rgb: 12 12 12;
-  --warm-rgb: 255 255 255;
-  --popover-rgb: 24 24 24;
-  --menu-rgb: 22 22 22;
-  --sheet-rgb: 16 16 16;
-  --sheet-deep-rgb: 10 10 10;
-  --album-footer-rgb: 26 26 26;
-  --guide-rgb: 40 40 40;
-  --warm-shadow-rgb: 0 0 0;
-  --taupe-rgb: 200 200 200;
-  --customize-menu: #1e1e1e;
-  --game-settings-fill: linear-gradient(#1e1e1e, #1e1e1e);
-  --game-settings-solid: #1e1e1e;
-
-  --nav-text: rgba(255, 255, 255, 0.6);
-  --nav-active-text: #ffffff;
-  --nav-active-glow: none;
-  --nav-active-glow-icon: none;
-  --nav-icon-glow: none;
-  --nav-focus-text: #0a0a0a;
-  --nav-focus-fill: #ffffff;
-  --nav-focus-pad: 6px;
-  --nav-glow-core: #ffffff;
-  --nav-glow: #ffffff;
-  --nav-edge-rgb: 255 255 255;
-  --nav-rule: #5c5c5c;
-  --nav-shine: #ffffff;
-  --nav-rule-lit: #8c8c8c;
-  --display-transform: none;
-  --display-tracking: 0;
-
-  --color-base: #0a0a0a;
-  --color-text: #ffffff;
-  --color-accent: #ffffff;
-  --color-accent-line: #ffffff;
-  --color-nav-hover: #ffffff;
-  --color-card-footer: #0c0c0c;
-  --gradient-empty: linear-gradient(#161616, #161616);
-  --frost-fill: linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07));
-  --card-fill: linear-gradient(#161616, #161616);
-  --card-solid: #161616;
-  --card-fill-tab: linear-gradient(rgba(22, 22, 22, 0.85), rgba(22, 22, 22, 0.85));
-  --card-solid-tab: rgba(22, 22, 22, 0.85);
-  --column-fill: linear-gradient(#141414, #141414);
-  --frost-stroke: linear-gradient(transparent, transparent);
-  --frost-shadow: 0 0 0 transparent;
-  --frost-menu: rgba(36, 36, 36, 0.92);
-  --color-panel: rgba(255, 255, 255, 0.05);
-  --color-panel-line: rgba(255, 255, 255, 0.14);
-  --panel-solid: var(--grain-layer), #1e1e1e;
-  --panel-solid-lift: var(--grain-layer), #262626;
-  --panel-solid-option: var(--grain-layer), #2c2c2c;
-  --panel-solid-faint: var(--grain-layer), rgba(44, 44, 44, 0.4);
-  --panel-grid: none;
-  --tray-fill: #161616;
-  --bar-fill: #161616;
-  --field-fill: #0a0a0a;
-  --key-fill: #2c2c2c;
-  --key-fn-fill: #4a4a4a;
-  --terminal-text: #ffffff;
-  --key-shadow: none;
-  --shadow-card: 0 0 0 transparent;
-  --tile-shadow: 0 0 0 transparent;
-  --tile-shadow-color: transparent;
-
-  --font-display: 'League Spartan', sans-serif;
-  --font-clock: 'League Spartan', sans-serif;
-  --font-body: 'League Spartan', sans-serif;
-  /* The top corners (weather, date, time, CPU) are bold in every theme (Henry 2026-12-09). */
-  --clock-weight: 700;
-}
-
-/* League Spartan's own line height is much tighter than Bricolage's (about 1.56em), and the app's
-   layout was set with Bricolage's: text that doesn't set its own keeps that spacing. */
-:root[data-theme='mono'] body {
-  line-height: 1.5;
-}
-
-/* Mono has one of each title: no giant faint copy behind a side bar's title (.side-bar-ghost),
-   a More tile's (.more-tile-ghost) or an app tile with no art (.no-art-band's ::before). */
-:root[data-theme='mono'] :is(.side-bar-ghost, .more-tile-ghost),
-:root[data-theme='mono'] .no-art-band[data-title]::before {
-  display: none;
 }

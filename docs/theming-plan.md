@@ -1,6 +1,21 @@
 # Theme options: plan
 
-Status: plan, 2026-12-09. Nothing here is built yet beyond what "Today" describes.
+Status: 2026-12-09. Phases 1, 2 (style options) and 4 (Settings → Theme) are built; see "Decided" below.
+
+## Decided (Henry, 2026-12-09)
+
+- One new theme, **Slate** (was Mono), with starting points **Glass** (Apple TV look), **Tonal**
+  (Google TV look) and **Flat** (the black-and-white League Spartan look). Changing any option makes it Custom.
+- **Style only, no structure:** no top-bar restyle into capsule or chips, no hero or top shelf. The left
+  side bar stays, for consistency with pistonTV. pistonTV itself stays as it is, with no options.
+- Fonts: Inter (Glass), Google Sans Flex (Tonal; OFL since 2025, shipped unmodified as its trademark terms
+  require), League Spartan (Flat).
+- Shelf and hero: later.
+
+Built: shared/theme.ts (options, starting points, validation), theme.ts (applied as data-* on <html>),
+slate.css (one block per option), Settings → Theme (ThemeSettings.tsx), config `themeOptions.slate`.
+Not yet: text size, a gloss on the lifted card, glass shading in LivingPanels, music album cards and
+wide cards under "titles under the cursor".
 
 ## Goal
 

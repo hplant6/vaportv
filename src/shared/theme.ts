@@ -1,0 +1,129 @@
+// Themes and their options (Settings → Theme). pistonTV is fixed: the retro look, unchanged. Slate
+// is the neutral theme, and its options are the look: each a style choice (colours, surfaces, type,
+// how the cursor shows a card), never a change to menus or layout. Like Settings → Performance, a
+// starting point (Glass, Tonal, Flat) sets every option at once, and changing any one makes it Custom.
+// The starting point isn't stored: it's whichever one the options match.
+//
+// Each theme keeps its own options (config.themeOptions[theme]), so switching themes and back
+// brings back what you'd set.
+
+export type ThemeId = 'pistontv' | 'slate'
+
+export type ThemeBase = 'black' | 'graphite'
+export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
+/** Glass: frosted, see-through panels with a bright edge. Tonal: solid, slightly tinted greys. Flat: solid greys, no edges. */
+export type ThemeSurface = 'glass' | 'tonal' | 'flat'
+export type ThemeBlur = 'light' | 'medium' | 'strong'
+export type ThemeCorners = 'sharp' | 'soft' | 'round'
+export type ThemeFont = 'inter' | 'googlesans' | 'spartan'
+/** How the cursor shows the card it's on. Lift: it grows and casts a deep shadow. Ring: a white outline round it. */
+export type ThemeFocus = 'lift' | 'ring'
+export type ThemeGrow = 'small' | 'medium' | 'large'
+/** A card's title under it: always, or only on the card the cursor is on. */
+export type ThemeTitles = 'always' | 'focused'
+
+export interface ThemeOptions {
+  // Colour
+  base: ThemeBase
+  accent: ThemeAccent
+  // Surfaces
+  surface: ThemeSurface
+  blur: ThemeBlur
+  corners: ThemeCorners
+  // Text
+  font: ThemeFont
+  capitals: boolean
+  // Selection
+  focus: ThemeFocus
+  grow: ThemeGrow
+  tilt: boolean
+  // Titles
+  titles: ThemeTitles
+  ghostTitles: boolean
+}
+
+export const THEME_OPTION_KEYS: (keyof ThemeOptions)[] = ['base', 'accent', 'surface', 'blur', 'corners', 'font', 'capitals', 'focus', 'grow', 'tilt', 'titles', 'ghostTitles']
+
+export type ThemeStyle = 'glass' | 'tonal' | 'flat'
+export const THEME_STYLES: ThemeStyle[] = ['glass', 'tonal', 'flat']
+
+/** Slate's starting points: Glass (as on an Apple TV), Tonal (as on a Google TV), Flat (black and white). */
+export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
+  glass: {
+    base: 'black',
+    accent: 'white',
+    surface: 'glass',
+    blur: 'medium',
+    corners: 'round',
+    font: 'inter',
+    capitals: false,
+    focus: 'lift',
+    grow: 'large',
+    tilt: true,
+    titles: 'focused',
+    ghostTitles: false
+  },
+  tonal: {
+    base: 'graphite',
+    accent: 'blue',
+    surface: 'tonal',
+    blur: 'medium',
+    corners: 'soft',
+    font: 'googlesans',
+    capitals: false,
+    focus: 'ring',
+    grow: 'small',
+    tilt: false,
+    titles: 'always',
+    ghostTitles: false
+  },
+  flat: {
+    base: 'black',
+    accent: 'white',
+    surface: 'flat',
+    blur: 'medium',
+    corners: 'round',
+    font: 'spartan',
+    capitals: false,
+    focus: 'lift',
+    grow: 'medium',
+    tilt: true,
+    titles: 'always',
+    ghostTitles: false
+  }
+}
+
+/** Slate as it first appears. */
+export const SLATE_DEFAULT: ThemeOptions = SLATE_STYLES.glass
+
+/** The starting point these options make up, or 'custom'. */
+export function styleFor(options: ThemeOptions): ThemeStyle | 'custom' {
+  return THEME_STYLES.find((style) => THEME_OPTION_KEYS.every((key) => SLATE_STYLES[style][key] === options[key])) ?? 'custom'
+}
+
+/** Every value each option can take. */
+export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K][] } = {
+  base: ['black', 'graphite'],
+  accent: ['white', 'blue', 'mint', 'amber', 'rose'],
+  surface: ['glass', 'tonal', 'flat'],
+  blur: ['light', 'medium', 'strong'],
+  corners: ['sharp', 'soft', 'round'],
+  font: ['inter', 'googlesans', 'spartan'],
+  capitals: [false, true],
+  focus: ['lift', 'ring'],
+  grow: ['small', 'medium', 'large'],
+  tilt: [true, false],
+  titles: ['always', 'focused'],
+  ghostTitles: [false, true]
+}
+
+/** Slate's options from what's saved: anything missing or no longer offered takes the default. */
+export function slateOptions(saved: Partial<ThemeOptions> | undefined): ThemeOptions {
+  const out = { ...SLATE_DEFAULT }
+  if (!saved) return out
+  for (const key of THEME_OPTION_KEYS) {
+    const value = saved[key]
+    if ((THEME_CHOICES[key] as readonly unknown[]).includes(value)) (out as Record<string, unknown>)[key] = value
+  }
+  return out
+}

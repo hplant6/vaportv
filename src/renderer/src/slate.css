@@ -1,0 +1,339 @@
+/*
+ * Slate: the neutral theme, and its options (Settings → Theme; shared/theme.ts). theme.ts puts
+ * data-theme='slate' on <html> and one attribute per option; pistonTV sets none of them, so
+ * nothing here touches it. Every option is a style choice: colours, surfaces, type, how the cursor
+ * shows a card, titles. None moves or changes a menu.
+ *
+ * The surfaces are four steps, --s0 (the tabs' column) to --s3 (an option under a box), set by the
+ * Surface option; everything in tokens.css that's a panel, card or tray is mapped onto them below.
+ * Loaded after app.css: a rule here wins a tie.
+ */
+
+/* ---- Slate itself: what every Slate look shares ---- */
+
+:root[data-theme='slate'] {
+  --color-text: #ffffff;
+  --color-nav-hover: var(--color-accent);
+  --color-card-footer: color-mix(in oklab, var(--color-base), white 3%);
+  --footer-rgb: var(--base-rgb);
+  --warm-rgb: 255 255 255;
+  --popover-rgb: 26 26 28;
+  --menu-rgb: 24 24 26;
+  --sheet-rgb: 18 18 20;
+  --sheet-deep-rgb: 12 12 13;
+  --album-footer-rgb: 28 28 31;
+  --guide-rgb: 42 42 46;
+  --warm-shadow-rgb: 0 0 0;
+  --taupe-rgb: 200 200 204;
+
+  /* The header: no lamp. The tabs at rest dimmed, the page you're on white, the cursor's tab on a pill
+     in the accent. */
+  --nav-text: rgba(255, 255, 255, 0.6);
+  --nav-active-text: #ffffff;
+  --nav-active-glow: none;
+  --nav-active-glow-icon: none;
+  --nav-icon-glow: none;
+  --nav-focus-text: var(--color-base);
+  --nav-focus-fill: var(--color-accent);
+  --nav-focus-pad: 6px;
+  --nav-glow-core: #ffffff;
+  --nav-glow: #ffffff;
+  --nav-edge-rgb: 255 255 255;
+  --nav-rule: #5c5c5c;
+  --nav-shine: #ffffff;
+  --nav-rule-lit: #8c8c8c;
+
+  /* Panels, cards, trays: the surface steps. */
+  --card-fill: linear-gradient(var(--s1), var(--s1));
+  --card-solid: var(--s1);
+  --card-fill-tab: linear-gradient(var(--s1-tab), var(--s1-tab));
+  --card-solid-tab: var(--s1-tab);
+  --column-fill: linear-gradient(var(--s0), var(--s0));
+  --gradient-empty: linear-gradient(var(--s1), var(--s1));
+  --frost-fill: linear-gradient(var(--s-frost), var(--s-frost));
+  --frost-shadow: 0 0 0 transparent;
+  --frost-menu: var(--s2);
+  --color-panel: rgba(255, 255, 255, 0.05);
+  --color-panel-line: rgba(255, 255, 255, 0.14);
+  --panel-solid: var(--grain-layer), var(--s2);
+  --panel-solid-lift: var(--grain-layer), var(--s3);
+  --panel-solid-option: var(--grain-layer), var(--s3);
+  --panel-solid-faint: var(--grain-layer), color-mix(in oklab, var(--s3) 40%, transparent);
+  --panel-grid: none;
+  --customize-menu: var(--s2);
+  --game-settings-fill: linear-gradient(var(--s2), var(--s2));
+  --game-settings-solid: var(--s2);
+  --tray-fill: var(--s1);
+  --bar-fill: var(--s1);
+  --field-fill: var(--color-base);
+  --key-fill: var(--s3);
+  --key-fn-fill: color-mix(in oklab, var(--s3), white 14%);
+  --terminal-text: #ffffff;
+
+  /* No shadows at rest (the Selection option gives the focused card its own). */
+  --key-shadow: none;
+  --shadow-card: 0 0 0 transparent;
+  --tile-shadow: 0 0 0 transparent;
+  --tile-shadow-color: transparent;
+
+  --display-transform: none;
+  --display-tracking: 0;
+  /* The top corners (weather, date, time, CPU) are bold in every theme (Henry 2026-12-09). */
+  --clock-weight: 700;
+}
+
+/* Slate's fonts all set tighter than Bricolage (about 1.56em), which the layout was drawn with:
+   text that doesn't set its own line height keeps that spacing. */
+:root[data-theme='slate'] body {
+  line-height: 1.5;
+}
+
+/* ---- Colour: Background ---- */
+
+:root[data-base='black'] {
+  --base-rgb: 10 10 10;
+  --color-base: #0a0a0a;
+}
+
+:root[data-base='graphite'] {
+  --base-rgb: 23 24 28;
+  --color-base: #17181c;
+}
+
+/* ---- Colour: Accent (the cursor, the tab under it, highlights) ---- */
+
+:root[data-accent='white'] {
+  --accent-rgb: 255 255 255;
+  --color-accent: #ffffff;
+  --color-accent-line: #ffffff;
+}
+
+:root[data-accent='blue'] {
+  --accent-rgb: 168 199 250;
+  --color-accent: #a8c7fa;
+  --color-accent-line: #c2d7fb;
+}
+
+:root[data-accent='mint'] {
+  --accent-rgb: 143 227 192;
+  --color-accent: #8fe3c0;
+  --color-accent-line: #b0ecd3;
+}
+
+:root[data-accent='amber'] {
+  --accent-rgb: 255 196 107;
+  --color-accent: #ffc46b;
+  --color-accent-line: #ffd595;
+}
+
+:root[data-accent='rose'] {
+  --accent-rgb: 244 163 192;
+  --color-accent: #f4a3c0;
+  --color-accent-line: #f8bfd3;
+}
+
+/* ---- Surfaces: Style ---- */
+
+/* Flat: solid greys a step apart, no edges. */
+:root[data-surface='flat'] {
+  --s0: color-mix(in oklab, var(--color-base), white 5%);
+  --s1: color-mix(in oklab, var(--color-base), white 8%);
+  --s2: color-mix(in oklab, var(--color-base), white 12%);
+  --s3: color-mix(in oklab, var(--color-base), white 17%);
+  --s1-tab: color-mix(in oklab, var(--s1) 88%, transparent);
+  --s-frost: rgba(255, 255, 255, 0.07);
+  --frost-stroke: linear-gradient(transparent, transparent);
+}
+
+/* Tonal: solid, each step tinted a little with the accent (Material's tonal surfaces). */
+:root[data-surface='tonal'] {
+  --tone: color-mix(in oklab, white, var(--color-accent) 35%);
+  --s0: color-mix(in oklab, var(--color-base), var(--tone) 6%);
+  --s1: color-mix(in oklab, var(--color-base), var(--tone) 10%);
+  --s2: color-mix(in oklab, var(--color-base), var(--tone) 14%);
+  --s3: color-mix(in oklab, var(--color-base), var(--tone) 20%);
+  --s1-tab: color-mix(in oklab, var(--s1) 92%, transparent);
+  --s-frost: color-mix(in oklab, var(--tone) 10%, transparent);
+  --frost-stroke: linear-gradient(transparent, transparent);
+}
+
+/* Glass: see-through white over a blur of what's behind (below), a bright edge at the top-left. */
+:root[data-surface='glass'] {
+  --s0: rgba(255, 255, 255, 0.07);
+  --s1: rgba(255, 255, 255, 0.1);
+  --s2: rgba(255, 255, 255, 0.14);
+  --s3: rgba(255, 255, 255, 0.2);
+  --s1-tab: rgba(255, 255, 255, 0.1);
+  --s-frost: rgba(255, 255, 255, 0.08);
+  --frost-stroke: linear-gradient(148deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.18) 100%);
+  --tray-fill: rgba(30, 30, 32, 0.72);
+  --bar-fill: rgba(30, 30, 32, 0.72);
+}
+
+:root[data-surface='glass'] :is(
+    .side-bar-panel,
+    .settings-pane .settings-group,
+    .dialog-panel,
+    .files-group,
+    .recent-footer,
+    .app-tile-name,
+    .wide-card-title,
+    .customize-nav,
+    .osk-tray,
+    .browser-bar
+  ) {
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+}
+
+/* Glass without its blur (Settings → Performance → Panel effects: Simple turns every blur off): see-through
+   white over a busy backdrop can't be read, so Flat's solid steps stand in. */
+:root.effects-simple[data-surface='glass'] {
+  --s0: color-mix(in oklab, var(--color-base), white 5%);
+  --s1: color-mix(in oklab, var(--color-base), white 8%);
+  --s2: color-mix(in oklab, var(--color-base), white 12%);
+  --s3: color-mix(in oklab, var(--color-base), white 17%);
+  --s1-tab: color-mix(in oklab, var(--s1) 88%, transparent);
+}
+
+/* ---- Surfaces: Blur (Glass only) ---- */
+
+:root[data-blur='light'] {
+  --glass-blur: 16px;
+}
+
+:root[data-blur='medium'] {
+  --glass-blur: 30px;
+}
+
+:root[data-blur='strong'] {
+  --glass-blur: 48px;
+}
+
+/* ---- Surfaces: Corners ---- */
+
+:root[data-corners='sharp'] {
+  --card-radius: 6px;
+  --tile-radius: 8px;
+  --panel-radius: 10px;
+  --control-radius: 8px;
+}
+
+:root[data-corners='soft'] {
+  --card-radius: 12px;
+  --tile-radius: 16px;
+  --panel-radius: 20px;
+  --control-radius: 28px;
+}
+
+/* Round is pistonTV's own (tokens.css): nothing to change. */
+
+/* ---- Text: Font and Capitals ---- */
+
+:root[data-font='inter'] {
+  --font-display: 'Inter', sans-serif;
+  --font-clock: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+:root[data-font='googlesans'] {
+  --font-display: 'Google Sans Flex', sans-serif;
+  --font-clock: 'Google Sans Flex', sans-serif;
+  --font-body: 'Google Sans Flex', sans-serif;
+}
+
+:root[data-font='spartan'] {
+  --font-display: 'League Spartan', sans-serif;
+  --font-clock: 'League Spartan', sans-serif;
+  --font-body: 'League Spartan', sans-serif;
+}
+
+:root[data-capitals='on'] {
+  --display-transform: uppercase;
+  --display-tracking: 0.04em;
+}
+
+/* ---- Selection: Style, Grow, Tilt ---- */
+
+/* Lift: the card rises off the page, a deep soft shadow under it. */
+:root[data-focus='lift'] {
+  --tile-shadow-drop: 26px;
+  --tile-shadow-blur: 50px;
+  --tile-shadow-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Ring: an outline in the accent round the card, no shadow. */
+:root[data-focus='ring'] :is(.recent-card, .app-tile, .wide-card):focus {
+  outline: 4px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+:root[data-grow='small'] {
+  --focus-scale: 1.04;
+}
+
+:root[data-grow='medium'] {
+  --focus-scale: 1.08;
+}
+
+:root[data-grow='large'] {
+  --focus-scale: 1.12;
+}
+
+:root[data-tilt='off'] :is(.recent-card, .wide-card, .app-tile) {
+  --focus-motion: 0;
+  --lean-y: 0rad;
+}
+
+/* ---- Titles: under cards only while focused ---- */
+
+/* A card with art becomes its art alone: the art takes the corners, the shadow, the glass edge and the
+   outline, and the title strip under it is clear, its title shown only while the cursor's on it. Cards
+   with no art keep their title, it's all they have. */
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)) {
+  overflow: visible;
+  box-shadow: none;
+  outline: none;
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)) .recent-art {
+  border-radius: var(--card-radius);
+  box-shadow: var(--tile-shadow);
+  transition: box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)):focus .recent-art {
+  box-shadow: var(--shadow-tile-focus);
+}
+
+:root[data-titles='focused'][data-focus='ring'] .recent-card:not(:has(.recent-no-art)):focus .recent-art {
+  outline: 4px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art))::after {
+  bottom: var(--card-footer-h);
+  border-radius: var(--card-radius);
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)) .recent-footer {
+  background: none;
+  backdrop-filter: none;
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)) .recent-footer > * {
+  opacity: 0;
+  transition: opacity var(--dur-focus) var(--ease-focus);
+}
+
+:root[data-titles='focused'] .recent-card:not(:has(.recent-no-art)):focus .recent-footer > * {
+  opacity: 1;
+}
+
+/* ---- Titles: the faint copies ---- */
+
+/* Off: one of each title, no giant faint copy behind a side bar's title, a More tile's, or an app tile
+   with no art (its ::before). */
+:root[data-ghosts='off'] :is(.side-bar-ghost, .more-tile-ghost),
+:root[data-ghosts='off'] .no-art-band[data-title]::before {
+  display: none;
+}
