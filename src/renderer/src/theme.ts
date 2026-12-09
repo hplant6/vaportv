@@ -114,10 +114,11 @@ function apply(next: State): void {
 }
 
 /**
- * Each theme's own backdrop. Choosing a theme brings its backdrop along, but only when the backdrop
- * in use is still the old theme's own: one you picked yourself stays.
+ * Each theme's own backdrop, the one it starts with: pistonTV's Studio, Slate's Gradient Drift
+ * (Henry 2026-12-09). Choosing a theme brings its backdrop along, but only when the backdrop in use
+ * is still the old theme's own: one you picked yourself stays.
  */
-const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'dotwave' }
+export const THEME_BACKDROPS: Record<ThemeId, BackdropStyle> = { pistontv: 'studio', slate: 'drift' }
 
 /** Settings → Theme: the theme. */
 export async function chooseTheme(id: ThemeId): Promise<void> {
@@ -128,7 +129,6 @@ export async function chooseTheme(id: ThemeId): Promise<void> {
   const { style } = await window.steamtv.getBackdrop()
   if (style !== THEME_BACKDROPS[was]) return
   await window.steamtv.setBackdrop(THEME_BACKDROPS[id])
-  if (id === 'slate') await window.steamtv.setDotWave({ color: 'grey' })
   // SeaBackground's BACKDROP_CHANGED_EVENT (not imported, to keep three.js out of this early module).
   window.dispatchEvent(new Event('steamtv:backdrop-changed'))
 }

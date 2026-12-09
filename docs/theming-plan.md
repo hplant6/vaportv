@@ -146,3 +146,9 @@ fanart: feed that art into `spotlightDetails` (main/spotlight.ts) ahead of the l
 `'shelf'` back to `THEME_CHOICES.home` (shared/theme.ts) and the HOMES list (ThemeSettings.tsx), and
 consider making it Glass's starting point again. The libretro screenshot fallback
 (main/library/libretroSnaps.ts) stays live for Hero and the tabs' Spotlight sections meanwhile.
+
+## Theme defaults: backdrops (Henry, 2026-12-09)
+
+Each theme starts with its own backdrop (`THEME_BACKDROPS`, renderer theme.ts): pistonTV → Studio,
+Slate → Gradient Drift. Switching themes swaps the backdrop only while the current one is still the
+old theme's own; a backdrop you picked yourself stays.
