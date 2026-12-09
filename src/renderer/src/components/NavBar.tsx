@@ -103,10 +103,16 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     const measure = (): void => {
       const tabs = list.parentElement
       if (!tabs) return
-      // Under the tabs; a theme's top bar with Settings and power in line (Slate's Capsule, Chips) has it span those too.
-      const whole = getComputedStyle(tabs).getPropertyValue('--music-span').trim() === 'bar'
-      const first = (whole ? tabs : list).firstElementChild as HTMLElement | null
-      const last = (whole ? tabs : list).lastElementChild as HTMLElement | null
+      // Under the tabs; a theme's top bar with Settings and power in line (Slate's Capsule, Chips) has it
+      // as wide as the whole bar, edge to edge.
+      if (getComputedStyle(tabs).getPropertyValue('--music-span').trim() === 'bar') {
+        const left = tabs.offsetLeft
+        const width = tabs.offsetWidth
+        setRowSpan((was) => (was && was.left === left && was.width === width ? was : { left, width }))
+        return
+      }
+      const first = list.firstElementChild as HTMLElement | null
+      const last = list.lastElementChild as HTMLElement | null
       if (!first || !last) return
       // From the tabs' boxes on screen, back into the bar's units: a theme's top bar can make the tab
       // list their offset parent (Slate's Capsule blurs behind it), so offsetLeft can't be trusted.
