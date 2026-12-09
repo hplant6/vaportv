@@ -7,6 +7,7 @@ import { focus, keepCursorInBar, takeBarCursor } from '../input/focus'
 import { MUSIC_BAR_EVENT } from '../input/songs'
 import { MORE_LABEL, TAB_LIST } from '../../../shared/tabs'
 import { NowPlayingRow, useNowPlayingOpen } from './NowPlayingRow'
+import { THEME_CHANGED_EVENT } from '../theme'
 
 export type Screen = 'home' | 'steam' | 'apps' | 'media' | 'music' | 'switch' | 'ps2' | 'psx' | 'psp' | 'psvita' | 'ps3' | 'ps4' | 'xbox' | 'xbox360' | 'gamecube' | 'wii' | 'wiiu' | 'dreamcast' | 'saturn' | 'n64' | 'nes' | 'snes' | 'mastersystem' | 'genesis' | 'sega32x' | 'segacd' | 'tg16' | 'atari7800' | 'jaguar' | 'gb' | 'gbc' | 'nds' | 'n3ds' | 'gba' | 'gamegear' | 'lynx' | 'neogeo' | 'arcade' | 'more' | 'settings'
 
@@ -104,14 +105,24 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
       const last = list.lastElementChild as HTMLElement | null
       const tabs = list.parentElement
       if (!first || !last || !tabs) return
-      const left = tabs.offsetLeft + first.offsetLeft
-      const right = tabs.offsetLeft + last.offsetLeft + last.offsetWidth
+      // From the tabs' boxes on screen, back into the bar's units: a theme's top bar can make the tab
+      // list their offset parent (Slate's Capsule blurs behind it), so offsetLeft can't be trusted.
+      const box = tabs.getBoundingClientRect()
+      const scale = box.width / tabs.offsetWidth || 1
+      const left = Math.round(tabs.offsetLeft + (first.getBoundingClientRect().left - box.left) / scale)
+      const right = Math.round(tabs.offsetLeft + (last.getBoundingClientRect().right - box.left) / scale)
       setRowSpan((was) => (was && was.left === left && was.width === right - left ? was : { left, width: right - left }))
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(list)
-    return () => observer.disconnect()
+    // A theme's top bar moves and pads the tabs: measure again once it's drawn.
+    const onTheme = (): void => void requestAnimationFrame(measure)
+    window.addEventListener(THEME_CHANGED_EVENT, onTheme)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener(THEME_CHANGED_EVENT, onTheme)
+    }
   }, [])
   // Picked from the bar, a screen keeps the cursor on its tab (before the screen's own default focus runs).
   useEffect(takeBarCursor, [])

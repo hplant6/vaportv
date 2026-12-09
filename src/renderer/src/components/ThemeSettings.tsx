@@ -7,7 +7,7 @@ import { ToggleRow } from './ToggleRow'
 
 // Settings → Theme: the theme, and Slate's options, grouped as the model groups them (shared/theme.ts):
 // a starting point that sets them all (Custom once one's changed), then Colour, Surfaces, Text,
-// Selection and Titles. Every change shows at once, so you see it before leaving.
+// Top bar, Layout, Selection and Titles. Every change shows at once, so you see it before leaving.
 
 const STYLE_NAMES: Record<ThemeStyle, { name: string; detail: string }> = {
   glass: { name: 'Glass', detail: 'Frosted, see-through panels; the card under the cursor lifts and tilts' },
@@ -56,6 +56,16 @@ const GROWS: Choices<'grow'> = [
   { id: 'small', name: 'A little' },
   { id: 'medium', name: 'Some' },
   { id: 'large', name: 'A lot' }
+]
+const NAVS: Choices<'nav'> = [
+  { id: 'lamp', name: 'Curve' },
+  { id: 'capsule', name: 'Capsule' },
+  { id: 'chips', name: 'Chips' }
+]
+const DENSITIES: Choices<'density'> = [
+  { id: 'roomy', name: 'Roomy' },
+  { id: 'standard', name: 'Standard' },
+  { id: 'compact', name: 'Compact' }
 ]
 const TITLES: Choices<'titles'> = [
   { id: 'always', name: 'Always' },
@@ -180,6 +190,20 @@ export function ThemeSettings() {
             <div className="setting-list" data-focus-memory="settings-theme-text">
               {select('font', 'Font', 'Every title, tab, label and the clock', FONTS)}
               {toggle('capitals', 'Capitals', 'Titles and tabs in capitals', 'Titles and tabs as written')}
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <h3 className="settings-heading display">Top bar</h3>
+            <div className="setting-list" data-focus-memory="settings-theme-topbar">
+              {select('nav', 'Style', 'Curve: the bar’s curved shade. Capsule: the tabs in one frosted pill. Chips: each tab its own', NAVS)}
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <h3 className="settings-heading display">Layout</h3>
+            <div className="setting-list" data-focus-memory="settings-theme-layout">
+              {select('density', 'Card size', 'Roomy: bigger cards, fewer across. Compact: smaller, more across', DENSITIES)}
             </div>
           </div>
 

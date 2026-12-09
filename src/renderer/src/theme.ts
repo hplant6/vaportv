@@ -90,7 +90,9 @@ function attributes(o: ThemeOptions): Record<string, string> {
     grow: o.grow,
     tilt: o.tilt ? 'on' : 'off',
     titles: o.titles,
-    ghosts: o.ghostTitles ? 'on' : 'off'
+    ghosts: o.ghostTitles ? 'on' : 'off',
+    nav: o.nav,
+    density: o.density
   }
 }
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))

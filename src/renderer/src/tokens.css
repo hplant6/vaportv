@@ -199,6 +199,10 @@
   /* The width they have there. */
   --side-grid-w: calc(var(--stage-w) - var(--side-grid-left) - 36px);
   --card-radius: 20px;
+  /* How many across: the side bar's poster grids, Home's app tiles, the wide-art grids (Slate's Density changes them). */
+  --poster-cols: 5;
+  --tile-cols: 4;
+  --wide-cols: 4;
 
   --tile-w: 426px;
   --tile-h: 239px;

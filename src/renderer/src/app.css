@@ -1072,8 +1072,9 @@ button {
 .favorites {
   position: absolute;
   left: 36px;
-  /* The Figma's 620: a selected Recents card (grown --focus-scale) still clears the label. */
-  top: 620px;
+  /* The Figma's 620: a selected Recents card (grown --focus-scale) still clears the label. Moved down
+     or up by however much taller or shorter the cards are than the design's (Slate's Density). */
+  top: calc(620px + var(--card-art-h) - 348.74px);
   width: 1865.14px;
 }
 
@@ -1086,7 +1087,8 @@ button {
 .home-lower {
   position: absolute;
   left: 36px;
-  top: 620px;
+  /* As .favorites: down by however much taller the Recents cards are (Slate's Density). */
+  top: calc(620px + var(--card-art-h) - 348.74px);
   width: 1865.14px;
   display: flex;
   flex-direction: column;
@@ -1123,9 +1125,9 @@ button {
 .favorites-grid {
   margin-top: 16px;
   display: grid;
-  --tile-w: calc((1848px - 3 * var(--card-gap)) / 4);
+  --tile-w: calc((1848px - (var(--tile-cols) - 1) * var(--card-gap)) / var(--tile-cols));
   --tile-h: calc(var(--tile-w) * 239 / 426);
-  grid-template-columns: repeat(4, var(--tile-w));
+  grid-template-columns: repeat(var(--tile-cols), var(--tile-w));
   justify-content: space-between;
   column-gap: var(--card-gap);
   row-gap: var(--grid-row-gap);
@@ -1473,7 +1475,7 @@ button {
 .wide-grid {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--wide-cols), minmax(0, 1fr));
   column-gap: var(--card-gap);
   row-gap: var(--grid-row-gap);
 }
@@ -4544,7 +4546,7 @@ button {
 /* Beside the bar, five portrait cards fill the width at about the carousels' size (same shape),
    the card gap apart; without the bar, they're the carousels' size, six across. */
 .side-layout:not(.closed) .poster-grid {
-  --card-w: calc((var(--side-grid-w) - 4 * var(--card-gap)) / 5);
+  --card-w: calc((var(--side-grid-w) - (var(--poster-cols) - 1) * var(--card-gap)) / var(--poster-cols));
   --card-art-h: calc(var(--card-w) * 1.3754);
 }
 
@@ -6833,7 +6835,7 @@ button {
 
 /* Beside the bar, five square covers, as the game covers. */
 .side-layout:not(.closed) .album-grid {
-  --card-w: calc((var(--side-grid-w) - 4 * var(--card-gap)) / 5);
+  --card-w: calc((var(--side-grid-w) - (var(--poster-cols) - 1) * var(--card-gap)) / var(--poster-cols));
 }
 
 .album-card .recent-footer {

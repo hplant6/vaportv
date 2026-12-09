@@ -337,3 +337,102 @@
 :root[data-ghosts='off'] .no-art-band[data-title]::before {
   display: none;
 }
+
+/* ---- Top bar: Style ---- */
+
+/* Curve (data-nav='lamp') is the bar as pistonTV draws it. Capsule and Chips drop its curved shade and
+   give the tabs pills of their own; the tabs, the gear, power and the music row stay where they are. */
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav .nav-shade {
+  display: none;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tab-list .nav-tab {
+  height: auto;
+  padding: 7px 14px 6px;
+  border-bottom: 0;
+  border-radius: 999px;
+  line-height: 1.2;
+  /* The cursor's pill is the tab's own now, not drawn round it. */
+  --nav-focus-pad: 0px;
+  transition:
+    color var(--dur-focus) var(--ease-focus),
+    background-color var(--dur-focus) var(--ease-focus),
+    box-shadow var(--dur-focus) var(--ease-focus);
+}
+
+/* With no curve to sit inside, the tabs may run wider: from past the left corner to before the right
+   (the corners' words end ~290px in and start ~1690px). */
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs {
+  left: 270px;
+  width: 1380px;
+}
+
+/* The page you're on with the cursor on it too: the cursor's pill. */
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tab-list .nav-tab.active:focus {
+  color: var(--nav-focus-text);
+  background: var(--nav-focus-fill);
+  box-shadow: none;
+}
+
+/* Capsule: every tab in one frosted pill, the page you're on a lighter pill inside it. */
+:root[data-nav='capsule'] .nav-tab-list {
+  justify-self: center;
+  gap: 2px;
+  margin-top: -8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.5);
+}
+
+:root[data-nav='capsule'] .nav-tab-list .nav-tab.active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Chips: each tab its own outlined pill, the page you're on filled. */
+:root[data-nav='chips'] .nav-tab-list {
+  gap: 6px;
+  margin-top: -8px;
+}
+
+:root[data-nav='chips'] .nav-tab-list .nav-tab {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+}
+
+:root[data-nav='chips'] .nav-tab-list .nav-tab.active {
+  background: var(--s3);
+  box-shadow: none;
+}
+
+/* The music row, with no shade to sit in: a pill of its own, a little lower. */
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-more-list {
+  top: 58px;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-now {
+  border-radius: 999px;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.5);
+}
+
+/* ---- Layout: Card size ---- */
+
+/* The carousels' cards a size up or down (their art keeps its shape; Home's rows below move to make
+   room), and the grids one column fewer or more. Standard is the design's own (tokens.css). */
+:root[data-density='roomy'] {
+  --card-w: 291.6px;
+  --card-art-h: calc(var(--card-w) * 1.3754);
+  --poster-cols: 4;
+  --tile-cols: 3;
+  --wide-cols: 3;
+}
+
+:root[data-density='compact'] {
+  --card-w: 215.5px;
+  --card-art-h: calc(var(--card-w) * 1.3754);
+  --poster-cols: 6;
+  --tile-cols: 5;
+  --wide-cols: 5;
+}

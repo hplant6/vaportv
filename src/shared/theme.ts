@@ -19,6 +19,10 @@ export type ThemeFont = 'inter' | 'googlesans' | 'spartan'
 /** How the cursor shows the card it's on. Lift: it grows and casts a deep shadow. Ring: a white outline round it. */
 export type ThemeFocus = 'lift' | 'ring'
 export type ThemeGrow = 'small' | 'medium' | 'large'
+/** The top bar: pistonTV's curved shade (Lamp), the tabs in one frosted pill (Capsule, as on an Apple TV), or each tab a chip (Chips, as on a Google TV). */
+export type ThemeNav = 'lamp' | 'capsule' | 'chips'
+/** Card size: Roomy (bigger, fewer across), Standard (as designed), Compact (smaller, more across). */
+export type ThemeDensity = 'roomy' | 'standard' | 'compact'
 /** A card's title under it: always, or only on the card the cursor is on. */
 export type ThemeTitles = 'always' | 'focused'
 
@@ -40,9 +44,13 @@ export interface ThemeOptions {
   // Titles
   titles: ThemeTitles
   ghostTitles: boolean
+  // Top bar
+  nav: ThemeNav
+  // Layout
+  density: ThemeDensity
 }
 
-export const THEME_OPTION_KEYS: (keyof ThemeOptions)[] = ['base', 'accent', 'surface', 'blur', 'corners', 'font', 'capitals', 'focus', 'grow', 'tilt', 'titles', 'ghostTitles']
+export const THEME_OPTION_KEYS: (keyof ThemeOptions)[] = ['base', 'accent', 'surface', 'blur', 'corners', 'font', 'capitals', 'focus', 'grow', 'tilt', 'titles', 'ghostTitles', 'nav', 'density']
 
 export type ThemeStyle = 'glass' | 'tonal' | 'flat'
 export const THEME_STYLES: ThemeStyle[] = ['glass', 'tonal', 'flat']
@@ -61,7 +69,9 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     grow: 'large',
     tilt: true,
     titles: 'focused',
-    ghostTitles: false
+    ghostTitles: false,
+    nav: 'capsule',
+    density: 'roomy'
   },
   tonal: {
     base: 'graphite',
@@ -75,7 +85,9 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     grow: 'small',
     tilt: false,
     titles: 'always',
-    ghostTitles: false
+    ghostTitles: false,
+    nav: 'chips',
+    density: 'standard'
   },
   flat: {
     base: 'black',
@@ -89,7 +101,9 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     grow: 'medium',
     tilt: true,
     titles: 'always',
-    ghostTitles: false
+    ghostTitles: false,
+    nav: 'lamp',
+    density: 'standard'
   }
 }
 
@@ -114,7 +128,9 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   grow: ['small', 'medium', 'large'],
   tilt: [true, false],
   titles: ['always', 'focused'],
-  ghostTitles: [false, true]
+  ghostTitles: [false, true],
+  nav: ['lamp', 'capsule', 'chips'],
+  density: ['roomy', 'standard', 'compact']
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */
