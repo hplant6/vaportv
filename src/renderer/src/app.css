@@ -1120,6 +1120,30 @@ button {
   position: static;
 }
 
+/* Slate's Shelf (Settings → Theme → Top of Home): the top row's game across the top of the screen,
+   behind the bar, fading into the page; the row starts over its lower part. */
+.home-flow.home-shelf {
+  padding-top: 330px;
+}
+
+.home-shelf-picture {
+  position: absolute;
+  left: -36px;
+  top: -118px;
+  width: var(--stage-w);
+  height: 700px;
+  z-index: -1;
+  pointer-events: none;
+  /* The page is cut off just under the bar (96px down): fading in from there, not a hard edge. */
+  mask-image: linear-gradient(to bottom, transparent 96px, #000 230px, #000 55%, transparent 100%);
+}
+
+/* Slate's Hero: Recents as a Spotlight banner (its picture, name, facts and description over the row). */
+.home-flow.home-hero {
+  top: 128px;
+  width: 1848px;
+}
+
 /* Apps, Home's favourites and More: four wide tiles filling the row, the card gap apart
    (the tiles grow to fill it, keeping their shape). */
 .favorites-grid {

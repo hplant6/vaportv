@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BackdropStyle } from '../../shared/types'
-import { slateOptions, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { slateOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -92,7 +92,8 @@ function attributes(o: ThemeOptions): Record<string, string> {
     titles: o.titles,
     ghosts: o.ghostTitles ? 'on' : 'off',
     nav: o.nav,
-    density: o.density
+    density: o.density,
+    home: o.home
   }
 }
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
@@ -150,4 +151,16 @@ export function useTheme(): ThemeId {
     return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
   }, [])
   return theme
+}
+
+/** The top of Home (Slate's Home option; pistonTV's is always Rows), re-rendering when it changes. */
+export function useHomeTop(): ThemeHome {
+  const read = (): ThemeHome => (state.id === 'slate' ? state.slate.home : 'rows')
+  const [top, setTop] = useState(read)
+  useEffect(() => {
+    const on = (): void => setTop(read())
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return top
 }

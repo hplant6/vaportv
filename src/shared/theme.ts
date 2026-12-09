@@ -23,6 +23,8 @@ export type ThemeGrow = 'small' | 'medium' | 'large'
 export type ThemeNav = 'lamp' | 'capsule' | 'chips'
 /** Card size: Roomy (bigger, fewer across), Standard (as designed), Compact (smaller, more across). */
 export type ThemeDensity = 'roomy' | 'standard' | 'compact'
+/** The top of Home: Recents as a row (Rows), the selected game's art in a band above it (Shelf, as on an Apple TV), or a big banner with its name and description (Hero, as on a Google TV). */
+export type ThemeHome = 'rows' | 'shelf' | 'hero'
 /** A card's title under it: always, or only on the card the cursor is on. */
 export type ThemeTitles = 'always' | 'focused'
 
@@ -48,9 +50,10 @@ export interface ThemeOptions {
   nav: ThemeNav
   // Layout
   density: ThemeDensity
+  home: ThemeHome
 }
 
-export const THEME_OPTION_KEYS: (keyof ThemeOptions)[] = ['base', 'accent', 'surface', 'blur', 'corners', 'font', 'capitals', 'focus', 'grow', 'tilt', 'titles', 'ghostTitles', 'nav', 'density']
+export const THEME_OPTION_KEYS: (keyof ThemeOptions)[] = ['base', 'accent', 'surface', 'blur', 'corners', 'font', 'capitals', 'focus', 'grow', 'tilt', 'titles', 'ghostTitles', 'nav', 'density', 'home']
 
 export type ThemeStyle = 'glass' | 'tonal' | 'flat'
 export const THEME_STYLES: ThemeStyle[] = ['glass', 'tonal', 'flat']
@@ -71,7 +74,8 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     titles: 'focused',
     ghostTitles: false,
     nav: 'capsule',
-    density: 'roomy'
+    density: 'roomy',
+    home: 'shelf'
   },
   tonal: {
     base: 'graphite',
@@ -87,7 +91,8 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     titles: 'always',
     ghostTitles: false,
     nav: 'chips',
-    density: 'standard'
+    density: 'standard',
+    home: 'hero'
   },
   flat: {
     base: 'black',
@@ -103,7 +108,8 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     titles: 'always',
     ghostTitles: false,
     nav: 'lamp',
-    density: 'standard'
+    density: 'standard',
+    home: 'rows'
   }
 }
 
@@ -130,7 +136,8 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   titles: ['always', 'focused'],
   ghostTitles: [false, true],
   nav: ['lamp', 'capsule', 'chips'],
-  density: ['roomy', 'standard', 'compact']
+  density: ['roomy', 'standard', 'compact'],
+  home: ['rows', 'shelf', 'hero']
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */

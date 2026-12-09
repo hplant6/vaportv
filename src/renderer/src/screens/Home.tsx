@@ -5,10 +5,11 @@ import { AppRow } from '../components/AppRow'
 import { AppTile } from '../components/AppTile'
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
-import { SpotlightSection } from '../components/Spotlight'
+import { SpotlightBackdrop, SpotlightSection } from '../components/Spotlight'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
 import { NavBar, type Screen } from '../components/NavBar'
+import { useHomeTop } from '../theme'
 import { usePageScroll } from './usePageScroll'
 
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
@@ -16,6 +17,13 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
 
   // Home's top row: Recents, or Your games until anything's been played.
   const topRow = data.recents.length > 0 || data.yourGames.length > 0
+  const top = useHomeTop()
+  // The top row's game the cursor's on (or was last on), for a Shelf's or Hero's picture.
+  const [picked, setPicked] = useState<RecentItem | null>(null)
+  const played = data.recents.length > 0
+  const topItems = played ? data.recents : data.yourGames
+  const topTitle = played ? 'Recents' : 'Your games'
+  const topKey = played ? 'recents' : 'your-games'
   return (
     <div className="page">
       <NavBar active="home" onNavigate={onNavigate} />
@@ -25,6 +33,33 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
             // Grid: Recents grows downward, so Favorite Apps follows it down the page.
             <div className="home-flow">
               <CollectionGrid title="Recents" items={data.recents} logos={data.platformLogos} memoryKey="recents" hasDefault />
+              <FavoriteApps data={data} variant="flow" />
+              <ContinueWatching />
+              <MusicRow />
+              <Playlists data={data} />
+            </div>
+          ) : top !== 'rows' && topRow ? (
+            // Slate's Shelf or Hero (Settings → Theme → Top of Home): the page flows down from a picture
+            // of the top row's game, rather than sitting where the design has Recents.
+            <div className={`home-flow home-${top}`}>
+              {top === 'shelf' ? (
+                <>
+                  <HomeShelf item={picked && topItems.some((i) => i.id === picked.id) ? picked : (topItems[0] ?? null)} />
+                  <CardRow className="home-top-row" title={topTitle} items={topItems} logos={data.platformLogos} memoryKey={topKey} hasDefault onItemFocus={setPicked} />
+                </>
+              ) : (
+                <SpotlightSection
+                  id="home-hero"
+                  title={topTitle}
+                  items={topItems}
+                  logos={data.platformLogos}
+                  memoryKey={topKey}
+                  hasDefault
+                  first
+                  onFocusItem={setPicked}
+                  focused={picked}
+                />
+              )}
               <FavoriteApps data={data} variant="flow" />
               <ContinueWatching />
               <MusicRow />
@@ -65,6 +100,18 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Slate's Shelf: the top row's game (the one the cursor's on, or was last on) as a picture across the
+ * top of the screen, behind the bar, fading out into the page above the row.
+ */
+function HomeShelf({ item }: { item: RecentItem | null }) {
+  return (
+    <div className="home-shelf-picture" aria-hidden="true">
+      <SpotlightBackdrop item={item} />
     </div>
   )
 }
