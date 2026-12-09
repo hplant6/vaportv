@@ -82,6 +82,13 @@
   --clock-weight: 700;
 }
 
+/* The top corners and the clock preview in Slate's own font, as drawn at Bold: no outline thickening
+   it (pistonTV's makes Big Shoulders heavier than its heaviest cut) and no Big Shoulders size axis. */
+:root[data-theme='slate'] :is(.clock-corner, .clock-preview) {
+  font-variation-settings: normal;
+  -webkit-text-stroke: 0;
+}
+
 /* Slate's fonts all set tighter than Bricolage (about 1.56em), which the layout was drawn with:
    text that doesn't set its own line height keeps that spacing. */
 :root[data-theme='slate'] body {
