@@ -6,16 +6,20 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
-## Unreleased
+## 0.19.0
 
 ### Changed
+- New installs start with Favorite Apps as a carousel and a game tab's All games as a wide grid.
 - **vaporTV is now pistonTV**, with a new logo, icon and Steam library art. Settings, sign-ins, play time and the Steam shortcut all carry over: the shortcut is renamed in place, and updates keep arriving as before.
 - **Dot Wave** is in focus across the middle of the screen, the dots nearer and farther soft and out of focus, and its Cyan and Violet are neon gradients (cyan, blue and pink; violet, pink and cyan).
 - Every card and tile has the glass's shine round its edge, with art or without.
 - A fresher look: the tab you're on glows like a lamp, Settings has the pistonTV logo at the foot of its menu, and the Video and Music tabs' titles are bigger and bold.
-- **Gradient Drift** is gone. If you had it (as the backdrop, Home's or a tab's), you'll see the Sea there instead.
 
 ### Added
+- **Themes**: Settings → Theme has a second look beside pistonTV's retro one. **Slate** is quiet and modern, with three starting points (Glass, Tonal and Flat) and its own choices: colours, font (Inter, Readex Pro, Google Sans Flex or League Spartan), top bar (Curve, Capsule or Chips, with Settings and power in the bar), card size (Roomy, Standard or Compact) and the top of Home (rows, or **Hero**: Recents under a big banner of the selected game). Each theme starts with its own backdrop: Studio for pistonTV, Gradient Drift for Slate.
+- **Setting up pistonTV**: a new install opens on five slides that do the setting up as you go: getting around and the weather's place, art for your games (a free SteamGridDB key), your videos (a network share, a folder, or Emby or Jellyfin), your music (a network share, your phone or a drive) and Claude (installed for you in the Terminal, where you can watch, then signed in with your phone). Each says whether it's connected; Close leaves it for later, and **Settings → Help → Set up pistonTV** opens it again.
+- **Type to Claude**: on a TV with no microphone (most), the Claude screen's button brings up the keyboard, and it waits for you after each reply instead of listening. With a microphone, a **Type** button sits beside New chat.
+- Console games' screenshots (from RetroArch's thumbnails) are their banner in a Spotlight, where there's no bigger picture.
 - **Studio**, a new backdrop: the amber studio from pistonTV's website, with each console's tab showing that console on the floor in the light (an 8BitDo arcade stick on Home and everywhere else). Dust drifts in the light, and the camera goes the way you scroll, down, up or sideways, coming back when you stop (Settings → Performance → Studio motion turns that off). New installs start with it.
 - **Console Studio**, a new screensaver: your consoles one at a time in the amber studio, the camera coming down onto each. New installs start with it.
 - **Diamond**, a new backdrop: looking into a square-cut diamond as it slowly turns, its facets throwing colour; light it pistonTV orange, white, ice, violet or holographic (Settings → Backdrop).
