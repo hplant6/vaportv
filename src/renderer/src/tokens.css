@@ -19,6 +19,13 @@
   src: url('./assets/fonts/GoogleSansFlex.ttf') format('truetype');
 }
 
+/* Readex Pro: Tonal's starting type (variable, weight 160-700). */
+@font-face {
+  font-family: 'Readex Pro';
+  font-weight: 160 700;
+  src: url('./assets/fonts/ReadexPro.ttf') format('truetype');
+}
+
 /* League Spartan. */
 @font-face {
   font-family: 'League Spartan';

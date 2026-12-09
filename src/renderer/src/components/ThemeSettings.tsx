@@ -45,6 +45,7 @@ const CORNERS: Choices<'corners'> = [
 ]
 const FONTS: Choices<'font'> = [
   { id: 'inter', name: 'Inter' },
+  { id: 'readex', name: 'Readex Pro' },
   { id: 'googlesans', name: 'Google Sans Flex' },
   { id: 'spartan', name: 'League Spartan' }
 ]

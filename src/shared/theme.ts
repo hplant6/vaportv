@@ -15,7 +15,7 @@ export type ThemeAccent = 'white' | 'blue' | 'mint' | 'amber' | 'rose'
 export type ThemeSurface = 'glass' | 'tonal' | 'flat'
 export type ThemeBlur = 'light' | 'medium' | 'strong'
 export type ThemeCorners = 'sharp' | 'soft' | 'round'
-export type ThemeFont = 'inter' | 'googlesans' | 'spartan'
+export type ThemeFont = 'inter' | 'readex' | 'googlesans' | 'spartan'
 /** How the cursor shows the card it's on. Lift: it grows and casts a deep shadow. Ring: a white outline round it. */
 export type ThemeFocus = 'lift' | 'ring'
 export type ThemeGrow = 'small' | 'medium' | 'large'
@@ -83,7 +83,7 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     surface: 'tonal',
     blur: 'medium',
     corners: 'soft',
-    font: 'googlesans',
+    font: 'readex',
     capitals: false,
     focus: 'ring',
     grow: 'small',
@@ -128,7 +128,7 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   surface: ['glass', 'tonal', 'flat'],
   blur: ['light', 'medium', 'strong'],
   corners: ['sharp', 'soft', 'round'],
-  font: ['inter', 'googlesans', 'spartan'],
+  font: ['inter', 'readex', 'googlesans', 'spartan'],
   capitals: [false, true],
   focus: ['lift', 'ring'],
   grow: ['small', 'medium', 'large'],

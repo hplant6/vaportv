@@ -235,6 +235,12 @@
   --font-body: 'Inter', sans-serif;
 }
 
+:root[data-font='readex'] {
+  --font-display: 'Readex Pro', sans-serif;
+  --font-clock: 'Readex Pro', sans-serif;
+  --font-body: 'Readex Pro', sans-serif;
+}
+
 :root[data-font='googlesans'] {
   --font-display: 'Google Sans Flex', sans-serif;
   --font-clock: 'Google Sans Flex', sans-serif;
