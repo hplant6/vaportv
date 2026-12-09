@@ -126,3 +126,10 @@ glance.
 - Fonts: Inter for Glass; for Tonal, Google Sans if its licence allows bundling, else Roboto Flex.
   League Spartan stays a choice in Text.
 - Bricolage Grotesque (small text) still isn't bundled: bundle it before release, whatever happens here.
+
+## Menu options, round 2 (built 2026-12-09)
+
+- **Top bar** (Curve / Capsule / Chips): Glass → Capsule, Tonal → Chips, Flat → Curve.
+- **Layout → Card size** (Roomy / Standard / Compact): carousel cards a size up or down, grids a column fewer or more. Glass → Roomy.
+- **Layout → Top of Home** (Rows / Shelf / Hero): Shelf = the selected game's art behind the top of Home (Apple TV); Hero = Recents as a Spotlight banner (Google TV). Glass → Shelf, Tonal → Hero, Flat → Rows.
+- Still open: the Shelf looks soft for games with no wide hero art (console games); later we could use screenshots or fanart there.
