@@ -693,7 +693,7 @@ export type MusicVolume = 'low' | 'medium' | 'high'
 export type MusicBar = 'auto' | 'always' | 'off'
 
 /** The app's look (Settings → General → Theme): colours, panels and type (tokens.css, theme.ts). */
-export type ThemeId = 'pistontv' | 'graphite'
+export type ThemeId = 'pistontv' | 'mono'
 /** Now playing's visualizer, beside the cover: a broken neon orb, a glowing wave of the spectrum, a ring of light, all of them taking turns on the beat ('both', shown as Mix), or none. */
 export type VisualizerLook = 'orb' | 'wave' | 'ring' | 'both' | 'off'
 /** How much Now playing's cover dances: a lot, a little, or not at all. */

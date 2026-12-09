@@ -745,10 +745,12 @@ ipcMain.handle('battery:get', () => systemBattery())
 ipcMain.handle('system-stats:get', () => systemStats())
 ipcMain.handle('clock:get', async () => cleanClockCorners((await loadConfig()).clockCorners))
 ipcMain.handle('clock:set', (_event, corners: ClockCorners) => saveConfig({ clockCorners: cleanClockCorners(corners) }))
-const THEMES: ThemeId[] = ['pistontv', 'graphite']
+const THEMES: ThemeId[] = ['pistontv', 'mono']
 ipcMain.handle('theme:get', async (): Promise<ThemeId> => {
-  const theme = (await loadConfig()).theme
-  return theme && THEMES.includes(theme) ? theme : 'pistontv'
+  const theme = (await loadConfig()).theme as string | undefined
+  // 'graphite' was Mono's first go (2026-12-09, never released).
+  if (theme === 'graphite') return 'mono'
+  return theme && THEMES.includes(theme as ThemeId) ? (theme as ThemeId) : 'pistontv'
 })
 ipcMain.handle('theme:set', (_event, id: ThemeId) => (THEMES.includes(id) ? saveConfig({ theme: id }) : undefined))
 

@@ -623,6 +623,7 @@ button {
   display: flex;
   align-items: flex-start;
   height: 27px;
+  color: var(--nav-text);
   font-size: var(--text-label);
   font-weight: var(--nav-weight);
   white-space: nowrap;
@@ -642,17 +643,17 @@ button {
    yellow-orange glow round it and a wide red-orange halo. */
 .nav-tab.active {
   color: var(--nav-active-text);
-  text-shadow:
-    0 0 1px var(--nav-glow-core),
-    0 0 3px var(--nav-glow),
-    0 0 8px rgb(var(--nav-halo-rgb) / 0.85),
-    0 0 16px rgb(var(--nav-halo-wide-rgb) / 0.5);
+  text-shadow: var(--nav-active-glow);
 }
 
 /* The tab the cursor is on: the theme's orange, no glow (the one you're on glows; Henry 2026-12-07,
    was pale yellow). */
 .nav-tab:focus:not(.active) {
-  color: var(--color-accent);
+  color: var(--nav-focus-text);
+  /* A theme can put the cursor's tab on a pill (Mono): drawn round the words, the bar's layout untouched. */
+  background: var(--nav-focus-fill);
+  box-shadow: 0 0 0 var(--nav-focus-pad) var(--nav-focus-fill);
+  border-radius: 2px;
 }
 
 /* Icon tabs (Settings gear, power): same colours as the text tabs. */
@@ -671,7 +672,7 @@ button {
 
 /* The text tabs glow with text-shadow; an icon glows with a drop shadow. */
 .nav-icon-tab.active .nav-icon {
-  filter: drop-shadow(0 0 8px var(--color-accent-line));
+  filter: var(--nav-icon-glow);
 }
 
 .nav-icon-tab.open {
@@ -684,11 +685,7 @@ button {
    reference): a near-white hot core, a tight yellow-orange glow round it and a wide red-orange halo. */
 .nav-icon-tab:is(.active, .open, :focus) .nav-icon {
   color: var(--nav-active-text);
-  filter:
-    drop-shadow(0 0 1px var(--nav-glow-core))
-    drop-shadow(0 0 3px var(--nav-glow))
-    drop-shadow(0 0 8px rgb(var(--nav-halo-rgb) / 0.85))
-    drop-shadow(0 0 16px rgb(var(--nav-halo-wide-rgb) / 0.5));
+  filter: var(--nav-active-glow-icon);
 }
 
 .nav-icon-tab:not(.active):not(.open):not(:focus) .nav-icon {

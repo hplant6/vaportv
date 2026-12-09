@@ -14,6 +14,7 @@ import { BACKDROP_CHANGED_EVENT } from '../background/SeaBackground'
 import { ControlsSettings } from '../components/ControlsSettings'
 import { DEFAULT_KEYS } from '../../../shared/controls'
 import { GeneralSettings } from '../components/GeneralSettings'
+import { ThemeSettings } from '../components/ThemeSettings'
 import { HelpSettings } from '../components/HelpSettings'
 import { TabsSettings } from '../components/TabsSettings'
 import { ClockSettings } from '../components/ClockSettings'
@@ -151,10 +152,11 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'tabs' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
+  { id: 'theme', name: 'Theme' },
   { id: 'tabs', name: 'Tabs' },
   { id: 'home', name: 'Home' },
   { id: 'backdrop', name: 'Backdrop' },
@@ -545,6 +547,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
 
   const panes: Record<Category, ReactNode> = {
     general: <GeneralSettings />,
+    theme: <ThemeSettings />,
     tabs: <TabsSettings />,
     home: (
       <>

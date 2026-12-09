@@ -581,7 +581,8 @@ export function LivingPanels({ panels }: { panels: PanelSet[] }) {
   const generation = useGpuGeneration()
   const theme = useTheme()
   // Simple panel effects (Settings → Performance): the panels keep their flat backgrounds, as when WebGL can't start.
-  if (usePanelEffects() === 'simple') return null
+  const effects = usePanelEffects()
+  if (effects === 'simple' || PANEL_LOOKS[theme].flat) return null
   return <Canvas key={`${generation}:${theme}`} panels={panels} />
 }
 
