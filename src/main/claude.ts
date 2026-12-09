@@ -88,7 +88,7 @@ export function claudeBin(): string | null {
   return null
 }
 
-export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak'>> {
+export async function claudeStatus(): Promise<Omit<ClaudeStatus, 'speak' | 'mic'>> {
   const bin = claudeBin()
   return {
     installed: bin !== null,

@@ -393,6 +393,8 @@ export interface ClaudeStatus {
   busy: boolean
   /** Replies are spoken aloud (the Claude app's speaker button); off, only written. */
   speak: boolean
+  /** A microphone's plugged in (most TVs have none): without one, the Claude screen types instead. */
+  mic: boolean
 }
 
 /** Voice search's picks from Claude: library line numbers, best first, and whether to start the first. */

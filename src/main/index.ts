@@ -38,7 +38,7 @@ import { ensureSteamtvInFront, startHotkey, STEAMTV_APPID } from './hotkey'
 import { watchSteamFocus } from './steamFocus'
 import { stopHelpers } from './helpers'
 import { startRemoteKeys } from './remoteKeys'
-import { listen, setVoiceHints, finishListening, stopListening, type ListenOptions } from './voice'
+import { listen, microphone, setVoiceHints, finishListening, stopListening, type ListenOptions } from './voice'
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
 import { setJapaneseVoice, setSpeechListeners } from './speech'
 import { spotlightDetails } from './spotlight'
@@ -232,7 +232,7 @@ ipcMain.handle('search:smart', (_event, heard: string, library: string[], contex
     selected: Number.isInteger(context?.selected) ? context!.selected : undefined
   })
 )
-ipcMain.handle('claude:status', async () => ({ ...(await claudeStatus()), speak: (await loadConfig()).claudeSpeak !== false }))
+ipcMain.handle('claude:status', async () => ({ ...(await claudeStatus()), speak: (await loadConfig()).claudeSpeak !== false, mic: (await microphone()) !== null }))
 // Speak replies on or off: kept, and in effect at once (off stops what's being said).
 ipcMain.handle('claude:speak', async (_event, on: boolean) => {
   await saveConfig({ claudeSpeak: on === true })

@@ -122,7 +122,7 @@ function level(samples: Int16Array): number {
 }
 
 /** The default microphone's name, or null when there's none (only a monitor of what's playing). */
-function microphone(): Promise<string | null> {
+export function microphone(): Promise<string | null> {
   return new Promise((resolve) => {
     const child = spawn('pactl', ['get-default-source'])
     let out = ''

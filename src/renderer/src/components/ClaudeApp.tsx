@@ -7,6 +7,7 @@ import { keepAwake } from '../input/idle'
 import { play } from '../input/sounds'
 import { ButtonIcon, useControllerFamily } from './ButtonIcon'
 import { errorText } from './GooglePhotos'
+import { OnScreenKeyboard } from './Keyboard'
 import { Spinner } from './LaunchOverlay'
 import { useSoundHold } from '../soundHold'
 
@@ -118,7 +119,23 @@ function Conversation({ onClose }: { onClose: () => void }) {
       return saved
     })
 
+  /** No microphone (most TVs have none): you type to Claude, and it doesn't listen after a reply. */
+  const [noMic, setNoMicState] = useState(false)
+  const noMicRef = useRef(false)
+  const setNoMic = (none: boolean): void => {
+    noMicRef.current = none
+    setNoMicState(none)
+  }
+  /** The last thing sent was typed: after the reply it waits for you, rather than listening. */
+  const typedLast = useRef(false)
+  /** pistonTV's keyboard is up, to type to Claude. */
+  const [typing, setTyping] = useState(false)
+
   const listen = useCallback((): void => {
+    if (noMicRef.current) {
+      setPhase('idle')
+      return
+    }
     setNote(null)
     setMicReady(false)
     setHeardSpeech(false)
@@ -130,8 +147,35 @@ function Conversation({ onClose }: { onClose: () => void }) {
   /** A reply ends once it's all written and all said: then it's the user's turn again. */
   const afterReply = useCallback((): void => {
     if (!replyDone.current || speaking.current) return
-    if (phaseRef.current === 'thinking' || phaseRef.current === 'speaking') listen()
+    if (phaseRef.current !== 'thinking' && phaseRef.current !== 'speaking') return
+    if (typedLast.current) setPhase('idle')
+    else listen()
   }, [listen])
+
+  /** Sends what was typed, as what was heard is sent. */
+  const sendTyped = useCallback((text: string): void => {
+    if (!text.trim()) return
+    typedLast.current = true
+    setNote(null)
+    replyDone.current = false
+    setMessages((m) => [...m, { role: 'user', text: text.trim() }, { role: 'claude', text: '' }])
+    setPhase('thinking')
+    window.steamtv.claude.send(text.trim()).catch((err: unknown) => {
+      replyDone.current = true
+      setMessages((m) => [...m.slice(0, -1), { role: 'claude', text: errorText(err), error: true }])
+      setPhase('idle')
+    })
+  }, [])
+
+  /** Type instead of talking: listening stops while the keyboard's up. */
+  const openKeyboard = useCallback((): void => {
+    const now = phaseRef.current
+    if (now === 'checking' || now === 'setup' || now === 'approving' || now === 'thinking' || now === 'speaking' || now === 'hearing') return
+    window.steamtv.stopVoice()
+    setMicReady(false)
+    setPhase('idle')
+    setTyping(true)
+  }, [])
 
   /** The stop button and X: no more speaking for this reply. It's still written out, and when it's done it listens as usual. */
   const quiet = useCallback((): void => {
@@ -151,6 +195,8 @@ function Conversation({ onClose }: { onClose: () => void }) {
   const talk = useCallback((): void => {
     const now = phaseRef.current
     if (now === 'checking' || now === 'setup' || now === 'hearing' || now === 'approving') return
+    // No microphone: the big button types.
+    if (noMicRef.current && (now === 'idle' || now === 'listening')) return openKeyboard()
     play('talk')
     if (now === 'listening') {
       // Pressed to talk while it's already listening (it listens by itself after a reply, and the
@@ -168,8 +214,10 @@ function Conversation({ onClose }: { onClose: () => void }) {
       speaking.current = false
       setMessages((m) => (m.length && m[m.length - 1].role === 'claude' && !m[m.length - 1].text ? m.slice(0, -1) : m))
     }
+    if (noMicRef.current) return setPhase('idle')
+    typedLast.current = false
     listen()
-  }, [listen])
+  }, [listen, openKeyboard])
 
   /** Not signed in: show the QR code to sign in from a phone. */
   const signIn = useCallback((): void => {
@@ -214,6 +262,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
     window.steamtv.getSettings().then((s) => setControls(s.controls))
     window.steamtv.claude.status().then((status) => {
       setSpeakOn(status.speak)
+      setNoMic(!status.mic)
       if (!status.installed) {
         setSetupText('Claude Code isn’t installed on this box. Install it from Desktop Mode or over SSH, sign in once, then open this again.')
         return setPhase('setup')
@@ -243,6 +292,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
       else if (state.phase === 'listening') setMicReady(true)
       else if (state.phase === 'thinking') setPhase('hearing')
       else if (state.phase === 'heard') {
+        typedLast.current = false
         setNote(null)
         replyDone.current = false
         setMessages((m) => [...m, { role: 'user', text: state.text }, { role: 'claude', text: '' }])
@@ -254,7 +304,11 @@ function Conversation({ onClose }: { onClose: () => void }) {
         })
       } else if (state.phase === 'error') {
         setPhase('idle')
-        if (!SOFT_MISSES.test(state.message)) setNote(state.message)
+        // Unplugged since it opened: type from here on.
+        if (/no microphone/i.test(state.message)) {
+          setNoMic(true)
+          setNote('No microphone: press the button to type instead.')
+        } else if (!SOFT_MISSES.test(state.message)) setNote(state.message)
       }
     })
     // The button's ring follows the mic's level: plainly recording, and hearing you.
@@ -419,7 +473,7 @@ function Conversation({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         ) : messages.length === 0 ? (
-          <p className="claude-empty">{speakOn ? 'Ask anything. Answers are short and spoken aloud.' : 'Ask anything. Answers are short and only written; the speaker button turns speaking back on.'}</p>
+          <p className="claude-empty">{noMic ? `Type a question with the button below${speakOn ? ': answers are short and spoken aloud.' : '.'}` : speakOn ? 'Ask anything. Answers are short and spoken aloud.' : 'Ask anything. Answers are short and only written; the speaker button turns speaking back on.'}</p>
         ) : (
           messages.map((m, i) =>
             m.role === 'user' ? (
@@ -514,33 +568,61 @@ function Conversation({ onClose }: { onClose: () => void }) {
             {phase === 'listening' && heardSpeech ? (
               // Send: an arrow up.
               <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+            ) : noMic && phase === 'idle' ? (
+              // No microphone: a keyboard.
+              <path d="M3 7h18v10H3zM6.5 10h1M10 10h1M13.5 10h1M17 10h.5M6.5 13.5h1M9 13.5h6M17 13.5h.5" />
             ) : (
               <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
             )}
           </svg>
         </button>
         <p className="claude-status display" aria-live="polite">
-          {phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · pause or press to send' : status[phase]}
+          {noMic && phase === 'idle' ? 'Press to type' : phase === 'setup' && !setupText ? 'Waiting for your phone' : phase === 'listening' && !micReady ? 'Starting the mic… wait a moment' : phase === 'listening' && heardSpeech ? 'Hearing you · pause or press to send' : status[phase]}
         </p>
         {note && <p className="claude-note">{note}</p>}
-        {login?.phase === 'failed' ? (
-          <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={signIn}>
-            Try again
-          </button>
-        ) : (
-          phase !== 'setup' &&
-          !request && (
-            <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={newChat}>
-              New chat
+        <div className="claude-side">
+          {login?.phase === 'failed' ? (
+            <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={signIn}>
+              Try again
             </button>
-          )
-        )}
+          ) : (
+            phase !== 'setup' &&
+            !request && (
+              <>
+                {/* Type instead (the big button types already when there's no microphone). */}
+                {!noMic && (
+                  <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={openKeyboard}>
+                    Type
+                  </button>
+                )}
+                <button className="claude-new display" tabIndex={-1} data-focusable="" onClick={newChat}>
+                  New chat
+                </button>
+              </>
+            )
+          )}
+        </div>
       </div>
+      {typing && (
+        <OnScreenKeyboard
+          title="Claude"
+          prompt="Ask Claude anything"
+          onDone={(text) => {
+            setTyping(false)
+            sendTyped(text)
+            requestAnimationFrame(() => talkButton.current && focus(talkButton.current))
+          }}
+          onCancel={() => {
+            setTyping(false)
+            requestAnimationFrame(() => talkButton.current && focus(talkButton.current))
+          }}
+        />
+      )}
 
       <div className="claude-hints">
         {phase !== 'setup' && (
           <span className="files-hint">
-            <ButtonIcon button={controls.select} family={family} /> {request ? 'Choose' : phase === 'listening' && heardSpeech ? 'Send' : phase === 'listening' ? 'Listening' : 'Talk'}
+            <ButtonIcon button={controls.select} family={family} /> {request ? 'Choose' : phase === 'listening' && heardSpeech ? 'Send' : phase === 'listening' ? 'Listening' : noMic ? 'Type' : 'Talk'}
           </span>
         )}
         {isSpeaking && (

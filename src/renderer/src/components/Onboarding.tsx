@@ -140,15 +140,12 @@ function Slides({ onClose }: { onClose: () => void }) {
             {slide === 'music' && <MusicSlide onShare={() => setOver('share-music')} onPhone={() => setOver('phone')} onCopy={() => setOver('copy-music')} />}
             {slide === 'claude' && <ClaudeSlide onInstall={() => setOver('terminal')} onInstalled={back} onReady={recheck} closing={onClose} />}
           </div>
-          {/* The way on, in a row: Back, Set up later (anything skipped is in Settings → Help), Next. */}
+          {/* Close on the left (anything skipped is in Settings → Help); Back and Next together on the right. */}
           <div className="setting-list onboarding-nav">
+            {!last && <Row label="Close" onSelect={onClose} />}
+            <span className="onboarding-nav-gap" />
             {at > 0 && <Row label="Back" onSelect={() => setAt(at - 1)} />}
-            {!last && <Row label="Set up later" onSelect={onClose} />}
-            {last ? (
-              <Row label="Done" onSelect={onClose} />
-            ) : (
-              <Row label={`${connected || slide === 'welcome' ? 'Next' : 'Skip'}: ${slideName(SLIDES[at + 1])}`} onSelect={() => setAt(at + 1)} />
-            )}
+            <Row label={last ? 'Done' : 'Next'} onSelect={last ? onClose : () => setAt(at + 1)} />
           </div>
         </div>
       </div>
@@ -210,9 +207,6 @@ function Slides({ onClose }: { onClose: () => void }) {
     </>
   )
 }
-
-const slideName = (s: Slide | undefined): string =>
-  s === 'art' ? 'Art for your games' : s === 'video' ? 'Your videos' : s === 'music' ? 'Your music' : s === 'claude' ? 'Claude' : 'Welcome'
 
 function Row({ label, detail, onSelect }: { label: string; detail?: string; onSelect: () => void }) {
   return (

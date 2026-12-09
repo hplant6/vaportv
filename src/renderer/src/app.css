@@ -3559,6 +3559,34 @@ button {
 .onboarding-title {
   margin: 0;
   font-size: var(--text-title);
+  /* Marvin Visions Bold, as the header bar (Henry 2026-12-09). */
+  font-weight: 700;
+}
+
+/* Hairlines between a slide's parts, and between its rows (Henry 2026-12-09: they ran together). */
+.onboarding-body > .setting-list,
+.onboarding-body > .settings-group,
+.onboarding-body > .key-help {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-panel-line);
+}
+
+.onboarding-body .setting-row {
+  position: relative;
+}
+
+.onboarding-body .setting-row + .setting-row::before {
+  content: '';
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: -7px;
+  height: 1px;
+  background: var(--color-panel-line);
+}
+
+.onboarding-nav-gap {
+  flex: 1;
 }
 
 .onboarding-message {
@@ -3585,7 +3613,6 @@ button {
 .dialog-panel > .onboarding-nav {
   flex: none;
   flex-direction: row;
-  justify-content: flex-end;
   gap: 16px;
   width: 100%;
   padding: 0;
@@ -5700,7 +5727,8 @@ button {
 .claude-status {
   margin: 0;
   font-size: var(--text-label);
-  font-weight: var(--display-weight);
+  /* Bold (Henry 2026-12-09). */
+  font-weight: 700;
 }
 
 .claude-note {
@@ -5709,10 +5737,16 @@ button {
   opacity: 0.7;
 }
 
-.claude-new {
+/* Type and New chat, to the right of the talk button. */
+.claude-side {
   position: absolute;
   right: 0;
   top: 64px;
+  display: flex;
+  gap: 16px;
+}
+
+.claude-new {
   width: auto;
   height: auto;
   padding: 12px 28px;
