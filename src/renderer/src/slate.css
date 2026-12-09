@@ -354,12 +354,12 @@
 /* ---- Top bar: Style ---- */
 
 /* Curve (data-nav='lamp') is the bar as pistonTV draws it. Capsule and Chips drop its curved shade and
-   give the tabs pills of their own; the tabs, the gear, power and the music row stay where they are. */
+   give the tabs pills of their own, Settings and power joining the tabs at either end. */
 :root:is([data-nav='capsule'], [data-nav='chips']) .nav .nav-shade {
   display: none;
 }
 
-:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tab-list .nav-tab {
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-tab {
   height: auto;
   padding: 7px 14px 6px;
   border-bottom: 0;
@@ -373,25 +373,71 @@
     box-shadow var(--dur-focus) var(--ease-focus);
 }
 
-/* With no curve to sit inside, the tabs may run wider: from past the left corner to before the right
-   (the corners' words end ~290px in and start ~1690px). */
+/* With no curve to sit inside: Settings, the tabs and power in one centred row (as wide as they need,
+   up to the corners' words, which end ~290px in and start ~1690px), not pinned to the curve's ends.
+   Centred by auto margins, not a transform, so the music row's measuring stays true. The music row
+   spans all of it (--music-span, NavBar.tsx). */
 :root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs {
-  left: 270px;
-  width: 1380px;
+  --music-span: bar;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  max-width: 1400px;
+  margin: -8px auto 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs > .nav-icon-tab,
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-power {
+  margin: 0;
+}
+
+/* Settings and power as tall as the tabs beside them, and as bright: pistonTV fades them right down,
+   out at the curve's ends, but here they're tabs in the row. */
+:root:is([data-nav='capsule'], [data-nav='chips']) :is(.nav-tabs > .nav-icon-tab, .nav-power) {
+  align-self: stretch;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-icon-tab {
+  /* Settings stretches in the row (auto, not 100%: the row has no set height); power fills its wrapper. */
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-icon-tab:not(.active):not(.open):not(:focus) .nav-icon {
+  color: inherit;
+  filter: none;
+}
+
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-power > .nav-icon-tab {
+  height: 100%;
+}
+
+/* Chips: Settings and power round. */
+:root[data-nav='chips'] .nav-tabs .nav-icon-tab {
+  /* As wide as a tab is tall (its line, 1.2em, and 13px of padding): stretched, aspect-ratio won't do it. */
+  width: calc(1.2em + 13px);
+  padding: 0;
 }
 
 /* The page you're on with the cursor on it too: the cursor's pill. */
-:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tab-list .nav-tab.active:focus {
+:root:is([data-nav='capsule'], [data-nav='chips']) .nav-tabs .nav-tab.active:focus {
   color: var(--nav-focus-text);
   background: var(--nav-focus-fill);
   box-shadow: none;
 }
 
-/* Capsule: every tab in one frosted pill, the page you're on a lighter pill inside it. */
+/* Capsule: Settings, every tab and power in one frosted pill, the page you're on a lighter pill inside it. */
 :root[data-nav='capsule'] .nav-tab-list {
-  justify-self: center;
   gap: 2px;
-  margin-top: -8px;
+}
+
+:root[data-nav='capsule'] .nav-tabs {
   padding: 5px;
   border-radius: 999px;
   background: var(--s1);
@@ -399,21 +445,20 @@
   backdrop-filter: blur(var(--glass-blur, 30px)) saturate(1.5);
 }
 
-:root[data-nav='capsule'] .nav-tab-list .nav-tab.active {
+:root[data-nav='capsule'] .nav-tabs .nav-tab.active {
   background: rgba(255, 255, 255, 0.16);
 }
 
-/* Chips: each tab its own outlined pill, the page you're on filled. */
-:root[data-nav='chips'] .nav-tab-list {
+/* Chips: each tab its own outlined pill (Settings and power round ones), the page you're on filled. */
+:root[data-nav='chips'] :is(.nav-tabs, .nav-tab-list) {
   gap: 6px;
-  margin-top: -8px;
 }
 
-:root[data-nav='chips'] .nav-tab-list .nav-tab {
+:root[data-nav='chips'] .nav-tabs .nav-tab {
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
 }
 
-:root[data-nav='chips'] .nav-tab-list .nav-tab.active {
+:root[data-nav='chips'] .nav-tabs .nav-tab.active {
   background: var(--s3);
   box-shadow: none;
 }

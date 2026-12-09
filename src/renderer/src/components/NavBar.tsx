@@ -101,10 +101,13 @@ export function NavBar({ active, onNavigate }: { active: Screen; onNavigate: (sc
     const list = tabList.current
     if (!list) return
     const measure = (): void => {
-      const first = list.firstElementChild as HTMLElement | null
-      const last = list.lastElementChild as HTMLElement | null
       const tabs = list.parentElement
-      if (!first || !last || !tabs) return
+      if (!tabs) return
+      // Under the tabs; a theme's top bar with Settings and power in line (Slate's Capsule, Chips) has it span those too.
+      const whole = getComputedStyle(tabs).getPropertyValue('--music-span').trim() === 'bar'
+      const first = (whole ? tabs : list).firstElementChild as HTMLElement | null
+      const last = (whole ? tabs : list).lastElementChild as HTMLElement | null
+      if (!first || !last) return
       // From the tabs' boxes on screen, back into the bar's units: a theme's top bar can make the tab
       // list their offset parent (Slate's Capsule blurs behind it), so offsetLeft can't be trusted.
       const box = tabs.getBoundingClientRect()
