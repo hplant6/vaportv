@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RecentItem, SpotlightDetails } from '../../../shared/types'
 import { CardRow } from './CardRow'
-import { backdropOf, factsOf } from './spotlightParts'
+import { backdropOf, factsOf, shelfFactsOf } from './spotlightParts'
 
 // A game tab's Spotlight sections: a banner in the page, about two rows tall, showing the game the
 // cursor's on (or was last on; until then the section's first). Its picture (a hero banner where
@@ -99,6 +99,27 @@ function SpotlightInfo({ item }: { item: RecentItem | null }) {
       )}
       <p className="spotlight-facts">{factsOf(item).join('  ·  ')}</p>
       {d.description && <p className="spotlight-description">{d.description}</p>}
+    </div>
+  )
+}
+
+/**
+ * Slate's Shelf caption, over its picture: the game's logo (or name) and one quiet line of facts,
+ * no description (that's the Hero's). Fades in afresh for each game.
+ */
+export function ShelfCaption({ item, consoleName }: { item: RecentItem | null; consoleName?: string }) {
+  const d = useDetails(item)
+  const [logoFailed, setLogoFailed] = useState<string | null>(null)
+  if (!item) return null
+  const logo = d.logo && logoFailed !== d.logo ? d.logo : null
+  return (
+    <div className="shelf-caption" key={item.id}>
+      {logo ? (
+        <img className="shelf-logo" src={logo} alt={item.title} onError={() => setLogoFailed(logo)} />
+      ) : (
+        <h2 className="shelf-title display">{item.title}</h2>
+      )}
+      <p className="shelf-facts">{shelfFactsOf(item, consoleName).join('  ·  ')}</p>
     </div>
   )
 }

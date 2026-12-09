@@ -5,7 +5,8 @@ import { AppRow } from '../components/AppRow'
 import { AppTile } from '../components/AppTile'
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
-import { SpotlightBackdrop, SpotlightSection } from '../components/Spotlight'
+import { ShelfCaption, SpotlightBackdrop, SpotlightSection } from '../components/Spotlight'
+import { TAB_LIST } from '../../../shared/tabs'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
 import { NavBar, type Screen } from '../components/NavBar'
@@ -106,13 +107,18 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
 
 /**
  * Slate's Shelf: the top row's game (the one the cursor's on, or was last on) as a picture across the
- * top of the screen, behind the bar, fading out into the page above the row.
+ * top of the screen, behind the bar, fading out into the page above the row; its name and a line of
+ * facts over the picture's lower left.
  */
 function HomeShelf({ item }: { item: RecentItem | null }) {
+  const consoleName = item ? TAB_LIST.find((tab) => tab.id === item.platform)?.label : undefined
   return (
-    <div className="home-shelf-picture" aria-hidden="true">
-      <SpotlightBackdrop item={item} />
-    </div>
+    <>
+      <div className="home-shelf-picture" aria-hidden="true">
+        <SpotlightBackdrop item={item} />
+      </div>
+      <ShelfCaption item={item} consoleName={consoleName} />
+    </>
   )
 }
 

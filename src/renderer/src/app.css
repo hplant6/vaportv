@@ -1126,6 +1126,49 @@ button {
   padding-top: 330px;
 }
 
+/* The Shelf's caption: low on the picture, just above Recents. */
+.shelf-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 292px;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  text-shadow: 0 2px 16px rgb(var(--base-rgb) / 0.6);
+  animation: spotlight-in 500ms var(--ease-focus) both;
+}
+
+.shelf-logo {
+  max-width: 520px;
+  max-height: 130px;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+}
+
+.shelf-title {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--display-weight);
+  line-height: 1.08;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.shelf-facts {
+  margin: 0;
+  font-size: var(--text-label);
+  opacity: 0.8;
+  white-space: pre;
+}
+
 .home-shelf-picture {
   position: absolute;
   left: -36px;

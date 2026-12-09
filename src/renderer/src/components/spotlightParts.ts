@@ -23,3 +23,11 @@ export function factsOf(item: RecentItem): string[] {
   if (item.playtime) facts.push(formatPlaytime(item.playtime))
   return facts
 }
+
+/** The Shelf's one line under the game's name: its console, when it was last played, and for how long. */
+export function shelfFactsOf(item: RecentItem, consoleName?: string): string[] {
+  const facts: string[] = consoleName ? [consoleName] : []
+  facts.push(item.lastPlayed ? `Played ${formatDate(item.lastPlayed)}` : 'Unplayed')
+  if (item.playtime) facts.push(formatPlaytime(item.playtime))
+  return facts
+}
