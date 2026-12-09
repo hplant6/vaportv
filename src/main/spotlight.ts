@@ -4,7 +4,9 @@ import { dirname, join } from 'node:path'
 import type { SpotlightDetails } from '../shared/types'
 import type { Config } from './config'
 import { artUrl } from './library/art'
-import { hasSteam, steamRoot } from './library/recents'
+import type { EmulatedGame } from './library/emulated'
+import { libretroSnap } from './library/libretroSnaps'
+import { emulatedGames, hasSteam, steamRoot } from './library/recents'
 import { activeUserDir, steamGameHero } from './library/steam'
 
 // The Spotlight layout's big picture, logo and description for the game the cursor's on, asked
@@ -91,7 +93,8 @@ async function steamSummary(appid: string): Promise<string | undefined> {
 /** The details for the item with this id (a card's), as far as they're known. */
 export async function spotlightDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const steam = /^(steam|shortcut):(\d+)$/.exec(id)
-  if (!steam || !hasSteam(config)) return {}
+  if (!steam) return consoleDetails(config, id)
+  if (!hasSteam(config)) return {}
   const [, kind, appid] = steam
   const root = steamRoot(config)
   const userDir = await activeUserDir(root)
@@ -103,4 +106,26 @@ export async function spotlightDetails(config: Config, id: string): Promise<Spot
     logo: art.logo && artUrl(art.logo),
     description
   }
+}
+
+// Console games: a screenshot of the game in play (the libretro thumbnails' Named_Snaps) as the
+// banner, when the card has no hero of its own. The game list is looked through, not rescanned, for
+// every game the cursor settles on: kept a few minutes.
+
+const GAMES_TTL = 5 * 60 * 1000
+let games: { at: number; byId: Promise<Map<string, EmulatedGame>> } | null = null
+
+function gameById(config: Config, id: string): Promise<EmulatedGame | undefined> {
+  if (!games || Date.now() - games.at > GAMES_TTL) {
+    const byId = emulatedGames(config).then((all) => new Map(all.map((game) => [game.id, game])))
+    byId.catch(() => (games = null))
+    games = { at: Date.now(), byId }
+  }
+  return games.byId.then((map) => map.get(id))
+}
+
+async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
+  const game = await gameById(config, id).catch(() => undefined)
+  const snap = game && (await libretroSnap(game))
+  return snap ? { backdrop: artUrl(snap), snap: true } : {}
 }

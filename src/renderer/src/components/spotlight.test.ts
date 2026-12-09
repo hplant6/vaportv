@@ -12,6 +12,12 @@ describe('Spotlight', () => {
     expect(backdropOf(game, {})).toBeNull()
   })
 
+  it('puts a console game’s screenshot after its hero but before its own art softened', () => {
+    const snap = { backdrop: 's', snap: true }
+    expect(backdropOf({ ...game, hero: 'h', cover: 'c' }, snap)).toEqual({ url: 'h', soft: false })
+    expect(backdropOf({ ...game, wide: 'w', cover: 'c' }, snap)).toEqual({ url: 's', soft: false, snap: true })
+  })
+
   it('lists year, genre, when it was played and for how long', () => {
     expect(factsOf({ ...game, year: 1995, genre: 'RPG' })).toEqual(['1995', 'RPG', 'Unplayed'])
     expect(factsOf({ ...game, lastPlayed: '2026-11-01', playtime: 90 }).slice(1)).toHaveLength(1)

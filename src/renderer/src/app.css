@@ -7547,6 +7547,12 @@ button {
   transform: scale(1.15);
 }
 
+/* A console game's screenshot: small (often 256 or 320 px wide), so its pixels are kept sharp,
+   not smeared, when it fills the banner. */
+.spotlight-picture.snap {
+  image-rendering: pixelated;
+}
+
 @keyframes spotlight-in {
   from {
     opacity: 0;

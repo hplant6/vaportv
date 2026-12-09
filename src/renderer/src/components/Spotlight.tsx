@@ -42,20 +42,21 @@ function useDetails(item: RecentItem | null): SpotlightDetails {
 interface Layer {
   url: string
   soft: boolean
+  snap: boolean
   key: number
 }
 
 let layerKey = 0
 
-/** The banner's picture for a game: its hero, else its own art softened. */
+/** The banner's picture for a game: its hero, else a screenshot of it in play, else its own art softened. */
 export function SpotlightBackdrop({ item }: { item: RecentItem | null }) {
   const d = useDetails(item)
   const picture = item ? backdropOf(item, d) : null
-  return <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} />
+  return <SpotlightPicture url={picture?.url} soft={picture?.soft ?? false} snap={picture?.snap} />
 }
 
 /** A banner's picture (a game's, or the Video tab's): a new one fades in over the last once it's loaded, so it never flashes. */
-export function SpotlightPicture({ url, soft }: { url: string | undefined; soft: boolean }) {
+export function SpotlightPicture({ url, soft, snap = false }: { url: string | undefined; soft: boolean; snap?: boolean }) {
   const [layers, setLayers] = useState<Layer[]>([])
   useEffect(() => {
     if (!url) return
@@ -67,16 +68,16 @@ export function SpotlightPicture({ url, soft }: { url: string | undefined; soft:
       .catch(() => undefined)
       .then(() => {
         // The one before stays under it while it fades in; older ones go.
-        if (live) setLayers((now) => (now[now.length - 1]?.url === url ? now : [...now.slice(-1), { url, soft, key: ++layerKey }]))
+        if (live) setLayers((now) => (now[now.length - 1]?.url === url ? now : [...now.slice(-1), { url, soft, snap, key: ++layerKey }]))
       })
     return () => {
       live = false
     }
-  }, [url, soft])
+  }, [url, soft, snap])
   return (
     <div className="spotlight-backdrop" aria-hidden="true">
       {layers.map((layer) => (
-        <div key={layer.key} className={`spotlight-picture${layer.soft ? ' soft' : ''}`} style={{ backgroundImage: `url("${layer.url}")` }} />
+        <div key={layer.key} className={`spotlight-picture${layer.soft ? ' soft' : ''}${layer.snap ? ' snap' : ''}`} style={{ backgroundImage: `url("${layer.url}")` }} />
       ))}
       <div className="spotlight-shade" />
     </div>

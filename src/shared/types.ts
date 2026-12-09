@@ -590,6 +590,8 @@ export type SteamLayout = 'rows' | 'grid' | 'spotlight'
 /** The Spotlight layout's picture, logo and description for the item the cursor's on (each where it's known). */
 export interface SpotlightDetails {
   backdrop?: string
+  /** The backdrop is a console game's screenshot (small, often pixel art), not a wide hero. */
+  snap?: boolean
   logo?: string
   description?: string
 }
