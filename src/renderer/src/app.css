@@ -1126,16 +1126,16 @@ button {
   padding-top: 330px;
 }
 
-/* The Shelf's caption: low on the picture, just above Recents. */
+/* The Shelf's caption: centred down the picture's open band, between the bar and Recents. */
 .shelf-caption {
   position: absolute;
   left: 0;
   top: 0;
-  height: 292px;
+  height: 310px;
   max-width: 1100px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: flex-start;
   gap: 10px;
   pointer-events: none;
