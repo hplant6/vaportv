@@ -49,9 +49,9 @@ export function listOrder(sections: TabSection[]): TabSection[] {
   return GROUPS.flatMap(group)
 }
 
-/** The tab's old single layout (from before sections) as the main list's style. */
-function mainStyle(layout: SteamLayout): SectionStyle {
-  return layout === 'spotlight' ? 'spotlight' : layout === 'grid' ? 'wide' : 'posters'
+/** The tab's old single layout (from before sections) as the main list's style; `rows` (the default) as `rowsStyle`. */
+function mainStyle(layout: SteamLayout, rowsStyle: SectionStyle): SectionStyle {
+  return layout === 'spotlight' ? 'spotlight' : layout === 'grid' ? 'wide' : rowsStyle
 }
 
 /** The groups in order (library, brought in, playlists); one grid at most, and it last: a later one becomes a carousel, and the grid moves to the end. */
@@ -70,12 +70,19 @@ export function normalize(sections: TabSection[]): TabSection[] {
  * saved order (lists that are gone dropped), lists new since added as carousels; with nothing
  * saved, what the tab's old layout looked like: All games in it, the other lists as carousels
  * (above it, when it's a grid). A list in `startHidden` that wasn't saved yet comes in hidden
- * (a Steam collection or Arcade system that was switched off in Settings).
+ * (a Steam collection or Arcade system that was switched off in Settings). `rowsStyle`: the main
+ * list's style when the old layout is the default, Rows (a game tab's All games: a wide grid).
  */
-export function resolveSections(listIds: string[], saved: TabSection[] | undefined, layout: SteamLayout, startHidden: ReadonlySet<string> = new Set()): TabSection[] {
+export function resolveSections(
+  listIds: string[],
+  saved: TabSection[] | undefined,
+  layout: SteamLayout,
+  startHidden: ReadonlySet<string> = new Set(),
+  rowsStyle: SectionStyle = 'posters'
+): TabSection[] {
   const fresh = (id: string): TabSection => (startHidden.has(id) ? { id, style: 'carousel', hidden: true } : { id, style: 'carousel' })
   if (!saved?.length) {
-    const main = mainStyle(layout)
+    const main = mainStyle(layout, rowsStyle)
     const others = listIds.filter((id) => id !== 'all').map(fresh)
     const all: TabSection[] = listIds.includes('all') ? [{ id: 'all', style: main }] : []
     return normalize(isGrid(main) ? [...others, ...all] : [...all, ...others])

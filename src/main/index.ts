@@ -654,7 +654,8 @@ ipcMain.handle('home:get', async (): Promise<HomeData> => {
       ...Object.fromEntries(Object.keys(config.gameEmulators ?? {}).map((id) => [id, RETROARCH_LOGO]))
     },
     recentsLayout: recentsLayout(config, 'home'),
-    favoritesLayout: config.favoritesLayout ?? 'grid',
+    // Home's Favorite Apps starts as a carousel, as Recents does (Henry 2026-12-09).
+    favoritesLayout: config.favoritesLayout ?? 'rows',
     // Home's rows: the playlists set to show there (the rest are in their tabs' left bars).
     playlists: (await playlistRows(config, (await readPlaylists()).filter((p) => showsOn(p, 'home')))).filter((p) => p.items.length)
   }
@@ -918,7 +919,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     psxLayout: config.psxLayout ?? 'rows',
     pspLayout: config.pspLayout ?? 'rows',
     arcadeLayout: config.arcadeLayout ?? 'rows',
-    favoritesLayout: config.favoritesLayout ?? 'grid',
+    favoritesLayout: config.favoritesLayout ?? 'rows',
     recentsLayouts: Object.fromEntries(RECENTS_TABS.map((tab) => [tab, recentsLayout(config, tab)])) as Record<RecentsTab, SteamLayout>,
     musicTracks: await musicTracks(config),
     // The Music tab's playlists (background music's moved there), as background choices.

@@ -20,6 +20,15 @@ describe('a tab’s sections', () => {
     expect(resolveSections(lists, undefined, 'grid').at(-1)).toEqual({ id: 'all', style: 'wide' })
   })
 
+  it('start a game tab with All games as a wide grid under carousels', () => {
+    expect(resolveSections(lists, undefined, 'rows', new Set(), 'wide').map((s) => `${s.id}:${s.style}`)).toEqual([
+      'recent:carousel',
+      'favorites:carousel',
+      'playlist:p1:carousel',
+      'all:wide'
+    ])
+  })
+
   it('keep the saved order, drop lists that are gone and add new ones as carousels above the grid', () => {
     const saved: TabSection[] = [
       { id: 'favorites', style: 'spotlight' },

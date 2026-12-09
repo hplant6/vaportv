@@ -142,7 +142,9 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
       lists.map((list) => list.id),
       savedSections,
       tab?.layout ?? 'rows',
-      new Set(rows.filter((row) => row.startsHidden).map((row) => `row:${row.id}`))
+      new Set(rows.filter((row) => row.startsHidden).map((row) => `row:${row.id}`)),
+      // A game tab starts with All games as a wide grid (Henry 2026-12-09), Recents and Favorites as carousels above it.
+      'wide'
     )
     // Only lists with something in them (Henry 2026-12-05: no "Recents (0)" with a hint under it),
     // in the grid and the bar alike; all of them if every one's empty, so the tab isn't blank.
