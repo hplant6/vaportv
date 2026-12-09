@@ -262,7 +262,8 @@
   --font-display: 'League Spartan', sans-serif;
   --font-clock: 'League Spartan', sans-serif;
   --font-body: 'League Spartan', sans-serif;
-  --clock-weight: 300;
+  /* The top corners (weather, date, time, CPU) are bold in every theme (Henry 2026-12-09). */
+  --clock-weight: 700;
 }
 
 /* League Spartan's own line height is much tighter than Bricolage's (about 1.56em), and the app's
