@@ -92,6 +92,8 @@ interface Props<T extends Entry> {
   logo?: string
   consoleName: string
   empty: string
+  /** What stands on the right instead of the case (More: the console itself, turning). */
+  art?: (item: T | null, hidden: boolean) => ReactNode
 }
 
 const PAD_ICON = (
@@ -100,7 +102,7 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art }: Props<T>) {
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
@@ -264,9 +266,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       </div>
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
-        <BoxStage cover={selected.cover} platform={selected.caseKind} media={selected.media} soloBoard={selected.soloBoard}
-          hidden={!!panel}
-        />
+        {art ? art(item, !!panel) : (
+          <BoxStage cover={selected.cover} platform={selected.caseKind} media={selected.media} soloBoard={selected.soloBoard}
+            hidden={!!panel}
+          />
+        )}
       </div>
       {side}
     </div>

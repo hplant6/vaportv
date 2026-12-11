@@ -9231,3 +9231,39 @@ button {
   box-shadow: inset 0 0 0 5px rgb(var(--base-rgb)), inset 0 0 0 20px var(--color-accent);
 }
 
+
+/* More's list view: the picked tab's console, turning, big on the right where the other tabs'
+   cases stand (Henry); it fades in once drawn, and away while a panel's out. */
+.more-stage {
+  position: absolute;
+  left: 960px;
+  top: 150px;
+  width: 960px;
+  height: 820px;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+  pointer-events: none;
+}
+
+.more-stage.ready {
+  opacity: 1;
+}
+
+.more-stage.hidden {
+  opacity: 0;
+}
+
+.more-stage-spin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.more-stage-logo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 60%;
+  max-height: 30%;
+}
