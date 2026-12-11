@@ -8917,13 +8917,12 @@ button {
   margin: 0;
 }
 
-/* The title and its facts, down by the names (Henry: no synopsis): their foot just above the
-   first name, however many lines the title takes. */
+/* The title and its facts, up under the header where Alpha has its title (Henry: the open
+   space between them and the names below). A two-line title grows down into that space. */
 .list-head {
   position: absolute;
   left: 96px;
-  /* Its foot just above the names' first row (718px). */
-  bottom: 392px;
+  top: 262px;
   display: flex;
   flex-direction: column;
   gap: 22px;
