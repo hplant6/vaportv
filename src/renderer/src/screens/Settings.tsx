@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
-import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
+import { BACKDROP_TIMES, backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
 import { KeyHelp } from '../components/KeyHelp'
 import { KEY_SERVICES } from '../components/KeyPrompt'
 import { PerformanceSettings } from '../components/PerformanceSettings'
@@ -634,7 +634,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <div className="settings-group">
           <h3 className="settings-heading display">Backdrop</h3>
           <p className="settings-help">Home’s own backdrop, or the default from Settings → Backdrop (where each one’s options are).</p>
-          <div className="setting-list" data-focus-memory="settings-home-backdrop">
+          <div className="setting-list cost-list" data-focus-memory="settings-home-backdrop">
             {settings && (
               <ChoiceRow
                 label="Same as default"
@@ -645,7 +645,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
             )}
             {settings &&
               [...BACKDROPS, ...(settings.customBackdrops.length > 0 ? [CUSTOM_BACKDROP] : [])].map((b) => (
-                <ChoiceRow key={b.id} label={b.name} selected={settings.homeBackdrop === b.id} onSelect={() => chooseHomeBackdrop(b.id)} />
+                <ChoiceRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.homeBackdrop === b.id} onSelect={() => chooseHomeBackdrop(b.id)} />
               ))}
           </div>
         </div>
@@ -655,17 +655,18 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
       <>
         <div className="settings-group">
           <h3 className="settings-heading display">Backdrop</h3>
-          <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row.</p>
-          <div className="setting-list" data-focus-memory="settings-backdrop-style">
+          <p className="settings-help">Behind every screen. Home (in Settings → Home) and each tab (in its Customize) can have one of their own instead. A backdrop’s own options are at the end of its row. Each says how hard it works your system: on a Steam Deck the Heavy ones use the most battery.</p>
+          <div className="setting-list cost-list" data-focus-memory="settings-backdrop-style">
             {settings &&
               BACKDROPS.map((b) => (
-                <BackdropRow key={b.id} label={b.name} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
+                <BackdropRow key={b.id} label={b.name} detail={backdropCost(b.id)} selected={settings.backdrop === b.id} onSelect={() => chooseBackdrop(b.id)}>
                   {backdropOptions(b.id)}
                 </BackdropRow>
               ))}
             {settings && settings.customBackdrops.length > 0 && (
               <BackdropRow
                 label={CUSTOM_BACKDROP.name}
+                detail={backdropCost('custom')}
                 selected={settings.backdrop === 'custom'}
                 onSelect={() => chooseBackdrop('custom')}
               >

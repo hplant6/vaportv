@@ -3,17 +3,31 @@ import type { BackdropStyle, BackdropTime, Settings } from '../../../shared/type
 // The backdrops on offer and the options each has: Settings → Backdrop's list (the default, with
 // each one's options in its row), Settings → Home's and each tab's Customize (a backdrop of their own).
 
-export const BACKDROPS: { id: BackdropStyle; name: string; detail: string }[] = [
-  { id: 'sea', name: 'Sea', detail: 'Follows the time of day' },
-  { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle' },
-  { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells, in focus across the middle' },
-  { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves' },
-  { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns' },
-  { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night' },
-  { id: 'drift', name: 'Gradient Drift', detail: 'Bold gradients folding through each other' },
-  { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy' },
-  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars' },
-  { id: 'studio', name: 'Studio', detail: 'An arcade stick in the light of the amber studio' }
+/**
+ * How hard a backdrop works the graphics chip, for the lists' plain-text note (Henry, 2026-12-11).
+ * Judged by what each draws, not measured: Light = flat gradients, one simple shader, or a video
+ * the chip decodes itself; Moderate = a 3D scene or thousands of instanced shapes; Heavy = ray
+ * tracing (Sea, Diamond), a layered aurora shader, or the Studio's 3D set with glass and shadows.
+ */
+export type BackdropCost = 'light' | 'moderate' | 'heavy'
+
+export const COST_TEXT: Record<BackdropCost, string> = {
+  light: 'Light on your system',
+  moderate: 'Moderate on your system',
+  heavy: 'Heavy on your system: the most power and battery'
+}
+
+export const BACKDROPS: { id: BackdropStyle; name: string; detail: string; cost: BackdropCost }[] = [
+  { id: 'sea', name: 'Sea', detail: 'Follows the time of day', cost: 'heavy' },
+  { id: 'cityrain', name: 'City Rain', detail: 'A wet street at night, the city in a puddle', cost: 'moderate' },
+  { id: 'dotwave', name: 'Dot Wave', detail: 'A field of dots rolling in slow swells, in focus across the middle', cost: 'light' },
+  { id: 'hexfield', name: 'Hex Field', detail: 'Hexagonal columns rising and falling in waves', cost: 'moderate' },
+  { id: 'diamond', name: 'Diamond', detail: 'Looking into a diamond as it slowly turns', cost: 'heavy' },
+  { id: 'aurora', name: 'Northern Lights', detail: 'A snowy valley under the aurora, always at night', cost: 'heavy' },
+  { id: 'drift', name: 'Gradient Drift', detail: 'Bold gradients folding through each other', cost: 'light' },
+  { id: 'waves', name: 'Chromatic Waves', detail: 'Colour-split lines rolling on navy', cost: 'light' },
+  { id: 'tunnel', name: 'Star Tunnel', detail: 'Drifting down a tube of stars', cost: 'light' },
+  { id: 'studio', name: 'Studio', detail: 'An arcade stick in the light of the amber studio', cost: 'heavy' }
 ]
 
 /** Gradient Drift's speeds: how long its pretend pointer takes to go once round the screen. */
@@ -72,8 +86,14 @@ export const BACKDROP_TIMES: { id: BackdropTime; name: string; detail?: string }
 ]
 
 /** Your own pictures and videos, as one choice (they loop one, or shuffle, as Settings → Backdrop says). */
-export const CUSTOM_BACKDROP = { id: 'custom' as BackdropStyle, name: 'Your videos' }
+export const CUSTOM_BACKDROP = { id: 'custom' as BackdropStyle, name: 'Your videos', cost: 'light' as BackdropCost }
 
 export function backdropName(style: BackdropStyle): string {
   return style === 'custom' ? CUSTOM_BACKDROP.name : (BACKDROPS.find((b) => b.id === style)?.name ?? style)
+}
+
+/** A backdrop's note on how hard it works the system ('' for one not listed). */
+export function backdropCost(style: BackdropStyle): string {
+  const cost = style === 'custom' ? CUSTOM_BACKDROP.cost : BACKDROPS.find((b) => b.id === style)?.cost
+  return cost ? COST_TEXT[cost] : ''
 }

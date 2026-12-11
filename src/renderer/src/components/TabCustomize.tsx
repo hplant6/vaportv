@@ -16,7 +16,7 @@ import type {
   PlaylistRow,
 } from "../../../shared/types";
 import { BACKDROP_CHANGED_EVENT } from "../background/SeaBackground";
-import { BACKDROPS, backdropName, CUSTOM_BACKDROP } from "./backdropChoices";
+import { backdropCost, BACKDROPS, backdropName, CUSTOM_BACKDROP } from "./backdropChoices";
 import {
   type Direction,
   focus,
@@ -139,8 +139,8 @@ function BackdropPage({ tab, label }: { tab: LayoutTab; label: string }) {
   };
   const choices = [
     { id: null, name: "Same as default", detail: backdropName(state.fallback) },
-    ...BACKDROPS.map((b) => ({ id: b.id, name: b.name, detail: "" })),
-    ...(state.custom > 0 ? [{ ...CUSTOM_BACKDROP, detail: "" }] : []),
+    ...BACKDROPS.map((b) => ({ id: b.id, name: b.name, detail: backdropCost(b.id) })),
+    ...(state.custom > 0 ? [{ ...CUSTOM_BACKDROP, detail: backdropCost("custom") }] : []),
   ];
   return (
     <div className="customize-page">
@@ -149,7 +149,7 @@ function BackdropPage({ tab, label }: { tab: LayoutTab; label: string }) {
         of day, colours) are in Settings → Backdrop.
       </p>
       <div
-        className="customize-list"
+        className="customize-list cost-list"
         data-focus-memory={`customize-backdrop-${tab}`}
         onFocus={revealFocused}
       >

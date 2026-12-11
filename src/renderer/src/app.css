@@ -3367,6 +3367,18 @@ button {
   text-overflow: ellipsis;
 }
 
+/* The backdrop lists (Settings → Backdrop, Settings → Home, a tab's Customize): each one's note on
+   how hard it works the system in a column of its own, left-aligned a little after the names
+   (wide enough for the longest, "Northern Lights"), rather than out at the row's far end. */
+.cost-list .setting-name {
+  flex: 0 0 280px;
+}
+
+.cost-list .setting-detail,
+.cost-list .backdrop-choice .setting-detail {
+  margin-left: 0;
+}
+
 /* A drop-down in a row: its name small, the choice in amber, and an arrow; lit with the cursor on it. */
 .row-select {
   flex: none;
