@@ -8967,7 +8967,7 @@ button {
   margin: 0;
   /* The list's size (Henry); wrapping before the video frame (its left edge at 1021px). */
   max-width: 880px;
-  font: 400 32px/1.2 var(--font-body);
+  font: 400 var(--text-large) / 1.2 var(--font-body);
 }
 
 .list-fact {
@@ -8976,16 +8976,6 @@ button {
 
 .list-fact-dot {
   white-space: pre;
-}
-
-.list-synopsis {
-  margin: 0;
-  font: 400 22px/1.5 var(--font-body);
-  opacity: 0.85;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
 }
 
 /* The 1px line between the title's facts and the names, across the list's width. */
@@ -9020,7 +9010,7 @@ button {
   left: 0;
   top: 0;
   max-width: 900px;
-  font: 400 32px/1.08 var(--font-body);
+  font: 400 var(--text-large) / 1.08 var(--font-body);
   text-transform: capitalize;
   white-space: nowrap;
   overflow: hidden;
@@ -9049,12 +9039,12 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 400 30px/1 var(--font-body);
+  font: 400 var(--text-large) / 1 var(--font-body);
 }
 
 .list-count svg {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   fill: currentColor;
 }
 
@@ -9087,7 +9077,7 @@ button {
   align-items: center;
   gap: 10px;
   margin-left: 34px;
-  font: 400 24px/1 var(--font-body);
+  font: 400 var(--text-label) / 1 var(--font-body);
   opacity: 0.8;
 }
 
@@ -9181,7 +9171,7 @@ button {
 
 .filter-label {
   margin: 0 0 10px;
-  font: 400 22px/1 var(--font-body);
+  font: 400 var(--text-body) / 1 var(--font-body);
   opacity: 0.6;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -9189,7 +9179,7 @@ button {
 
 .filter-section {
   margin: 18px 0 6px 18px;
-  font: 400 18px/1 var(--font-body);
+  font: 400 var(--text-small) / 1 var(--font-body);
   opacity: 0.5;
 }
 
@@ -9204,7 +9194,7 @@ button {
   background: none;
   color: #fff;
   text-align: left;
-  font: 400 28px/1 var(--font-body);
+  font: 400 var(--text-label) / 1 var(--font-body);
   outline: 3px solid transparent;
 }
 
@@ -9224,7 +9214,7 @@ button {
 
 .filter-detail {
   opacity: 0.6;
-  font-size: 22px;
+  font-size: var(--text-body);
 }
 
 .filter-option .radio {
