@@ -9029,7 +9029,7 @@ button {
   pointer-events: none;
 }
 
-/* "L2 Filters", at the foot on the right of the count. */
+/* "◀▶ Lists and filters", at the foot on the right. */
 .list-hint {
   position: absolute;
   right: 96px;
@@ -9062,6 +9062,20 @@ button {
 @keyframes filter-in {
   from {
     transform: translateX(100%);
+  }
+}
+
+/* The lists' column comes out from the left instead, over the list. */
+.filter-panel.left {
+  right: auto;
+  left: 0;
+  box-shadow: 24px 0 60px rgb(0 0 0 / 0.45);
+  animation-name: lists-in;
+}
+
+@keyframes lists-in {
+  from {
+    transform: translateX(-100%);
   }
 }
 

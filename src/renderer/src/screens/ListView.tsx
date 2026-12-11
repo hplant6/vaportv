@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { DEFAULT_CONTROLS, type Controls } from '../../../shared/controls'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { RecentItem } from '../../../shared/types'
-import { ButtonIcon, useControllerFamily } from '../components/ButtonIcon'
+import { DpadIcon } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
@@ -54,25 +53,21 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
   const [d] = useDetailsState(item)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
-  const [filtering, setFiltering] = useState(false)
-  const [controls, setControls] = useState<Controls>(DEFAULT_CONTROLS)
-  const family = useControllerFamily()
-
+  /** The panel out: the lists (left) or the filters (right). */
+  const [panel, setPanel] = useState<'lists' | 'filters' | null>(null)
+  const openPanel = (which: 'lists' | 'filters'): void => {
+    play('move')
+    setPanel(which)
+  }
+  // L2 (the left bar's button) brings out the lists' column, as it shows the bar in Sections.
   useEffect(() => {
-    window.steamtv.getSettings().then((s) => setControls(s.controls))
-  }, [])
-  // L2 (the left bar's button: there's no bar in List) opens the Filters; in the panel, L2 or B closes it.
-  useEffect(() => {
-    const open = (): void => {
-      play('move')
-      setFiltering(true)
-    }
+    const open = (): void => openPanel('lists')
     window.addEventListener(SIDE_BAR_EVENT, open)
     return () => window.removeEventListener(SIDE_BAR_EVENT, open)
   }, [])
-  const closeFilters = (): void => {
+  const closePanel = (): void => {
     play('move')
-    setFiltering(false)
+    setPanel(null)
     requestAnimationFrame(() => title.current && focus(title.current))
   }
 
@@ -86,13 +81,15 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
     setIndex(Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   }, [placeKey, items.length])
 
-  // While the title has the cursor, up and down are the list's: up from the first goes to the bar.
+  // While the title has the cursor, the directions are the list's: up and down change the game (up
+  // from the first goes to the top bar); left brings out the lists, right the filters (Henry).
   useEffect(() => {
     if (!owning) return
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
-      const step = direction === 'down' ? 1 : direction === 'up' ? -1 : direction === 'right' ? UPCOMING : direction === 'left' ? -UPCOMING : 0
-      if (!step) return
+      if (direction === 'left') return openPanel('lists')
+      if (direction === 'right') return openPanel('filters')
+      const step = direction === 'down' ? 1 : -1
       if (direction === 'up' && at === 0) {
         const tab = document.querySelector<HTMLElement>('.nav .nav-tab.active')
         if (tab) focus(tab)
@@ -107,12 +104,35 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
   }, [owning, at, items.length])
 
-  const panel = filtering && <FilterPanel lists={lists} list={list} onList={onList} menus={menus} onClose={closeFilters} />
+  const side =
+    panel === 'lists' ? (
+      <SidePanel side="left" heading="Lists" onClose={closePanel}>
+        {(option) =>
+          lists.map((l) => (
+            <div key={l.id}>
+              {l.section && <h4 className="filter-section">{l.section}</h4>}
+              {option(l.id, l.name, l.id === list, () => onList(l.id), String(l.count))}
+            </div>
+          ))
+        }
+      </SidePanel>
+    ) : panel === 'filters' ? (
+      <SidePanel side="right" heading="Filters" onClose={closePanel}>
+        {(option) =>
+          menus.map((menu) => (
+            <section key={menu.id} className="filter-group">
+              <h3 className="filter-label">{menu.label}</h3>
+              {menu.options.map((o) => option(`${menu.id}:${o.id}`, o.name, o.id === menu.value, () => menu.onPick(o.id)))}
+            </section>
+          ))
+        }
+      </SidePanel>
+    ) : null
   if (!item)
     return (
       <div className="list-view">
         <p className="list-empty">{empty}</p>
-        {panel}
+        {side}
       </div>
     )
 
@@ -159,9 +179,9 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
         {favorites}
       </p>
       <p className="list-hint">
-        <ButtonIcon button={controls.sideBar} family={family} /> Filters
+        <DpadIcon leftRight /> Lists and filters
       </p>
-      {panel}
+      {side}
       {/* The box, floating in 3D (BoxStage), and the video frame over its lower left. */}
       <BoxStage cover={item.cover} platform={item.platform} />
       <ListVideo key={item.id} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />
@@ -169,24 +189,47 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
   )
 }
 
+type Option = (key: string, name: string, on: boolean, pick: () => void, detail?: string) => ReactNode
+
 /**
- * The Filters panel, sliding in from the right over the media: which list the tab shows, and the
- * Sort and Genre the left bar's toolbar has in Sections. A pick applies at once; B or L2 closes it
- * (it's a trap marked data-side-bar, so L2 reaches it rather than a bar).
+ * A panel sliding out over the list view: the lists on the left (left or L2), the filters on the
+ * right (right). It takes the directions: up and down move through its choices, the way back in
+ * (right from the left one, left from the right one) closes it, as B and L2 do. A pick applies at
+ * once. It's a trap marked data-side-bar, so L2 reaches it rather than a bar.
  */
-function FilterPanel({ lists, list, onList, menus, onClose }: { lists: FilterList[]; list: string; onList: (id: string) => void; menus: ToolbarMenu[]; onClose: () => void }) {
+function SidePanel({ side, heading, onClose, children }: { side: 'left' | 'right'; heading: string; onClose: () => void; children: (option: Option) => ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   useTrapClose(onClose)
   useEffect(() => {
     window.addEventListener(TRAP_SIDE_BAR_EVENT, onClose)
     return () => window.removeEventListener(TRAP_SIDE_BAR_EVENT, onClose)
   }, [onClose])
-  // Into the panel on the list shown.
+  const show = (el: HTMLElement): void => {
+    focus(el)
+    el.scrollIntoView({ block: 'nearest' })
+  }
+  // Into the panel on the choice that's on.
   useEffect(() => {
     const on = root.current?.querySelector<HTMLElement>('.filter-option.on') ?? root.current?.querySelector<HTMLElement>('.filter-option')
-    if (on) focus(on)
+    if (on) show(on)
   }, [])
-  const option = (key: string, name: string, on: boolean, pick: () => void, detail?: string) => (
+  useEffect(() => {
+    const onDirection = (event: Event): void => {
+      const direction = (event as CustomEvent<Direction>).detail
+      if ((side === 'left' && direction === 'right') || (side === 'right' && direction === 'left')) return onClose()
+      if (direction !== 'up' && direction !== 'down') return
+      const options = [...(root.current?.querySelectorAll<HTMLElement>('.filter-option') ?? [])]
+      const at = options.indexOf(document.activeElement as HTMLElement)
+      const next = options[Math.max(0, Math.min(options.length - 1, at + (direction === 'down' ? 1 : -1)))]
+      if (next && next !== document.activeElement) {
+        play('move')
+        show(next)
+      }
+    }
+    window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
+    return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
+  }, [side, onClose])
+  const option: Option = (key, name, on, pick, detail) => (
     <button key={key} className={`filter-option${on ? ' on' : ''}`} tabIndex={-1} role="radio" aria-checked={on} data-focusable="" data-select-sound="move" onClick={pick}>
       <span className="radio" aria-hidden="true" />
       <span className="filter-name">{name}</span>
@@ -194,23 +237,9 @@ function FilterPanel({ lists, list, onList, menus, onClose }: { lists: FilterLis
     </button>
   )
   return (
-    <div className="filter-panel" ref={root} data-focus-trap="" data-side-bar="" role="dialog" aria-label="Filters">
-      <h2 className="filter-heading display">Filters</h2>
-      <section className="filter-group">
-        <h3 className="filter-label">Show</h3>
-        {lists.map((l) => (
-          <div key={l.id}>
-            {l.section && <h4 className="filter-section">{l.section}</h4>}
-            {option(l.id, l.name, l.id === list, () => onList(l.id), String(l.count))}
-          </div>
-        ))}
-      </section>
-      {menus.map((menu) => (
-        <section key={menu.id} className="filter-group">
-          <h3 className="filter-label">{menu.label}</h3>
-          {menu.options.map((o) => option(o.id, o.name, o.id === menu.value, () => menu.onPick(o.id)))}
-        </section>
-      ))}
+    <div className={`filter-panel ${side}`} ref={root} data-focus-trap="" data-side-bar="" data-own-directions="" role="dialog" aria-label={heading}>
+      <h2 className="filter-heading display">{heading}</h2>
+      {children(option)}
     </div>
   )
 }
