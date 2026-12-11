@@ -58,7 +58,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
-  const [d] = useDetailsState(item)
+  const [d, ready] = useDetailsState(item)
   const title = useRef<HTMLButtonElement>(null)
   // Where the title's first line sits (it's anchored by its foot, so a two-line one starts higher):
   // the names rising into its place go there.
@@ -224,7 +224,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
       {/* The box, floating in 3D (BoxStage), and the video frame over its lower left: put away while a panel's out. */}
       <div className="list-art">
         <BoxStage cover={item.cover} platform={item.platform} hidden={!!panel} />
-        {!panel && <ListVideo key={item.id} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />}
+        {!panel && <ListVideo ready={ready} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />}
       </div>
       {side}
     </div>
@@ -307,11 +307,31 @@ function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 
 /**
  * The video frame, as Alpha's: in front of the box's lower left. The game's screenshot first (a
  * Steam game, without one: its hero or wide art), then ES-DE's clip, muted and looping, fading in
- * over it once it plays. Paused while a game's in front. No picture at all: no frame.
+ * over it once it plays. The frame itself stays put while the cursor moves (remounting it each
+ * game left it half faded, see-through, when moving fast): it keeps the last game's picture until
+ * the new one's details are in, then swaps. Paused while a game's in front. Nothing yet: no frame.
  */
-function ListVideo({ still, video, snap }: { still?: string; video?: string; snap: boolean }) {
+function ListVideo({ ready, still, video, snap }: { ready: boolean; still?: string; video?: string; snap: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const [shown, setShown] = useState<{ still?: string; video?: string; snap: boolean } | null>(null)
   const [playing, setPlaying] = useState(false)
+  // The new picture's loaded before it's shown (a new src blanks the frame until it loads).
+  useEffect(() => {
+    if (!ready) return
+    let live = true
+    const swap = (): void => {
+      if (live) setShown((was) => (was?.still === still && was?.video === video ? was : { still, video, snap }))
+    }
+    if (!still) return swap()
+    const img = new Image()
+    img.src = still
+    img.decode().then(swap, swap)
+    return () => {
+      live = false
+    }
+  }, [ready, still, video, snap])
+  // A new clip: hidden until it plays.
+  useEffect(() => setPlaying(false), [shown?.video])
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -323,15 +343,15 @@ function ListVideo({ still, video, snap }: { still?: string; video?: string; sna
       window.removeEventListener('blur', pause)
       window.removeEventListener('focus', resume)
     }
-  }, [video])
-  if (!still && !video) return null
+  }, [shown?.video])
+  if (!shown || (!shown.still && !shown.video)) return null
   return (
     <div className="list-video" aria-hidden="true">
       {/* A black board in 3D, as the box: the picture on its front, its right and top edges showing. */}
       <div className="list-video-board">
         <div className="list-video-front">
-          {still && <img className={`list-video-still${snap ? ' snap' : ''}`} src={still} alt="" />}
-          {video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
+          {shown.still && <img className={`list-video-still${shown.snap ? ' snap' : ''}`} src={shown.still} alt="" />}
+          {shown.video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={shown.video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
         </div>
         <div className="list-video-side" />
         <div className="list-video-top" />

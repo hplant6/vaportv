@@ -8996,6 +8996,11 @@ button {
   position: absolute;
   left: 96px;
   top: 0;
+  /* A long name growing into the title's place is scaled up past the list's edge for a moment:
+     cut off at the title's own width, before the art. */
+  width: 1000px;
+  height: 1080px;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -9248,7 +9253,6 @@ button {
   perspective: 1600px;
   perspective-origin: 70% 20%;
   pointer-events: none;
-  animation: list-fade 260ms ease-out both;
 }
 
 .list-video-board {

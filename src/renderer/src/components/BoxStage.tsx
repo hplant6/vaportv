@@ -8,7 +8,7 @@ import { pacer } from '../background/pace'
 // 2026-12-11: not wrapped round it), seen almost straight on, the camera a little to the side and
 // above so the edges just show (facing left, towards the list). The board's shape is the cover's own proportions (an SNES box
 // wide, a DVD case tall), its thickness a little more for cartridge cartons than disc cases. It
-// floats and sways a touch; a new game's board fades in turning to its place. One canvas, drawn at most 30 times a second (less on battery), and not at all while
+// floats and sways a touch; a new game's board takes the old one's place at once, turning in. One canvas, drawn at most 30 times a second (less on battery), and not at all while
 // the window's hidden or a game is in front.
 
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
@@ -26,9 +26,10 @@ const DEFAULT_DEPTH = 0.32
 const YAW = -0.2
 const TILT = 0.03
 /** A new board turns in from this much further round, over this long. */
-const TURN_IN = 0.35
-const ENTER_MS = 650
-const LEAVE_MS = 260
+const TURN_IN = 0.22
+const ENTER_MS = 380
+/** A new board starts this much smaller and grows to its size as it turns in. */
+const GROW_IN = 0.04
 
 interface Loaded {
   image: HTMLImageElement
@@ -45,7 +46,11 @@ function loadCover(url: string): Promise<Loaded | null> {
     found = new Promise((resolve) => {
       const image = new Image()
       image.crossOrigin = 'anonymous'
-      image.onload = () => resolve({ image, aspect: image.naturalWidth / Math.max(1, image.naturalHeight) })
+      // Proportions within reason: a cover that reports a strange size can't make a sliver of a box.
+      image.onload = () => {
+        const aspect = image.naturalWidth / image.naturalHeight
+        resolve(image.naturalWidth && image.naturalHeight ? { image, aspect: Math.min(1.9, Math.max(0.5, aspect)) } : null)
+      }
       image.onerror = () => resolve(null)
       image.src = url
     })
@@ -67,7 +72,7 @@ function shadowTexture(): THREE.Texture {
   canvas.width = canvas.height = 128
   const ctx = canvas.getContext('2d')!
   const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  gradient.addColorStop(0, 'rgba(0, 0, 0, 0.75)')
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 0.5)')
   gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, 128, 128)
@@ -78,9 +83,8 @@ interface Box {
   group: THREE.Group
   materials: THREE.Material[]
   textures: THREE.Texture[]
-  /** When it came in, or started to leave (ms). */
+  /** When it came in (ms). */
   since: number
-  leaving: boolean
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
@@ -97,20 +101,20 @@ function makeBox(loaded: Loaded, platform: string): Box {
   const textures: THREE.Texture[] = [front]
   // The board: black, lit, so its edges catch the light a little. Faces: +x, -x, +y, -y, +z (the
   // cover, unlit so it keeps its own colours), -z.
-  const board = (): THREE.Material => new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5, metalness: 0, transparent: true })
-  const materials: THREE.Material[] = [board(), board(), board(), board(), new THREE.MeshBasicMaterial({ map: front, transparent: true }), board()]
+  const board = (): THREE.Material => new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5, metalness: 0 })
+  const materials: THREE.Material[] = [board(), board(), board(), board(), new THREE.MeshBasicMaterial({ map: front }), board()]
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials)
   const shadowMap = shadowTexture()
   textures.push(shadowMap)
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
   materials.push(shadowMaterial)
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.25, 0.16), shadowMaterial)
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.05, 0.12), shadowMaterial)
   shadow.position.set(0, -height / 2 - 0.1, -0.2)
   shadow.name = 'shadow'
   const group = new THREE.Group()
   group.add(shadow, mesh)
   mesh.name = 'box'
-  return { group, materials, textures, since: performance.now(), leaving: false }
+  return { group, materials, textures, since: performance.now() }
 }
 
 function dispose(box: Box): void {
@@ -169,15 +173,24 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
       const id = `${url ?? ''}|${console}`
       if (id === wanted) return
       wanted = id
-      for (const box of boxes) if (!box.leaving) Object.assign(box, { leaving: true, since: performance.now() })
-      dirty = true
-      if (!url) return
-      void loadCover(url).then((loaded) => {
-        if (!loaded || wanted !== id) return
-        const box = makeBox(loaded, console)
-        boxes.push(box)
-        scene.add(box.group)
+      // One board at a time (fading ones overlapped and showed through each other when moving
+      // fast): the shown one stays until the new cover's ready, then they swap at once, the new
+      // one turning in, as Alpha's instant fade. No cover: none.
+      const swap = (next: Box | null): void => {
+        for (const box of boxes.splice(0)) {
+          scene.remove(box.group)
+          dispose(box)
+        }
+        if (next) {
+          boxes.push(next)
+          scene.add(next.group)
+        }
         dirty = true
+      }
+      if (!url) return swap(null)
+      void loadCover(url).then((loaded) => {
+        if (wanted !== id) return
+        swap(loaded ? makeBox(loaded, console) : null)
       })
     }
 
@@ -193,21 +206,9 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
         const age = now - box.since
         const mesh = box.group.getObjectByName('box')!
         const shadow = box.group.getObjectByName('shadow')!
-        if (box.leaving) {
-          const opacity = 1 - age / LEAVE_MS
-          if (opacity <= 0) {
-            scene.remove(box.group)
-            dispose(box)
-            boxes.splice(boxes.indexOf(box), 1)
-            continue
-          }
-          for (const m of box.materials) m.opacity = opacity
-          animating = true
-          continue
-        }
         const enter = moving ? easeOut(age / ENTER_MS) : 1
         if (enter < 1) animating = true
-        for (const m of box.materials) m.opacity = enter
+        mesh.scale.setScalar(1 - (1 - enter) * GROW_IN)
         // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks.
         const bob = moving ? Math.sin(now / 1300) * 0.018 : 0
         const sway = moving ? Math.sin(now / 2600) * 0.025 : 0
