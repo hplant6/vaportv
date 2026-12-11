@@ -1,5 +1,6 @@
 import { byKeys } from '../media/servers'
 import type { GamePlaylist, PlaylistRow, RecentItem } from '../../shared/types'
+import { liveStyle } from '../../shared/tabSections'
 import type { Config } from '../config'
 import { readFavorites, readHistory, readPlaytime } from '../history'
 import { placesOf } from '../playlists'
@@ -14,7 +15,7 @@ import { shortcutId, shortcutItem, shortcutTabGames, steamId, steamItem } from '
  */
 export async function playlistRows(config: Config, playlists: GamePlaylist[]): Promise<PlaylistRow[]> {
   const wanted = new Set(playlists.flatMap((p) => p.items))
-  if (!wanted.size) return playlists.map((p) => ({ id: p.id, name: p.name, items: [], showOn: placesOf(p), homeStyle: p.homeStyle ?? 'carousel' }))
+  if (!wanted.size) return playlists.map((p) => ({ id: p.id, name: p.name, items: [], showOn: placesOf(p), homeStyle: liveStyle(p.homeStyle) }))
   const favorites = await readFavorites()
   const cards = new Map<string, Promise<RecentItem>>()
 
@@ -47,7 +48,7 @@ export async function playlistRows(config: Config, playlists: GamePlaylist[]): P
       name: p.name,
       items: await Promise.all(p.items.flatMap((id) => cards.get(id) ?? [])),
       showOn: placesOf(p),
-      homeStyle: p.homeStyle ?? 'carousel',
+      homeStyle: liveStyle(p.homeStyle),
       ...(p.request ? { request: p.request, fresh: !!p.fresh, updated: p.updated } : {})
     }))
   )

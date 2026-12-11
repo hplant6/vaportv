@@ -5,7 +5,12 @@ import type { SteamLayout } from './types'
 // order chosen in its Customize window, each in a style of its own, or hidden. A grid takes all
 // the room below it, so there's at most one and it's always last.
 
-export type SectionStyle = 'spotlight' | 'carousel' | 'posters' | 'wide'
+export type SectionStyle = 'carousel' | 'posters' | 'wide'
+
+/** A saved style as it is now: Spotlight was removed (Henry, 2026-12-11), so a saved one is a carousel. */
+export function liveStyle(style: string | undefined): SectionStyle {
+  return style === 'posters' || style === 'wide' ? style : 'carousel'
+}
 
 export interface TabSection {
   /** The list's id (as the bar has it: all, recent, favorites, playlist:<id>, row:<id>). */
@@ -16,7 +21,6 @@ export interface TabSection {
 
 /** The styles, in the order Customize steps through them. */
 export const SECTION_STYLES: { id: SectionStyle; name: string }[] = [
-  { id: 'spotlight', name: 'Spotlight' },
   { id: 'carousel', name: 'Carousel' },
   { id: 'posters', name: 'Poster grid' },
   { id: 'wide', name: 'Wide grid' }
@@ -51,14 +55,15 @@ export function listOrder(sections: TabSection[]): TabSection[] {
 
 /** The tab's old single layout (from before sections) as the main list's style; `rows` (the default) as `rowsStyle`. */
 function mainStyle(layout: SteamLayout, rowsStyle: SectionStyle): SectionStyle {
-  return layout === 'spotlight' ? 'spotlight' : layout === 'grid' ? 'wide' : rowsStyle
+  return layout === 'grid' ? 'wide' : layout === 'spotlight' ? 'carousel' : rowsStyle
 }
 
 /** The groups in order (library, brought in, playlists); one grid at most, and it last: a later one becomes a carousel, and the grid moves to the end. */
 export function normalize(sections: TabSection[]): TabSection[] {
   let grid: TabSection | undefined
   const rest: TabSection[] = []
-  for (const s of sections) {
+  for (const saved of sections) {
+    const s = { ...saved, style: liveStyle(saved.style) }
     if (isGrid(s.style) && !grid) grid = s
     else rest.push(isGrid(s.style) ? { ...s, style: 'carousel' } : s)
   }

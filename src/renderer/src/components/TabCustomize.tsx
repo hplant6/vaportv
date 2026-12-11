@@ -33,7 +33,7 @@ import { toast } from "./Toast";
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
 // in the order they stack down the page. Each row: its name (A picks it up; up and down move it;
-// A or B puts it down), its style (a drop-down: Spotlight, Carousel or a grid), whether it shows
+// A or B puts it down), its style (a drop-down: Carousel or a grid), whether it shows
 // (a switch), and, for a playlist, rename and delete (icon buttons; delete asks for a second
 // press). The rows come in two groups, each moving only within itself: the lists pistonTV makes or
 // brings in (All games, Recents, Favorites, Steam's collections, Arcade's systems), then the

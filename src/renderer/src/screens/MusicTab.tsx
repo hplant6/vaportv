@@ -5,7 +5,6 @@ import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { MUSIC_EVENT, openMusicAt } from '../components/MusicApp'
 import { openNowPlaying } from '../music/nowPlaying'
 import { playerState, subscribe } from '../music/player'
-import { SpotlightPicture } from '../components/Spotlight'
 import { TabCustomize } from '../components/TabCustomize'
 import { useDrag } from '../input/drag'
 import { useScrollTilt } from '../scrollTilt'
@@ -162,7 +161,6 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
-  const [spot, setSpot] = useState<{ section: string; card: Card } | null>(null)
   /** Customize's choices (albums in plastic sleeves, hidden albums shown) and the hidden albums. */
   const [tabOptions, setTabOptions] = useState<{ sleeves: boolean; showHidden: boolean; hidden: Set<string> }>({ sleeves: false, showHidden: false, hidden: new Set() })
   const sleeveNames = useSleeveList()
@@ -446,19 +444,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
                 )
               return (
                 <div key={list.id} className={`stack-section ${section.style}`} onFocusCapture={follow}>
-                  {section.style === 'spotlight' ? (
-                    <MusicSpotlightSection
-                      id={sectionId(list.id)}
-                      title={title}
-                      cards={list.items}
-                      memoryKey={memoryKey}
-                      hasDefault={isDefault}
-                      favorites={favorites.albumIds}
-                      onOpen={openCard}
-                      onFocusCard={(card) => setSpot({ section: list.id, card })}
-                      focused={spot?.section === list.id ? spot.card : null}
-                    />
-                  ) : section.style === 'carousel' ? (
+                  {section.style === 'carousel' ? (
                     <div id={sectionId(list.id)}>
                       <MusicCardRow title={title} cards={list.items} memoryKey={memoryKey} hasDefault={isDefault} favorites={favorites.albumIds} onOpen={openCard} />
                     </div>
@@ -785,67 +771,6 @@ function MusicCardRow({
   )
 }
 
-/** A card's picture for the Spotlight banner (softened: covers are small and square); an artist's photo where there is one. */
-function cardCover(card: Card, photos: Record<string, string>): string | undefined {
-  if (card.kind === 'album') return card.album.cover
-  if (card.kind === 'artist') return photos[card.artist.name] ?? card.artist.albums.find((a) => a.cover)?.cover
-  if (card.kind === 'liked') return card.songs.find((s) => s.cover)?.cover
-  if (card.kind === 'playlist') return card.playlist.songs.find((s) => s.cover)?.cover
-  return undefined
-}
-
-/** A card's name and its line of facts, for the Spotlight banner. */
-function cardWords(card: Card): { name: string; facts: string[] } {
-  const songs = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
-  if (card.kind === 'album') return { name: card.album.title, facts: [card.album.artist, card.album.year, card.album.genre, card.album.included ? 'Included with pistonTV' : undefined].filter((f): f is string => !!f).map(String) }
-  if (card.kind === 'artist') return { name: card.artist.name, facts: [`${card.artist.albums.length} ${card.artist.albums.length === 1 ? 'album' : 'albums'}`] }
-  if (card.kind === 'liked') return { name: 'Liked songs', facts: [songs(card.songs.length)] }
-  if (card.kind === 'playlist') return { name: card.playlist.name, facts: [songs(card.playlist.songs.length)] }
-  if (card.kind === 'place') return { name: card.place.name, facts: [card.place.kind === 'network' ? 'Network share' : card.place.kind === 'drive' ? 'Drive' : 'Folder'] }
-  return { name: 'Add your music', facts: ['From a drive, a share, or this TV'] }
-}
-
-/** A Spotlight section, as the game and Video tabs': the card the cursor's on (else the first), its cover behind the banner, its name and facts, the section's row along the bottom. */
-function MusicSpotlightSection({
-  id,
-  title,
-  cards,
-  memoryKey,
-  hasDefault,
-  favorites,
-  onOpen,
-  onFocusCard,
-  focused
-}: {
-  id: string
-  title: string
-  cards: Card[]
-  memoryKey: string
-  hasDefault: boolean
-  favorites?: Set<string>
-  onOpen: (card: Card, el: HTMLElement) => void
-  onFocusCard: (card: Card) => void
-  focused: Card | null
-}) {
-  const shown = focused && cards.some((c) => cardKey(c) === cardKey(focused)) ? focused : (cards[0] ?? null)
-  const words = shown ? cardWords(shown) : null
-  const { photos } = useContext(MusicCardContext)
-  return (
-    <section id={id} className="spotlight">
-      <SpotlightPicture url={shown ? cardCover(shown, photos) : undefined} soft />
-      <h2 className="section-label display spotlight-label">{title}</h2>
-      {shown && words ? (
-        <div className="spotlight-info" key={cardKey(shown)}>
-          <h2 className="spotlight-title display">{words.name}</h2>
-          <p className="spotlight-facts">{words.facts.join('  ·  ')}</p>
-        </div>
-      ) : (
-        <div className="spotlight-info" />
-      )}
-      <MusicCardRow className="spotlight-row" title={title} cards={cards} memoryKey={memoryKey} hasDefault={hasDefault} favorites={favorites} onOpen={onOpen} onFocusCard={onFocusCard} />
-    </section>
-  )
-}
 
 /** "42 min", "1 hr 3 min": an album's length. */
 function minutes(seconds: number): string {

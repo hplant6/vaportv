@@ -7,7 +7,6 @@ import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
 import { SideBar, sideListId, type SideList } from '../components/SideBar'
-import { SpotlightSection } from '../components/Spotlight'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
 import { toast } from '../components/Toast'
@@ -60,7 +59,6 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const [selected, setSelected] = useState(() => remembered().lists[screen] ?? 'all')
   const [sort, setSort] = useState<LibrarySort>(() => (remembered().sorts[screen] as LibrarySort | undefined) ?? 'title')
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
-  const [spot, setSpot] = useState<{ section: string; item: RecentItem } | null>(null)
   const [genre, setGenre] = useState(() => remembered().genres[screen] ?? ALL_GENRES)
   /** The tab's sections as saved (undefined: never changed, so from its old layout). */
   const [savedSections, setSavedSections] = useState<TabSection[] | undefined>(undefined)
@@ -237,29 +235,16 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
                 )
               return (
                 <div key={list.id} className={`stack-section ${section.style}`} onFocusCapture={follow}>
-                  {section.style === 'spotlight' ? (
-                    <SpotlightSection
-                      id={sectionId(list.id)}
-                      title={title}
-                      items={list.items}
-                      logos={logos}
-                      memoryKey={memoryKey}
-                      hasDefault={isDefault}
-                      first={index === 0}
-                      onFocusItem={(item) => setSpot({ section: list.id, item })}
-                      focused={spot?.section === list.id ? spot.item : null}
-                    />
-                  ) : (
-                    <div id={sectionId(list.id)}>
-                      {section.style === 'carousel' ? (
-                        <CardRow title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
-                      ) : section.style === 'wide' ? (
-                        <CollectionGrid title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
-                      ) : (
-                        <PosterGrid title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
-                      )}
-                    </div>
-                  )}
+                  <div id={sectionId(list.id)}>
+                    {section.style === 'carousel' ? (
+                      <CardRow title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
+                    ) : section.style === 'wide' ? (
+                      <CollectionGrid title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
+                    ) : (
+                      <PosterGrid title={title} items={list.items} logos={logos} memoryKey={memoryKey} hasDefault={isDefault} />
+                    )}
+                  </div>
+
                 </div>
               )
             })}

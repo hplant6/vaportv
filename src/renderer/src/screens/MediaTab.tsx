@@ -6,7 +6,6 @@ import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { MEDIA_SHOW_EVENT, MediaPoster } from '../components/MediaPoster'
 import { MediaRow } from '../components/MediaRow'
 import { MediaShowPage } from '../components/MediaShowPage'
-import { MediaSpotlightSection } from '../components/MediaSpotlight'
 import { NavBar, type Screen } from '../components/NavBar'
 import { SideBar, sideListId, type SideList } from '../components/SideBar'
 import { TabCustomize } from '../components/TabCustomize'
@@ -93,7 +92,6 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   /** The bar's cursor on a list: the page scrolls to its section. */
   const [jump, setJump] = useState<{ id: string; n: number } | undefined>(undefined)
   /** What the cursor's on (or was last on) in a Spotlight section, and which section. */
-  const [spot, setSpot] = useState<{ section: string; item: MediaItem } | null>(null)
   useEffect(() => {
     window.steamtv.tabSections.get(SCREEN).then(setSavedSections)
   }, [])
@@ -351,19 +349,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
                 )
               return (
                 <div key={list.id} className={`stack-section ${section.style}`} onFocusCapture={follow}>
-                  {section.style === 'spotlight' ? (
-                    <MediaSpotlightSection
-                      id={sectionId(list.id)}
-                      title={title}
-                      items={list.items}
-                      wide={list.wide}
-                      memoryKey={memoryKey}
-                      hasDefault={isDefault}
-                      onFocusItem={(item) => setSpot({ section: list.id, item })}
-                      focused={spot?.section === list.id ? spot.item : null}
-                      onNearEnd={more(list)}
-                    />
-                  ) : section.style === 'carousel' ? (
+                  {section.style === 'carousel' ? (
                     <div id={sectionId(list.id)}>
                       <MediaRow title={title} items={list.items} wide={list.wide} memoryKey={memoryKey} hasDefault={isDefault} onNearEnd={more(list)} />
                     </div>

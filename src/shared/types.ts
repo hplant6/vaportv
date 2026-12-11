@@ -16,7 +16,7 @@ export interface RecentItem {
   cover?: string
   /** 16:9 art; an item with this and no `cover` (a YouTube video) gets a wide card. */
   wide?: string
-  /** A wide banner without a logo on it (SteamGridDB's hero), for the Spotlight layout's backdrop. */
+  /** A wide banner without a logo on it (SteamGridDB's hero), for the Shelf's picture. */
   hero?: string
   /** Marked as a favourite in steamtv (shows a star). */
   favorite?: boolean
@@ -587,9 +587,10 @@ export interface CollectionRow {
 }
 
 /** Rows: a sideways-scrolling row of poster cards per collection. Grid: wide cards, scrolling down. */
+/** 'spotlight': an old saved layout (Spotlight was removed); read as rows. */
 export type SteamLayout = 'rows' | 'grid' | 'spotlight'
 
-/** The Spotlight layout's picture, logo and description for the item the cursor's on (each where it's known). */
+/** The Shelf's picture, logo and description for the item the cursor's on (each where it's known). */
 export interface SpotlightDetails {
   backdrop?: string
   /** The backdrop is a console game's screenshot (small, often pixel art), not a wide hero. */
@@ -1489,7 +1490,7 @@ export interface SteamTvApi {
     get(tab: string): Promise<import('./tabSections').TabSection[] | undefined>
     set(tab: string, sections: import('./tabSections').TabSection[]): Promise<void>
   }
-  /** The Spotlight layout's details for a card (by its id), as far as they're known. */
+  /** The Shelf's details for a card (by its id), as far as they're known. */
   spotlight(id: string): Promise<SpotlightDetails>
   /** Whether ES-DE has scraped descriptions or media on this box (Settings offers the Shelf only then). */
   esdeAvailable(): Promise<boolean>

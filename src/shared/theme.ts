@@ -23,11 +23,11 @@ export type ThemeGrow = 'small' | 'medium' | 'large'
 export type ThemeNav = 'lamp' | 'capsule' | 'chips'
 /** Card size: Roomy (bigger, fewer across), Standard (as designed), Compact (smaller, more across). */
 export type ThemeDensity = 'roomy' | 'standard' | 'compact'
-/** The top of Home: Recents as a row (Rows), the selected game's art in a band above it (Shelf, as on an Apple TV), or a big banner with its name and description (Hero, as on a Google TV). */
+/** The top of Home: Recents as a row (Rows), or the selected game's art in a band above it (Shelf, as on an Apple TV). Hero (a Spotlight banner) was removed with the Spotlight (Henry, 2026-12-11): a saved one reads as the default. */
 // Shelf needs high-resolution wide pictures, which most console games only have once something has
 // scraped them: it's offered only where ES-DE has scraped data (its fanart, logos and descriptions;
 // renderer theme.ts useEsde), and a saved 'shelf' is read as the starting point's anywhere else.
-export type ThemeHome = 'rows' | 'shelf' | 'hero'
+export type ThemeHome = 'rows' | 'shelf'
 /** A card's title under it: always, or only on the card the cursor is on. */
 export type ThemeTitles = 'always' | 'focused'
 
@@ -95,7 +95,7 @@ export const SLATE_STYLES: Record<ThemeStyle, ThemeOptions> = {
     ghostTitles: false,
     nav: 'chips',
     density: 'standard',
-    home: 'hero'
+    home: 'rows'
   },
   flat: {
     base: 'black',
@@ -140,7 +140,7 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   ghostTitles: [false, true],
   nav: ['lamp', 'capsule', 'chips'],
   density: ['roomy', 'standard', 'compact'],
-  home: ['rows', 'shelf', 'hero']
+  home: ['rows', 'shelf']
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */

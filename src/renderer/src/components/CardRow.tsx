@@ -22,7 +22,7 @@ interface Props {
   /** Small text beside the title. */
   note?: string | null
   className?: string
-  /** A card's been focused (the Spotlight layout shows it). */
+  /** A card's been focused (the Shelf shows it). */
   onItemFocus?: (item: RecentItem) => void
 }
 

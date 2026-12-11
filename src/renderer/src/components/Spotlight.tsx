@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { RecentItem, SpotlightDetails } from '../../../shared/types'
-import { CardRow } from './CardRow'
-import { backdropOf, factsOf, shelfFactsOf } from './spotlightParts'
+import { backdropOf, shelfFactsOf } from './spotlightParts'
 
-// A game tab's Spotlight sections: a banner in the page, about two rows tall, showing the game the
-// cursor's on (or was last on; until then the section's first). Its picture (a hero banner where
-// there is one, else its own art, softened) fills the banner, fading out at its edges, with the
-// game's logo or name, a line of facts and its description at the top, and the section's list as
-// one carousel along the bottom. It scrolls with the page like any other section. The details (a
-// Steam game's hero, logo and store description) are asked for once the cursor settles, and kept.
+// The Shelf's picture and caption (Home's top, where ES-DE has scraped): the game the cursor's on,
+// its picture (a hero banner where there is one, else its own art, softened) fading out at its
+// edges, and its logo or name with a line of facts. The details (a Steam game's hero and logo, a
+// console game's ES-DE logo and screenshot) are asked for once the cursor settles, and kept. The
+// Spotlight sections these were made for were removed (Henry, 2026-12-11).
 
 /** The cursor has to rest this long before the details are asked for (not on every card passed). */
 const SETTLE_MS = 150
@@ -84,28 +82,9 @@ export function SpotlightPicture({ url, soft, snap = false }: { url: string | un
   )
 }
 
-/** The game's name (or logo), facts and description, over the picture. */
-function SpotlightInfo({ item }: { item: RecentItem | null }) {
-  const d = useDetails(item)
-  const [logoFailed, setLogoFailed] = useState<string | null>(null)
-  if (!item) return <div className="spotlight-info" />
-  const logo = d.logo && logoFailed !== d.logo ? d.logo : null
-  return (
-    <div className="spotlight-info" key={item.id}>
-      {logo ? (
-        <img className="spotlight-logo" src={logo} alt={item.title} onError={() => setLogoFailed(logo)} />
-      ) : (
-        <h2 className="spotlight-title display">{item.title}</h2>
-      )}
-      <p className="spotlight-facts">{factsOf(item).join('  ·  ')}</p>
-      {d.description && <p className="spotlight-description">{d.description}</p>}
-    </div>
-  )
-}
-
 /**
- * Slate's Shelf caption, over its picture: the game's logo (or name) and one quiet line of facts,
- * no description (that's the Hero's). Fades in afresh for each game.
+ * The Shelf's caption, over its picture: the game's logo (or name) and one quiet line of facts.
+ * Fades in afresh for each game.
  */
 export function ShelfCaption({ item, consoleName }: { item: RecentItem | null; consoleName?: string }) {
   const d = useDetails(item)
@@ -121,36 +100,5 @@ export function ShelfCaption({ item, consoleName }: { item: RecentItem | null; c
       )}
       <p className="shelf-facts">{shelfFactsOf(item, consoleName).join('  ·  ')}</p>
     </div>
-  )
-}
-
-interface Props {
-  /** The element id the bar jumps to. */
-  id: string
-  title: string
-  items: RecentItem[]
-  logos: Record<string, string>
-  memoryKey: string
-  hasDefault: boolean
-  /** The first section: it stays under the toolbar rather than coming to the top. */
-  first: boolean
-  /** The cursor's on one of its cards: it becomes the one shown. */
-  onFocusItem: (item: RecentItem) => void
-  /** The card the cursor's on, when it's in this section. */
-  focused: RecentItem | null
-}
-
-/** A Spotlight section: the focused game's name and description over the screen, and its list as a carousel. */
-export function SpotlightSection({ id, title, items, logos, memoryKey, hasDefault, first, onFocusItem, focused }: Props) {
-  // Until the cursor's in it, its first game's shown.
-  const shown = focused && items.some((i) => i.id === focused.id) ? focused : (items[0] ?? null)
-  return (
-    <section id={id} className={`spotlight${first ? ' first' : ''}`}>
-      <SpotlightBackdrop item={shown} />
-      {/* The section's name heads the banner (not its row), and stays put as the game changes. */}
-      <h2 className="section-label display spotlight-label">{title}</h2>
-      <SpotlightInfo item={shown} />
-      <CardRow className="spotlight-row" title={title} items={items} logos={logos} memoryKey={memoryKey} hasDefault={hasDefault} onItemFocus={onFocusItem} />
-    </section>
   )
 }

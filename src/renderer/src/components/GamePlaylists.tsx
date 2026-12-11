@@ -180,7 +180,7 @@ const STYLE_MENU_ROOM = 320
 /**
  * Settings → Home: the playlists' rows on Home, as a tab's Customize window has its sections: a
  * row each, in the order they show (under everything else on Home). Each row: its name (A picks
- * it up; up and down move it; A or B puts it down), its style (a drop-down: Spotlight, Carousel or
+ * it up; up and down move it; A or B puts it down), its style (a drop-down: Carousel or
  * a grid, which goes to the bottom), whether it shows on Home (a switch), rename and delete (icon
  * buttons; delete asks for a second press). Changes are kept as they're made. The order is the
  * playlists' own, so a tab's left bar lists them so too.

@@ -4,9 +4,9 @@ import { listOrder, moveSection, normalize, resolveSections, setHidden, setStyle
 const lists = ['all', 'recent', 'favorites', 'playlist:p1']
 
 describe('a tab’s sections', () => {
-  it('start from the tab’s old layout: Spotlight on top, a grid at the bottom', () => {
+  it('start from the tab’s old layout: an old Spotlight as a carousel on top, a grid at the bottom', () => {
     expect(resolveSections(lists, undefined, 'spotlight').map((s) => `${s.id}:${s.style}`)).toEqual([
-      'all:spotlight',
+      'all:carousel',
       'recent:carousel',
       'favorites:carousel',
       'playlist:p1:carousel'
@@ -31,13 +31,13 @@ describe('a tab’s sections', () => {
 
   it('keep the saved order, drop lists that are gone and add new ones as carousels above the grid', () => {
     const saved: TabSection[] = [
-      { id: 'favorites', style: 'spotlight' },
+      { id: 'favorites', style: 'spotlight' as unknown as TabSection['style'] }, // saved before Spotlight was removed
       { id: 'playlist:gone', style: 'carousel' },
       { id: 'recent', style: 'carousel', hidden: true },
       { id: 'all', style: 'wide' }
     ]
     expect(resolveSections(lists, saved, 'rows')).toEqual([
-      { id: 'favorites', style: 'spotlight' },
+      { id: 'favorites', style: 'carousel' },
       { id: 'recent', style: 'carousel', hidden: true },
       { id: 'playlist:p1', style: 'carousel' },
       { id: 'all', style: 'wide' }
@@ -74,7 +74,7 @@ describe('a tab’s sections', () => {
 
   it('keep playlists made in pistonTV after everything else, however they were saved', () => {
     const saved: TabSection[] = [
-      { id: 'playlist:p1', style: 'spotlight' },
+      { id: 'playlist:p1', style: 'carousel' },
       { id: 'row:steam-rpg', style: 'carousel' },
       { id: 'recent', style: 'carousel' },
       { id: 'all', style: 'posters' }
@@ -105,7 +105,7 @@ describe('a tab’s sections', () => {
 
   it('keep at least one showing', () => {
     let sections: TabSection[] | null = [
-      { id: 'all', style: 'spotlight' },
+      { id: 'all', style: 'carousel' },
       { id: 'recent', style: 'carousel' }
     ]
     sections = setHidden(sections, 'recent', true)

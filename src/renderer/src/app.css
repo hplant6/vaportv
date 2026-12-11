@@ -1120,7 +1120,7 @@ button {
   position: static;
 }
 
-/* Slate's Shelf (Settings → Theme → Top of Home): the top row's game across the top of the screen,
+/* The Shelf (Settings → Theme, either theme, where ES-DE has scraped): the top row's game across the top of the screen,
    behind the bar, fading into the page; the row starts over its lower part. */
 .home-flow.home-shelf {
   padding-top: 330px;
@@ -1179,12 +1179,6 @@ button {
   pointer-events: none;
   /* The page is cut off just under the bar (96px down): fading in from there, not a hard edge. */
   mask-image: linear-gradient(to bottom, transparent 96px, #000 230px, #000 55%, transparent 100%);
-}
-
-/* Slate's Hero: Recents as a Spotlight banner (its picture, name, facts and description over the row). */
-.home-flow.home-hero {
-  top: 128px;
-  width: 1848px;
 }
 
 /* Apps, Home's favourites and More: four wide tiles filling the row, the card gap apart
@@ -7728,10 +7722,7 @@ button {
   color: var(--color-nav-hover);
 }
 
-/* The Spotlight layout (a tab's third, beside Rows and Grid): the focused game's picture fills the
-   screen behind the bar and the list, darkened toward the left and the bottom where the words and
-   the cards sit; its name (or logo), facts and description at the top; the list as one carousel
-   along the bottom. */
+/* The Shelf's picture (Spotlight.tsx SpotlightBackdrop): the focused game's picture, softened where it's small. */
 .spotlight-backdrop {
   position: absolute;
   inset: 0;
@@ -7775,130 +7766,14 @@ button {
     linear-gradient(to right, rgb(var(--base-rgb) / 0.94) 0, rgb(var(--base-rgb) / 0.78) 24%, rgb(var(--base-rgb) / 0.3) 58%, rgb(var(--base-rgb) / 0) 80%);
 }
 
-/* A Spotlight section is a banner in the page, about two rows tall: its picture behind it (and
-   only it), the words at the top, its carousel along the bottom. Isolated, so its picture's
-   z-index -1 stays behind its own words and cards, not the page's. */
-.spotlight {
-  --spotlight-h: 814px;
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  height: var(--spotlight-h);
-}
-
-/* Its picture: from the left bar's panel to the screen's right edge (the grid starts
-   --side-grid-left in; the bar's see-through panel ends at 435 px, and the picture would show
-   through it), the whole width with the bar hidden; a little above and below the section, with hard
-   edges top and bottom. */
-.spotlight .spotlight-backdrop {
-  inset: -24px -36px -16px calc(435px - var(--side-grid-left));
-  z-index: -1;
-}
-
-.side-layout.closed .spotlight .spotlight-backdrop {
-  left: -36px;
-}
-
-/* Darker behind the words (left) and the row (bottom), clear in the middle and right. */
-.spotlight .spotlight-shade {
-  background:
-    linear-gradient(to top, rgb(var(--base-rgb) / 0.85) 0, rgb(var(--base-rgb) / 0.4) 40%, rgb(var(--base-rgb) / 0) 62%),
-    linear-gradient(to right, rgb(var(--base-rgb) / 0.85) 0, rgb(var(--base-rgb) / 0.55) 30%, rgb(var(--base-rgb) / 0) 62%);
-}
-
-.spotlight .spotlight-logo {
-  max-height: 120px;
-}
-
-/* The section's name (Installed locally (12)) heads the banner, above the game's logo or name,
-   rather than over its row. */
-.spotlight-label {
-  margin: 0 0 4px;
-}
-
-.spotlight .spotlight-row .section-label {
-  display: none;
-}
-
-.spotlight .spotlight-description {
-  -webkit-line-clamp: 2;
-}
-
-.spotlight-info {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  max-width: 980px;
-  padding-top: 16px;
-  /* A long description gives way rather than running into the row below. */
-  overflow: hidden;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
-  animation: spotlight-text-in 450ms var(--ease-focus) both;
-}
-
-@keyframes spotlight-text-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-.spotlight-logo {
-  max-width: 560px;
-  max-height: 140px;
-  object-fit: contain;
-  object-position: left center;
-  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
-}
-
-.spotlight-title {
-  margin: 0;
-  font-size: calc(var(--text-display) * 1.25);
-  font-weight: var(--display-weight);
-  line-height: 1.05;
-}
-
-.spotlight-facts {
-  margin: 0;
-  font-size: var(--text-label);
-  opacity: 0.85;
-  white-space: pre;
-}
-
-.spotlight-description {
-  margin: 0;
-  max-width: 900px;
-  font-size: 22px;
-  line-height: 1.5;
-  opacity: 0.9;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  animation: spotlight-text-in 450ms var(--ease-focus) both;
-}
-
 /* A carousel beside the left bar is cut off at its own left edge as it scrolls, short of the bar
    (the focused card grows a little past it, and freely up, down and to the right). */
-.side-grid .card-row,
-.spotlight-row {
+.side-grid .card-row {
   /* An overflow clip, not a clip-path: a clip-path would keep the cards' frosted glass from
      blurring the background. 34px past the edges: inside the 36px gap to the bar, out to the
      screen's right edge, and room up and down for the focused card (it grows ~16px). */
   overflow: clip;
   overflow-clip-margin: 34px;
-}
-
-.spotlight-row {
-  flex: none;
-  margin-top: auto;
-  /* Cards scrolled past the row's left edge are cut off there, short of the left bar when it's out
-     (the row starts beside it); with the bar hidden the row is the screen's width. The clip is
-     with .side-grid .card-row's, above. */
 }
 
 /* A game tab's sections, stacked down the page under its toolbar (Sort, Genre). */

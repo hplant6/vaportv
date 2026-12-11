@@ -60,12 +60,13 @@ export const THEME_CHANGED_EVENT = 'steamtv:theme'
 // Remembered here too, so the first frame is already in the right look (the config answers a moment later).
 const STORE = 'vaportv.theme'
 
-type State = { id: ThemeId; slate: ThemeOptions }
+/** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). */
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate) }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -99,7 +100,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate)
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -177,9 +178,18 @@ export function shownHome(home: ThemeHome): ThemeHome {
   return home === 'shelf' && !esde ? (SLATE_DEFAULT.home === 'shelf' ? 'rows' : SLATE_DEFAULT.home) : home
 }
 
-/** The top of Home (Slate's Home option; pistonTV's is always Rows), re-rendering when it changes. */
+/** Whether the Shelf is switched on for the theme in use (Settings → Theme → Shelf). */
+export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
+
+/** Switches the Shelf on or off for the theme in use. */
+export function setShelf(on: boolean): void {
+  if (state.id === 'slate') apply({ ...state, slate: { ...state.slate, home: on ? 'shelf' : 'rows' } })
+  else apply({ ...state, pistonShelf: on })
+}
+
+/** The top of Home (Rows, or the Shelf where it's on and ES-DE has scraped), re-rendering when it changes. */
 export function useHomeTop(): ThemeHome {
-  const read = (): ThemeHome => (state.id === 'slate' ? shownHome(state.slate.home) : 'rows')
+  const read = (): ThemeHome => (state.id === 'slate' ? shownHome(state.slate.home) : state.pistonShelf && esde ? 'shelf' : 'rows')
   const [top, setTop] = useState(read)
   useEffect(() => {
     const on = (): void => setTop(read())

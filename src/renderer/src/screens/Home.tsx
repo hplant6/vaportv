@@ -5,7 +5,7 @@ import { AppRow } from '../components/AppRow'
 import { AppTile } from '../components/AppTile'
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
-import { ShelfCaption, SpotlightBackdrop, SpotlightSection } from '../components/Spotlight'
+import { ShelfCaption, SpotlightBackdrop } from '../components/Spotlight'
 import { TAB_LIST } from '../../../shared/tabs'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
@@ -40,27 +40,11 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
               <Playlists data={data} />
             </div>
           ) : top !== 'rows' && topRow ? (
-            // Slate's Shelf or Hero (Settings → Theme → Top of Home): the page flows down from a picture
+            // The Shelf (Settings → Theme): the page flows down from a picture
             // of the top row's game, rather than sitting where the design has Recents.
             <div className={`home-flow home-${top}`}>
-              {top === 'shelf' ? (
-                <>
-                  <HomeShelf item={picked && topItems.some((i) => i.id === picked.id) ? picked : (topItems[0] ?? null)} />
-                  <CardRow className="home-top-row" title={topTitle} items={topItems} logos={data.platformLogos} memoryKey={topKey} hasDefault onItemFocus={setPicked} />
-                </>
-              ) : (
-                <SpotlightSection
-                  id="home-hero"
-                  title={topTitle}
-                  items={topItems}
-                  logos={data.platformLogos}
-                  memoryKey={topKey}
-                  hasDefault
-                  first
-                  onFocusItem={setPicked}
-                  focused={picked}
-                />
-              )}
+              <HomeShelf item={picked && topItems.some((i) => i.id === picked.id) ? picked : (topItems[0] ?? null)} />
+              <CardRow className="home-top-row" title={topTitle} items={topItems} logos={data.platformLogos} memoryKey={topKey} hasDefault onItemFocus={setPicked} />
               <FavoriteApps data={data} variant="flow" />
               <ContinueWatching />
               <MusicRow />
@@ -147,21 +131,12 @@ function FavoriteApps({ data, variant }: { data: HomeData; variant?: 'no-recents
  */
 function Playlists({ data }: { data: HomeData }) {
   // What the cursor's on (or was last on) in a Spotlight, and which playlist.
-  const [spot, setSpot] = useState<{ playlist: string; item: RecentItem } | null>(null)
   const ordered = [...data.playlists.filter((p) => !isGrid(p.homeStyle)), ...data.playlists.filter((p) => isGrid(p.homeStyle))]
   return ordered.map((playlist) => {
     const shared = { title: playlist.name, items: playlist.items, logos: data.platformLogos, memoryKey: `playlist-${playlist.id}`, hasDefault: false }
     return (
       <div key={playlist.id} className={`home-playlist ${playlist.homeStyle}`}>
-        {playlist.homeStyle === 'spotlight' ? (
-          <SpotlightSection
-            id={`home-playlist-${playlist.id}`}
-            {...shared}
-            first={false}
-            onFocusItem={(item) => setSpot({ playlist: playlist.id, item })}
-            focused={spot?.playlist === playlist.id ? spot.item : null}
-          />
-        ) : playlist.homeStyle === 'wide' ? (
+        {playlist.homeStyle === 'wide' ? (
           <CollectionGrid {...shared} />
         ) : playlist.homeStyle === 'posters' ? (
           <PosterGrid {...shared} />
