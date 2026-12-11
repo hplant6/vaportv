@@ -11,6 +11,16 @@ function runtime(minutes: number): string {
   return hours ? `${hours}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes}m`
 }
 
+/** Opens a film, show or episode as its card does: a film or episode plays, a show opens its seasons. */
+export function openMedia(item: MediaItem): void {
+  if (item.kind === 'series') {
+    if (!window.dispatchEvent(new CustomEvent(MEDIA_SHOW_EVENT, { detail: { source: item.source, id: item.id, title: item.title }, cancelable: true }))) return
+    toast(`Open ${item.title} from the Video tab`)
+    return
+  }
+  window.dispatchEvent(new CustomEvent(MEDIA_PLAY_EVENT, { detail: { source: item.source, id: item.id } }))
+}
+
 /**
  * A film or show as a poster, as the console tabs' game cards: the poster (or a still over a
  * blur of itself, or the title on the dark fade), a tick once watched, a show's unwatched
@@ -34,27 +44,7 @@ export function MediaPoster({
   onFocus?: () => void
   barOnHold?: boolean
 }) {
-  const open = (): void => {
-    if (item.kind === 'series') {
-      if (
-        !window.dispatchEvent(
-          new CustomEvent(MEDIA_SHOW_EVENT, {
-            detail: { source: item.source, id: item.id, title: item.title },
-            cancelable: true
-          })
-        )
-      )
-        return
-      // Nothing took it: not on the Media tab.
-      toast(`Open ${item.title} from the Video tab`)
-      return
-    }
-    window.dispatchEvent(
-      new CustomEvent(MEDIA_PLAY_EVENT, {
-        detail: { source: item.source, id: item.id }
-      })
-    )
-  }
+  const open = (): void => openMedia(item)
   return (
     <button
       className={`recent-card media-poster${barOnHold ? ' bar-on-hold' : ''}`}

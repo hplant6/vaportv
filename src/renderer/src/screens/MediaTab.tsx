@@ -13,6 +13,8 @@ import { VideoSources } from '../components/VideoSources'
 import { focus, focusContentDefault } from '../input/focus'
 import { HOME_CHANGED_EVENT } from './Settings'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
+import { ListView, useMediaSelected } from './ListView'
+import { useTabLayout } from '../theme'
 
 // The Video tab, laid out as the game tabs are: its lists stacked down the page as sections, each
 // in the style chosen in its Customize window (Spotlight, Carousel or a grid), filled from every
@@ -29,6 +31,13 @@ const SCREEN = 'media'
 /** A library's titles come this many at a time; the next page is asked for two rows (of four) from the end. */
 const PAGE = 60
 const NEAR_END = 8
+
+/** The count's icon in list view: a film strip. */
+const FILM_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 4h16v16H4V4Zm2 2v2h2V6H6Zm10 0v2h2V6h-2ZM6 11v2h2v-2H6Zm10 0v2h2v-2h-2ZM6 16v2h2v-2H6Zm10 0v2h2v-2h-2ZM10 6v12h4V6h-4Z" fill-rule="evenodd" />
+  </svg>
+)
 const UNWATCHED = 'unwatched'
 
 /** Sort's orders here (Favorites and the libraries); Continue watching, Next up and Recently added keep their own. */
@@ -81,7 +90,9 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [librariesLoaded, setLibrariesLoaded] = useState(false)
   // Playlists set to show here (Settings → Home → a playlist → Show on), their films and episodes.
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
-  const open = useSideBarOpen(SCREEN)
+  const layout = useTabLayout()
+  // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
+  const open = useSideBarOpen(SCREEN, layout !== 'list')
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'continue')
   const [sort, setSort] = useState<MediaSort>(() => (remembered().sorts[SCREEN] as MediaSort | undefined) ?? 'name')
   const [unwatched, setUnwatched] = useState(() => (remembered().filters[SCREEN] ?? []).includes(UNWATCHED))
@@ -301,6 +312,54 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
       }
     }
   ]
+
+  // List view (Settings → Theme → Layout → List), as the game tabs: the list chosen in the lists
+  // panel, its Sort and Show in the filters, its poster on a DVD case. Once there's something to
+  // list; until then, the tab as usual (its loading and Add videos notes).
+  if (layout === 'list' && loaded && (libraries.length || all.some((l) => l.items.length)))
+    return (
+      <div className="page list-layout">
+        <NavBar active="media" onNavigate={onNavigate} />
+        <ListView
+          placeKey={`${SCREEN}:${current?.id ?? 'continue'}:${sort}:${unwatched}`}
+          tab={SCREEN}
+          items={current?.items ?? []}
+          useSelected={useMediaSelected}
+          keyOf={(item) => `${item.source}:${item.id}`}
+          coverOf={(item) => item.cover}
+          countIcon={FILM_ICON}
+          onNearEnd={current ? more(current) : undefined}
+          consoleName="Video"
+          empty={current?.empty ?? 'Nothing here yet.'}
+          lists={barLists.map((l) => ({ id: l.id, name: l.name, count: countOf(l), section: l.section }))}
+          list={current?.id ?? ''}
+          onList={select}
+          menus={menus}
+        />
+      {customizing && (
+        <TabCustomize
+          tab={SCREEN}
+          label="Video"
+          pages={[{ id: 'sources', name: 'Sources', content: <VideoSources /> }]}
+          startPage={customizing === 'sources' ? 'sources' : undefined}
+          lists={all}
+          sections={sections}
+          onSections={(next) => {
+            setSavedSections(next)
+            void window.steamtv.tabSections.set(SCREEN, next)
+          }}
+          onPlaylistsChanged={() =>
+            window.steamtv.gamePlaylists
+              .forTab(SCREEN)
+              .then(setPlaylists)
+              .catch(() => undefined)
+          }
+          onClose={() => setCustomizing(false)}
+        />
+      )}
+      {showing && <MediaShowPage source={showing.source} id={showing.id} title={showing.title} onBack={closeShow} />}
+      </div>
+    )
 
   return (
     <div className={`page side-layout stacked${open ? '' : ' closed'}`}>

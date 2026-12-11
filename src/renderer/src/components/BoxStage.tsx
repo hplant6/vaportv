@@ -19,7 +19,9 @@ const DEPTH: Record<string, number> = {
   switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
   nes: 0.4, snes: 0.4, n64: 0.4, gb: 0.48, gbc: 0.48, gba: 0.48, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
-  genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36
+  genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
+  // The Video tab's films and shows: a DVD case, as the disc consoles'.
+  media: 0.24
 }
 const DEFAULT_DEPTH = 0.32
 

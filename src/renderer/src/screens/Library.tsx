@@ -7,7 +7,7 @@ import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
 import { LOGOS, SideBar, sideListId, type SideList } from '../components/SideBar'
-import { ListView } from './ListView'
+import { ListView, useGameSelected } from './ListView'
 import { useTabLayout } from '../theme'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
@@ -209,6 +209,8 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           <ListView
             placeKey={`${screen}:${current?.id ?? 'all'}`}
             tab={screen}
+            useSelected={useGameSelected}
+            coverOf={(game) => game.box ?? game.cover}
             items={current?.items ?? []}
             logo={LOGOS[screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : screen] ?? LOGOS[screen]}
             consoleName={label}

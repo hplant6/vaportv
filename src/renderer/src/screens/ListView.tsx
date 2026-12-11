@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
-import type { RecentItem } from '../../../shared/types'
+import type { MediaItem, RecentItem } from '../../../shared/types'
+import { openMedia } from '../components/MediaPoster'
 import { DpadIcon } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
@@ -11,12 +12,13 @@ import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
 
-// List view (Settings → Theme → Game tabs → List; docs/list-view-plan.md), after ES-DE's Alpha
-// theme: the selected game is always the big title at the top, with nothing above it and no
-// highlight (being the title is being selected); its facts and synopsis under it, as on the Shelf;
-// the next few games as plain names below; the count at the foot. The box (and, later, its video)
-// on the right. Up and down change the game; the title is the one focused element, standing for
-// whichever game is selected, so A, Y, X and Start act on it as on a card.
+// List view (Settings → Theme → Layout → List; docs/list-view-plan.md), after ES-DE's Alpha
+// theme: the selected entry is always the big title, with nothing above it and no highlight
+// (being the title is being selected); its facts under it; the next few as plain names below; the
+// count at the foot; its case (and a game's video board) floating on the right. Up and down change
+// the entry; the title is the one focused element, standing for whichever is selected, so A, Y, X
+// and Start act on it as on a card. Shared by the tabs (Henry: cohesive): each passes a hook that
+// describes its selected entry (useGameSelected, useMediaSelected).
 
 /** The names after the title (Henry: at least five). */
 const UPCOMING = 5
@@ -40,10 +42,45 @@ export interface FilterList {
   section?: string
 }
 
-interface Props {
+/** What a tab says about its selected entry. */
+export interface ListSelected {
+  /** Its line of facts under the title. */
+  facts: string[]
+  /** The picture on the 3D case, if one shows. */
+  cover?: string
+  /** The kind of case (its depth: a console's id, 'media' a DVD case). */
+  caseKind: string
+  /** The video board's picture, or none. */
+  media: BoardMedia | null
+  /** The board alone, larger (Game art: Video or Screenshot). */
+  soloBoard: boolean
+  /** The attributes Y, X and Start act on (as on its card). */
+  attrs: Record<string, string>
+  /** A: what its card does. */
+  open: () => void
+}
+
+/** An entry in the list: a game, a film, an episode. */
+interface Entry {
+  id: string
+  title: string
+  favorite?: boolean
+}
+
+interface Props<T extends Entry> {
   /** Tab and list, for remembering the place. */
   placeKey: string
-  items: RecentItem[]
+  items: T[]
+  /** Describes the selected entry (a hook: it may ask for details). */
+  useSelected: (item: T | null) => ListSelected
+  /** A stable key per entry (ids can repeat across a tab's sources). */
+  keyOf?: (item: T) => string
+  /** Pictures to load ahead for an entry (the cases either side). */
+  coverOf?: (item: T) => string | undefined
+  /** The count's first icon (the games' pad; a film strip for videos). */
+  countIcon?: ReactNode
+  /** Near the end of what's loaded (a library's next page). */
+  onNearEnd?: () => void
   /** The Filters panel (L2): which list, and the Sort and Genre menus. */
   lists: FilterList[]
   list: string
@@ -57,13 +94,17 @@ interface Props {
   empty: string
 }
 
-export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus }: Props) {
+const PAD_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 16H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 8Zm0 3v1.5H5.5V14H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+  </svg>
+)
+
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd }: Props<T>) {
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
-  const [d, ready] = useDetailsState(item)
-  const art = useListArt()
-  const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
+  const selected = useSelected(item)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
@@ -87,7 +128,8 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   useEffect(() => {
     places.set(placeKey, at)
     // The covers either side, so the next box is ready when the cursor gets there.
-    preloadCovers([items[at + 1]?.box ?? items[at + 1]?.cover, items[at - 1]?.box ?? items[at - 1]?.cover, items[at + 2]?.box ?? items[at + 2]?.cover])
+    if (coverOf) preloadCovers([items[at + 1], items[at - 1], items[at + 2]].map((i) => i && coverOf(i)))
+    if (onNearEnd && at >= items.length - 10) onNearEnd()
   }, [placeKey, at, items])
   // Another list (or tab): its own place.
   useEffect(() => {
@@ -171,19 +213,19 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             tabIndex={-1}
             data-focusable=""
             data-focus-default=""
-            data-item-id={item.id}
+            {...selected.attrs}
             aria-label={item.title}
             onFocus={() => setOwning(true)}
             onBlur={() => setOwning(false)}
-            onClick={() => startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)}
+            onClick={selected.open}
           >
-            {/* Keyed, so a new game's name fades in; the button itself stays (it has the cursor). */}
-            <span key={item.id}>{item.title}</span>
+            {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
+            <span key={keyOf(item)}>{item.title}</span>
           </button>
-          <div className="list-about" key={`about-${item.id}`}>
+          <div className="list-about" key={`about-${keyOf(item)}`}>
             {/* Each fact whole: a long line breaks between them, never inside one. No console: its logo is right above (Henry). */}
             <p className="list-facts">
-              {shelfFactsOf(item, undefined, d).map((fact, i) => (
+              {selected.facts.map((fact, i) => (
                 <span key={i}>
                   {i > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
                   <span className="list-fact">{fact}</span>
@@ -202,16 +244,14 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             const y = ROW_TOP + (Math.max(0, Math.min(d, UPCOMING + 1)) - 1) * ROW_GAP
             const style = { transform: `translateY(${y}px)` } as CSSProperties
             return (
-              <li key={next.id} className="list-name" data-d={d < 0 ? 'past' : d === 0 ? 'title' : d > UPCOMING ? 'next' : 'row'} style={style}>
+              <li key={keyOf(next)} className="list-name" data-d={d < 0 ? 'past' : d === 0 ? 'title' : d > UPCOMING ? 'next' : 'row'} style={style}>
                 {next.title}
               </li>
             )
           })}
         </ol>
         <p className="list-count">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 16H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 8Zm0 3v1.5H5.5V14H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
-          </svg>
+          {countIcon}
           {items.length}
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
@@ -224,15 +264,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
       </div>
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
-        {/* Settings → Theme → Game art: the box and the board, one of them, or the board with a still. */}
-        <BoxStage
-          // The real box scan where ES-DE has one (its true shape), else the card's cover.
-          cover={art === 'both' || art === 'poster' ? (item.box ?? item.cover) : undefined}
-          platform={item.platform}
-          // No clip (Steam games, games ES-DE has none for): no video board at all (Henry). Screenshot
-          // shows its still whatever.
-          media={art === 'poster' ? null : art === 'screenshot' ? (media ? stillOnly(media) : null) : media?.video ? media : null}
-          soloBoard={art === 'video' || art === 'screenshot'}
+        <BoxStage cover={selected.cover} platform={selected.caseKind} media={selected.media} soloBoard={selected.soloBoard}
           hidden={!!panel}
         />
       </div>
@@ -348,4 +380,98 @@ function stillOnly(media: BoardMedia): BoardMedia {
     stills.set(media, found)
   }
   return found
+}
+
+/**
+ * A game's entry: its facts (ES-DE's, as the Shelf's, no console: its logo is above), its case (the
+ * real box scan where ES-DE has one, its true shape, else the card's cover), and its video board
+ * (Settings → Theme → Game art; none for a game without a clip). A launches it.
+ */
+export function useGameSelected(item: RecentItem | null): ListSelected {
+  const [d, ready] = useDetailsState(item)
+  const art = useListArt()
+  const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
+  return {
+    facts: item ? shelfFactsOf(item, undefined, d) : [],
+    cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
+    caseKind: item?.platform ?? '',
+    media: art === 'poster' ? null : art === 'screenshot' ? (media ? stillOnly(media) : null) : media?.video ? media : null,
+    soloBoard: art === 'video' || art === 'screenshot',
+    attrs: item ? { 'data-item-id': item.id } : {},
+    open: () => item && startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
+  }
+}
+
+/** 52m, 1h 52m. */
+function runtime(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  return hours ? `${hours}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes}m`
+}
+
+// A film's full details (length, genres, age rating), asked for once the cursor rests on it, kept.
+const mediaDetails = new Map<string, Promise<MediaItem | null>>()
+function useMediaDetails(item: MediaItem | null): MediaItem | null {
+  const [found, setFound] = useState<{ key: string; item: MediaItem } | null>(null)
+  const key = item ? `${item.source}:${item.id}` : ''
+  useEffect(() => {
+    if (!item) return
+    let live = true
+    const timer = setTimeout(() => {
+      let asked = mediaDetails.get(key)
+      if (!asked) {
+        asked = window.steamtv.media.details(item.source, item.id).catch(() => null)
+        mediaDetails.set(key, asked)
+      }
+      void asked.then((d) => live && d && setFound({ key, item: d }))
+    }, 150)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [key])
+  return found && found.key === key ? found.item : null
+}
+
+/**
+ * A film's, show's or episode's entry (the Video tab): its facts (an episode's season and number
+ * first; the year, length, genres and age rating, from its full details once the cursor rests; how
+ * far you've watched), its poster on a DVD case. No clips, so no video board, but a film with no
+ * poster shows its still on the board instead (as its card does); Game art → Screenshot: the
+ * still alone. A plays it, or opens a show's seasons, as its card does.
+ */
+export function useMediaSelected(seen: MediaItem | null): ListSelected {
+  const art = useListArt()
+  const details = useMediaDetails(seen)
+  if (!seen) return { facts: [], caseKind: 'media', media: null, soloBoard: false, attrs: {}, open: () => undefined }
+  const item: MediaItem = { ...seen, runtimeMinutes: seen.runtimeMinutes ?? details?.runtimeMinutes, genres: seen.genres?.length ? seen.genres : details?.genres, officialRating: seen.officialRating ?? details?.officialRating }
+  const year = item.released?.slice(0, 4)
+  const facts = [
+    item.kind === 'episode' ? item.subtitle : undefined,
+    item.kind !== 'episode' ? (year ?? item.subtitle) : undefined,
+    item.runtimeMinutes ? runtime(item.runtimeMinutes) : undefined,
+    ...(item.genres ?? []).slice(0, 2),
+    item.officialRating,
+    item.kind === 'series'
+      ? item.unwatched
+        ? `${item.unwatched} unwatched`
+        : 'Watched'
+      : item.watched
+        ? 'Watched'
+        : item.progress > 0
+          ? item.remainingMinutes
+            ? `${runtime(item.remainingMinutes)} left`
+            : `${Math.round(item.progress * 100)}% watched`
+          : 'Unwatched'
+  ].filter((f): f is string => !!f)
+  // The still on the board: asked for (Screenshot), or standing in for a missing poster.
+  const stillOnBoard = item.wide && (art === 'screenshot' || !item.cover)
+  return {
+    facts,
+    cover: stillOnBoard ? undefined : item.cover,
+    caseKind: 'media',
+    media: stillOnBoard ? { still: item.wide, snap: false } : null,
+    soloBoard: !!stillOnBoard,
+    attrs: { 'data-item-id': item.id, 'data-media-source': item.source },
+    open: () => openMedia(item)
+  }
 }
