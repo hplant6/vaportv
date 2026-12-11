@@ -8945,8 +8945,8 @@ button {
 
 .list-title span,
 .list-about {
-  /* In as the rising name arrives. */
-  animation: list-fade 120ms ease-out 190ms both;
+  /* A soft crossfade to the new game, no movement. */
+  animation: list-fade 200ms ease-out both;
 }
 
 @keyframes list-fade {
@@ -8988,15 +8988,13 @@ button {
   overflow: hidden;
 }
 
-/* The names, moving as Alpha's carousel (ListView): each placed by its transform, which slides
-   (and, for the title's place, grows) when the cursor moves. Their size is the rows' (Henry: five
-   fit); the title's place scales one up to the title's size, where it hands over to the title. */
+/* The names (ListView): each placed by its transform, which slides a row when the cursor moves
+   (Henry: smooth above all; no name growing up into the title). */
 .list-names {
   position: absolute;
   left: 96px;
   top: 0;
-  /* A long name growing into the title's place is scaled up past the list's edge for a moment:
-     cut off at the title's own width, before the art. */
+  /* Long names stop at the title's own width, before the art. */
   width: 1000px;
   height: 1080px;
   overflow: hidden;
@@ -9015,19 +9013,15 @@ button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transform-origin: left top;
   will-change: transform;
   transition:
-    transform 240ms cubic-bezier(0.25, 0.8, 0.3, 1),
-    opacity 160ms ease-out;
+    transform 260ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 200ms ease-out;
 }
 
-/* Rising into the title's place: seen growing all the way, then gone as the title fades in. */
+/* Leaving the top of the list (the new title): fading as it slides up out of the first row. */
 .list-name[data-d='title'] {
   opacity: 0;
-  transition:
-    transform 240ms cubic-bezier(0.25, 0.8, 0.3, 1),
-    opacity 70ms linear 200ms;
 }
 
 .list-name[data-d='past'],

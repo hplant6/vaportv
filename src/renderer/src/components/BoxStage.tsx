@@ -8,7 +8,8 @@ import { pacer } from '../background/pace'
 // 2026-12-11: not wrapped round it), seen almost straight on, the camera a little to the side and
 // above so the edges just show (facing left, towards the list). The board's shape is the cover's own proportions (an SNES box
 // wide, a DVD case tall), its thickness a little more for cartridge cartons than disc cases. It
-// floats and sways a touch; a new game's board takes the old one's place at once, turning in. One canvas, drawn at most 30 times a second (less on battery), and not at all while
+// floats and sways a touch; a new game's board takes the old one's place at once, without turning
+// (Henry: smooth above all, nothing spinning as you move). One canvas, drawn at most 30 times a second (less on battery), and not at all while
 // the window's hidden or a game is in front.
 
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
@@ -25,11 +26,6 @@ const DEFAULT_DEPTH = 0.32
 /** Almost straight on, as Alpha's, but facing left, towards the list (Henry): the right edge shows. */
 const YAW = -0.2
 const TILT = 0.03
-/** A new board turns in from this much further round, over this long. */
-const TURN_IN = 0.22
-const ENTER_MS = 380
-/** A new board starts this much smaller and grows to its size as it turns in. */
-const GROW_IN = 0.04
 
 interface Loaded {
   image: HTMLImageElement
@@ -123,8 +119,6 @@ function dispose(box: Box): void {
   box.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
 }
 
-const easeOut = (t: number): number => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3)
-
 interface Props {
   /** The selected game's cover (its card's), or none. */
   cover?: string
@@ -174,8 +168,8 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
       if (id === wanted) return
       wanted = id
       // One board at a time (fading ones overlapped and showed through each other when moving
-      // fast): the shown one stays until the new cover's ready, then they swap at once, the new
-      // one turning in, as Alpha's instant fade. No cover: none.
+      // fast): the shown one stays until the new cover's ready, then they swap at once, as Alpha's
+      // instant fade. No cover: none.
       const swap = (next: Box | null): void => {
         for (const box of boxes.splice(0)) {
           scene.remove(box.group)
@@ -203,17 +197,13 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
       const moving = !calm.matches
       let animating = false
       for (const box of [...boxes]) {
-        const age = now - box.since
         const mesh = box.group.getObjectByName('box')!
         const shadow = box.group.getObjectByName('shadow')!
-        const enter = moving ? easeOut(age / ENTER_MS) : 1
-        if (enter < 1) animating = true
-        mesh.scale.setScalar(1 - (1 - enter) * GROW_IN)
         // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks.
         const bob = moving ? Math.sin(now / 1300) * 0.018 : 0
         const sway = moving ? Math.sin(now / 2600) * 0.025 : 0
         mesh.position.y = bob
-        mesh.rotation.set(TILT, YAW + sway + (1 - enter) * TURN_IN, 0)
+        mesh.rotation.set(TILT, YAW + sway, 0)
         shadow.scale.set(1 - bob * 4, 1, 1)
         if (moving) animating = true
       }
