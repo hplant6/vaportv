@@ -188,9 +188,9 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             <span key={item.id}>{item.title}</span>
           </button>
           <div className="list-about" key={`about-${item.id}`}>
-            {/* Each fact whole: a long line breaks between them, never inside one. */}
+            {/* Each fact whole: a long line breaks between them, never inside one. No console: its logo is right above (Henry). */}
             <p className="list-facts">
-              {shelfFactsOf(item, consoleName, d).map((fact, i) => (
+              {shelfFactsOf(item, undefined, d).map((fact, i) => (
                 <span key={i}>
                   {i > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
                   <span className="list-fact">{fact}</span>
