@@ -22,9 +22,7 @@ const DEPTH: Record<string, number> = {
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
-  music: 0.16,
-  // Apps: their wide tile on a thin card.
-  app: 0.1
+  music: 0.16
 }
 const DEFAULT_DEPTH = 0.32
 
@@ -95,12 +93,13 @@ interface Box {
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
 /**
  * Cases that aren't a game box (Henry): an album is a square sleeve, sharp-cornered, centred on the
- * screen; an app's tile is as wide as a tall box, centred too. Everything else: a rounded case, its
- * top on the line the tall boxes share.
+ * screen; an app's tile is as wide as the widest cases (an album, an N64 box: 0.8), centred too, and
+ * as thick as a DVD case (Video's): its own short height would make it a wafer. Everything else: a
+ * rounded case, its top on the line the tall boxes share, its thickness from its height.
  */
-const SHAPES: Record<string, { round: boolean; centre: boolean; width?: number }> = {
+const SHAPES: Record<string, { round: boolean; centre: boolean; width?: number; depth?: number }> = {
   music: { round: false, centre: true },
-  app: { round: true, centre: true, width: 0.71 }
+  app: { round: true, centre: true, width: 0.8, depth: 0.24 }
 }
 /** The screen's middle, in the canvas's world units (the canvas's middle sits 22px below it). */
 const SCREEN_MIDDLE = 0.031
@@ -112,7 +111,7 @@ function makeBox(loaded: Loaded, platform: string): Box {
   const shape = SHAPES[platform]
   const height = shape?.width ? shape.width / aspect : Math.min(1, 0.8 / aspect)
   const width = height * aspect
-  const depth = height * (DEPTH[platform] ?? DEFAULT_DEPTH)
+  const depth = shape?.depth ?? height * (DEPTH[platform] ?? DEFAULT_DEPTH)
   const front = new THREE.Texture(image)
   front.colorSpace = THREE.SRGBColorSpace
   front.anisotropy = 4
