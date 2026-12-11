@@ -6,7 +6,7 @@ import { pacer } from '../background/pace'
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
 // 2026-12-11: not wrapped round it), seen almost straight on, the camera a little to the side and
-// above so the edges just show. The board's shape is the cover's own proportions (an SNES box
+// above so the edges just show (facing left, towards the list). The board's shape is the cover's own proportions (an SNES box
 // wide, a DVD case tall), its thickness a little more for cartridge cartons than disc cases. It
 // floats and sways a touch; a new game's board fades in turning to its place. One canvas, drawn at most 30 times a second (less on battery), and not at all while
 // the window's hidden or a game is in front.
@@ -14,16 +14,16 @@ import { pacer } from '../background/pace'
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
 const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
-  ps2: 0.06, ps3: 0.06, ps4: 0.06, xbox: 0.06, xbox360: 0.06, gamecube: 0.06, wii: 0.06, wiiu: 0.06,
-  switch: 0.06, psx: 0.06, dreamcast: 0.06, saturn: 0.065, segacd: 0.065, psp: 0.07, psvita: 0.07, nds: 0.075, n3ds: 0.075,
+  ps2: 0.12, ps3: 0.12, ps4: 0.12, xbox: 0.12, xbox360: 0.12, gamecube: 0.12, wii: 0.12, wiiu: 0.12,
+  switch: 0.12, psx: 0.12, dreamcast: 0.12, saturn: 0.13, segacd: 0.13, psp: 0.14, psvita: 0.14, nds: 0.15, n3ds: 0.15,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.1, snes: 0.1, n64: 0.1, gb: 0.12, gbc: 0.12, gba: 0.12, atari7800: 0.1, jaguar: 0.1, lynx: 0.11, tg16: 0.07,
-  genesis: 0.08, mastersystem: 0.08, gamegear: 0.08, sega32x: 0.08, neogeo: 0.1, arcade: 0.09
+  nes: 0.2, snes: 0.2, n64: 0.2, gb: 0.24, gbc: 0.24, gba: 0.24, atari7800: 0.2, jaguar: 0.2, lynx: 0.22, tg16: 0.14,
+  genesis: 0.16, mastersystem: 0.16, gamegear: 0.16, sega32x: 0.16, neogeo: 0.2, arcade: 0.18
 }
-const DEFAULT_DEPTH = 0.08
+const DEFAULT_DEPTH = 0.16
 
-/** Almost straight on, as Alpha's: just enough turn that the left edge shows. */
-const YAW = 0.2
+/** Almost straight on, as Alpha's, but facing left, towards the list (Henry): the right edge shows. */
+const YAW = -0.2
 const TILT = 0.03
 /** A new board turns in from this much further round, over this long. */
 const TURN_IN = 0.35
@@ -146,13 +146,14 @@ function BoxCanvas({ cover, platform }: Props) {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(30, canvas.clientWidth / canvas.clientHeight, 0.1, 20)
-    // A little to the left of and above the board, looking at it: its left and top edges just show.
-    camera.position.set(-0.22, 0.3, 2.55)
+    // A little to the right of and above the board, looking at it: the cover faces left (towards
+    // the list), its right and top edges just show.
+    camera.position.set(0.22, 0.3, 2.55)
     camera.lookAt(0, 0, 0)
     // One key light from the upper left, as the Studio set's; a soft fill.
     scene.add(new THREE.AmbientLight(0xffffff, 1.1))
     const key = new THREE.DirectionalLight(0xffffff, 1.9)
-    key.position.set(-2, 2.5, 2)
+    key.position.set(2, 2.5, 2)
     scene.add(key)
 
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
