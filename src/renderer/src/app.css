@@ -8870,8 +8870,8 @@ button {
    Placed as ES-DE's Alpha theme places its game list (glist-video.xml, on a 1920×1080 screen):
    the console's logo at 5% / 12%, the list's left edge at 5%, the selected game's name 2.6× the
    other names' size, the next names about 97px apart from 700px down, the count at 91%; the box
-   centred at 72.6% / 52%, 28.3% × 73.5% of the screen. Alpha's fonts where its theme is
-   installed (Alpha List: Delight Light; Alpha Count: its ExtraLight), else Inter at the same weights. */
+   centred at 72.6% / 52%, 28.3% × 73.5% of the screen. In the theme's own body font (Henry: the
+   pistonTV theme's Bricolage Grotesque, or Slate's choice), not Alpha's. */
 .list-layout {
   position: relative;
   height: 100%;
@@ -8908,7 +8908,7 @@ button {
   font-size: var(--text-title);
 }
 
-/* The selected game: Alpha's selected name (its list font, 2.6× the size of the names below,
+/* The selected game: Alpha's selected name (2.6× the size of the names below,
    each word capitalised), with the facts and synopsis under it, down to where the names start. */
 .list-head {
   position: absolute;
@@ -8924,7 +8924,7 @@ button {
 .list-title {
   max-width: 1000px;
   padding: 0;
-  font: 300 94px/1.08 'Alpha List', 'Inter', sans-serif;
+  font: 400 94px/1.08 var(--font-body);
   text-transform: capitalize;
   text-align: left;
   color: #fff;
@@ -8957,13 +8957,13 @@ button {
 
 .list-facts {
   margin: 0;
-  font: 300 24px/1.2 'Alpha List', 'Inter', sans-serif;
+  font: 400 24px/1.2 var(--font-body);
   white-space: pre;
 }
 
 .list-synopsis {
   margin: 0;
-  font: 200 22px/1.5 'Alpha Count', 'Inter', sans-serif;
+  font: 400 22px/1.5 var(--font-body);
   opacity: 0.85;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -8971,7 +8971,7 @@ button {
   overflow: hidden;
 }
 
-/* The next names: Alpha's list font at its own size, plain, left-aligned with the title. */
+/* The next names: Alpha's size, plain, left-aligned with the title. */
 .list-upcoming {
   position: absolute;
   left: 96px;
@@ -8979,7 +8979,7 @@ button {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 300 36px/97px 'Alpha List', 'Inter', sans-serif;
+  font: 400 36px/97px var(--font-body);
   text-transform: capitalize;
 }
 
@@ -8998,7 +8998,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 200 30px/1 'Alpha Count', 'Inter', sans-serif;
+  font: 400 30px/1 var(--font-body);
 }
 
 .list-count svg {
@@ -9046,7 +9046,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 300 24px/1 'Alpha List', 'Inter', sans-serif;
+  font: 400 24px/1 var(--font-body);
   opacity: 0.8;
 }
 
@@ -9084,7 +9084,7 @@ button {
 
 .filter-label {
   margin: 0 0 10px;
-  font: 300 22px/1 'Alpha List', 'Inter', sans-serif;
+  font: 400 22px/1 var(--font-body);
   opacity: 0.6;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -9092,7 +9092,7 @@ button {
 
 .filter-section {
   margin: 18px 0 6px 18px;
-  font: 300 18px/1 'Alpha List', 'Inter', sans-serif;
+  font: 400 18px/1 var(--font-body);
   opacity: 0.5;
 }
 
@@ -9107,7 +9107,7 @@ button {
   background: none;
   color: #fff;
   text-align: left;
-  font: 300 28px/1 'Alpha List', 'Inter', sans-serif;
+  font: 400 28px/1 var(--font-body);
   outline: 3px solid transparent;
 }
 

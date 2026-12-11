@@ -1501,8 +1501,6 @@ export interface SteamTvApi {
   spotlight(id: string): Promise<SpotlightDetails>
   /** Whether ES-DE has scraped descriptions or media on this box (Settings offers the Shelf only then). */
   esdeAvailable(): Promise<boolean>
-  /** The Alpha theme's list fonts as served URLs, where an Alpha theme is installed in ES-DE (list view). */
-  esdeAlphaFonts(): Promise<{ list?: string; count?: string }>
   /** A GitHub issue link (and its QR code) for a bug report. */
   makeBugReport(input: BugReportInput): Promise<BugReport>
   /** Report a problem closed: its details page stops. */

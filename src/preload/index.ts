@@ -387,7 +387,6 @@ const api: SteamTvApi = {
   },
   spotlight: (id) => ipcRenderer.invoke('spotlight:details', id),
   esdeAvailable: () => ipcRenderer.invoke('esde:available'),
-  esdeAlphaFonts: () => ipcRenderer.invoke('esde:alphaFonts'),
   tabSections: {
     get: (tab) => ipcRenderer.invoke('tabSections:get', tab),
     set: (tab, sections) => ipcRenderer.invoke('tabSections:set', tab, sections)

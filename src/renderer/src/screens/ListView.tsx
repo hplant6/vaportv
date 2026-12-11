@@ -22,26 +22,6 @@ const UPCOMING = 3
 // Where each list was left, by tab and list: coming back finds the same game.
 const places = new Map<string, number>()
 
-// Alpha's own list fonts, from an installed Alpha theme (main: alphaFonts); never shipped with
-// pistonTV (Delight's licence forbids it). Without them the CSS falls back to Inter.
-let fontsAsked = false
-function loadAlphaFonts(): void {
-  if (fontsAsked) return
-  fontsAsked = true
-  window.steamtv.esdeAlphaFonts().then(({ list, count }) => {
-    for (const [family, url] of [
-      ['Alpha List', list],
-      ['Alpha Count', count]
-    ] as const) {
-      if (!url) continue
-      new FontFace(family, `url("${url}")`).load().then(
-        (face) => document.fonts.add(face),
-        () => undefined
-      )
-    }
-  }, () => undefined)
-}
-
 /** A list the Filters panel offers (All games, Recents, Favorites, playlists, Steam's collections, Arcade's boards). */
 export interface FilterList {
   id: string
@@ -95,7 +75,6 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
     requestAnimationFrame(() => title.current && focus(title.current))
   }
 
-  useEffect(loadAlphaFonts, [])
   useEffect(() => {
     places.set(placeKey, at)
   }, [placeKey, at])
