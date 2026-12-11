@@ -238,8 +238,15 @@ function ListVideo({ still, video, snap }: { still?: string; video?: string; sna
   if (!still && !video) return null
   return (
     <div className="list-video" aria-hidden="true">
-      {still && <img className={`list-video-still${snap ? ' snap' : ''}`} src={still} alt="" />}
-      {video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
+      {/* A black board in 3D, as the box: the picture on its front, its right and top edges showing. */}
+      <div className="list-video-board">
+        <div className="list-video-front">
+          {still && <img className={`list-video-still${snap ? ' snap' : ''}`} src={still} alt="" />}
+          {video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
+        </div>
+        <div className="list-video-side" />
+        <div className="list-video-top" />
+      </div>
     </div>
   )
 }

@@ -14,13 +14,13 @@ import { pacer } from '../background/pace'
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
 const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
-  ps2: 0.12, ps3: 0.12, ps4: 0.12, xbox: 0.12, xbox360: 0.12, gamecube: 0.12, wii: 0.12, wiiu: 0.12,
-  switch: 0.12, psx: 0.12, dreamcast: 0.12, saturn: 0.13, segacd: 0.13, psp: 0.14, psvita: 0.14, nds: 0.15, n3ds: 0.15,
+  ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
+  switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.2, snes: 0.2, n64: 0.2, gb: 0.24, gbc: 0.24, gba: 0.24, atari7800: 0.2, jaguar: 0.2, lynx: 0.22, tg16: 0.14,
-  genesis: 0.16, mastersystem: 0.16, gamegear: 0.16, sega32x: 0.16, neogeo: 0.2, arcade: 0.18
+  nes: 0.4, snes: 0.4, n64: 0.4, gb: 0.48, gbc: 0.48, gba: 0.48, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
+  genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36
 }
-const DEFAULT_DEPTH = 0.16
+const DEFAULT_DEPTH = 0.32
 
 /** Almost straight on, as Alpha's, but facing left, towards the list (Henry): the right edge shows. */
 const YAW = -0.2
