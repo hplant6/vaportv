@@ -20,9 +20,8 @@ import { ConsoleSpin } from '../background/ConsoleSpin'
 /** The names after the title (Henry: at least five). */
 const UPCOMING = 5
 /** The names' rows: where the first is, how far apart, and how much bigger the title is. */
-const ROW_TOP = 718
-const ROW_GAP = 54
-const NAME_SIZE = 28
+const ROW_GAP = 64
+const NAME_SIZE = 32
 const TITLE_SIZE = 94
 
 // Where each list was left, by tab and list: coming back finds the same game.
@@ -60,14 +59,20 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   const item = items[at] ?? null
   const [d, ready] = useDetailsState(item)
   const title = useRef<HTMLButtonElement>(null)
-  // Where the title's first line sits (it's anchored by its foot, so a two-line one starts higher):
-  // the names rising into its place go there.
-  const [titleY, setTitleY] = useState(380)
+  // Where the title's first line sits: the names rising into its place go there.
+  const [titleY, setTitleY] = useState(262)
+  // Where the names start: as far below the title's facts as the title is below the header (Henry),
+  // so a two-line title moves the names down too (they slide there).
+  const [rowTop, setRowTop] = useState(480)
   useLayoutEffect(() => {
     const button = title.current
     const head = button?.offsetParent as HTMLElement | null
-    if (button && head) setTitleY(head.offsetTop + button.offsetTop)
-  }, [item?.id])
+    const header = head?.parentElement?.querySelector<HTMLElement>('.list-console')
+    if (!button || !head || !header) return
+    const top = head.offsetTop + button.offsetTop
+    setTitleY(top)
+    setRowTop(head.offsetTop + head.offsetHeight + (top - (header.offsetTop + header.offsetHeight)))
+  })
   const [owning, setOwning] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
   const [panel, setPanel] = useState<'lists' | 'filters' | null>(null)
@@ -200,7 +205,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at
-            const y = d <= 0 ? titleY + (d < 0 ? -80 : 0) : ROW_TOP + (Math.min(d, UPCOMING + 1) - 1) * ROW_GAP
+            const y = d <= 0 ? titleY + (d < 0 ? -80 : 0) : rowTop + (Math.min(d, UPCOMING + 1) - 1) * ROW_GAP
             const scale = d <= 0 ? TITLE_SIZE / NAME_SIZE : 1
             const style = { transform: `translateY(${y}px) scale(${scale})` } as CSSProperties
             return (

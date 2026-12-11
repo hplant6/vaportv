@@ -9010,7 +9010,7 @@ button {
   left: 0;
   top: 0;
   max-width: 900px;
-  font: 400 28px/1.08 var(--font-body);
+  font: 400 32px/1.08 var(--font-body);
   text-transform: capitalize;
   white-space: nowrap;
   overflow: hidden;
