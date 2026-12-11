@@ -58,7 +58,8 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const bar = hasSideBar(screen)
   const layout = useTabLayout()
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
-  const open = useSideBarOpen(screen, bar)
+  // In List the left bar's button opens the Filters instead (ListView), so the bar's state is left alone.
+  const open = useSideBarOpen(screen, bar && layout !== 'list')
   const [selected, setSelected] = useState(() => remembered().lists[screen] ?? 'all')
   const [sort, setSort] = useState<LibrarySort>(() => (remembered().sorts[screen] as LibrarySort | undefined) ?? 'title')
   /** The card the cursor's on (or was last on) in a Spotlight section, and which section. */
@@ -211,6 +212,10 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             logo={LOGOS[screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : screen] ?? LOGOS[screen]}
             consoleName={label}
             empty={current?.empty ?? 'No games here.'}
+            lists={barLists.map((l) => ({ id: l.id, name: l.name, count: l.items.length, section: l.section }))}
+            list={current?.id ?? 'all'}
+            onList={select}
+            menus={menus}
           />
         </div>
       )
