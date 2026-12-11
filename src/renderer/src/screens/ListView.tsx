@@ -24,7 +24,8 @@ const UPCOMING = 5
     of facts, 56px below them as the title is 56px below the header (262 + 2 × 101.5 title + 22 +
     2 × 38.4 facts + 56). Anything shorter leaves more room. */
 const ROW_TOP = 620
-const ROW_GAP = 64
+/** Five names reaching down to just above the count (Henry). */
+const ROW_GAP = 78
 
 // Where each list was left, by tab and list: coming back finds the same game.
 const places = new Map<string, number>()
@@ -188,6 +189,8 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             </p>
           </div>
         </div>
+        {/* A 1px line between the title's facts and the names (Henry). */}
+        <div className="list-rule" aria-hidden="true" />
         <ol className="list-names" aria-label="Next">
           {near.map((next, n) => {
             const d = from + n - at

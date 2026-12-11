@@ -8988,6 +8988,16 @@ button {
   overflow: hidden;
 }
 
+/* The 1px line between the title's facts and the names, across the list's width. */
+.list-rule {
+  position: absolute;
+  left: 96px;
+  top: 560px;
+  width: 920px;
+  height: 1px;
+  background: var(--panel-line);
+}
+
 /* The names (ListView): each placed by its transform, which slides a row when the cursor moves
    (Henry: smooth above all; no name growing up into the title). */
 .list-names {
