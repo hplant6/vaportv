@@ -24,15 +24,14 @@ export function factsOf(item: RecentItem): string[] {
   return facts
 }
 
-/** The Shelf's line about the game: its console, year, genre, who made it, how many play, its rating (each where known). */
+/** The Shelf's line about the game: its console, year, genre, who made it, how many play (each where known), then when it was played and for how long. */
 export function shelfFactsOf(item: RecentItem, consoleName?: string, d: SpotlightDetails = {}): string[] {
   const facts: string[] = consoleName ? [consoleName] : []
   if (item.year) facts.push(String(item.year))
   if (item.genre) facts.push(item.genre)
   if (d.developer) facts.push(d.developer)
   if (d.players) facts.push(playersOf(d.players))
-  if (d.rating) facts.push(`★ ${Math.round(d.rating * 50) / 10}`)
-  return facts
+  return [...facts, ...shelfPlayOf(item)]
 }
 
 /** ES-DE's players ("1", "1-4", "2"): "1 player", "1–4 players". */

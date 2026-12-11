@@ -18,9 +18,9 @@ describe('Spotlight', () => {
     expect(backdropOf({ ...game, wide: 'w', cover: 'c' }, snap)).toEqual({ url: 's', soft: false, snap: true })
   })
 
-  it('captions the Shelf with what ES-DE knows, and apart from it when it was played', () => {
-    expect(shelfFactsOf({ ...game, year: 1995, genre: 'RPG' }, 'SNES', { developer: 'Square', players: '1-2', rating: 0.9 })).toEqual(['SNES', '1995', 'RPG', 'Square', '1–2 players', '★ 4.5'])
-    expect(shelfFactsOf(game, undefined, { players: '1' })).toEqual(['1 player'])
+  it('captions the Shelf with what ES-DE knows, then when it was played (no rating)', () => {
+    expect(shelfFactsOf({ ...game, year: 1995, genre: 'RPG' }, 'SNES', { developer: 'Square', players: '1-2', rating: 0.9 })).toEqual(['SNES', '1995', 'RPG', 'Square', '1–2 players', 'Unplayed'])
+    expect(shelfFactsOf(game, undefined, { players: '1' })).toEqual(['1 player', 'Unplayed'])
     expect(shelfPlayOf(game)).toEqual(['Unplayed'])
     expect(shelfPlayOf({ ...game, lastPlayed: '2026-11-01', playtime: 90 })).toHaveLength(2)
   })

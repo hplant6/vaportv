@@ -1169,11 +1169,16 @@ button {
   overflow: hidden;
 }
 
-.shelf-play {
+/* The game's name over its facts, in the display font's Bold. */
+.shelf-name {
   margin: 0;
-  font-size: var(--text-body);
-  opacity: 0.65;
-  white-space: pre;
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.08;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .shelf-mark {
@@ -1189,6 +1194,13 @@ button {
   object-fit: contain;
   object-position: right center;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+  /* Shown once it has loaded, not drawn in piece by piece. */
+  opacity: 0;
+  transition: opacity 300ms var(--ease-focus);
+}
+
+.shelf-logo.in {
+  opacity: 1;
 }
 
 .shelf-title {
@@ -1196,7 +1208,7 @@ button {
   max-width: 760px;
   text-align: right;
   font-size: calc(var(--text-display) * 1.3);
-  font-weight: var(--display-weight);
+  font-weight: 700;
   line-height: 1.08;
   display: -webkit-box;
   -webkit-box-orient: vertical;

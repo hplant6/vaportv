@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { RecentItem, SpotlightDetails } from '../../../shared/types'
-import { backdropOf, shelfFactsOf, shelfPlayOf, synopsisOf } from './spotlightParts'
+import { backdropOf, shelfFactsOf, synopsisOf } from './spotlightParts'
 
 // The Shelf's picture and caption (Home's top, where ES-DE has scraped): the game the cursor's on,
 // its picture (a hero banner where there is one, else its own art, softened) fading out at its
@@ -24,6 +24,11 @@ function details(id: string): Promise<SpotlightDetails> {
 
 /** The item's details, once the cursor's settled on it ({} until then, and for ones without). */
 function useDetails(item: RecentItem | null): SpotlightDetails {
+  return useDetailsState(item)[0]
+}
+
+/** The item's details and whether they've arrived yet (the logo's place waits for them, rather than showing the name first). */
+function useDetailsState(item: RecentItem | null): [SpotlightDetails, boolean] {
   const [shown, setShown] = useState<{ id: string; details: SpotlightDetails } | null>(null)
   useEffect(() => {
     if (!item) return
@@ -34,7 +39,7 @@ function useDetails(item: RecentItem | null): SpotlightDetails {
       clearTimeout(timer)
     }
   }, [item])
-  return shown && item && shown.id === item.id ? shown.details : {}
+  return shown && item && shown.id === item.id ? [shown.details, true] : [{}, false]
 }
 
 interface Layer {
@@ -83,30 +88,32 @@ export function SpotlightPicture({ url, soft, snap = false }: { url: string | un
 }
 
 /**
- * The Shelf's caption, over its picture: on the left a line about the game (console, year, genre,
- * maker, players, rating), a synopsis (the first sentences of its description, from ES-DE or the
- * Steam store) and when it was played; on the right its logo, big (or its name). Fades in afresh
- * for each game.
+ * The Shelf's caption, over its picture: on the left the game's name, a line about it (console,
+ * year, genre, maker, players, when it was played and for how long) and a synopsis (the first
+ * sentences of its description, from ES-DE or the Steam store); on the right its logo, big. The
+ * logo's place stays empty until the details are in and the logo has loaded (no name flashing up
+ * first); only a game with no logo shows its name there, in the display font's Bold.
  */
 export function ShelfCaption({ item, consoleName }: { item: RecentItem | null; consoleName?: string }) {
-  const d = useDetails(item)
-  const [logoFailed, setLogoFailed] = useState<string | null>(null)
+  const [d, ready] = useDetailsState(item)
+  const [loaded, setLoaded] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
   if (!item) return null
-  const logo = d.logo && logoFailed !== d.logo ? d.logo : null
+  const logo = d.logo && failed !== d.logo ? d.logo : null
   const synopsis = synopsisOf(d.description)
   return (
     <div className="shelf-caption" key={item.id}>
       <div className="shelf-about">
+        <h2 className="shelf-name display">{item.title}</h2>
         <p className="shelf-facts">{shelfFactsOf(item, consoleName, d).join('  ·  ')}</p>
         {synopsis && <p className="shelf-synopsis">{synopsis}</p>}
-        <p className="shelf-play">{shelfPlayOf(item).join('  ·  ')}</p>
       </div>
       <div className="shelf-mark">
         {logo ? (
-          <img className="shelf-logo" src={logo} alt={item.title} onError={() => setLogoFailed(logo)} />
-        ) : (
-          <h2 className="shelf-title display">{item.title}</h2>
-        )}
+          <img className={`shelf-logo${loaded === logo ? ' in' : ''}`} src={logo} alt={item.title} onLoad={() => setLoaded(logo)} onError={() => setFailed(logo)} />
+        ) : ready ? (
+          <p className="shelf-title display">{item.title}</p>
+        ) : null}
       </div>
     </div>
   )
