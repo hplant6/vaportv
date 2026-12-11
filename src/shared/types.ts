@@ -597,6 +597,9 @@ export interface SpotlightDetails {
   snap?: boolean
   logo?: string
   description?: string
+  /** A console game's screenshot and gameplay clip (ES-DE's), for the Shelf's Screenshot and Video pictures. */
+  screenshot?: string
+  video?: string
   /** From ES-DE's gamelist, for a console game: who made it, how many can play, its rating (0–1). */
   developer?: string
   players?: string

@@ -25,6 +25,14 @@ describe('Spotlight', () => {
     expect(shelfPlayOf({ ...game, lastPlayed: '2026-11-01', playtime: 90 })).toHaveLength(2)
   })
 
+  it('fills the Shelf with the kind picked, else the art', () => {
+    const d = { screenshot: 's', video: 'v' }
+    expect(backdropOf({ ...game, hero: 'h', cover: 'c' }, d, 'screenshot')).toEqual({ url: 's', soft: false, snap: true })
+    expect(backdropOf({ ...game, hero: 'h', cover: 'c' }, d, 'cover')).toEqual({ url: 'c', soft: true, poster: true })
+    expect(backdropOf({ ...game, hero: 'h' }, {}, 'screenshot')).toEqual({ url: 'h', soft: false })
+    expect(backdropOf({ ...game, hero: 'h' }, d, 'video')).toEqual({ url: 'h', soft: false })
+  })
+
   it('cuts a description to whole sentences', () => {
     const text = 'One sentence here. Two sentences here!  Three is a much longer sentence that goes past the limit.'
     expect(synopsisOf(text, 40)).toBe('One sentence here. Two sentences here!')

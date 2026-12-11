@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, setShelf, setSlate, shelfOn, THEME_CHANGED_EVENT, THEMES, useEsde } from '../theme'
+import { currentSlate, currentTheme, chooseTheme, setSlate, THEME_CHANGED_EVENT, THEMES } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -77,14 +77,11 @@ const TITLES: Choices<'titles'> = [
 export function ThemeSettings() {
   const [theme, setTheme] = useState(currentTheme)
   const [options, setOptions] = useState(currentSlate)
-  const esde = useEsde()
-  const [shelf, setShelfShown] = useState(shelfOn)
   useEffect(() => {
     // Slate's saved options arrive a moment after start.
     const on = (): void => {
       setTheme(currentTheme())
       setOptions(currentSlate())
-      setShelfShown(shelfOn())
     }
     window.addEventListener(THEME_CHANGED_EVENT, on)
     return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
@@ -139,21 +136,6 @@ export function ThemeSettings() {
           ))}
         </div>
       </div>
-
-      {/* The Shelf, in either theme, but only where ES-DE has scraped the pictures it needs. */}
-      {esde && (
-        <div className="settings-group">
-          <h3 className="settings-heading display">Home</h3>
-          <div className="setting-list" data-focus-memory="settings-theme-home">
-            <ToggleRow
-              label="Shelf"
-              detail={shelf ? "The selected game's art across the top of Home, with its logo (from ES-DE)" : 'Home starts with your Recents row'}
-              on={shelf}
-              onToggle={() => setShelf(!shelf)}
-            />
-          </div>
-        </div>
-      )}
 
       {theme === 'slate' && (
         <>

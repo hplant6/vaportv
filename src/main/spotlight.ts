@@ -130,11 +130,13 @@ function gameById(config: Config, id: string): Promise<EmulatedGame | undefined>
 async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const game = await gameById(config, id).catch(() => undefined)
   if (!game) return {}
-  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
+  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
   const snap = media.screenshots ?? (await libretroSnap(game))
   return {
     ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
     logo: media.marquees && artUrl(media.marquees),
+    screenshot: snap ? artUrl(snap) : undefined,
+    video: media.videos && artUrl(media.videos),
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,

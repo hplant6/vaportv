@@ -60,13 +60,18 @@ export const THEME_CHANGED_EVENT = 'steamtv:theme'
 // Remembered here too, so the first frame is already in the right look (the config answers a moment later).
 const STORE = 'vaportv.theme'
 
-/** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). */
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean }
+/** What fills the Shelf's band: the game's art (a hero banner or fanart), a screenshot, its gameplay video, or its box art. */
+export type ShelfPicture = 'art' | 'screenshot' | 'video' | 'cover'
+const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
+
+/** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). shelfPicture: what fills it, either theme. */
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true }
+    const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -100,7 +105,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -180,6 +185,24 @@ export function shownHome(home: ThemeHome): ThemeHome {
 
 /** Whether the Shelf is switched on for the theme in use (Settings → Theme → Shelf). */
 export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
+
+/** What fills the Shelf. */
+export const shelfPicture = (): ShelfPicture => state.shelfPicture ?? 'art'
+
+export function setShelfPicture(picture: ShelfPicture): void {
+  apply({ ...state, shelfPicture: picture })
+}
+
+/** What fills the Shelf, re-rendering when it changes. */
+export function useShelfPicture(): ShelfPicture {
+  const [picture, setPicture] = useState(shelfPicture)
+  useEffect(() => {
+    const on = (): void => setPicture(shelfPicture())
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return picture
+}
 
 /** Switches the Shelf on or off for the theme in use. */
 export function setShelf(on: boolean): void {

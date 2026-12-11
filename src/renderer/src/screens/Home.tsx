@@ -10,7 +10,7 @@ import { TAB_LIST } from '../../../shared/tabs'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
 import { NavBar, type Screen } from '../components/NavBar'
-import { useHomeTop } from '../theme'
+import { useHomeTop, useShelfPicture } from '../theme'
 import { usePageScroll } from './usePageScroll'
 
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
@@ -96,10 +96,11 @@ export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen
  */
 function HomeShelf({ item }: { item: RecentItem | null }) {
   const consoleName = item ? TAB_LIST.find((tab) => tab.id === item.platform)?.label : undefined
+  const picture = useShelfPicture()
   return (
     <>
       <div className="home-shelf-picture" aria-hidden="true">
-        <SpotlightBackdrop item={item} />
+        <SpotlightBackdrop item={item} mode={picture} />
       </div>
       <ShelfCaption item={item} consoleName={consoleName} />
     </>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
 import { MUSIC_CHANGED_EVENT } from '../components/BackgroundMusic'
 import { BACKDROP_TIMES, BACKDROPS, backdropName, CUSTOM_BACKDROP, DOT_WAVE_COLORS, DOT_WAVE_SPEEDS, HEX_FIELD_COLORS, DIAMOND_COLORS, DRIFT_SPEEDS, TIMED_BACKDROPS, TUNNEL_COLORS } from '../components/backdropChoices'
@@ -237,6 +238,43 @@ function BackdropRow({ label, detail, selected, onSelect, children }: { label: s
         {detail && <span className="setting-detail">{detail}</span>}
       </button>
       {children}
+    </div>
+  )
+}
+
+/** What can fill the Shelf, in the order Settings lists them. */
+const SHELF_PICTURES: { id: ShelfPicture; name: string; detail: string }[] = [
+  { id: 'art', name: 'Art', detail: 'A wide picture of the game: its banner, or the fanart ES-DE scraped' },
+  { id: 'screenshot', name: 'Screenshot', detail: 'The game in play' },
+  { id: 'video', name: 'Video', detail: 'A clip of the game in play, muted, from ES-DE (its art until the clip starts)' },
+  { id: 'cover', name: 'Box art', detail: 'The game’s cover, whole, over its own colours' }
+]
+
+/**
+ * Home's Shelf (either theme): the switch, and what fills it. Only where ES-DE has scraped the
+ * pictures it needs. A game without the kind picked gets its art.
+ */
+function ShelfSettings() {
+  const esde = useEsde()
+  const [on, setOn] = useState(shelfOn)
+  const picture = useShelfPicture()
+  useEffect(() => {
+    const changed = (): void => setOn(shelfOn())
+    window.addEventListener(THEME_CHANGED_EVENT, changed)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, changed)
+  }, [])
+  if (!esde) return null
+  return (
+    <div className="settings-group">
+      <h3 className="settings-heading display">Shelf</h3>
+      <p className="settings-help">The selected game across the top of Home: its name, details and a synopsis on the left, its logo on the right (from ES-DE).</p>
+      <div className="setting-list" data-focus-memory="settings-home-shelf">
+        <ToggleRow label="Shelf" detail={on ? 'On: the top of Home shows the selected game' : 'Off: Home starts with your Recents row'} on={on} onToggle={() => setShelf(!on)} />
+        {on &&
+          SHELF_PICTURES.map((p) => (
+            <ChoiceRow key={p.id} label={p.name} detail={p.detail} selected={picture === p.id} onSelect={() => setShelfPicture(p.id)} />
+          ))}
+      </div>
     </div>
   )
 }
@@ -563,6 +601,8 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     tabs: <TabsSettings />,
     home: (
       <>
+        <ShelfSettings />
+
         <div className="settings-group">
           <h3 className="settings-heading display">Home recents layout</h3>
           {settings && <RecentsChoice tab="home" value={settings.recentsLayouts.home} onChoose={chooseRecentsLayout} />}
