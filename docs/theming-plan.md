@@ -134,18 +134,14 @@ glance.
 - **Layout → Top of Home** (Rows / Shelf / Hero): Shelf = the selected game's art behind the top of Home (Apple TV); Hero = Recents as a Spotlight banner (Google TV). Glass → Shelf, Tonal → Hero, Flat → Rows.
 - Still open: the Shelf looks soft for games with no wide hero art (console games); later we could use screenshots or fanart there.
 
-## Shelf: parked until screen scraping (Henry, 2026-12-09)
+## Shelf: back, where ES-DE has scraped (Henry, 2026-12-11)
 
-Top of Home → Shelf is built but **not offered**: most console games have no high-resolution wide
-picture for it (libretro screenshots are 256–640px; box art has to be cropped and blurred). The code
-stays: `HomeShelf` in Home.tsx, `ShelfCaption` in Spotlight.tsx (logo or name + console · played ·
-playtime, centred in the band), the `.home-shelf-*`/`.shelf-*` CSS, and `'shelf'` in `ThemeHome`.
-
-**To bring it back** once a screen scraper (e.g. ScreenScraper.fr) brings in high-res screenshots /
-fanart: feed that art into `spotlightDetails` (main/spotlight.ts) ahead of the libretro snap, add
-`'shelf'` back to `THEME_CHOICES.home` (shared/theme.ts) and the HOMES list (ThemeSettings.tsx), and
-consider making it Glass's starting point again. The libretro screenshot fallback
-(main/library/libretroSnaps.ts) stays live for Hero and the tabs' Spotlight sections meanwhile.
+Top of Home → Shelf was parked on 2026-12-09 for want of high-res wide art. It's offered again, but
+only on a box where ES-DE has scraped data (`esde:available`, main/library/esde.ts `hasEsdeData`):
+its 1920×1080 fanart is the card's hero when SteamGridDB has none, its marquee the logo, its
+description the text. Without ES-DE data a saved Shelf reads as the starting point's
+(renderer theme.ts `shownHome`). ScreenScraper takes ES-DE's place once pistonTV has developer
+access; the libretro screenshot stays the last fallback.
 
 ## Theme defaults: backdrops (Henry, 2026-12-09)
 
