@@ -150,13 +150,27 @@ function dispose(box: Box): void {
   box.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
 }
 
+/** The video board's picture: a still (pixel art kept sharp when `snap`), and the clip that replaces it once it plays. */
+export interface BoardMedia {
+  still?: string
+  video?: string
+  snap: boolean
+}
+
 interface Props {
   /** The selected game's cover (its card's), or none. */
   cover?: string
   platform: string
-  /** Put away (a list view panel's out): not drawn. */
+  /** The video board's picture, or none (no board). */
+  media?: BoardMedia | null
+  /** Put away (a list view panel's out): not drawn, the clip paused. */
   hidden?: boolean
 }
+
+// The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
+// in front of the box's lower left, as Alpha places them. World units: 1 = 702px at the box.
+const BOX_X = 0.155
+const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 
 /** The box, in its own canvas: restarted on a fresh one after the GPU resets (sleep). */
 export function BoxStage(props: Props) {
@@ -164,11 +178,12 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, platform, hidden = false }: Props) {
+function BoxCanvas({ cover, platform, media = null, hidden = false }: Props) {
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const show = useRef<(cover: string | undefined, platform: string) => void>(() => undefined)
+  const showMedia = useRef<(media: BoardMedia | null) => void>(() => undefined)
 
   useEffect(() => {
     const canvas = canvasRef.current!
@@ -207,6 +222,7 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
           dispose(box)
         }
         if (next) {
+          next.group.position.x = BOX_X
           boxes.push(next)
           scene.add(next.group)
         }
@@ -219,12 +235,107 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
       })
     }
 
+    // The video board: a rounded case like the box (Henry: flat page panels couldn't round its
+    // corners), the still on its front until the clip plays, then the clip (a VideoTexture of a
+    // muted, looping <video> kept off the page).
+    const clip = document.createElement('video')
+    clip.muted = true
+    clip.loop = true
+    clip.playsInline = true
+    clip.crossOrigin = 'anonymous'
+    type Board = { group: THREE.Group; face: THREE.MeshBasicMaterial; side: THREE.Material; geometry: THREE.BufferGeometry; textures: THREE.Texture[] }
+    // The board shown, and the next one, built but kept out of sight until it has a picture (so
+    // the board never shows blank while the cursor moves).
+    let board: Board | null = null
+    let shown: Board | null = null
+    let boardWanted = ''
+    const drop = (b: Board | null): void => {
+      if (!b) return
+      scene.remove(b.group)
+      b.geometry.dispose()
+      b.face.dispose()
+      b.side.dispose()
+      for (const t of b.textures) t.dispose()
+    }
+    const dropBoard = (): void => {
+      if (board !== shown) drop(board)
+      drop(shown)
+      board = shown = null
+    }
+    const setFace = (texture: THREE.Texture, snap: boolean): void => {
+      if (!board) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      if (snap) texture.magFilter = THREE.NearestFilter
+      board.textures.push(texture)
+      board.face.map = texture
+      board.face.color.set(0xffffff)
+      board.face.needsUpdate = true
+      // Its first picture: it takes the shown board's place.
+      if (shown !== board) {
+        drop(shown)
+        shown = board
+        board.group.visible = true
+      }
+      dirty = true
+    }
+    let clipFor = ''
+    const onPlaying = (): void => {
+      if (board && clipFor === boardWanted && !(board.face.map instanceof THREE.VideoTexture)) setFace(new THREE.VideoTexture(clip), false)
+    }
+    clip.addEventListener('playing', onPlaying)
+    showMedia.current = (next) => {
+      const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
+      if (id === boardWanted) return
+      boardWanted = id
+      // The one waiting for a picture goes; the shown one stays until the new one has its own.
+      if (board && board !== shown) drop(board)
+      board = null
+      clip.pause()
+      clip.removeAttribute('src')
+      if (!next || (!next.still && !next.video)) {
+        dropBoard()
+        return void (dirty = true)
+      }
+      const face = new THREE.MeshBasicMaterial({ color: 0x000000 })
+      const side = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
+      const geometry = roundedCase(BOARD.w, BOARD.h, BOARD.d)
+      const mesh = new THREE.Mesh(geometry, [face, side])
+      const group = new THREE.Group()
+      group.add(mesh)
+      group.position.set(BOARD.x, BOARD.y, BOARD.z)
+      group.rotation.set(TILT, YAW, 0)
+      group.visible = false
+      board = { group, face, side, geometry, textures: [] }
+      scene.add(group)
+      if (next.still) {
+        void loadCover(next.still).then((loaded) => {
+          if (!loaded || boardWanted !== id || !board) return
+          // Not over the clip if that's already playing.
+          if (board.face.map instanceof THREE.VideoTexture) return
+          const texture = new THREE.Texture(loaded.image)
+          texture.needsUpdate = true
+          setFace(texture, next.snap)
+        })
+      }
+      if (next.video) {
+        clipFor = id
+        clip.src = next.video
+        if (!hiddenRef.current && !paused) void clip.play().catch(() => undefined)
+      }
+    }
+
     const due = pacer(30)
     let frame = 0
     let paused = document.hidden
     const draw = (now: number): void => {
       frame = requestAnimationFrame(draw)
-      if (paused || hiddenRef.current || !due(now)) return
+      // Put away (a panel out): the clip waits too; back, it plays on.
+      if (hiddenRef.current) {
+        if (!clip.paused) clip.pause()
+        return
+      }
+      if (!paused && clip.paused && clip.getAttribute('src')) void clip.play().catch(() => undefined)
+      if (paused || !due(now)) return
       const moving = !calm.matches
       let animating = false
       for (const box of [...boxes]) {
@@ -238,6 +349,8 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
         shadow.scale.set(1 - bob * 4, 1, 1)
         if (moving) animating = true
       }
+      // A clip playing: every frame drawn (its texture updates as it plays).
+      if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
       if (!animating && !dirty) return
       dirty = false
       renderer.render(scene, camera)
@@ -247,10 +360,12 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
     // Not while the window's hidden or a game is in front of it.
     const pause = (): void => {
       paused = true
+      clip.pause()
     }
     const resume = (): void => {
       paused = document.hidden
       dirty = true
+      if (!paused && !hiddenRef.current && clip.src) void clip.play().catch(() => undefined)
     }
     window.addEventListener('blur', pause)
     window.addEventListener('focus', resume)
@@ -262,16 +377,25 @@ function BoxCanvas({ cover, platform, hidden = false }: Props) {
       window.removeEventListener('focus', resume)
       document.removeEventListener('visibilitychange', resume)
       for (const box of boxes) dispose(box)
+      dropBoard()
+      clip.removeEventListener('playing', onPlaying)
+      clip.pause()
+      clip.removeAttribute('src')
       renderer.dispose()
       markReleased(canvas)
       renderer.forceContextLoss()
       show.current = () => undefined
+      showMedia.current = () => undefined
     }
   }, [])
 
   useEffect(() => {
     show.current(cover, platform)
   }, [cover, platform])
+  useEffect(() => {
+    showMedia.current(media)
+  }, [media])
+
 
   return <canvas ref={canvasRef} className={`list-box${hidden ? ' away' : ''}`} aria-hidden="true" />
 }

@@ -5,7 +5,7 @@ import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
-import { BoxStage, preloadCovers } from '../components/BoxStage'
+import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -61,6 +61,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
   const [d, ready] = useDetailsState(item)
+  const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
@@ -219,10 +220,9 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
           </span>
         </p>
       </div>
-      {/* The box, floating in 3D (BoxStage), and the video frame over its lower left: put away while a panel's out. */}
+      {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
-        <BoxStage cover={item.cover} platform={item.platform} hidden={!!panel} />
-        {!panel && <ListVideo ready={ready} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />}
+        <BoxStage cover={item.cover} platform={item.platform} media={media} hidden={!!panel} />
       </div>
       {side}
     </div>
@@ -303,17 +303,13 @@ function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 
 }
 
 /**
- * The video frame, as Alpha's: in front of the box's lower left. The game's screenshot first (a
- * Steam game, without one: its hero or wide art), then ES-DE's clip, muted and looping, fading in
- * over it once it plays. The frame itself stays put while the cursor moves (remounting it each
- * game left it half faded, see-through, when moving fast): it keeps the last game's picture until
- * the new one's details are in, then swaps. Paused while a game's in front. Nothing yet: no frame.
+ * The video board's picture (drawn by BoxStage, a rounded case in front of the box's lower left):
+ * the game's screenshot (a Steam game, without one: its hero or wide art), then ES-DE's clip. It
+ * keeps the last game's picture until the new one's details are in and its still has loaded, so it
+ * never blanks or flickers while the cursor moves.
  */
-function ListVideo({ ready, still, video, snap }: { ready: boolean; still?: string; video?: string; snap: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const [shown, setShown] = useState<{ still?: string; video?: string; snap: boolean } | null>(null)
-  const [playing, setPlaying] = useState(false)
-  // The new picture's loaded before it's shown (a new src blanks the frame until it loads).
+function useBoardMedia(ready: boolean, still: string | undefined, video: string | undefined, snap: boolean): BoardMedia | null {
+  const [shown, setShown] = useState<BoardMedia | null>(null)
   useEffect(() => {
     if (!ready) return
     let live = true
@@ -328,32 +324,5 @@ function ListVideo({ ready, still, video, snap }: { ready: boolean; still?: stri
       live = false
     }
   }, [ready, still, video, snap])
-  // A new clip: hidden until it plays.
-  useEffect(() => setPlaying(false), [shown?.video])
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const pause = (): void => el.pause()
-    const resume = (): void => void el.play().catch(() => undefined)
-    window.addEventListener('blur', pause)
-    window.addEventListener('focus', resume)
-    return () => {
-      window.removeEventListener('blur', pause)
-      window.removeEventListener('focus', resume)
-    }
-  }, [shown?.video])
-  if (!shown || (!shown.still && !shown.video)) return null
-  return (
-    <div className="list-video" aria-hidden="true">
-      {/* A black board in 3D, as the box: the picture on its front, its right and top edges showing. */}
-      <div className="list-video-board">
-        <div className="list-video-front">
-          {shown.still && <img className={`list-video-still${shown.snap ? ' snap' : ''}`} src={shown.still} alt="" />}
-          {shown.video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={shown.video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
-        </div>
-        <div className="list-video-side" />
-        <div className="list-video-top" />
-      </div>
-    </div>
-  )
+  return shown
 }

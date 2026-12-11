@@ -9073,10 +9073,10 @@ button {
    round it for the turn, the float and the shadow. */
 .list-box {
   position: absolute;
-  /* 170px right of Alpha's centre (Henry: less room on the right). */
-  left: 1184px;
+  /* Both pieces, the box and the video board in front of its lower left (BoxStage places them). */
+  left: 990px;
   top: 82px;
-  width: 760px;
+  width: 930px;
   height: 960px;
   pointer-events: none;
 }
@@ -9238,90 +9238,3 @@ button {
   box-shadow: inset 0 0 0 5px rgb(var(--base-rgb)), inset 0 0 0 20px var(--color-accent);
 }
 
-/* The video frame (Alpha's: 59.8% across, its top at 52.1%, 31% × 40.8% of the screen), in front of
-   the box's lower left: a black board in 3D like the box (Henry: as thick, in proportion, as the
-   box's disc cases), facing left with it, so its right and top edges show; a soft shadow. */
-.list-video {
-  --video-w: 595px;
-  --video-h: 441px;
-  /* Twice the box's first thickness for a disc case (0.12 of the height). */
-  --video-d: calc(var(--video-h) * 0.24);
-  position: absolute;
-  left: 1021px;
-  top: 563px;
-  width: var(--video-w);
-  height: var(--video-h);
-  perspective: 1600px;
-  perspective-origin: 70% 20%;
-  pointer-events: none;
-}
-
-.list-video-board {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  /* About the box's own turn (its 0.2 rad, plus the camera's offset). */
-  transform: rotateY(-17deg) rotateX(-9deg);
-}
-
-.list-video {
-  --video-r: 18px;
-}
-
-.list-video-front {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  /* Rounded like a DVD or PS3 case (Henry), as the box. */
-  border-radius: var(--video-r);
-  background: #000;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
-}
-
-/* The board's right edge, going back from the front; lit from the right, as the box's. */
-.list-video-side {
-  position: absolute;
-  /* Short of the rounded corners, so it doesn't stick out past them. */
-  top: var(--video-r);
-  left: calc(var(--video-w) - 1px);
-  width: var(--video-d);
-  height: calc(var(--video-h) - 2 * var(--video-r));
-  transform-origin: left center;
-  transform: rotateY(90deg);
-  background: linear-gradient(to right, #3a3a3a, #1e1e1e);
-}
-
-/* Its top edge, going back from the front. */
-.list-video-top {
-  position: absolute;
-  left: var(--video-r);
-  top: calc(var(--video-d) * -1 + 1px);
-  width: calc(var(--video-w) - 2 * var(--video-r));
-  height: var(--video-d);
-  transform-origin: center bottom;
-  transform: rotateX(90deg);
-  background: linear-gradient(to top, #444, #222);
-}
-
-.list-video-still,
-.list-video-clip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* A console game's screenshot is small pixel art: kept sharp, not smeared. */
-.list-video-still.snap {
-  image-rendering: pixelated;
-}
-
-.list-video-clip {
-  opacity: 0;
-  transition: opacity 500ms var(--ease-focus);
-}
-
-.list-video-clip.in {
-  opacity: 1;
-}
