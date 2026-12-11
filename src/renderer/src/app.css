@@ -9268,3 +9268,87 @@ button {
   max-width: 60%;
   max-height: 30%;
 }
+
+/* Home in list view (HomeList): two columns under the line, Recent and Favorites, the highlighted
+   game's case in the third (BoxStage, on the right as on the other tabs). */
+.home-columns {
+  position: absolute;
+  left: 96px;
+  top: 600px;
+  width: 920px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 48px;
+}
+
+.home-column {
+  min-width: 0;
+  opacity: 0.55;
+  transition: opacity 220ms var(--ease-focus);
+}
+
+.home-column.active {
+  opacity: 1;
+}
+
+.home-column-name {
+  margin: 0 0 22px;
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.home-column-count {
+  margin-left: 8px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.home-column-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-row {
+  position: relative;
+  height: 60px;
+  padding-left: 22px;
+  font: 400 28px/60px var(--font-body);
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+  transition: opacity 180ms var(--ease-focus);
+}
+
+/* The column's cursor: full white, an accent bar before it (only lit in the column you're in). */
+.home-row.at {
+  opacity: 1;
+}
+
+.home-row.at::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.home-column.active .home-row.at::before {
+  background: rgb(var(--accent-rgb));
+  opacity: 1;
+}
+
+.home-column-empty {
+  margin: 0;
+  font-size: var(--text-label);
+  opacity: 0.7;
+}

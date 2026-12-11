@@ -10,10 +10,17 @@ import { TAB_LIST } from '../../../shared/tabs'
 import { ContinueWatching } from '../components/ContinueWatching'
 import { MusicRow } from '../components/MusicRow'
 import { NavBar, type Screen } from '../components/NavBar'
-import { useHomeTop, useShelfPicture } from '../theme'
+import { useHomeTop, useShelfPicture, useTabLayout } from '../theme'
+import { HomeList } from './HomeList'
 import { usePageScroll } from './usePageScroll'
 
+/** Home: in List (Settings → Theme → Layout), the list view's (HomeList); otherwise its rows. */
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
+  const layout = useTabLayout()
+  return layout === 'list' ? <HomeList data={data} onNavigate={onNavigate} /> : <HomeSections data={data} onNavigate={onNavigate} />
+}
+
+function HomeSections({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
   const scroll = usePageScroll()
 
   // Home's top row: Recents, or Your games until anything's been played.

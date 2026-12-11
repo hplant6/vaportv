@@ -15,7 +15,7 @@ import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
 import * as media from './media/servers'
 import * as localVideos from './media/localVideos'
-import { forgetGame, readHistory, readPlaytime, toggleFavorite } from './history'
+import { forgetGame, readFavorites, readHistory, readPlaytime, toggleFavorite } from './history'
 import {
   createPlaylist,
   createPlaylistFrom,
@@ -641,11 +641,16 @@ ipcMain.handle('home:get', async (): Promise<HomeData> => {
       state: appState(app.id, (await launchUrl(config, 'app', app.id)) !== null)
     }))
   )
+  // The games starred with Y, from every tab (list view's Favorites column), newest star first; those
+  // pistonTV can't find now are left out.
+  const starred = (await readFavorites()).slice().reverse()
+  const favoriteGames = starred.length ? ((await playlistRows(config, [{ id: 'favorites', name: 'Favorites', items: starred }]))[0]?.items ?? []) : []
   // Not set up yet: on Home all the same, its tile badged Set up (A sets it up, AppTile).
   const apps = favorites.flatMap((id) => allApps.filter((app) => app.id === id))
   return {
     recents,
     yourGames,
+    favoriteGames,
     apps,
     allApps,
     // Bundled icons win; installed emulators fill in the ones that can't ship (emulatorIcons). A game moved to a

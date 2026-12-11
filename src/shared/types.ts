@@ -224,6 +224,8 @@ export interface HomeData {
   recents: RecentItem[]
   /** While Recents is empty (a fresh box): installed games, played or not, as Home's top row. */
   yourGames: RecentItem[]
+  /** Games starred from any tab, newest star first (list view's Favorites column). */
+  favoriteGames: RecentItem[]
   /** Favorite Apps on Home, in the order they were added. */
   apps: AppItem[]
   /** Every app, for the Apps tab, favorites marked. */
