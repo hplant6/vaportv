@@ -229,7 +229,9 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
           // The real box scan where ES-DE has one (its true shape), else the card's cover.
           cover={art === 'both' || art === 'poster' ? (item.box ?? item.cover) : undefined}
           platform={item.platform}
-          media={art === 'poster' ? null : art === 'screenshot' && media ? stillOnly(media) : media}
+          // No clip (Steam games, games ES-DE has none for): no video board at all (Henry). Screenshot
+          // shows its still whatever.
+          media={art === 'poster' ? null : art === 'screenshot' ? (media ? stillOnly(media) : null) : media?.video ? media : null}
           soloBoard={art === 'video' || art === 'screenshot'}
           hidden={!!panel}
         />
