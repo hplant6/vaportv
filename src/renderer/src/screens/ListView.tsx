@@ -87,7 +87,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   useEffect(() => {
     places.set(placeKey, at)
     // The covers either side, so the next box is ready when the cursor gets there.
-    preloadCovers([items[at + 1]?.cover, items[at - 1]?.cover, items[at + 2]?.cover])
+    preloadCovers([items[at + 1]?.box ?? items[at + 1]?.cover, items[at - 1]?.box ?? items[at - 1]?.cover, items[at + 2]?.box ?? items[at + 2]?.cover])
   }, [placeKey, at, items])
   // Another list (or tab): its own place.
   useEffect(() => {
@@ -226,7 +226,8 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
       <div className="list-art">
         {/* Settings → Theme → Game art: the box and the board, one of them, or the board with a still. */}
         <BoxStage
-          cover={art === 'both' || art === 'poster' ? item.cover : undefined}
+          // The real box scan where ES-DE has one (its true shape), else the card's cover.
+          cover={art === 'both' || art === 'poster' ? (item.box ?? item.cover) : undefined}
           platform={item.platform}
           media={art === 'poster' ? null : art === 'screenshot' && media ? stillOnly(media) : media}
           soloBoard={art === 'video' || art === 'screenshot'}

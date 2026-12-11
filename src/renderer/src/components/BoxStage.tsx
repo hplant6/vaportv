@@ -81,13 +81,16 @@ interface Box {
   textures: THREE.Texture[]
   /** When it came in (ms). */
   since: number
+  width: number
+  height: number
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
 function makeBox(loaded: Loaded, platform: string): Box {
   const { image, aspect } = loaded
   // As big as the space allows: 1 high, or narrower for a wide box so it fits the width.
-  const height = Math.min(1, 0.92 / aspect)
+  // A wide or square box (N64, PlayStation) no wider than 0.8: it would crowd the screen's edge.
+  const height = Math.min(1, 0.8 / aspect)
   const width = height * aspect
   const depth = height * (DEPTH[platform] ?? DEFAULT_DEPTH)
   const front = new THREE.Texture(image)
@@ -112,7 +115,7 @@ function makeBox(loaded: Loaded, platform: string): Box {
   const group = new THREE.Group()
   group.add(shadow, mesh)
   mesh.name = 'box'
-  return { group, materials, textures, since: performance.now() }
+  return { group, materials, textures, since: performance.now(), width, height }
 }
 
 /**
@@ -172,6 +175,9 @@ interface Props {
 // The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
 // in front of the box's lower left, as Alpha places them. World units: 1 = 702px at the box.
 const BOX_X = 0.155
+/** Every box shares a tall one's right edge and top (Henry: square and wide boxes too). */
+const BOX_RIGHT = BOX_X + 0.355
+const BOX_TOP = 0.5
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -229,7 +235,7 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
           dispose(box)
         }
         if (next) {
-          next.group.position.x = BOX_X
+          next.group.position.set(BOX_RIGHT - next.width / 2, BOX_TOP - next.height / 2, 0)
           boxes.push(next)
           scene.add(next.group)
         }

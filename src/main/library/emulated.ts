@@ -46,12 +46,12 @@ export function withNames<T extends EmulatedGame>(config: Config, games: T[]): T
  * A game's art. Covers: SteamGridDB's (or one picked by hand), then ES-DE's scraped box art, then
  * the libretro thumbnails'. The hero (Spotlight, Shelf): SteamGridDB's, then ES-DE's fanart.
  */
-async function art(game: EmulatedGame): Promise<Played['art'] & { hero?: string }> {
+async function art(game: EmulatedGame): Promise<Played['art'] & { hero?: string; box?: string }> {
   const cached = await cachedArt(game.artKey)
   const local = game.localWide && existsSync(game.localWide) ? game.localWide : undefined
   const esde = await gameMedia(game, ['covers', 'fanart']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>)
   const portrait = cached.portrait && cached.portraitFrom !== 'libretro' ? cached.portrait : (esde.covers ?? cached.portrait)
-  return { portrait, wide: cached.wide ?? local, hero: cached.hero ?? esde.fanart }
+  return { portrait, wide: cached.wide ?? local, hero: cached.hero ?? esde.fanart, box: esde.covers }
 }
 
 /** Whether ES-DE already has a cover for it (then the libretro thumbnails aren't asked). */
@@ -59,7 +59,7 @@ const esdeCover = async (game: EmulatedGame): Promise<boolean> => !!(await gameM
 
 /** `played`: seconds pistonTV has timed it running. */
 export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favorite = false, played?: number): Promise<RecentItem> {
-  const { portrait, wide, hero } = await art(game)
+  const { portrait, wide, hero, box } = await art(game)
   return {
     id: game.id,
     title: game.title,
@@ -69,7 +69,8 @@ export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favo
     playtime: minutes(played),
     cover: portrait && artUrl(portrait),
     wide: wide && artUrl(wide),
-    hero: hero && artUrl(hero)
+    hero: hero && artUrl(hero),
+    box: box && artUrl(box)
   }
 }
 

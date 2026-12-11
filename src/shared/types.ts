@@ -18,6 +18,8 @@ export interface RecentItem {
   wide?: string
   /** A wide banner without a logo on it (SteamGridDB's hero), for the Shelf's picture. */
   hero?: string
+  /** The real box scan, in its own shape (ES-DE's cover: square for PlayStation, wide for N64), for list view's 3D box. */
+  box?: string
   /** Marked as a favourite in steamtv (shows a star). */
   favorite?: boolean
   /** A console tab's games, for its left bar: main genre and release year (from ES-DE's scraped data), and when its file was added (ms). */
