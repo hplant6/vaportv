@@ -94,6 +94,8 @@ interface Props<T extends Entry> {
   empty: string
   /** What stands on the right instead of the case (More: the console itself, turning). */
   art?: (item: T | null, hidden: boolean) => ReactNode
+  /** No favourites' count (More: its tabs can't be favourites). */
+  noFavorites?: boolean
 }
 
 const PAD_ICON = (
@@ -102,7 +104,7 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
@@ -255,10 +257,14 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         <p className="list-count">
           {countIcon}
           {items.length}
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
-          </svg>
-          {favorites}
+          {!noFavorites && (
+            <>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+              </svg>
+              {favorites}
+            </>
+          )}
           <span className="list-hint">
             <DpadIcon leftRight /> Lists and filters
           </span>

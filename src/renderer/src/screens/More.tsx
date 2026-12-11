@@ -218,6 +218,7 @@ export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
             })
           }}
           menus={[]}
+          noFavorites
           art={(item, hidden) => <MoreStage tab={item?.id ?? null} hidden={hidden} />}
         />
       </div>
