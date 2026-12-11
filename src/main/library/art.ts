@@ -27,6 +27,12 @@ export function handleArtScheme(roots: () => string[], alsoAllowed: (path: strin
     // Audio and video with byte ranges, so they can seek and loop; pictures as they are.
     const type = mediaType(path)
     if (type) return serveMedia(path, type, request.headers.get('range'))
-    return net.fetch(pathToFileURL(path).toString())
+    // Pictures with the header WebGL needs to draw them (list view's 3D box takes the cover as a
+    // texture; the page's origin isn't this scheme's), as mediaRange's audio and video have.
+    return net.fetch(pathToFileURL(path).toString()).then((response) => {
+      const headers = new Headers(response.headers)
+      headers.set('Access-Control-Allow-Origin', '*')
+      return new Response(response.body, { status: response.status, headers })
+    })
   })
 }

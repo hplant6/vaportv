@@ -6,6 +6,7 @@ import type { ToolbarMenu } from '../components/LibraryToolbar'
 import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_BAR_EVENT, useTrapClose } from '../input/focus'
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
+import { BoxStage, preloadCovers } from '../components/BoxStage'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf, synopsisOf } from '../components/spotlightParts'
 
@@ -77,7 +78,9 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
 
   useEffect(() => {
     places.set(placeKey, at)
-  }, [placeKey, at])
+    // The covers either side, so the next box is ready when the cursor gets there.
+    preloadCovers([items[at + 1]?.cover, items[at - 1]?.cover, items[at + 2]?.cover])
+  }, [placeKey, at, items])
   // Another list (or tab): its own place.
   useEffect(() => {
     setIndex(Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
@@ -159,10 +162,8 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
         <ButtonIcon button={controls.sideBar} family={family} /> Filters
       </p>
       {panel}
-      {/* The box: flat for now (step 2); the 3D box replaces it (docs/list-view-plan.md, step 4). */}
-      <div className="list-media" aria-hidden="true">
-        {item.cover && <img className="list-cover" key={item.cover} src={item.cover} alt="" />}
-      </div>
+      {/* The box, floating in 3D (BoxStage). */}
+      <BoxStage cover={item.cover} platform={item.platform} />
     </div>
   )
 }

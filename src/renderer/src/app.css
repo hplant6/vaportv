@@ -9018,23 +9018,15 @@ button {
   font-size: var(--text-label);
 }
 
-/* The box (flat until the 3D one): Alpha's cover place, its bottom fading. */
-.list-media {
+/* The 3D box's canvas (BoxStage): centred where Alpha centres its box (1394 × 562), with room
+   round it for the turn, the float and the shadow. */
+.list-box {
   position: absolute;
-  left: 1122px;
-  top: 165px;
-  width: 543px;
-  height: 794px;
+  left: 1014px;
+  top: 82px;
+  width: 760px;
+  height: 960px;
   pointer-events: none;
-}
-
-.list-cover {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center top;
-  mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.35) 100%);
-  animation: list-fade 220ms ease-out both;
 }
 
 /* "L2 Filters", at the foot on the right of the count. */
