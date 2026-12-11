@@ -24,10 +24,9 @@ export type ThemeNav = 'lamp' | 'capsule' | 'chips'
 /** Card size: Roomy (bigger, fewer across), Standard (as designed), Compact (smaller, more across). */
 export type ThemeDensity = 'roomy' | 'standard' | 'compact'
 /** The top of Home: Recents as a row (Rows), the selected game's art in a band above it (Shelf, as on an Apple TV), or a big banner with its name and description (Hero, as on a Google TV). */
-// Shelf is built (Home.tsx HomeShelf, the caption, console screenshots) but not offered yet: most
-// console games have no high-resolution wide picture for it. Offer it again (add it to
-// THEME_CHOICES.home and the Settings list, and maybe make it Glass's) once a screen scraper brings
-// in high-res screenshots and fanart. A saved 'shelf' is meanwhile read as the starting point's.
+// Shelf needs high-resolution wide pictures, which most console games only have once something has
+// scraped them: it's offered only where ES-DE has scraped data (its fanart, logos and descriptions;
+// renderer theme.ts useEsde), and a saved 'shelf' is read as the starting point's anywhere else.
 export type ThemeHome = 'rows' | 'shelf' | 'hero'
 /** A card's title under it: always, or only on the card the cursor is on. */
 export type ThemeTitles = 'always' | 'focused'
@@ -141,7 +140,7 @@ export const THEME_CHOICES: { [K in keyof ThemeOptions]: readonly ThemeOptions[K
   ghostTitles: [false, true],
   nav: ['lamp', 'capsule', 'chips'],
   density: ['roomy', 'standard', 'compact'],
-  home: ['rows', 'hero']
+  home: ['rows', 'shelf', 'hero']
 }
 
 /** Slate's options from what's saved: anything missing or no longer offered takes the default. */

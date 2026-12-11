@@ -5,6 +5,7 @@ import type { SpotlightDetails } from '../shared/types'
 import type { Config } from './config'
 import { artUrl } from './library/art'
 import type { EmulatedGame } from './library/emulated'
+import { gameMedia, gameText } from './library/esde'
 import { libretroSnap } from './library/libretroSnaps'
 import { emulatedGames, hasSteam, steamRoot } from './library/recents'
 import { activeUserDir, steamGameHero } from './library/steam'
@@ -124,8 +125,16 @@ function gameById(config: Config, id: string): Promise<EmulatedGame | undefined>
   return games.byId.then((map) => map.get(id))
 }
 
+// What ES-DE scraped goes first: its description, its logo (marquee), and its screenshot ahead of the
+// libretro one (which may mean a download). Its fanart comes with the card already (RecentItem.hero).
 async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const game = await gameById(config, id).catch(() => undefined)
-  const snap = game && (await libretroSnap(game))
-  return snap ? { backdrop: artUrl(snap), snap: true } : {}
+  if (!game) return {}
+  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
+  const snap = media.screenshots ?? (await libretroSnap(game))
+  return {
+    ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
+    logo: media.marquees && artUrl(media.marquees),
+    description: about?.description
+  }
 }

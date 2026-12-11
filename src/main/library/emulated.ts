@@ -6,7 +6,7 @@ import type { LibraryTab, RecentItem, SteamLayout } from '../../shared/types'
 import type { Config } from '../config'
 import { minutes, readFavorites, readHistory, readPlaytime } from '../history'
 import { artUrl } from './art'
-import { gameFacts } from './esde'
+import { gameFacts, gameMedia } from './esde'
 import { isoDate } from './dates'
 import type { Played } from './steam'
 import { hasLibretroThumbnails, libretroAvailable, libretroCover, libretroMissed, noteLibretroMiss } from './libretroThumbnails'
@@ -42,11 +42,20 @@ export function withNames<T extends EmulatedGame>(config: Config, games: T[]): T
   return games.map((game) => (names[game.id] ? { ...game, title: names[game.id] } : game)).sort((a, b) => a.title.localeCompare(b.title))
 }
 
+/**
+ * A game's art. Covers: SteamGridDB's (or one picked by hand), then ES-DE's scraped box art, then
+ * the libretro thumbnails'. The hero (Spotlight, Shelf): SteamGridDB's, then ES-DE's fanart.
+ */
 async function art(game: EmulatedGame): Promise<Played['art'] & { hero?: string }> {
   const cached = await cachedArt(game.artKey)
   const local = game.localWide && existsSync(game.localWide) ? game.localWide : undefined
-  return { portrait: cached.portrait, wide: cached.wide ?? local, hero: cached.hero }
+  const esde = await gameMedia(game, ['covers', 'fanart']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>)
+  const portrait = cached.portrait && cached.portraitFrom !== 'libretro' ? cached.portrait : (esde.covers ?? cached.portrait)
+  return { portrait, wide: cached.wide ?? local, hero: cached.hero ?? esde.fanart }
 }
+
+/** Whether ES-DE already has a cover for it (then the libretro thumbnails aren't asked). */
+const esdeCover = async (game: EmulatedGame): Promise<boolean> => !!(await gameMedia(game, ['covers']).catch(() => ({}) as { covers?: string })).covers
 
 /** `played`: seconds pistonTV has timed it running. */
 export async function emulatedItem(game: EmulatedGame, lastPlayed?: number, favorite = false, played?: number): Promise<RecentItem> {
@@ -119,12 +128,12 @@ function artLabel(name: string): string {
 /** Games already looked for in the libretro thumbnails this run, found or not. */
 const libretroTried = new Set<string>()
 
-/** A cover from the libretro thumbnails, for a game SteamGridDB gave none. */
 /** Whether fillFromLibretro would look: a console it covers, not tried this run, no cover yet. */
 async function libretroPending(game: EmulatedGame): Promise<boolean> {
   return (
     hasLibretroThumbnails(game.platform) &&
     !libretroTried.has(game.artKey) &&
+    !(await esdeCover(game)) &&
     (await libretroAvailable(game.platform)) &&
     !(await cachedArt(game.artKey)).portrait &&
     !(await libretroMissed(game.artKey))
@@ -135,6 +144,7 @@ async function fillFromLibretro(game: EmulatedGame): Promise<boolean> {
   if (!hasLibretroThumbnails(game.platform)) return false
   if (libretroTried.has(game.artKey)) return false
   libretroTried.add(game.artKey)
+  if (await esdeCover(game)) return false
   if ((await cachedArt(game.artKey)).portrait) return false
   if (await libretroMissed(game.artKey)) return false
   if (!(await libretroAvailable(game.platform))) return false
@@ -145,7 +155,7 @@ async function fillFromLibretro(game: EmulatedGame): Promise<boolean> {
   }
   // Loaded here, not at the top: it needs Electron, which the tests run without.
   const { webCover } = await import('./webImages')
-  await savePortrait(game.artKey, await webCover(cover.url), cover.url, false)
+  await savePortrait(game.artKey, await webCover(cover.url), cover.url, false, 'libretro')
   return true
 }
 

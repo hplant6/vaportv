@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BackdropStyle } from '../../shared/types'
-import { slateOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
+import { SLATE_DEFAULT, slateOptions, type ThemeHome, type ThemeId, type ThemeOptions } from '../../shared/theme'
 
 // The app's look (Settings → Theme; the model is shared/theme.ts). The CSS side is tokens.css: :root is
 // pistonTV, and Slate is :root[data-theme='slate'] plus one attribute on <html> per option
@@ -153,9 +153,33 @@ export function useTheme(): ThemeId {
   return theme
 }
 
+// Whether ES-DE has scraped data on this box (asked once): the Shelf is offered, and shown, only then.
+let esde = false
+void (typeof window !== 'undefined' && window.steamtv?.esdeAvailable ? window.steamtv.esdeAvailable() : Promise.resolve(false)).then((found) => {
+  if (!found) return
+  esde = true
+  window.dispatchEvent(new Event(THEME_CHANGED_EVENT))
+}, () => undefined)
+
+/** Whether ES-DE has scraped data here (the Shelf's pictures), re-rendering once that's known. */
+export function useEsde(): boolean {
+  const [found, setFound] = useState(esde)
+  useEffect(() => {
+    const on = (): void => setFound(esde)
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return found
+}
+
+/** Slate's Top of Home as it shows: a saved Shelf without ES-DE's pictures is the starting point's. */
+export function shownHome(home: ThemeHome): ThemeHome {
+  return home === 'shelf' && !esde ? (SLATE_DEFAULT.home === 'shelf' ? 'rows' : SLATE_DEFAULT.home) : home
+}
+
 /** The top of Home (Slate's Home option; pistonTV's is always Rows), re-rendering when it changes. */
 export function useHomeTop(): ThemeHome {
-  const read = (): ThemeHome => (state.id === 'slate' ? state.slate.home : 'rows')
+  const read = (): ThemeHome => (state.id === 'slate' ? shownHome(state.slate.home) : 'rows')
   const [top, setTop] = useState(read)
   useEffect(() => {
     const on = (): void => setTop(read())

@@ -1491,6 +1491,8 @@ export interface SteamTvApi {
   }
   /** The Spotlight layout's details for a card (by its id), as far as they're known. */
   spotlight(id: string): Promise<SpotlightDetails>
+  /** Whether ES-DE has scraped descriptions or media on this box (Settings offers the Shelf only then). */
+  esdeAvailable(): Promise<boolean>
   /** A GitHub issue link (and its QR code) for a bug report. */
   makeBugReport(input: BugReportInput): Promise<BugReport>
   /** Report a problem closed: its details page stops. */

@@ -1800,6 +1800,37 @@ describe('ES-DE game facts', () => {
     expect(matchKey('ABZU [0100C1300BBC6000][v0][BASE].nsp')).toBe('abzu')
     expect(matchKey('Batman： Arkham City™.desktop')).toBe(matchKey('Batman Arkham City'))
   })
+  it('reads the rest of an entry: description, makers, players, rating', async () => {
+    const { parseGamelist } = await import('./esde')
+    const [entry] = parseGamelist(`<gameList><game><path>./Aladdin (USA).zip</path><name>Disney's Aladdin</name>
+      <desc>Jafar &amp; the lamp.</desc><rating>0.8</rating><developer>Capcom</developer><publisher>Capcom</publisher><players>1</players></game></gameList>`)
+    expect(entry).toMatchObject({ description: 'Jafar & the lamp.', rating: 0.8, developer: 'Capcom', publisher: 'Capcom', players: '1' })
+  })
+
+  it("finds a game's scraped media, in ES-DE's own folder or the one its settings name", async () => {
+    const home = await mkdtemp(join(tmpdir(), 'steamtv-esde-'))
+    const media = join(home, 'elsewhere')
+    for (const [kind, file] of [['covers', 'Aladdin (USA).png'], ['fanart', 'Aladdin (USA).jpg'], ['marquees', 'Aladdin (USA).png'], ['covers', 'Sub/Earthbound (USA).png']]) {
+      await mkdir(join(media, 'snes', kind, file.includes('/') ? 'Sub' : ''), { recursive: true })
+      await writeFile(join(media, 'snes', kind, file), '')
+    }
+    await mkdir(join(home, 'settings'), { recursive: true })
+    await writeFile(join(home, 'settings', 'es_settings.xml'), `<string name="MediaDirectory" value="${media}/" />`)
+    vi.stubEnv('STEAMTV_ESDE_HOME', home)
+    try {
+      const { gameMedia, mediaDir, hasEsdeData } = await import('./esde')
+      expect(await mediaDir()).toBe(media)
+      const aladdin = await gameMedia({ id: 'snes:a', title: "Disney's Aladdin", platform: 'snes', path: '/roms/snes/Aladdin (USA).sfc' }, ['covers', 'fanart', 'marquees', 'screenshots'])
+      expect(aladdin).toEqual({ covers: join(media, 'snes', 'covers', 'Aladdin (USA).png'), fanart: join(media, 'snes', 'fanart', 'Aladdin (USA).jpg'), marquees: join(media, 'snes', 'marquees', 'Aladdin (USA).png') })
+      // In a sub-folder, and matched by title when the file's name differs.
+      expect((await gameMedia({ id: 'snes:e', title: 'EarthBound', platform: 'snes' }, ['covers'])).covers).toBe(join(media, 'snes', 'covers', 'Sub', 'Earthbound (USA).png'))
+      expect(await gameMedia({ id: 'snes:z', title: 'Zelda', platform: 'snes' })).toEqual({})
+      expect(await hasEsdeData()).toBe(true)
+    } finally {
+      vi.unstubAllEnvs()
+      await rm(home, { recursive: true, force: true })
+    }
+  })
 })
 
 describe('Steam store facts', () => {

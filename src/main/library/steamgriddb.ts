@@ -46,6 +46,8 @@ interface IndexEntry {
   checkedAt: number
   /** Chosen by hand in the Artwork window: automatic lookups leave it alone. */
   manual?: boolean
+  /** The portrait came from the libretro thumbnails (a last resort: ES-DE's scraped cover goes ahead of it). */
+  portraitFrom?: 'libretro'
 }
 
 let index: Record<string, IndexEntry> | null = null
@@ -139,13 +141,13 @@ async function findGame(key: string, title: string): Promise<number | null> {
 }
 
 /** Cached art for a game, without any network access. */
-export async function cachedArt(cacheKey: string): Promise<{ portrait?: string; wide?: string; hero?: string; icon?: string }> {
+export async function cachedArt(cacheKey: string): Promise<{ portrait?: string; wide?: string; hero?: string; icon?: string; portraitFrom?: 'libretro' }> {
   const entry = (await loadIndex())[cacheKey]
   const keep = (name?: string | null): string | undefined => {
     const path = name && join(ART_CACHE, basename(name))
     return path && existsSync(path) ? path : undefined
   }
-  return { portrait: keep(entry?.portrait), wide: keep(entry?.wide), hero: keep(entry?.hero), icon: keep(entry?.icon) }
+  return { portrait: keep(entry?.portrait), wide: keep(entry?.wide), hero: keep(entry?.hero), icon: keep(entry?.icon), portraitFrom: entry?.portraitFrom }
 }
 
 /**
@@ -244,14 +246,14 @@ export async function chooseArt(key: string, cacheKey: string, gameId: number, c
  * to a PNG. The game's other art stays. A manual one (picked by hand) is never replaced
  * by automatic lookups.
  */
-export async function savePortrait(cacheKey: string, png: Buffer, source: string, manual = true): Promise<void> {
+export async function savePortrait(cacheKey: string, png: Buffer, source: string, manual = true, from?: 'libretro'): Promise<void> {
   const all = await loadIndex()
   const old = all[cacheKey]
   const hash = (s: string, n: number): string => createHash('sha1').update(s).digest('hex').slice(0, n)
   const file = `${hash(cacheKey, 16)}-portrait-${hash(source, 6)}.png`
   await mkdir(ART_CACHE, { recursive: true })
   await writeFile(join(ART_CACHE, file), png)
-  all[cacheKey] = { gameId: old?.gameId ?? null, wide: old?.wide, hero: old?.hero, icon: old?.icon, checkedAt: old?.checkedAt ?? Date.now(), manual, portrait: file }
+  all[cacheKey] = { gameId: old?.gameId ?? null, wide: old?.wide, hero: old?.hero, icon: old?.icon, checkedAt: old?.checkedAt ?? Date.now(), manual, portrait: file, portraitFrom: from }
   await saveIndex()
   if (old?.portrait && old.portrait !== file) await rm(join(ART_CACHE, basename(old.portrait)), { force: true })
 }

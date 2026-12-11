@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, setSlate, THEME_CHANGED_EVENT, THEMES } from '../theme'
+import { currentSlate, currentTheme, chooseTheme, setSlate, shownHome, THEME_CHANGED_EVENT, THEMES, useEsde } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -72,6 +72,12 @@ const HOMES: Choices<'home'> = [
   { id: 'rows', name: 'Rows' },
   { id: 'hero', name: 'Hero' }
 ]
+/** With ES-DE's scraped pictures on the box, the Shelf too: the selected game's fanart across the top. */
+const HOMES_WITH_SHELF: Choices<'home'> = [
+  { id: 'rows', name: 'Rows' },
+  { id: 'shelf', name: 'Shelf' },
+  { id: 'hero', name: 'Hero' }
+]
 const TITLES: Choices<'titles'> = [
   { id: 'always', name: 'Always' },
   { id: 'focused', name: 'Under the cursor' }
@@ -81,6 +87,7 @@ const TITLES: Choices<'titles'> = [
 export function ThemeSettings() {
   const [theme, setTheme] = useState(currentTheme)
   const [options, setOptions] = useState(currentSlate)
+  const esde = useEsde()
   useEffect(() => {
     // Slate's saved options arrive a moment after start.
     const on = (): void => {
@@ -209,7 +216,10 @@ export function ThemeSettings() {
             <h3 className="settings-heading display">Layout</h3>
             <div className="setting-list" data-focus-memory="settings-theme-layout">
               {select('density', 'Card size', 'Roomy: bigger cards, fewer across. Compact: smaller, more across', DENSITIES)}
-              {select('home', 'Top of Home', 'Hero: Recents under a big banner of the selected game, with its name and description', HOMES)}
+              {/* A saved Shelf without ES-DE's pictures shows as what Home falls back to. */}
+              <SelectRow name="Top of Home" detail={esde ? "Shelf: the selected game's art across the top (from ES-DE). Hero: a big banner with its name and description" : 'Hero: Recents under a big banner of the selected game, with its name and description'}>
+                <RowSelect id="theme-home" label="Top of Home" value={shownHome(options.home)} options={esde ? HOMES_WITH_SHELF : HOMES} onPick={(value) => set('home', value)} />
+              </SelectRow>
             </div>
           </div>
 
