@@ -95,11 +95,13 @@ function makeBox(loaded: Loaded, platform: string): Box {
   front.anisotropy = 4
   front.needsUpdate = true
   const textures: THREE.Texture[] = [front]
-  // The board: black, lit, so its edges catch the light a little. Faces: +x, -x, +y, -y, +z (the
-  // cover, unlit so it keeps its own colours), -z.
-  const board = (): THREE.Material => new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5, metalness: 0 })
-  const materials: THREE.Material[] = [board(), board(), board(), board(), new THREE.MeshBasicMaterial({ map: front }), board()]
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials)
+  // The case: the cover on its faces (unlit, so it keeps its own colours), its sides and rounded
+  // rim black and lit, so they catch the light a little.
+  const materials: THREE.Material[] = [
+    new THREE.MeshBasicMaterial({ map: front }),
+    new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
+  ]
+  const mesh = new THREE.Mesh(roundedCase(width, height, depth), materials)
   const shadowMap = shadowTexture()
   textures.push(shadowMap)
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
@@ -111,6 +113,43 @@ function makeBox(loaded: Loaded, platform: string): Box {
   group.add(shadow, mesh)
   mesh.name = 'box'
   return { group, materials, textures, since: performance.now() }
+}
+
+/**
+ * A game case's shape, rounded as a DVD or PS3 case is (Henry): a rounded rectangle extruded to the
+ * depth, its edges softly bevelled. Its faces (group 0) carry the cover, stretched over the whole
+ * face; its sides and bevel (group 1) are the black rim. Centred on the origin, the front facing +z.
+ */
+function roundedCase(width: number, height: number, depth: number): THREE.BufferGeometry {
+  const bevel = Math.min(0.014, depth * 0.3)
+  const w = width - 2 * bevel
+  const h = height - 2 * bevel
+  const r = Math.min(w, h) * 0.05
+  const shape = new THREE.Shape()
+  shape.moveTo(r, 0)
+  shape.lineTo(w - r, 0)
+  shape.quadraticCurveTo(w, 0, w, r)
+  shape.lineTo(w, h - r)
+  shape.quadraticCurveTo(w, h, w - r, h)
+  shape.lineTo(r, h)
+  shape.quadraticCurveTo(0, h, 0, h - r)
+  shape.lineTo(0, r)
+  shape.quadraticCurveTo(0, 0, r, 0)
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.001, depth - 2 * bevel),
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 6
+  })
+  // The cover across the face: 0–1 over the shape (Extrude's own UVs are in shape units).
+  const position = geometry.attributes.position
+  const uv = geometry.attributes.uv
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / w, position.getY(i) / h)
+  uv.needsUpdate = true
+  geometry.center()
+  return geometry
 }
 
 function dispose(box: Box): void {

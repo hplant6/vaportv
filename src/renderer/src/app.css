@@ -9008,6 +9008,8 @@ button {
   width: 1000px;
   height: 1080px;
   overflow: hidden;
+  /* A name leaving the top fades out under the line (560px), never crossing it (Henry). */
+  mask-image: linear-gradient(to bottom, transparent 561px, #000 606px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -9262,10 +9264,16 @@ button {
   transform: rotateY(-17deg) rotateX(-9deg);
 }
 
+.list-video {
+  --video-r: 18px;
+}
+
 .list-video-front {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Rounded like a DVD or PS3 case (Henry), as the box. */
+  border-radius: var(--video-r);
   background: #000;
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
 }
@@ -9273,10 +9281,11 @@ button {
 /* The board's right edge, going back from the front; lit from the right, as the box's. */
 .list-video-side {
   position: absolute;
-  top: 0;
-  left: var(--video-w);
+  /* Short of the rounded corners, so it doesn't stick out past them. */
+  top: var(--video-r);
+  left: calc(var(--video-w) - 1px);
   width: var(--video-d);
-  height: var(--video-h);
+  height: calc(var(--video-h) - 2 * var(--video-r));
   transform-origin: left center;
   transform: rotateY(90deg);
   background: linear-gradient(to right, #3a3a3a, #1e1e1e);
@@ -9285,9 +9294,9 @@ button {
 /* Its top edge, going back from the front. */
 .list-video-top {
   position: absolute;
-  left: 0;
-  top: calc(var(--video-d) * -1);
-  width: var(--video-w);
+  left: var(--video-r);
+  top: calc(var(--video-d) * -1 + 1px);
+  width: calc(var(--video-w) - 2 * var(--video-r));
   height: var(--video-d);
   transform-origin: center bottom;
   transform: rotateX(90deg);
