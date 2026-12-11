@@ -8967,7 +8967,7 @@ button {
   margin: 0;
   /* The list's size (Henry); wrapping before the video frame (its left edge at 1021px). */
   max-width: 880px;
-  font: 400 var(--text-label) / 1.2 var(--font-body);
+  font: 400 28px/1.2 var(--font-body);
 }
 
 .list-fact {
@@ -9010,7 +9010,7 @@ button {
   left: 0;
   top: 0;
   max-width: 900px;
-  font: 400 var(--text-label) / 1.08 var(--font-body);
+  font: 400 28px/1.08 var(--font-body);
   text-transform: capitalize;
   white-space: nowrap;
   overflow: hidden;
