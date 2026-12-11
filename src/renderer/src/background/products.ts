@@ -70,7 +70,8 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     // didn't suit). A copy of its own, so the website can change its TV. Its screen shows pistonTV's logo.
     model: 'private/apps-crt.vtm',
     bloom: false,
-    screen: { image: 'private/screen-apps.jpg', material: 'Screen', modelUv: true }
+    // Its glass has no UVs for a picture (the website projects one flat, too): laid across it.
+    screen: { image: 'private/screen-apps.jpg', material: 'Screen' }
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {
