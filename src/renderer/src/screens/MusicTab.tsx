@@ -26,6 +26,8 @@ import { PLAYLIST_SONG_EVENT } from '../music/SongMenu'
 import { OnScreenKeyboard } from '../components/Keyboard'
 import { toast } from '../components/Toast'
 import { remember, remembered, SideGrid, useSideBarOpen } from './sideLayout'
+import { ListView, type ListSelected } from './ListView'
+import { useTabLayout } from '../theme'
 
 // The Music tab, laid out as the game and Video tabs are: its lists stacked down the page as
 // sections, each in the style chosen in its Customize window (Spotlight, Carousel or a grid),
@@ -109,6 +111,21 @@ type Card = { kind: 'album'; album: MusicAlbum } | { kind: 'artist'; artist: Art
 
 interface MusicList extends SideList<Card> {}
 
+/** A card in list view: its name and what list view shows of it (worked out with the card). */
+type MusicEntry = { id: string; title: string; favorite?: boolean; selected: ListSelected }
+const NO_ENTRY: ListSelected = { facts: [], caseKind: 'music', media: null, soloBoard: false, attrs: {}, open: () => undefined }
+/** List view's hook for the Music tab: the entry already says it all. */
+function useEntrySelected(entry: MusicEntry | null): ListSelected {
+  return entry?.selected ?? NO_ENTRY
+}
+
+/** The count's icon in list view: a note. */
+const NOTE_ICON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 17.5V6.2l11-2.2v11.3a3 3 0 1 1-2-2.8V7.3l-7 1.4v8.8a3 3 0 1 1-2-2.8Z" />
+  </svg>
+)
+
 /** How the cards look, from the tab's Customize window: sleeves to wrap albums in ([] for none), and which albums are hidden (faded when shown). */
 const MusicCardContext = createContext<{ sleeves: string[]; hidden: Set<string>; photos: Record<string, string> }>({ sleeves: [], hidden: new Set(), photos: {} })
 
@@ -137,7 +154,9 @@ function cardKey(card: Card): string {
 }
 
 export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
-  const open = useSideBarOpen(SCREEN)
+  const layout = useTabLayout()
+  // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
+  const open = useSideBarOpen(SCREEN, layout !== 'list')
   const [albums, setAlbums] = useState<MusicAlbum[] | null>(null)
   const [places, setPlaces] = useState<MusicPlace[]>([])
   const [status, setStatus] = useState<MusicIndexStatus | null>(null)
@@ -403,63 +422,39 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
     }
   }
 
-  return (
-    <MusicCardContext.Provider value={cardLook}>
-    <div className={`page side-layout stacked music-tab${open ? '' : ' closed'}${cardLook.sleeves.length ? ' sleeved' : ''}`}>
-      <NavBar active="music" onNavigate={onNavigate} />
-      <SideBar
-        tab={SCREEN}
-        title="Music"
-        lists={barLists}
-        selected={current?.id ?? ''}
-        open={open}
-        onSelect={(id) => {
-          select(id)
-          setJump((was) => ({ id: sectionId(id), n: (was?.n ?? 0) + 1 }))
-        }}
-        targetOf={(id) => `#${sectionId(id)} [data-focusable]`}
-        actions={[{ id: 'sources', label: 'Add music', onClick: () => openSources(document.activeElement as HTMLElement | null) }]}
-        onCustomize={() => setCustomizing(true)}
-      />
-      <div className="page-viewport">
-        <SideGrid backTo={open && current ? `#${sideListId(current.id)}` : undefined} jump={jump}>
-          <LibraryToolbar menus={menus} />
-          {reading && <p className="music-tab-reading">{reading}</p>}
-          {!loaded ? (
-            <p className="empty-note">Looking for your music…</p>
-          ) : (
-            shownSections.map((section, index) => {
-              const list = all.find((l) => l.id === section.id)!
-              const title = titleOf(list)
-              const memoryKey = `music:${list.id}:${sort}`
-              const isDefault = index === 0
-              // The cursor in this section: the bar follows it.
-              const follow = (): void => select(list.id)
-              if (!list.items.length)
-                return (
-                  <section key={list.id} id={sectionId(list.id)} className="stack-section empty">
-                    <h2 className="section-label display">{title}</h2>
-                    <p className="empty-note">{list.empty}</p>
-                  </section>
-                )
-              return (
-                <div key={list.id} className={`stack-section ${section.style}`} onFocusCapture={follow}>
-                  {section.style === 'carousel' ? (
-                    <div id={sectionId(list.id)}>
-                      <MusicCardRow title={title} cards={list.items} memoryKey={memoryKey} hasDefault={isDefault} favorites={favorites.albumIds} onOpen={openCard} />
-                    </div>
-                  ) : (
-                    <section id={sectionId(list.id)} className="collection-grid">
-                      <h2 className="section-label display">{title}</h2>
-                      <CardGrid cards={list.items} memory={memoryKey} hasDefault={isDefault} favorites={favorites.albumIds} onOpen={openCard} />
-                    </section>
-                  )}
-                </div>
-              )
-            })
-          )}
-        </SideGrid>
-      </div>
+  // Each card as a list view entry: its name, its facts, its cover, and opening it as its card does.
+  const entryOf = (card: Card): MusicEntry => {
+    const songs = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
+    const base = { caseKind: 'music', media: null, soloBoard: false, attrs: {} as Record<string, string>, open: (from: HTMLElement) => openCard(card, from) }
+    if (card.kind === 'album') {
+      const a = card.album
+      const minutes = Math.round(a.duration / 60)
+      return {
+        id: a.id,
+        title: a.title,
+        favorite: favorites.albumIds.has(a.id),
+        selected: {
+          ...base,
+          facts: [a.artist, a.year ? String(a.year) : undefined, a.genre, songs(a.songs), minutes ? `${minutes} min` : undefined, a.included ? 'Included with pistonTV' : undefined].filter((f): f is string => !!f),
+          cover: a.cover,
+          attrs: { 'data-album-id': a.id, 'data-title': a.title }
+        }
+      }
+    }
+    if (card.kind === 'artist') {
+      const n = card.artist.albums.length
+      return { id: `artist:${card.artist.name}`, title: card.artist.name, selected: { ...base, facts: [`${n} ${n === 1 ? 'album' : 'albums'}`], cover: photos[card.artist.name] ?? card.artist.albums.find((x) => x.cover)?.cover } }
+    }
+    if (card.kind === 'liked') return { id: 'liked', title: 'Liked songs', selected: { ...base, facts: [songs(card.songs.length)], cover: card.songs.find((x) => x.cover)?.cover } }
+    if (card.kind === 'playlist') return { id: card.playlist.id, title: card.playlist.name, selected: { ...base, facts: [songs(card.playlist.songs.length)], cover: card.playlist.songs.find((x) => x.cover)?.cover } }
+    if (card.kind === 'place') return { id: `place:${card.place.path}`, title: card.place.name, selected: { ...base, facts: [card.place.kind === 'network' ? 'Network share' : card.place.kind === 'drive' ? 'Drive' : 'Folder'] } }
+    return { id: 'add', title: 'Add your music', selected: { ...base, facts: ['From a drive, a share, or this TV'] } }
+  }
+
+  // The windows that open over the tab (an album, an artist, liked songs, a playlist, album options,
+  // sources, Customize), in either layout.
+  const windows = (
+    <>
       {customizing && (
         <TabCustomize
           tab={SCREEN}
@@ -577,6 +572,93 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           }}
         />
       )}
+    </>
+  )
+
+  // List view (Settings → Theme → Layout → List), as the other tabs: the list chosen in the lists
+  // panel, Sort and Genre in the filters, each card an entry (its cover on a CD case).
+  if (layout === 'list' && loaded)
+    return (
+      <MusicCardContext.Provider value={cardLook}>
+        <div className="page list-layout music-tab">
+          <NavBar active="music" onNavigate={onNavigate} />
+          <ListView
+            placeKey={`${SCREEN}:${current?.id ?? 'recent-played'}:${sort}:${genre}`}
+            tab={SCREEN}
+            items={(current?.items ?? []).map(entryOf)}
+            useSelected={useEntrySelected}
+            coverOf={(entry) => entry.selected.cover}
+            countIcon={NOTE_ICON}
+            consoleName="Music"
+            empty={current?.empty ?? 'Nothing here yet.'}
+            lists={barLists.map((l) => ({ id: l.id, name: l.name, count: l.items.length, section: l.section }))}
+            list={current?.id ?? ''}
+            onList={select}
+            menus={menus}
+          />
+          {windows}
+        </div>
+      </MusicCardContext.Provider>
+    )
+
+  return (
+    <MusicCardContext.Provider value={cardLook}>
+    <div className={`page side-layout stacked music-tab${open ? '' : ' closed'}${cardLook.sleeves.length ? ' sleeved' : ''}`}>
+      <NavBar active="music" onNavigate={onNavigate} />
+      <SideBar
+        tab={SCREEN}
+        title="Music"
+        lists={barLists}
+        selected={current?.id ?? ''}
+        open={open}
+        onSelect={(id) => {
+          select(id)
+          setJump((was) => ({ id: sectionId(id), n: (was?.n ?? 0) + 1 }))
+        }}
+        targetOf={(id) => `#${sectionId(id)} [data-focusable]`}
+        actions={[{ id: 'sources', label: 'Add music', onClick: () => openSources(document.activeElement as HTMLElement | null) }]}
+        onCustomize={() => setCustomizing(true)}
+      />
+      <div className="page-viewport">
+        <SideGrid backTo={open && current ? `#${sideListId(current.id)}` : undefined} jump={jump}>
+          <LibraryToolbar menus={menus} />
+          {reading && <p className="music-tab-reading">{reading}</p>}
+          {!loaded ? (
+            <p className="empty-note">Looking for your music…</p>
+          ) : (
+            shownSections.map((section, index) => {
+              const list = all.find((l) => l.id === section.id)!
+              const title = titleOf(list)
+              const memoryKey = `music:${list.id}:${sort}`
+              const isDefault = index === 0
+              // The cursor in this section: the bar follows it.
+              const follow = (): void => select(list.id)
+              if (!list.items.length)
+                return (
+                  <section key={list.id} id={sectionId(list.id)} className="stack-section empty">
+                    <h2 className="section-label display">{title}</h2>
+                    <p className="empty-note">{list.empty}</p>
+                  </section>
+                )
+              return (
+                <div key={list.id} className={`stack-section ${section.style}`} onFocusCapture={follow}>
+                  {section.style === 'carousel' ? (
+                    <div id={sectionId(list.id)}>
+                      <MusicCardRow title={title} cards={list.items} memoryKey={memoryKey} hasDefault={isDefault} favorites={favorites.albumIds} onOpen={openCard} />
+                    </div>
+                  ) : (
+                    <section id={sectionId(list.id)} className="collection-grid">
+                      <h2 className="section-label display">{title}</h2>
+                      <CardGrid cards={list.items} memory={memoryKey} hasDefault={isDefault} favorites={favorites.albumIds} onOpen={openCard} />
+                    </section>
+                  )}
+                </div>
+              )
+            })
+          )}
+        </SideGrid>
+      </div>
+      {windows}
     </div>
     </MusicCardContext.Provider>
   )

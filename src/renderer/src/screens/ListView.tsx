@@ -56,8 +56,8 @@ export interface ListSelected {
   soloBoard: boolean
   /** The attributes Y, X and Start act on (as on its card). */
   attrs: Record<string, string>
-  /** A: what its card does. */
-  open: () => void
+  /** A: what its card does (the title stands in for its card: windows open from it). */
+  open: (from: HTMLElement) => void
 }
 
 /** An entry in the list: a game, a film, an episode. */
@@ -217,7 +217,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             aria-label={item.title}
             onFocus={() => setOwning(true)}
             onBlur={() => setOwning(false)}
-            onClick={selected.open}
+            onClick={(event) => selected.open(event.currentTarget)}
           >
             {/* Keyed, so a new entry's name fades in; the button itself stays (it has the cursor). */}
             <span key={keyOf(item)}>{item.title}</span>
