@@ -8890,7 +8890,7 @@ button {
   top: 130px;
   height: 76px;
   display: flex;
-  align-items: center;
+  align-items: center;  gap: 28px;
 }
 
 .list-console img {
@@ -8911,10 +8911,10 @@ button {
 /* The selected game: Alpha's selected name (2.6× the size of the names below,
    each word capitalised), with the facts and synopsis under it, down to where the names start. */
 /* The console turning under its logo (ConsoleSpin, the left bar's size). */
-.list-model {
-  position: absolute;
-  left: 90px;
-  top: 222px;
+.list-console .list-model {
+  width: 260px;
+  height: 146px;
+  margin: 0;
 }
 
 /* The title and its facts, down by the names (Henry: no synopsis): their foot just above the
@@ -9076,16 +9076,12 @@ button {
   pointer-events: none;
 }
 
-/* "◀▶ Lists and filters", at the foot on the right. */
+/* "◀▶ Lists and filters", on the count's line after the numbers. */
 .list-hint {
-  position: absolute;
-  right: 96px;
-  /* Below the video frame's foot (1004px). */
-  top: 1024px;
-  margin: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin-left: 34px;
   font: 400 24px/1 var(--font-body);
   opacity: 0.8;
 }

@@ -163,9 +163,12 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
     <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
-        <div className="list-console">{logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}</div>
-        {/* The console turning slowly under its logo, as in the left bar (nothing for one without a model). */}
-        <ConsoleSpin tab={tab} className="side-bar-model list-model" />
+        {/* The console's logo, and its model turning slowly beside it (Henry: as one header, leaving
+            the space under it open; nothing for a console without a model). */}
+        <div className="list-console">
+          {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
+          <ConsoleSpin tab={tab} className="side-bar-model list-model" />
+        </div>
         <div className="list-head">
           <button
             ref={title}
@@ -216,11 +219,11 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
           </svg>
           {favorites}
+          <span className="list-hint">
+            <DpadIcon leftRight /> Lists and filters
+          </span>
         </p>
       </div>
-      <p className="list-hint">
-        <DpadIcon leftRight /> Lists and filters
-      </p>
       {/* The box, floating in 3D (BoxStage), and the video frame over its lower left: put away while a panel's out. */}
       <div className="list-art">
         <BoxStage cover={item.cover} platform={item.platform} hidden={!!panel} />
