@@ -208,6 +208,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           <NavBar active={screen} onNavigate={onNavigate} />
           <ListView
             placeKey={`${screen}:${current?.id ?? 'all'}`}
+            tab={screen}
             items={current?.items ?? []}
             logo={LOGOS[screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : screen] ?? LOGOS[screen]}
             consoleName={label}

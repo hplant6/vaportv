@@ -8910,15 +8910,22 @@ button {
 
 /* The selected game: Alpha's selected name (2.6× the size of the names below,
    each word capitalised), with the facts and synopsis under it, down to where the names start. */
+/* The console turning under its logo (ConsoleSpin, the left bar's size). */
+.list-model {
+  position: absolute;
+  left: 90px;
+  top: 222px;
+}
+
+/* The title and its facts, down by the names (Henry: no synopsis): their foot just above the
+   first name, however many lines the title takes. */
 .list-head {
   position: absolute;
   left: 96px;
-  top: 262px;
-  height: 410px;
+  bottom: 418px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
-  overflow: hidden;
+  gap: 22px;
 }
 
 .list-title {
@@ -8957,7 +8964,16 @@ button {
 
 .list-facts {
   margin: 0;
-  font: 400 24px/1.2 var(--font-body);
+  /* Wrapping before the video frame (its left edge at 851px). */
+  max-width: 730px;
+  font: 400 24px/1.35 var(--font-body);
+}
+
+.list-fact {
+  white-space: nowrap;
+}
+
+.list-fact-dot {
   white-space: pre;
 }
 

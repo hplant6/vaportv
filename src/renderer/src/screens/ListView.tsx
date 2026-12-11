@@ -7,7 +7,8 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { BoxStage, preloadCovers } from '../components/BoxStage'
 import { useDetailsState } from '../components/Spotlight'
-import { shelfFactsOf, synopsisOf } from '../components/spotlightParts'
+import { shelfFactsOf } from '../components/spotlightParts'
+import { ConsoleSpin } from '../background/ConsoleSpin'
 
 // List view (Settings → Theme → Game tabs → List; docs/list-view-plan.md), after ES-DE's Alpha
 // theme: the selected game is always the big title at the top, with nothing above it and no
@@ -40,13 +41,15 @@ interface Props {
   list: string
   onList: (id: string) => void
   menus: ToolbarMenu[]
+  /** The tab, for its console's turning model. */
+  tab: string
   /** The console's logo (white), or its name. */
   logo?: string
   consoleName: string
   empty: string
 }
 
-export function ListView({ placeKey, items, logo, consoleName, empty, lists, list, onList, menus }: Props) {
+export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus }: Props) {
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
@@ -136,7 +139,6 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
       </div>
     )
 
-  const synopsis = synopsisOf(d.description)
   const upcoming = items.slice(at + 1, at + 1 + UPCOMING)
   const favorites = items.filter((i) => i.favorite).length
   return (
@@ -144,6 +146,8 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
       {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
       <div className="list-main">
         <div className="list-console">{logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}</div>
+        {/* The console turning slowly under its logo, as in the left bar (nothing for one without a model). */}
+        <ConsoleSpin tab={tab} className="side-bar-model list-model" />
         <div className="list-head">
           <button
             ref={title}
@@ -161,8 +165,15 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
             <span key={item.id}>{item.title}</span>
           </button>
           <div className="list-about" key={`about-${item.id}`}>
-            <p className="list-facts">{shelfFactsOf(item, consoleName, d).join('  ·  ')}</p>
-            {synopsis && <p className="list-synopsis">{synopsis}</p>}
+            {/* Each fact whole: a long line breaks between them, never inside one. */}
+            <p className="list-facts">
+              {shelfFactsOf(item, consoleName, d).map((fact, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
+                  <span className="list-fact">{fact}</span>
+                </span>
+              ))}
+            </p>
           </div>
         </div>
         <ol className="list-upcoming" aria-label="Next">
