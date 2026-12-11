@@ -223,9 +223,16 @@ function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 
     window.addEventListener(TRAP_SIDE_BAR_EVENT, onClose)
     return () => window.removeEventListener(TRAP_SIDE_BAR_EVENT, onClose)
   }, [open, onClose])
+  // Into view within the panel only: scrollIntoView would scroll the page too, and while the
+  // panel's still sliding in from past the edge, that shifted the whole screen sideways.
   const show = (el: HTMLElement): void => {
     focus(el)
-    el.scrollIntoView({ block: 'nearest' })
+    const box = root.current
+    if (!box) return
+    const top = el.offsetTop
+    const bottom = top + el.offsetHeight
+    if (top < box.scrollTop) box.scrollTop = top - 12
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight + 12
   }
   // Into the panel, on the choice that's on, as it comes out.
   useEffect(() => {

@@ -9038,7 +9038,8 @@ button {
    round it for the turn, the float and the shadow. */
 .list-box {
   position: absolute;
-  left: 1014px;
+  /* 170px right of Alpha's centre (Henry: less room on the right). */
+  left: 1184px;
   top: 82px;
   width: 760px;
   height: 960px;
@@ -9049,7 +9050,8 @@ button {
 .list-hint {
   position: absolute;
   right: 96px;
-  top: 1000px;
+  /* Below the video frame's foot (1004px). */
+  top: 1024px;
   margin: 0;
   display: flex;
   align-items: center;
@@ -9065,6 +9067,8 @@ button {
 .list-view {
   --panel-w: 620px;
   --panel-line: rgb(255 255 255 / 0.16);
+  /* The panels wait just past the edges: clipped, so they never make the page wider. */
+  overflow: clip;
 }
 
 .list-main {
@@ -9212,7 +9216,7 @@ button {
   /* Twice the box's first thickness for a disc case (0.12 of the height). */
   --video-d: calc(var(--video-h) * 0.24);
   position: absolute;
-  left: 851px;
+  left: 1021px;
   top: 563px;
   width: var(--video-w);
   height: var(--video-h);
