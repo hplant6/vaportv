@@ -8905,8 +8905,10 @@ button {
 }
 
 .list-console span {
-  /* A tab with no logo (Video): its name, as big as the type scale goes, beside its model. */
+  /* A tab with no logo (Video, Music, Apps): its name, as big as the type scale goes, in the
+     display font's Bold as the consoles' logos are, beside its model. */
   font-size: var(--text-display);
+  font-weight: 700;
 }
 
 /* The selected game: Alpha's selected name (2.6× the size of the names below,
