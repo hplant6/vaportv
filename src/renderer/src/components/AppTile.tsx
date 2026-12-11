@@ -31,6 +31,17 @@ const TOOL_ICONS: Record<string, ReactNode> = {
 /** pistonTV's own apps, by id: the event that opens each. */
 const BUILTIN_EVENTS: Record<string, string> = { files: FILES_EVENT, claude: CLAUDE_EVENT, browser: BROWSER_EVENT, terminal: TERMINAL_EVENT, translator: TRANSLATOR_EVENT }
 
+/** pistonTV's own tools (they open over the screen rather than launching). */
+export const isBuiltinApp = (id: string): boolean => id in BUILTIN_EVENTS
+
+/** Opens an app as its tile does: its setup first if it needs one, a tool over the screen, else a launch. */
+export function openApp(app: AppItem, from: HTMLElement): void {
+  const needsSetup = app.state ? !app.state.ready : false
+  if (needsSetup) window.dispatchEvent(new CustomEvent(APP_SETUP_EVENT, { detail: { app, tile: from } }))
+  else if (app.id in BUILTIN_EVENTS) window.dispatchEvent(new CustomEvent(BUILTIN_EVENTS[app.id], { detail: from }))
+  else startLaunch('app', app.id, app.name, `${app.name} isn't set up on this computer yet`)
+}
+
 export function AppTile({
   app,
   isDefault,
@@ -53,14 +64,7 @@ export function AppTile({
       aria-label={app.name}
       data-app-id={app.id}
       onFocus={onFocus}
-      onClick={(e) =>
-        needsSetup
-          ? window.dispatchEvent(new CustomEvent(APP_SETUP_EVENT, { detail: { app, tile: e.currentTarget } }))
-          : app.id in BUILTIN_EVENTS
-            ? // Part of pistonTV: opens over the screen rather than launching.
-              window.dispatchEvent(new CustomEvent(BUILTIN_EVENTS[app.id], { detail: e.currentTarget }))
-            : startLaunch('app', app.id, app.name, `${app.name} isn't set up on this computer yet`)
-      }
+      onClick={(e) => openApp(app, e.currentTarget)}
     >
       {TOOL_ICONS[app.id] ? (
         <span className="app-tile-name app-tile-tool display">

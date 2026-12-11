@@ -22,7 +22,9 @@ const DEPTH: Record<string, number> = {
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
-  music: 0.16
+  music: 0.16,
+  // Apps: their wide tile on a thin card.
+  app: 0.1
 }
 const DEFAULT_DEPTH = 0.32
 
