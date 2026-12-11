@@ -59,6 +59,8 @@ const ASSETS = [
   { from: 'models/arcade-8bitdo.glb', to: 'joystick.vtm', name: '8BitDo arcade stick model' },
   { from: 'models/neogeo.glb', to: 'neogeo.vtm', name: 'Neo Geo model' },
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
+  // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
+  { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },

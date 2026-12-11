@@ -66,19 +66,11 @@ const GENESIS: Product = {
 
 export const PRODUCTS: Partial<Record<string, Product>> = {
   apps: {
-    // Henry's TV scene from his unreleased ES-DE theme: a plasma TV on a walnut stand, a KAWS figure holding a controller beside it.
-    model: 'private/apps-tv.vtm',
-    elevation: 15,
-    // The lit screen and the controller's glow made it brighter than the consoles: dimmed overall.
-    exposure: 0.7,
-    // Bloom haloed the logo and the controller.
+    // The pistonTV website's retro CRT (Henry, 2026-12-11: the plasma TV on its stand, apps-tv.vtm,
+    // didn't suit). A copy of its own, so the website can change its TV. Its screen shows pistonTV's logo.
+    model: 'private/apps-crt.vtm',
     bloom: false,
-    // The TV shows the pistonTV logo (its screen is mapped properly, 16:9).
-    screen: { image: 'private/screen-apps.jpg', material: 'Material.011', modelUv: true },
-    // The controller's light-up texture glows at 10× in Blender: a white blob here, so barely lit.
-    fix: (material) => {
-      if (material.name === 'Controle.001') material.emissiveIntensity = 0.1
-    }
+    screen: { image: 'private/screen-apps.jpg', material: 'Screen', modelUv: true }
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {
