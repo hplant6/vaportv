@@ -4,30 +4,29 @@ import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
-// right as the boxes do in ES-DE's Alpha theme. Built live from the cover the card has: the cover
-// on the front, the box's shape from the cover's own proportions (an SNES box wide, a DVD case
-// tall), its spine and edges made from the cover's own edge strips, darkened, so every game gets a
-// believable box without box art of its own. Depth by the kind of box (a thin case for discs, a
-// deep carton for cartridges). It floats and sways a little; a new game's box fades in turning to
-// its place. One canvas, drawn at most 30 times a second (less on battery), and not at all while
+// right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
+// 2026-12-11: not wrapped round it), seen almost straight on, the camera a little to the side and
+// above so the edges just show. The board's shape is the cover's own proportions (an SNES box
+// wide, a DVD case tall), its thickness a little more for cartridge cartons than disc cases. It
+// floats and sways a touch; a new game's board fades in turning to its place. One canvas, drawn at most 30 times a second (less on battery), and not at all while
 // the window's hidden or a game is in front.
 
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
 const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
-  ps2: 0.075, ps3: 0.075, ps4: 0.075, xbox: 0.075, xbox360: 0.075, gamecube: 0.075, wii: 0.075, wiiu: 0.075,
-  switch: 0.07, psx: 0.075, dreamcast: 0.075, saturn: 0.08, segacd: 0.08, psp: 0.09, psvita: 0.09, nds: 0.11, n3ds: 0.11,
-  // Cardboard cartridge boxes, and Sega's plastic clamshells.
-  nes: 0.2, snes: 0.2, n64: 0.2, gb: 0.3, gbc: 0.3, gba: 0.3, atari7800: 0.2, jaguar: 0.2, lynx: 0.25, tg16: 0.12,
-  genesis: 0.14, mastersystem: 0.14, gamegear: 0.14, sega32x: 0.14, neogeo: 0.2, arcade: 0.18
+  ps2: 0.06, ps3: 0.06, ps4: 0.06, xbox: 0.06, xbox360: 0.06, gamecube: 0.06, wii: 0.06, wiiu: 0.06,
+  switch: 0.06, psx: 0.06, dreamcast: 0.06, saturn: 0.065, segacd: 0.065, psp: 0.07, psvita: 0.07, nds: 0.075, n3ds: 0.075,
+  // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
+  nes: 0.1, snes: 0.1, n64: 0.1, gb: 0.12, gbc: 0.12, gba: 0.12, atari7800: 0.1, jaguar: 0.1, lynx: 0.11, tg16: 0.07,
+  genesis: 0.08, mastersystem: 0.08, gamegear: 0.08, sega32x: 0.08, neogeo: 0.1, arcade: 0.09
 }
-const DEFAULT_DEPTH = 0.12
+const DEFAULT_DEPTH = 0.08
 
-/** The box's resting turn: enough to show its spine on the left, as Alpha's do. */
-const YAW = 0.42
-const TILT = -0.04
-/** A new box turns in from this much further round, over this long. */
-const TURN_IN = 0.55
+/** Almost straight on, as Alpha's: just enough turn that the left edge shows. */
+const YAW = 0.2
+const TILT = 0.03
+/** A new board turns in from this much further round, over this long. */
+const TURN_IN = 0.35
 const ENTER_MS = 650
 const LEAVE_MS = 260
 
@@ -60,27 +59,6 @@ function loadCover(url: string): Promise<Loaded | null> {
 /** Loads covers ahead of time (the games around the selection). */
 export function preloadCovers(urls: (string | undefined)[]): void {
   for (const url of urls) if (url) void loadCover(url)
-}
-
-/** A strip of the cover's edge, stretched across one face of the box and darkened: its spine, top or bottom. */
-function edgeTexture(image: HTMLImageElement, edge: 'left' | 'right' | 'top' | 'bottom', shade: number): THREE.Texture {
-  const w = image.naturalWidth
-  const h = image.naturalHeight
-  const side = edge === 'left' || edge === 'right'
-  const canvas = document.createElement('canvas')
-  canvas.width = side ? 64 : 512
-  canvas.height = side ? 512 : 64
-  const ctx = canvas.getContext('2d')!
-  const strip = Math.max(1, Math.round((side ? w : h) * 0.035))
-  if (edge === 'left') ctx.drawImage(image, 0, 0, strip, h, 0, 0, canvas.width, canvas.height)
-  if (edge === 'right') ctx.drawImage(image, w - strip, 0, strip, h, 0, 0, canvas.width, canvas.height)
-  if (edge === 'top') ctx.drawImage(image, 0, 0, w, strip, 0, 0, canvas.width, canvas.height)
-  if (edge === 'bottom') ctx.drawImage(image, 0, h - strip, w, strip, 0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = `rgba(0, 0, 0, ${shade})`
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
 }
 
 /** A soft dark ellipse, for the shadow under the box. */
@@ -116,18 +94,11 @@ function makeBox(loaded: Loaded, platform: string): Box {
   front.colorSpace = THREE.SRGBColorSpace
   front.anisotropy = 4
   front.needsUpdate = true
-  const textures = [edgeTexture(image, 'right', 0.45), edgeTexture(image, 'left', 0.3), edgeTexture(image, 'top', 0.25), edgeTexture(image, 'bottom', 0.55), front]
-  // Box faces: +x (right), -x (left: the spine we see), +y, -y, +z (front), -z (back).
-  const lit = (map: THREE.Texture): THREE.Material => new THREE.MeshLambertMaterial({ map, transparent: true })
-  const materials: THREE.Material[] = [
-    lit(textures[0]),
-    lit(textures[1]),
-    lit(textures[2]),
-    lit(textures[3]),
-    // The front keeps the cover's own colours: not lit, so not darkened by the turn.
-    new THREE.MeshBasicMaterial({ map: front, transparent: true }),
-    new THREE.MeshLambertMaterial({ color: 0x111111, transparent: true })
-  ]
+  const textures: THREE.Texture[] = [front]
+  // The board: black, lit, so its edges catch the light a little. Faces: +x, -x, +y, -y, +z (the
+  // cover, unlit so it keeps its own colours), -z.
+  const board = (): THREE.Material => new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.5, metalness: 0, transparent: true })
+  const materials: THREE.Material[] = [board(), board(), board(), board(), new THREE.MeshBasicMaterial({ map: front, transparent: true }), board()]
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials)
   const shadowMap = shadowTexture()
   textures.push(shadowMap)
@@ -175,7 +146,8 @@ function BoxCanvas({ cover, platform }: Props) {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(30, canvas.clientWidth / canvas.clientHeight, 0.1, 20)
-    camera.position.set(0, 0.06, 2.55)
+    // A little to the left of and above the board, looking at it: its left and top edges just show.
+    camera.position.set(-0.22, 0.3, 2.55)
     camera.lookAt(0, 0, 0)
     // One key light from the upper left, as the Studio set's; a soft fill.
     scene.add(new THREE.AmbientLight(0xffffff, 1.1))
@@ -233,7 +205,7 @@ function BoxCanvas({ cover, platform }: Props) {
         for (const m of box.materials) m.opacity = enter
         // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks.
         const bob = moving ? Math.sin(now / 1300) * 0.018 : 0
-        const sway = moving ? Math.sin(now / 2600) * 0.05 : 0
+        const sway = moving ? Math.sin(now / 2600) * 0.025 : 0
         mesh.position.y = bob
         mesh.rotation.set(TILT, YAW + sway + (1 - enter) * TURN_IN, 0)
         shadow.scale.set(1 - bob * 4, 1, 1)
