@@ -9363,16 +9363,42 @@ button {
   height: 330px;
 }
 
-/* Across the whole screen, fading out before the line; above the backdrop (z-index -1 put it
-   under the page here), under the caption. */
+/* Across the whole screen at full strength (Henry: the middle ground between the fade and none):
+   starting under the bar, a short fade at its foot into the columns, no shade over it. Above the
+   backdrop (z-index -1 put it under the page here), under the caption. */
 .home-list-shelf .home-shelf-picture {
   left: -96px;
   height: 560px;
   z-index: 0;
+  mask-image: linear-gradient(to bottom, transparent 92px, #000 150px, #000 calc(100% - 90px), transparent 100%);
+}
+
+.home-list-shelf .spotlight-shade {
+  display: none;
+}
+
+/* A soft dark gradient behind the words on the left only, so they read over a busy picture. */
+.home-list-shelf::after {
+  content: '';
+  position: absolute;
+  left: -96px;
+  top: -118px;
+  width: var(--stage-w);
+  height: 560px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.72) 0, rgb(0 0 0 / 0.5) 38%, rgb(0 0 0 / 0) 62%);
+  mask-image: linear-gradient(to bottom, transparent 92px, #000 150px, #000 calc(100% - 90px), transparent 100%);
 }
 
 .home-list-shelf .shelf-caption {
   width: 100%;
+  z-index: 2;
+}
+
+/* The logo, over the picture's full strength: a shadow to lift it off. */
+.home-list-shelf .shelf-logo {
+  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 0.6));
 }
 
 .home-list-cursor {
