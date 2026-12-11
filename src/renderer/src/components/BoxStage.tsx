@@ -117,13 +117,12 @@ function makeBox(loaded: Loaded, platform: string): Box {
 
 /**
  * A game case's shape, rounded as a DVD or PS3 case is (Henry): a rounded rectangle extruded to the
- * depth, its edges softly bevelled. Its faces (group 0) carry the cover, stretched over the whole
- * face; its sides and bevel (group 1) are the black rim. Centred on the origin, the front facing +z.
+ * depth. Its faces (group 0) carry the cover, right to the edge; its sides (group 1) are black. Centred on the origin, the front facing +z.
  */
 function roundedCase(width: number, height: number, depth: number): THREE.BufferGeometry {
-  const bevel = Math.min(0.014, depth * 0.3)
-  const w = width - 2 * bevel
-  const h = height - 2 * bevel
+  // No bevel: it ringed the cover with a black rim; the cover runs right to the rounded edge (Henry).
+  const w = width
+  const h = height
   const r = Math.min(w, h) * 0.05
   const shape = new THREE.Shape()
   shape.moveTo(r, 0)
@@ -135,14 +134,7 @@ function roundedCase(width: number, height: number, depth: number): THREE.Buffer
   shape.quadraticCurveTo(0, h, 0, h - r)
   shape.lineTo(0, r)
   shape.quadraticCurveTo(0, 0, r, 0)
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.001, depth - 2 * bevel),
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 3,
-    curveSegments: 6
-  })
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 8 })
   // The cover across the face: 0–1 over the shape (Extrude's own UVs are in shape units).
   const position = geometry.attributes.position
   const uv = geometry.attributes.uv
