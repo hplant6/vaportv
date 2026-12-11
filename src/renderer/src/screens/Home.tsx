@@ -101,7 +101,7 @@ function HomeSections({ data, onNavigate }: { data: HomeData; onNavigate: (scree
  * top of the screen, behind the bar, fading out into the page above the row; its name and a line of
  * facts over the picture's lower left.
  */
-function HomeShelf({ item }: { item: RecentItem | null }) {
+export function HomeShelf({ item }: { item: RecentItem | null }) {
   const consoleName = item ? TAB_LIST.find((tab) => tab.id === item.platform)?.label : undefined
   const picture = useShelfPicture()
   return (

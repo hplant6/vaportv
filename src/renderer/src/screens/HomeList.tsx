@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { HomeData, RecentItem } from '../../../shared/types'
 import { BoxStage, preloadCovers } from '../components/BoxStage'
-import { NavBar, TABS, type Screen } from '../components/NavBar'
+import { NavBar, type Screen } from '../components/NavBar'
+import { HomeShelf } from './Home'
 import { type Direction, focus, OWN_DIRECTION_EVENT } from '../input/focus'
 import { play } from '../input/sounds'
 import { useGameSelected } from './ListView'
@@ -15,8 +16,8 @@ const place = { column: 0, rows: [0, 0] }
 /**
  * Home in List (Settings → Theme → Layout; Henry 2026-12-11): two lists side by side under the line,
  * Recent and Favorites (games starred with Y, from every tab), and in the third column the highlighted
- * game's case in 3D, its poster art only. Above the line, as on the other tabs, the highlighted game's
- * name and facts (its console first: Home mixes them). Up and down move in a column, left and right
+ * game's case in 3D, its poster art only, smaller than the other tabs' (between the line and the
+ * foot). Above the line, the Shelf, as on Home in Sections. Up and down move in a column, left and right
  * between them; up from a column's first goes to the top bar. A plays, Y stars, as anywhere.
  */
 export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
@@ -67,43 +68,30 @@ export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (sc
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
   }, [owning, column, rows, data])
 
-  const consoleName = item ? (TABS.find((t) => t.id === item.platform)?.label ?? (item.platform === 'steam' ? 'Steam' : undefined)) : undefined
-  const facts = [consoleName, ...selected.facts].filter((f): f is string => !!f)
 
   return (
     <div className="page list-layout">
       <NavBar active="home" onNavigate={onNavigate} />
       <div className="list-view home-list" {...(owning ? { 'data-own-directions': '' } : {})}>
         <div className="list-main">
-          <div className="list-console">
-            <span className="display">Home</span>
+          {/* The Shelf across the top, as on Home in Sections (Henry): the highlighted game's picture
+              (Settings → Home: screenshot, video or poster), its facts and synopsis, its logo. */}
+          <div className="home-list-shelf">
+            <HomeShelf item={item} />
           </div>
-          <div className="list-head">
-            <button
-              ref={title}
-              className="list-title"
-              tabIndex={-1}
-              data-focusable=""
-              data-focus-default=""
-              {...selected.attrs}
-              aria-label={item?.title ?? 'Home'}
-              onFocus={() => setOwning(true)}
-              onBlur={() => setOwning(false)}
-              onClick={(event) => item && selected.open(event.currentTarget)}
-            >
-              <span key={item ? `${column}:${item.id}` : 'none'}>{item?.title ?? ''}</span>
-            </button>
-            <div className="list-about" key={`about-${item?.id ?? ''}`}>
-              <p className="list-facts">
-                {facts.map((fact, i) => (
-                  <span key={i}>
-                    {i > 0 && <span className="list-fact-dot">{'  ·  '}</span>}
-                    <span className="list-fact">{fact}</span>
-                  </span>
-                ))}
-              </p>
-            </div>
-          </div>
+          {/* Holds the cursor (and, for Y and A, which game): nothing of its own to see, the rows show where it is. */}
+          <button
+            ref={title}
+            className="home-list-cursor"
+            tabIndex={-1}
+            data-focusable=""
+            data-focus-default=""
+            {...selected.attrs}
+            aria-label={item?.title ?? 'Home'}
+            onFocus={() => setOwning(true)}
+            onBlur={() => setOwning(false)}
+            onClick={(event) => item && selected.open(event.currentTarget)}
+          />
           <div className="list-rule" aria-hidden="true" />
           <div className="home-columns">
             {columns.map((c, n) => {

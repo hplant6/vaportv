@@ -9352,3 +9352,43 @@ button {
   font-size: var(--text-label);
   opacity: 0.7;
 }
+
+/* Home's list view: the Shelf above the line, 118px down as on Home in Sections. */
+.home-list-shelf {
+  position: absolute;
+  /* Lined up with the columns (96px in) and the case's right edge. */
+  left: 96px;
+  top: 118px;
+  width: 1714px;
+  height: 330px;
+}
+
+/* Across the whole screen, fading out before the line; above the backdrop (z-index -1 put it
+   under the page here), under the caption. */
+.home-list-shelf .home-shelf-picture {
+  left: -96px;
+  height: 560px;
+  z-index: 0;
+}
+
+.home-list-shelf .shelf-caption {
+  width: 100%;
+}
+
+.home-list-cursor {
+  position: absolute;
+  left: 96px;
+  top: 600px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  outline: none;
+  pointer-events: none;
+}
+
+/* The case smaller than the other tabs' (Henry): from just under the Shelf (470px) to above the
+   foot (920px), its right edge where the others' is. */
+.home-list .list-box {
+  transform: scale(0.61);
+  transform-origin: 820px 803px;
+}
