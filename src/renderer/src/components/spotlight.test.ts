@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backdropOf, factsOf, shelfFactsOf } from './spotlightParts'
+import { backdropOf, factsOf, shelfFactsOf, shelfPlayOf, synopsisOf } from './spotlightParts'
 
 const game = { id: 'snes:1', title: 'Chrono Trigger', platform: 'snes' }
 
@@ -18,9 +18,18 @@ describe('Spotlight', () => {
     expect(backdropOf({ ...game, wide: 'w', cover: 'c' }, snap)).toEqual({ url: 's', soft: false, snap: true })
   })
 
-  it('captions the Shelf with the console, when it was played and for how long', () => {
-    expect(shelfFactsOf({ ...game, year: 1995, genre: 'RPG' }, 'SNES')).toEqual(['SNES', 'Unplayed'])
-    expect(shelfFactsOf({ ...game, lastPlayed: '2026-11-01', playtime: 90 })).toHaveLength(2)
+  it('captions the Shelf with what ES-DE knows, and apart from it when it was played', () => {
+    expect(shelfFactsOf({ ...game, year: 1995, genre: 'RPG' }, 'SNES', { developer: 'Square', players: '1-2', rating: 0.9 })).toEqual(['SNES', '1995', 'RPG', 'Square', '1–2 players', '★ 4.5'])
+    expect(shelfFactsOf(game, undefined, { players: '1' })).toEqual(['1 player'])
+    expect(shelfPlayOf(game)).toEqual(['Unplayed'])
+    expect(shelfPlayOf({ ...game, lastPlayed: '2026-11-01', playtime: 90 })).toHaveLength(2)
+  })
+
+  it('cuts a description to whole sentences', () => {
+    const text = 'One sentence here. Two sentences here!  Three is a much longer sentence that goes past the limit.'
+    expect(synopsisOf(text, 40)).toBe('One sentence here. Two sentences here!')
+    expect(synopsisOf('A single very long sentence with no stop', 10)).toBe('A single very long sentence with no stop')
+    expect(synopsisOf(undefined)).toBeUndefined()
   })
 
   it('lists year, genre, when it was played and for how long', () => {

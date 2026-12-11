@@ -1126,47 +1126,82 @@ button {
   padding-top: 330px;
 }
 
-/* The Shelf's caption: centred down the picture's open band, between the bar and Recents. */
+/* The Shelf's caption, down the picture's open band between the bar and Recents: about the game on
+   the left (facts, synopsis, when it was played), its logo big on the right. */
 .shelf-caption {
   position: absolute;
   left: 0;
   top: 0;
+  width: 1848px;
   height: 310px;
-  max-width: 1100px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 80px;
   pointer-events: none;
   text-shadow: 0 2px 16px rgb(var(--base-rgb) / 0.6);
   animation: spotlight-in 500ms var(--ease-focus) both;
 }
 
+.shelf-about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 820px;
+}
+
+.shelf-facts {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  white-space: pre;
+}
+
+/* A few lines of the description: whole sentences, cut at four lines at most. */
+.shelf-synopsis {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.shelf-play {
+  margin: 0;
+  font-size: var(--text-body);
+  opacity: 0.65;
+  white-space: pre;
+}
+
+.shelf-mark {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  max-width: 760px;
+}
+
 .shelf-logo {
-  max-width: 520px;
-  max-height: 130px;
+  max-width: 680px;
+  max-height: 240px;
   object-fit: contain;
-  object-position: left bottom;
+  object-position: right center;
   filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
 }
 
 .shelf-title {
   margin: 0;
-  font-size: var(--text-display);
+  max-width: 760px;
+  text-align: right;
+  font-size: calc(var(--text-display) * 1.3);
   font-weight: var(--display-weight);
   line-height: 1.08;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-}
-
-.shelf-facts {
-  margin: 0;
-  font-size: var(--text-label);
-  opacity: 0.8;
-  white-space: pre;
 }
 
 .home-shelf-picture {

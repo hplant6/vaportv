@@ -597,6 +597,10 @@ export interface SpotlightDetails {
   snap?: boolean
   logo?: string
   description?: string
+  /** From ES-DE's gamelist, for a console game: who made it, how many can play, its rating (0–1). */
+  developer?: string
+  players?: string
+  rating?: number
 }
 
 /** Library tabs with their own layout setting. */

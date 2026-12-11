@@ -135,6 +135,9 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
   return {
     ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
     logo: media.marquees && artUrl(media.marquees),
-    description: about?.description
+    description: about?.description,
+    developer: about?.developer ?? about?.publisher,
+    players: about?.players,
+    rating: about?.rating
   }
 }

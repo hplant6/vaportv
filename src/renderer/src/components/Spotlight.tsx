@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { RecentItem, SpotlightDetails } from '../../../shared/types'
-import { backdropOf, shelfFactsOf } from './spotlightParts'
+import { backdropOf, shelfFactsOf, shelfPlayOf, synopsisOf } from './spotlightParts'
 
 // The Shelf's picture and caption (Home's top, where ES-DE has scraped): the game the cursor's on,
 // its picture (a hero banner where there is one, else its own art, softened) fading out at its
@@ -83,22 +83,31 @@ export function SpotlightPicture({ url, soft, snap = false }: { url: string | un
 }
 
 /**
- * The Shelf's caption, over its picture: the game's logo (or name) and one quiet line of facts.
- * Fades in afresh for each game.
+ * The Shelf's caption, over its picture: on the left a line about the game (console, year, genre,
+ * maker, players, rating), a synopsis (the first sentences of its description, from ES-DE or the
+ * Steam store) and when it was played; on the right its logo, big (or its name). Fades in afresh
+ * for each game.
  */
 export function ShelfCaption({ item, consoleName }: { item: RecentItem | null; consoleName?: string }) {
   const d = useDetails(item)
   const [logoFailed, setLogoFailed] = useState<string | null>(null)
   if (!item) return null
   const logo = d.logo && logoFailed !== d.logo ? d.logo : null
+  const synopsis = synopsisOf(d.description)
   return (
     <div className="shelf-caption" key={item.id}>
-      {logo ? (
-        <img className="shelf-logo" src={logo} alt={item.title} onError={() => setLogoFailed(logo)} />
-      ) : (
-        <h2 className="shelf-title display">{item.title}</h2>
-      )}
-      <p className="shelf-facts">{shelfFactsOf(item, consoleName).join('  ·  ')}</p>
+      <div className="shelf-about">
+        <p className="shelf-facts">{shelfFactsOf(item, consoleName, d).join('  ·  ')}</p>
+        {synopsis && <p className="shelf-synopsis">{synopsis}</p>}
+        <p className="shelf-play">{shelfPlayOf(item).join('  ·  ')}</p>
+      </div>
+      <div className="shelf-mark">
+        {logo ? (
+          <img className="shelf-logo" src={logo} alt={item.title} onError={() => setLogoFailed(logo)} />
+        ) : (
+          <h2 className="shelf-title display">{item.title}</h2>
+        )}
+      </div>
     </div>
   )
 }
