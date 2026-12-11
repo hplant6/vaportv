@@ -20,9 +20,10 @@ import { ConsoleSpin } from '../background/ConsoleSpin'
 /** The names after the title (Henry: at least five). */
 const UPCOMING = 5
 /** The names' rows: where the first is, how far apart, and how much bigger the title is. */
-/** Where the names start, fixed (Henry): 56px below a two-line title's facts, as the title is 56px
-    below the header (262 + 2 × 101.5 title + 22 + 32.4 facts + 56). A one-line title leaves more room. */
-const ROW_TOP = 576
+/** Where the names start, fixed (Henry): set for the tallest case, a two-line title over two lines
+    of facts, 56px below them as the title is 56px below the header (262 + 2 × 101.5 title + 22 +
+    2 × 38.4 facts + 56). Anything shorter leaves more room. */
+const ROW_TOP = 620
 const ROW_GAP = 64
 const NAME_SIZE = 32
 const TITLE_SIZE = 94

@@ -8965,9 +8965,9 @@ button {
 
 .list-facts {
   margin: 0;
-  /* Wrapping before the video frame (its left edge at 851px). */
-  max-width: 730px;
-  font: 400 24px/1.35 var(--font-body);
+  /* The list's size (Henry); wrapping before the video frame (its left edge at 1021px). */
+  max-width: 880px;
+  font: 400 32px/1.2 var(--font-body);
 }
 
 .list-fact {
