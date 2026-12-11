@@ -65,13 +65,16 @@ export type ShelfPicture = 'art' | 'screenshot' | 'video' | 'cover'
 const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
 
 /** pistonShelf: the Shelf on pistonTV's theme (Slate keeps it as its Top of Home option). shelfPicture: what fills it, either theme. */
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture }
+/** How the game tabs are laid out: stacked sections with the left bar, or one list (list view). */
+export type TabLayout = 'sections' | 'list'
+
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections' }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -105,7 +108,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -146,7 +149,8 @@ export function setSlate(options: ThemeOptions): void {
 }
 
 apply(state)
-window.steamtv?.theme?.get().then(({ id, slate }) => apply({ id, slate: slateOptions(slate) }))
+// The config's copy of the theme and Slate's options (the others, the Shelf's and the tabs' layout, are kept here).
+window.steamtv?.theme?.get().then(({ id, slate }) => apply({ ...state, id, slate: slateOptions(slate) }))
 
 /** The theme in use, re-rendering when it changes. */
 export function useTheme(): ThemeId {
@@ -185,6 +189,24 @@ export function shownHome(home: ThemeHome): ThemeHome {
 
 /** Whether the Shelf is switched on for the theme in use (Settings → Theme → Shelf). */
 export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
+
+/** The game tabs' layout (Settings → Theme → Game tabs), either theme. */
+export const tabLayout = (): TabLayout => state.tabLayout ?? 'sections'
+
+export function setTabLayout(layout: TabLayout): void {
+  apply({ ...state, tabLayout: layout })
+}
+
+/** The game tabs' layout, re-rendering when it changes. */
+export function useTabLayout(): TabLayout {
+  const [layout, setLayout] = useState(tabLayout)
+  useEffect(() => {
+    const on = (): void => setLayout(tabLayout())
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return layout
+}
 
 /** What fills the Shelf. */
 export const shelfPicture = (): ShelfPicture => state.shelfPicture ?? 'art'

@@ -28,7 +28,7 @@ function useDetails(item: RecentItem | null): SpotlightDetails {
 }
 
 /** The item's details and whether they've arrived yet (the logo's place waits for them, rather than showing the name first). */
-function useDetailsState(item: RecentItem | null): [SpotlightDetails, boolean] {
+export function useDetailsState(item: RecentItem | null): [SpotlightDetails, boolean] {
   const [shown, setShown] = useState<{ id: string; details: SpotlightDetails } | null>(null)
   useEffect(() => {
     if (!item) return

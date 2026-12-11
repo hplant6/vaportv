@@ -8865,3 +8865,176 @@ button {
   height: auto;
   margin-top: 28px;
 }
+
+/* ── List view (screens/ListView.tsx; docs/list-view-plan.md) ─────────────────────────────────
+   Placed as ES-DE's Alpha theme places its game list (glist-video.xml, on a 1920×1080 screen):
+   the console's logo at 5% / 12%, the list's left edge at 5%, the selected game's name 2.6× the
+   other names' size, the next names about 97px apart from 700px down, the count at 91%; the box
+   centred at 72.6% / 52%, 28.3% × 73.5% of the screen. Alpha's fonts where its theme is
+   installed (Alpha List: Delight Light; Alpha Count: its ExtraLight), else Inter at the same weights. */
+.list-layout {
+  position: relative;
+  height: 100%;
+}
+
+.list-view {
+  position: absolute;
+  inset: 0;
+  width: var(--stage-w);
+  color: #fff;
+}
+
+.list-console {
+  position: absolute;
+  left: 96px;
+  top: 130px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+}
+
+.list-console img {
+  display: block;
+  height: 76px;
+  width: auto;
+  max-width: 384px;
+  object-fit: contain;
+  object-position: left center;
+  /* Lit, as the left bar's logo. */
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+}
+
+.list-console span {
+  font-size: var(--text-title);
+}
+
+/* The selected game: Alpha's selected name (its list font, 2.6× the size of the names below,
+   each word capitalised), with the facts and synopsis under it, down to where the names start. */
+.list-head {
+  position: absolute;
+  left: 96px;
+  top: 262px;
+  height: 410px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  overflow: hidden;
+}
+
+.list-title {
+  max-width: 1000px;
+  padding: 0;
+  font: 300 94px/1.08 'Alpha List', 'Inter', sans-serif;
+  text-transform: capitalize;
+  text-align: left;
+  color: #fff;
+  background: none;
+  outline: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.list-title span,
+.list-about {
+  animation: list-fade 220ms ease-out both;
+}
+
+@keyframes list-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The facts and synopsis sit under the title, however many lines it took. */
+.list-about {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list-facts {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  white-space: pre;
+}
+
+.list-synopsis {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* The next names: Alpha's list font at its own size, plain, left-aligned with the title. */
+.list-upcoming {
+  position: absolute;
+  left: 96px;
+  top: 700px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 300 36px/97px 'Alpha List', 'Inter', sans-serif;
+  text-transform: capitalize;
+}
+
+.list-upcoming li {
+  max-width: 900px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-count {
+  position: absolute;
+  left: 96px;
+  top: 1000px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 200 30px/1 'Alpha Count', 'Inter', sans-serif;
+}
+
+.list-count svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+}
+
+.list-count svg + svg {
+  margin-left: 14px;
+}
+
+.list-empty {
+  position: absolute;
+  left: 96px;
+  top: 300px;
+  font-size: var(--text-label);
+}
+
+/* The box (flat until the 3D one): Alpha's cover place, its bottom fading. */
+.list-media {
+  position: absolute;
+  left: 1122px;
+  top: 165px;
+  width: 543px;
+  height: 794px;
+  pointer-events: none;
+}
+
+.list-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.35) 100%);
+  animation: list-fade 220ms ease-out both;
+}

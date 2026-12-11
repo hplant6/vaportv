@@ -42,7 +42,7 @@ import { listen, microphone, setVoiceHints, finishListening, stopListening, type
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
 import { setJapaneseVoice, setSpeechListeners } from './speech'
 import { spotlightDetails } from './spotlight'
-import { hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
+import { alphaFonts, esdeHome, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
 import { smartSearch } from './claudeSearch'
@@ -270,6 +270,11 @@ ipcMain.handle('tabSections:set', (_event, tab: string, sections: TabSection[]) 
 // The Spotlight layout: the focused game's big picture, logo and description.
 // Whether ES-DE has scraped data here: Settings → Theme offers the Shelf only then.
 ipcMain.handle('esde:available', () => hasEsdeData())
+// List view's fonts, from an installed Alpha theme (never shipped: see alphaFonts).
+ipcMain.handle('esde:alphaFonts', async () => {
+  const fonts = await alphaFonts()
+  return { list: fonts.list && artUrl(fonts.list), count: fonts.count && artUrl(fonts.count) }
+})
 ipcMain.handle('spotlight:details', async (_event, id: string) => spotlightDetails(await loadConfig(), String(id)))
 
 // The translator (an extra): its screen talks to Claude Code and VOICEVOX through translator.ts.
@@ -1629,7 +1634,7 @@ app.whenReady().then(async () => {
   // Local files the page may load: game art, the background-music folder and screensaver photos.
   // ES-DE's media folder (box art, fanart, logos, screenshots it scraped) too: where it is is read once here.
   const esdeMedia = await esdeMediaDir()
-  handleArtScheme(() => [esdeMedia, join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
+  handleArtScheme(() => [esdeMedia, join(esdeHome(), 'themes'), join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
   media.handleMediaScheme()
   if (setupMode) return createWindow()
   if (EXTRAS) startDriveSync()

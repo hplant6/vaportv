@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, setSlate, THEME_CHANGED_EVENT, THEMES } from '../theme'
+import { currentSlate, currentTheme, chooseTheme, setSlate, setTabLayout, type TabLayout, THEME_CHANGED_EVENT, THEMES, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -73,10 +73,16 @@ const TITLES: Choices<'titles'> = [
   { id: 'focused', name: 'Under the cursor' }
 ]
 
+const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
+  { id: 'sections', name: 'Sections', detail: 'Rows and grids down the page, the lists in a bar on the left' },
+  { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its box and video (L2: filters)' }
+]
+
 /** Settings → Theme. */
 export function ThemeSettings() {
   const [theme, setTheme] = useState(currentTheme)
   const [options, setOptions] = useState(currentSlate)
+  const layout = useTabLayout()
   useEffect(() => {
     // Slate's saved options arrive a moment after start.
     const on = (): void => {
@@ -132,6 +138,29 @@ export function ThemeSettings() {
               <span className="radio" aria-hidden="true" />
               <span className="setting-name display">{t.name}</span>
               <span className="setting-detail">{t.detail}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Either theme: the game tabs as stacked sections with the left bar, or as one list (list view). */}
+      <div className="settings-group">
+        <h3 className="settings-heading display">Game tabs</h3>
+        <div className="setting-list" data-focus-memory="settings-theme-tabs">
+          {TAB_LAYOUTS.map((l) => (
+            <button
+              key={l.id}
+              className={`setting-row${layout === l.id ? ' on' : ''}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={layout === l.id}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => setTabLayout(l.id)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{l.name}</span>
+              <span className="setting-detail">{l.detail}</span>
             </button>
           ))}
         </div>

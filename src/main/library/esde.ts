@@ -48,7 +48,7 @@ interface Entry extends GameText {
 }
 
 /** ES-DE's own folder (~/ES-DE; STEAMTV_ESDE_HOME to point elsewhere, as the dev build does). */
-function esdeHome(): string {
+export function esdeHome(): string {
   return process.env.STEAMTV_ESDE_HOME ?? join(homedir(), 'ES-DE')
 }
 
@@ -237,4 +237,22 @@ export function hasEsdeData(): Promise<boolean> {
   })()
   available = { at: Date.now(), value }
   return value
+}
+
+/**
+ * The Alpha theme's list fonts (Delight Light for the names, ExtraLight for the count), where an
+ * Alpha theme is installed in ES-DE's themes folder: list view uses them from there. Delight's
+ * licence forbids passing it on, so pistonTV never ships it; without the theme, list view keeps
+ * a free font.
+ */
+export async function alphaFonts(): Promise<{ list?: string; count?: string }> {
+  const themes = join(esdeHome(), 'themes')
+  for (const theme of await readdir(themes).catch(() => [])) {
+    const type = join(themes, theme, 'assets', 'theme-clean', 'type')
+    const list = join(type, 'clean-Light.ttf')
+    if (!existsSync(list)) continue
+    const count = join(type, 'clean-ExtraLight.ttf')
+    return { list, count: existsSync(count) ? count : undefined }
+  }
+  return {}
 }

@@ -6,7 +6,9 @@ import type { CollectionRow, LibraryTab, PlaylistRow, RecentItem } from '../../.
 import { CardRow } from '../components/CardRow'
 import { CollectionGrid, PosterGrid } from '../components/CollectionGrid'
 import { NavBar, type Screen } from '../components/NavBar'
-import { SideBar, sideListId, type SideList } from '../components/SideBar'
+import { LOGOS, SideBar, sideListId, type SideList } from '../components/SideBar'
+import { ListView } from './ListView'
+import { useTabLayout } from '../theme'
 import { LibraryToolbar, type ToolbarMenu } from '../components/LibraryToolbar'
 import { TabCustomize } from '../components/TabCustomize'
 import { toast } from '../components/Toast'
@@ -54,6 +56,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const scroll = usePageScroll()
   const [tab, setTab] = useState<LibraryTab | null>(null)
   const bar = hasSideBar(screen)
+  const layout = useTabLayout()
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   const open = useSideBarOpen(screen, bar)
   const [selected, setSelected] = useState(() => remembered().lists[screen] ?? 'all')
@@ -197,6 +200,20 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           ]
         : [])
     ]
+    // List view (Settings → Theme → Game tabs): the selected list as one list, no bar or sections.
+    if (layout === 'list')
+      return (
+        <div className="page list-layout">
+          <NavBar active={screen} onNavigate={onNavigate} />
+          <ListView
+            placeKey={`${screen}:${current?.id ?? 'all'}`}
+            items={current?.items ?? []}
+            logo={LOGOS[screen === 'arcade' && current?.id.startsWith('row:') ? `arcade-${current.id.slice('row:'.length)}` : screen] ?? LOGOS[screen]}
+            consoleName={label}
+            empty={current?.empty ?? 'No games here.'}
+          />
+        </div>
+      )
     return (
       <div className={`page side-layout stacked${open ? '' : ' closed'}`}>
         <NavBar active={screen} onNavigate={onNavigate} />
