@@ -1,4 +1,10 @@
-# List view (plan, 2026-12-11)
+# List view (plan and build, 2026-12-11)
+
+**Built, steps 1–5** (branch esde-metadata): the option, the list, the Filters panel (L2), the 3D
+box, the video frame. Changed from the plan on the way (Henry): the type is the theme's own body
+font, not Alpha's; the box is the cover on a black board, almost straight on, facing left (towards
+the list), its right and top edges showing; the video frame faces left with it. Still to do: the
+checks on the box (step 6), a Year filter, ES-DE's real box scans for the board (SNES/N64 wide).
 
 A whole-tab layout for the game tabs, after ES-DE's Alpha theme (Videos – Videos variant): a list
 of names on the left with the selected game as a big title at the top, its details under it, and

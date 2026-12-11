@@ -162,8 +162,9 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
         <ButtonIcon button={controls.sideBar} family={family} /> Filters
       </p>
       {panel}
-      {/* The box, floating in 3D (BoxStage). */}
+      {/* The box, floating in 3D (BoxStage), and the video frame over its lower left. */}
       <BoxStage cover={item.cover} platform={item.platform} />
+      <ListVideo key={item.id} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />
     </div>
   )
 }
@@ -210,6 +211,35 @@ function FilterPanel({ lists, list, onList, menus, onClose }: { lists: FilterLis
           {menu.options.map((o) => option(o.id, o.name, o.id === menu.value, () => menu.onPick(o.id)))}
         </section>
       ))}
+    </div>
+  )
+}
+
+/**
+ * The video frame, as Alpha's: in front of the box's lower left. The game's screenshot first (a
+ * Steam game, without one: its hero or wide art), then ES-DE's clip, muted and looping, fading in
+ * over it once it plays. Paused while a game's in front. No picture at all: no frame.
+ */
+function ListVideo({ still, video, snap }: { still?: string; video?: string; snap: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const pause = (): void => el.pause()
+    const resume = (): void => void el.play().catch(() => undefined)
+    window.addEventListener('blur', pause)
+    window.addEventListener('focus', resume)
+    return () => {
+      window.removeEventListener('blur', pause)
+      window.removeEventListener('focus', resume)
+    }
+  }, [video])
+  if (!still && !video) return null
+  return (
+    <div className="list-video" aria-hidden="true">
+      {still && <img className={`list-video-still${snap ? ' snap' : ''}`} src={still} alt="" />}
+      {video && <video ref={ref} className={`list-video-clip${playing ? ' in' : ''}`} src={video} autoPlay muted loop playsInline onPlaying={() => setPlaying(true)} />}
     </div>
   )
 }

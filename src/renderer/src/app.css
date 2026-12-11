@@ -9131,3 +9131,45 @@ button {
   border-color: var(--color-accent);
   box-shadow: inset 0 0 0 5px rgb(var(--base-rgb)), inset 0 0 0 20px var(--color-accent);
 }
+
+/* The video frame (Alpha's: 59.8% across, its top at 52.1%, 31% × 40.8% of the screen), in front of
+   the box's lower left, turned a touch towards the list as the box is, with a soft shadow. */
+.list-video {
+  position: absolute;
+  left: 851px;
+  top: 563px;
+  width: 595px;
+  height: 441px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+  /* Facing left with the box: its right edge the nearer. */
+  transform: perspective(1600px) rotateY(-8deg);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: list-fade 260ms ease-out both;
+}
+
+.list-video-still,
+.list-video-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A console game's screenshot is small pixel art: kept sharp, not smeared. */
+.list-video-still.snap {
+  image-rendering: pixelated;
+}
+
+.list-video-clip {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-focus);
+}
+
+.list-video-clip.in {
+  opacity: 1;
+}
