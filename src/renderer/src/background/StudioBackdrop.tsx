@@ -5,6 +5,7 @@ import { scrollWay } from './studio/scrollMotion'
 import { StudioBackground } from './StudioBackground'
 import { useBackdropQuality } from '../performanceLook'
 import { NOT_CONSOLES, PRODUCTS, type Product } from './products'
+import { useTabLayout } from '../theme'
 import type { Placement } from './studio/scene'
 
 // The Studio backdrop: the amber studio of the Console Studio screensaver, still, a model standing
@@ -14,6 +15,8 @@ import type { Placement } from './studio/scene'
 // light (StudioDust); Settings → Performance → Studio motion off, each is drawn once and holds still. Moving to another tab, the next fades in over the last. Without the models (anyone else's build) it's unavailable.
 
 const STICK: Product = { model: 'private/joystick.vtm' }
+/** The studio with nothing in it: every screen's in List (Henry: list view has its own models). */
+const EMPTY: Product = { model: '' }
 const STICK_PLACE = { at: [0.8, 0.9], width: 0.26, turn: -0.7 } satisfies Placement
 /** Consoles by their bulk (a PS2 as big as a GameCube), none longer than 0.36 of the view's height. */
 const CONSOLE_PLACE = { at: [0.8, 0.85], width: 0.36, bulk: 0.2, turn: -0.6 } satisfies Placement
@@ -54,7 +57,8 @@ export function StudioBackdrop({ screen, onUnavailable }: { screen: string; onUn
   const quality = useBackdropQuality()
   const motion = useStudioMotion()
   const places = motion ? MOVING : STILL
-  const wanted = shownOn(screen)
+  const list = useTabLayout() === 'list'
+  const wanted = list ? { id: 'empty', product: EMPTY } : shownOn(screen)
   // The one showing and, while it loads, the one coming in over it (a console whose model can't load: the stick).
   const [layers, setLayers] = useState<Layer[]>([wanted])
   const [down, setDown] = useState<string[]>([])
@@ -69,7 +73,7 @@ export function StudioBackdrop({ screen, onUnavailable }: { screen: string; onUn
   }, [])
   const failed = useCallback(
     (id: string) => {
-      if (id === 'joystick') onUnavailable()
+      if (id === 'joystick' || id === 'empty') onUnavailable()
       else setDown((was) => [...was, id])
     },
     [onUnavailable]

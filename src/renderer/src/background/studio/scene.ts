@@ -232,7 +232,8 @@ export function startStudio(
   const shared = new Set<THREE.Object3D>()
 
   const build = async (): Promise<void> => {
-    const [[root, setCamera, plate], model] = await Promise.all([loadSet(), loadConsole(product)])
+    // No model (product.model ''): the empty studio, the room alone (list view's, Henry 2026-12-11).
+    const [[root, setCamera, plate], model] = await Promise.all([loadSet(), product.model ? loadConsole(product) : Promise.resolve(null)])
     if (stopped) return
     picture = plate
     plate.colorSpace = THREE.SRGBColorSpace
@@ -388,29 +389,31 @@ export function startStudio(
 
     // The console: fitted to its share of the view, its base centred on the mark, turned to show a side.
     const pose = POSES[tab] ?? {}
-    model.traverse((o) => {
-      const m = o as THREE.Mesh
-      if (!m.isMesh) return
-      m.castShadow = true
-      for (const material of [m.material].flat()) {
-        lighten(material)
-        pose.fix?.(material as THREE.MeshStandardMaterial)
-      }
-    })
-    const box = new THREE.Box3().setFromObject(model)
-    const size = box.getSize(new THREE.Vector3())
-    // A still's model: by its bulk if given, no longer than its share and no taller than half of it (so it stays in the corner).
-    const share = placement === 'mark' ? (pose.width ?? WIDTH_SHARE) : placement.width
-    const tallest = placement === 'mark' ? (pose.height ?? HEIGHT_SHARE) : placement.width * 0.5
-    const bulk = placement !== 'mark' && placement.bulk ? (placement.bulk * viewH) / Math.cbrt(size.x * size.y * size.z) : Infinity
-    const s = Math.min(bulk, (share * viewH) / (placement === 'mark' ? Math.max(size.x, size.z) : Math.max(size.x, size.y, size.z)), (tallest * viewH) / size.y)
-    model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
-    const holder = new THREE.Group()
-    holder.add(model)
-    holder.scale.setScalar(s)
-    holder.rotation.y = placement === 'mark' ? (pose.turn ?? TURN * side) : placement.turn
-    holder.position.copy(stand)
-    scene.add(holder)
+    if (model) {
+      model.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        m.castShadow = true
+        for (const material of [m.material].flat()) {
+          lighten(material)
+          pose.fix?.(material as THREE.MeshStandardMaterial)
+        }
+      })
+      const box = new THREE.Box3().setFromObject(model)
+      const size = box.getSize(new THREE.Vector3())
+      // A still's model: by its bulk if given, no longer than its share and no taller than half of it (so it stays in the corner).
+      const share = placement === 'mark' ? (pose.width ?? WIDTH_SHARE) : placement.width
+      const tallest = placement === 'mark' ? (pose.height ?? HEIGHT_SHARE) : placement.width * 0.5
+      const bulk = placement !== 'mark' && placement.bulk ? (placement.bulk * viewH) / Math.cbrt(size.x * size.y * size.z) : Infinity
+      const s = Math.min(bulk, (share * viewH) / (placement === 'mark' ? Math.max(size.x, size.z) : Math.max(size.x, size.y, size.z)), (tallest * viewH) / size.y)
+      model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)
+      const holder = new THREE.Group()
+      holder.add(model)
+      holder.scale.setScalar(s)
+      holder.rotation.y = placement === 'mark' ? (pose.turn ?? TURN * side) : placement.turn
+      holder.position.copy(stand)
+      scene.add(holder)
+    }
 
     aim(still ? 0 : 1)
     await compileScene(renderer, scene, camera, () => stopped)
