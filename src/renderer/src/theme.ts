@@ -68,13 +68,17 @@ const SHELF_PICTURES: ShelfPicture[] = ['art', 'screenshot', 'video', 'cover']
 /** How the game tabs are laid out: stacked sections with the left bar, or one list (list view). */
 export type TabLayout = 'sections' | 'list'
 
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout }
+/** What list view shows on its right (Settings → Theme → Game art): the box and the video board, one of them, or the board with a still screenshot. */
+export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
+const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'screenshot']
+
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; listArt?: ListArt }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections' }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both' }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -108,7 +112,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || next.listArt !== state.listArt
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -190,7 +194,25 @@ export function shownHome(home: ThemeHome): ThemeHome {
 /** Whether the Shelf is switched on for the theme in use (Settings → Theme → Shelf). */
 export const shelfOn = (): boolean => (state.id === 'slate' ? state.slate.home === 'shelf' : !!state.pistonShelf)
 
-/** The game tabs' layout (Settings → Theme → Game tabs), either theme. */
+/** List view's art (Settings → Theme → Game art). */
+export const listArt = (): ListArt => state.listArt ?? 'both'
+
+export function setListArt(art: ListArt): void {
+  apply({ ...state, listArt: art })
+}
+
+/** List view's art, re-rendering when it changes. */
+export function useListArt(): ListArt {
+  const [art, setArt] = useState(listArt)
+  useEffect(() => {
+    const on = (): void => setArt(listArt())
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  return art
+}
+
+/** The game tabs' layout (Settings → Theme → Layout), either theme. */
 export const tabLayout = (): TabLayout => state.tabLayout ?? 'sections'
 
 export function setTabLayout(layout: TabLayout): void {

@@ -165,12 +165,16 @@ interface Props {
   media?: BoardMedia | null
   /** Put away (a list view panel's out): not drawn, the clip paused. */
   hidden?: boolean
+  /** The video board on its own (Game art: Video or Screenshot): larger, in the middle of the art's place. */
+  soloBoard?: boolean
 }
 
 // The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
 // in front of the box's lower left, as Alpha places them. World units: 1 = 702px at the box.
 const BOX_X = 0.155
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
+/** The board alone: where the pair's middle is, half as big again. */
+const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
 
 /** The box, in its own canvas: restarted on a fresh one after the GPU resets (sleep). */
 export function BoxStage(props: Props) {
@@ -178,12 +182,15 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, platform, media = null, hidden = false }: Props) {
+function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = false }: Props) {
+  const soloRef = useRef(soloBoard)
+  soloRef.current = soloBoard
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const show = useRef<(cover: string | undefined, platform: string) => void>(() => undefined)
   const showMedia = useRef<(media: BoardMedia | null) => void>(() => undefined)
+  const redraw = useRef<() => void>(() => undefined)
 
   useEffect(() => {
     const canvas = canvasRef.current!
@@ -324,6 +331,10 @@ function BoxCanvas({ cover, platform, media = null, hidden = false }: Props) {
       }
     }
 
+    redraw.current = () => {
+      dirty = true
+    }
+
     const due = pacer(30)
     let frame = 0
     let paused = document.hidden
@@ -348,6 +359,12 @@ function BoxCanvas({ cover, platform, media = null, hidden = false }: Props) {
         mesh.rotation.set(TILT, YAW + sway, 0)
         shadow.scale.set(1 - bob * 4, 1, 1)
         if (moving) animating = true
+      }
+      // The board where it belongs: beside the box, or alone in the middle, larger.
+      if (shown) {
+        const solo = soloRef.current
+        shown.group.position.set(solo ? SOLO.x : BOARD.x, solo ? SOLO.y : BOARD.y, solo ? SOLO.z : BOARD.z)
+        shown.group.scale.setScalar(solo ? SOLO.scale : 1)
       }
       // A clip playing: every frame drawn (its texture updates as it plays).
       if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
@@ -395,6 +412,10 @@ function BoxCanvas({ cover, platform, media = null, hidden = false }: Props) {
   useEffect(() => {
     showMedia.current(media)
   }, [media])
+  // The art choice changed: drawn again (a still alone doesn't redraw by itself).
+  useEffect(() => {
+    redraw.current()
+  }, [soloBoard])
 
 
   return <canvas ref={canvasRef} className={`list-box${hidden ? ' away' : ''}`} aria-hidden="true" />

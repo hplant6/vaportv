@@ -6,6 +6,7 @@ import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_B
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
+import { useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -61,6 +62,7 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null
   const [d, ready] = useDetailsState(item)
+  const art = useListArt()
   const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
@@ -222,7 +224,14 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
       </div>
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
-        <BoxStage cover={item.cover} platform={item.platform} media={media} hidden={!!panel} />
+        {/* Settings → Theme → Game art: the box and the board, one of them, or the board with a still. */}
+        <BoxStage
+          cover={art === 'both' || art === 'poster' ? item.cover : undefined}
+          platform={item.platform}
+          media={art === 'poster' ? null : art === 'screenshot' && media ? stillOnly(media) : media}
+          soloBoard={art === 'video' || art === 'screenshot'}
+          hidden={!!panel}
+        />
       </div>
       {side}
     </div>
@@ -325,4 +334,15 @@ function useBoardMedia(ready: boolean, still: string | undefined, video: string 
     }
   }, [ready, still, video, snap])
   return shown
+}
+
+// The board's still alone (Game art: Screenshot), kept the same object while the still's the same.
+const stills = new WeakMap<BoardMedia, BoardMedia>()
+function stillOnly(media: BoardMedia): BoardMedia {
+  let found = stills.get(media)
+  if (!found) {
+    found = { still: media.still, snap: media.snap }
+    stills.set(media, found)
+  }
+  return found
 }

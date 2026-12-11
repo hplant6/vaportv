@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, setSlate, setTabLayout, type TabLayout, THEME_CHANGED_EVENT, THEMES, useTabLayout } from '../theme'
+import { currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setTabLayout, type TabLayout, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -75,7 +75,15 @@ const TITLES: Choices<'titles'> = [
 
 const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
   { id: 'sections', name: 'Sections', detail: 'Rows and grids down the page, the lists in a bar on the left' },
-  { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its box and video (L2: filters)' }
+  { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' }
+]
+
+/** What list view shows on its right. */
+const LIST_ARTS: { id: ListArt; name: string; detail: string }[] = [
+  { id: 'both', name: 'Video and poster art', detail: 'The game’s box, with its gameplay video in front' },
+  { id: 'video', name: 'Video', detail: 'Its gameplay video (from ES-DE), larger' },
+  { id: 'poster', name: 'Poster art', detail: 'The game’s box on its own' },
+  { id: 'screenshot', name: 'Screenshot', detail: 'A still of the game in play, larger' }
 ]
 
 /** Settings → Theme. */
@@ -83,6 +91,7 @@ export function ThemeSettings() {
   const [theme, setTheme] = useState(currentTheme)
   const [options, setOptions] = useState(currentSlate)
   const layout = useTabLayout()
+  const art = useListArt()
   useEffect(() => {
     // Slate's saved options arrive a moment after start.
     const on = (): void => {
@@ -143,9 +152,10 @@ export function ThemeSettings() {
         </div>
       </div>
 
-      {/* Either theme: the game tabs as stacked sections with the left bar, or as one list (list view). */}
+      {/* Either theme: the game tabs as stacked sections with the left bar, or as one list (list view),
+          and in List, what shows on its right. */}
       <div className="settings-group">
-        <h3 className="settings-heading display">Game tabs</h3>
+        <h3 className="settings-heading display">Layout</h3>
         <div className="setting-list" data-focus-memory="settings-theme-tabs">
           {TAB_LAYOUTS.map((l) => (
             <button
@@ -164,6 +174,29 @@ export function ThemeSettings() {
             </button>
           ))}
         </div>
+        {layout === 'list' && (
+          <>
+            <h3 className="settings-heading display">Game art</h3>
+            <div className="setting-list" data-focus-memory="settings-theme-art">
+              {LIST_ARTS.map((a) => (
+                <button
+                  key={a.id}
+                  className={`setting-row${art === a.id ? ' on' : ''}`}
+                  tabIndex={-1}
+                  role="radio"
+                  aria-checked={art === a.id}
+                  data-focusable=""
+                  data-select-sound="move"
+                  onClick={() => setListArt(a.id)}
+                >
+                  <span className="radio" aria-hidden="true" />
+                  <span className="setting-name display">{a.name}</span>
+                  <span className="setting-detail">{a.detail}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {theme === 'slate' && (
