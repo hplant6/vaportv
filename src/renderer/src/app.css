@@ -9237,9 +9237,10 @@ button {
 .more-stage {
   position: absolute;
   left: 960px;
-  top: 150px;
+  /* Low on the screen, near the bottom (Henry), rather than centred. */
+  top: 330px;
   width: 960px;
-  height: 820px;
+  height: 740px;
   opacity: 0;
   transition: opacity 300ms ease-out;
   pointer-events: none;
