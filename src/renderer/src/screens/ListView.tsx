@@ -104,9 +104,9 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
   }, [owning, at, items.length])
 
-  const side =
-    panel === 'lists' ? (
-      <SidePanel side="left" heading="Lists" onClose={closePanel}>
+  const side = (
+    <>
+      <SidePanel side="left" heading="Lists" open={panel === 'lists'} onClose={closePanel}>
         {(option) =>
           lists.map((l) => (
             <div key={l.id}>
@@ -116,8 +116,7 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
           ))
         }
       </SidePanel>
-    ) : panel === 'filters' ? (
-      <SidePanel side="right" heading="Filters" onClose={closePanel}>
+      <SidePanel side="right" heading="Filters" open={panel === 'filters'} onClose={closePanel}>
         {(option) =>
           menus.map((menu) => (
             <section key={menu.id} className="filter-group">
@@ -127,7 +126,8 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
           ))
         }
       </SidePanel>
-    ) : null
+    </>
+  )
   if (!item)
     return (
       <div className="list-view">
@@ -140,51 +140,56 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
   const upcoming = items.slice(at + 1, at + 1 + UPCOMING)
   const favorites = items.filter((i) => i.favorite).length
   return (
-    <div className="list-view" {...(owning ? { 'data-own-directions': '' } : {})}>
-      <div className="list-console">{logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}</div>
-      <div className="list-head">
-        <button
-          ref={title}
-          className="list-title"
-          tabIndex={-1}
-          data-focusable=""
-          data-focus-default=""
-          data-item-id={item.id}
-          aria-label={item.title}
-          onFocus={() => setOwning(true)}
-          onBlur={() => setOwning(false)}
-          onClick={() => startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)}
-        >
-          {/* Keyed, so a new game's name fades in; the button itself stays (it has the cursor). */}
-          <span key={item.id}>{item.title}</span>
-        </button>
-        <div className="list-about" key={`about-${item.id}`}>
-          <p className="list-facts">{shelfFactsOf(item, consoleName, d).join('  ·  ')}</p>
-          {synopsis && <p className="list-synopsis">{synopsis}</p>}
+    <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
+      {/* Everything on the left, as one: the lists' column pushes it over as it comes out. */}
+      <div className="list-main">
+        <div className="list-console">{logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}</div>
+        <div className="list-head">
+          <button
+            ref={title}
+            className="list-title"
+            tabIndex={-1}
+            data-focusable=""
+            data-focus-default=""
+            data-item-id={item.id}
+            aria-label={item.title}
+            onFocus={() => setOwning(true)}
+            onBlur={() => setOwning(false)}
+            onClick={() => startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)}
+          >
+            {/* Keyed, so a new game's name fades in; the button itself stays (it has the cursor). */}
+            <span key={item.id}>{item.title}</span>
+          </button>
+          <div className="list-about" key={`about-${item.id}`}>
+            <p className="list-facts">{shelfFactsOf(item, consoleName, d).join('  ·  ')}</p>
+            {synopsis && <p className="list-synopsis">{synopsis}</p>}
+          </div>
         </div>
+        <ol className="list-upcoming" aria-label="Next">
+          {upcoming.map((next) => (
+            <li key={next.id}>{next.title}</li>
+          ))}
+        </ol>
+        <p className="list-count">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 16H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 8Zm0 3v1.5H5.5V14H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+          </svg>
+          {items.length}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+          </svg>
+          {favorites}
+        </p>
       </div>
-      <ol className="list-upcoming" aria-label="Next">
-        {upcoming.map((next) => (
-          <li key={next.id}>{next.title}</li>
-        ))}
-      </ol>
-      <p className="list-count">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 16H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 8Zm0 3v1.5H5.5V14H7v1.5h1.5V14H10v-1.5H8.5V11H7Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2.5 1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
-        </svg>
-        {items.length}
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
-        </svg>
-        {favorites}
-      </p>
       <p className="list-hint">
         <DpadIcon leftRight /> Lists and filters
       </p>
+      {/* The box, floating in 3D (BoxStage), and the video frame over its lower left: put away while a panel's out. */}
+      <div className="list-art">
+        <BoxStage cover={item.cover} platform={item.platform} hidden={!!panel} />
+        {!panel && <ListVideo key={item.id} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />}
+      </div>
       {side}
-      {/* The box, floating in 3D (BoxStage), and the video frame over its lower left. */}
-      <BoxStage cover={item.cover} platform={item.platform} />
-      <ListVideo key={item.id} still={d.screenshot ?? item.hero ?? item.wide} video={d.video} snap={!!d.screenshot} />
     </div>
   )
 }
@@ -192,28 +197,33 @@ export function ListView({ placeKey, items, logo, consoleName, empty, lists, lis
 type Option = (key: string, name: string, on: boolean, pick: () => void, detail?: string) => ReactNode
 
 /**
- * A panel sliding out over the list view: the lists on the left (left or L2), the filters on the
- * right (right). It takes the directions: up and down move through its choices, the way back in
- * (right from the left one, left from the right one) closes it, as B and L2 do. A pick applies at
- * once. It's a trap marked data-side-bar, so L2 reaches it rather than a bar.
+ * A panel sliding out on the list view's own plane (Henry: no overlay, a 1px line between): the
+ * lists on the left (left or L2), pushing the list over; the filters on the right (right). While
+ * out, it takes the directions: up and down move through its choices, the way back in (right from
+ * the left one, left from the right one) closes it, as B and L2 do. A pick applies at once. Always
+ * there, so it slides away as well as out; only focusable (a trap marked data-side-bar, so L2
+ * reaches it) while out.
  */
-function SidePanel({ side, heading, onClose, children }: { side: 'left' | 'right'; heading: string; onClose: () => void; children: (option: Option) => ReactNode }) {
+function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 'right'; heading: string; open: boolean; onClose: () => void; children: (option: Option) => ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
-  useTrapClose(onClose)
+  useTrapClose(onClose, open)
   useEffect(() => {
+    if (!open) return
     window.addEventListener(TRAP_SIDE_BAR_EVENT, onClose)
     return () => window.removeEventListener(TRAP_SIDE_BAR_EVENT, onClose)
-  }, [onClose])
+  }, [open, onClose])
   const show = (el: HTMLElement): void => {
     focus(el)
     el.scrollIntoView({ block: 'nearest' })
   }
-  // Into the panel on the choice that's on.
+  // Into the panel, on the choice that's on, as it comes out.
   useEffect(() => {
+    if (!open) return
     const on = root.current?.querySelector<HTMLElement>('.filter-option.on') ?? root.current?.querySelector<HTMLElement>('.filter-option')
     if (on) show(on)
-  }, [])
+  }, [open])
   useEffect(() => {
+    if (!open) return
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
       if ((side === 'left' && direction === 'right') || (side === 'right' && direction === 'left')) return onClose()
@@ -228,17 +238,23 @@ function SidePanel({ side, heading, onClose, children }: { side: 'left' | 'right
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [side, onClose])
+  }, [open, side, onClose])
   const option: Option = (key, name, on, pick, detail) => (
-    <button key={key} className={`filter-option${on ? ' on' : ''}`} tabIndex={-1} role="radio" aria-checked={on} data-focusable="" data-select-sound="move" onClick={pick}>
+    <button key={key} className={`filter-option${on ? ' on' : ''}`} tabIndex={-1} role="radio" aria-checked={on} {...(open ? { 'data-focusable': '' } : {})} data-select-sound="move" onClick={pick}>
       <span className="radio" aria-hidden="true" />
       <span className="filter-name">{name}</span>
       {detail && <span className="filter-detail">{detail}</span>}
     </button>
   )
   return (
-    <div className={`filter-panel ${side}`} ref={root} data-focus-trap="" data-side-bar="" data-own-directions="" role="dialog" aria-label={heading}>
-      <h2 className="filter-heading display">{heading}</h2>
+    <div
+      className={`filter-panel ${side}${open ? ' open' : ''}`}
+      ref={root}
+      {...(open ? { 'data-focus-trap': '', 'data-side-bar': '', 'data-own-directions': '' } : { 'aria-hidden': true })}
+      role="dialog"
+      aria-label={heading}
+    >
+      <h2 className="filter-heading">{heading}</h2>
       {children(option)}
     </div>
   )

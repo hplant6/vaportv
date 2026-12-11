@@ -125,6 +125,8 @@ interface Props {
   /** The selected game's cover (its card's), or none. */
   cover?: string
   platform: string
+  /** Put away (a list view panel's out): not drawn. */
+  hidden?: boolean
 }
 
 /** The box, in its own canvas: restarted on a fresh one after the GPU resets (sleep). */
@@ -133,7 +135,9 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, platform }: Props) {
+function BoxCanvas({ cover, platform, hidden = false }: Props) {
+  const hiddenRef = useRef(hidden)
+  hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const show = useRef<(cover: string | undefined, platform: string) => void>(() => undefined)
 
@@ -182,7 +186,7 @@ function BoxCanvas({ cover, platform }: Props) {
     let paused = document.hidden
     const draw = (now: number): void => {
       frame = requestAnimationFrame(draw)
-      if (paused || !due(now)) return
+      if (paused || hiddenRef.current || !due(now)) return
       const moving = !calm.matches
       let animating = false
       for (const box of [...boxes]) {
@@ -247,5 +251,5 @@ function BoxCanvas({ cover, platform }: Props) {
     show.current(cover, platform)
   }, [cover, platform])
 
-  return <canvas ref={canvasRef} className="list-box" aria-hidden="true" />
+  return <canvas ref={canvasRef} className={`list-box${hidden ? ' away' : ''}`} aria-hidden="true" />
 }
