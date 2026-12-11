@@ -1172,7 +1172,7 @@ button {
 /* The game's name over its facts, in the display font's Bold. */
 .shelf-name {
   margin: 0;
-  font-size: var(--text-display);
+  font-size: var(--text-title);
   font-weight: 700;
   line-height: 1.08;
   display: -webkit-box;
