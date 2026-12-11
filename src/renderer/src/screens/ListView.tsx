@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { RecentItem } from '../../../shared/types'
 import { DpadIcon } from '../components/ButtonIcon'
 import type { ToolbarMenu } from '../components/LibraryToolbar'
@@ -17,8 +17,13 @@ import { ConsoleSpin } from '../background/ConsoleSpin'
 // on the right. Up and down change the game; the title is the one focused element, standing for
 // whichever game is selected, so A, Y, X and Start act on it as on a card.
 
-/** The names after the title: as many as Alpha fits under its details. */
-const UPCOMING = 3
+/** The names after the title (Henry: at least five). */
+const UPCOMING = 5
+/** The names' rows: where the first is, how far apart, and how much bigger the title is. */
+const ROW_TOP = 718
+const ROW_GAP = 54
+const NAME_SIZE = 28
+const TITLE_SIZE = 94
 
 // Where each list was left, by tab and list: coming back finds the same game.
 const places = new Map<string, number>()
@@ -55,6 +60,14 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
   const item = items[at] ?? null
   const [d] = useDetailsState(item)
   const title = useRef<HTMLButtonElement>(null)
+  // Where the title's first line sits (it's anchored by its foot, so a two-line one starts higher):
+  // the names rising into its place go there.
+  const [titleY, setTitleY] = useState(380)
+  useLayoutEffect(() => {
+    const button = title.current
+    const head = button?.offsetParent as HTMLElement | null
+    if (button && head) setTitleY(head.offsetTop + button.offsetTop)
+  }, [item?.id])
   const [owning, setOwning] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
   const [panel, setPanel] = useState<'lists' | 'filters' | null>(null)
@@ -139,7 +152,12 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
       </div>
     )
 
-  const upcoming = items.slice(at + 1, at + 1 + UPCOMING)
+  // The names in motion, as Alpha's carousel: every name near the cursor is one element, kept as
+  // the cursor moves, sliding between the rows; the next one grows as it rises into the title's
+  // place, then hands over to the title (which fades in there), and going back up the title
+  // shrinks back down into the list.
+  const from = Math.max(0, at - 1)
+  const near = items.slice(from, at + UPCOMING + 2)
   const favorites = items.filter((i) => i.favorite).length
   return (
     <div className={`list-view${panel ? ` with-${panel}` : ''}`} {...(owning ? { 'data-own-directions': '' } : {})}>
@@ -176,10 +194,18 @@ export function ListView({ placeKey, tab, items, logo, consoleName, empty, lists
             </p>
           </div>
         </div>
-        <ol className="list-upcoming" aria-label="Next">
-          {upcoming.map((next) => (
-            <li key={next.id}>{next.title}</li>
-          ))}
+        <ol className="list-names" aria-label="Next">
+          {near.map((next, n) => {
+            const d = from + n - at
+            const y = d <= 0 ? titleY + (d < 0 ? -80 : 0) : ROW_TOP + (Math.min(d, UPCOMING + 1) - 1) * ROW_GAP
+            const scale = d <= 0 ? TITLE_SIZE / NAME_SIZE : 1
+            const style = { transform: `translateY(${y}px) scale(${scale})` } as CSSProperties
+            return (
+              <li key={next.id} className="list-name" data-d={d < 0 ? 'past' : d === 0 ? 'title' : d > UPCOMING ? 'next' : 'row'} style={style}>
+                {next.title}
+              </li>
+            )
+          })}
         </ol>
         <p className="list-count">
           <svg viewBox="0 0 24 24" aria-hidden="true">
