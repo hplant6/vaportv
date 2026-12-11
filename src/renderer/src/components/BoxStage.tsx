@@ -88,14 +88,29 @@ interface Box {
   since: number
   width: number
   height: number
+  /** Centred on the screen (an album, an app) rather than on the tall boxes' top line. */
+  centre: boolean
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
+/**
+ * Cases that aren't a game box (Henry): an album is a square sleeve, sharp-cornered, centred on the
+ * screen; an app's tile is as wide as a tall box, centred too. Everything else: a rounded case, its
+ * top on the line the tall boxes share.
+ */
+const SHAPES: Record<string, { round: boolean; centre: boolean; width?: number }> = {
+  music: { round: false, centre: true },
+  app: { round: true, centre: true, width: 0.71 }
+}
+/** The screen's middle, in the canvas's world units (the canvas's middle sits 22px below it). */
+const SCREEN_MIDDLE = 0.031
+
 function makeBox(loaded: Loaded, platform: string): Box {
   const { image, aspect } = loaded
   // As big as the space allows: 1 high, or narrower for a wide box so it fits the width.
   // A wide or square box (N64, PlayStation) no wider than 0.8: it would crowd the screen's edge.
-  const height = Math.min(1, 0.8 / aspect)
+  const shape = SHAPES[platform]
+  const height = shape?.width ? shape.width / aspect : Math.min(1, 0.8 / aspect)
   const width = height * aspect
   const depth = height * (DEPTH[platform] ?? DEFAULT_DEPTH)
   const front = new THREE.Texture(image)
@@ -109,7 +124,7 @@ function makeBox(loaded: Loaded, platform: string): Box {
     new THREE.MeshBasicMaterial({ map: front }),
     new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
   ]
-  const mesh = new THREE.Mesh(roundedCase(width, height, depth), materials)
+  const mesh = new THREE.Mesh(roundedCase(width, height, depth, shape?.round ?? true), materials)
   const shadowMap = shadowTexture()
   textures.push(shadowMap)
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
@@ -120,18 +135,18 @@ function makeBox(loaded: Loaded, platform: string): Box {
   const group = new THREE.Group()
   group.add(shadow, mesh)
   mesh.name = 'box'
-  return { group, materials, textures, since: performance.now(), width, height }
+  return { group, materials, textures, since: performance.now(), width, height, centre: shape?.centre ?? false }
 }
 
 /**
  * A game case's shape, rounded as a DVD or PS3 case is (Henry): a rounded rectangle extruded to the
  * depth. Its faces (group 0) carry the cover, right to the edge; its sides (group 1) are black. Centred on the origin, the front facing +z.
  */
-function roundedCase(width: number, height: number, depth: number): THREE.BufferGeometry {
+function roundedCase(width: number, height: number, depth: number, round = true): THREE.BufferGeometry {
   // No bevel: it ringed the cover with a black rim; the cover runs right to the rounded edge (Henry).
   const w = width
   const h = height
-  const r = Math.min(w, h) * 0.05
+  const r = round ? Math.min(w, h) * 0.05 : 0.0001
   const shape = new THREE.Shape()
   shape.moveTo(r, 0)
   shape.lineTo(w - r, 0)
@@ -240,7 +255,7 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
           dispose(box)
         }
         if (next) {
-          next.group.position.set(BOX_RIGHT - next.width / 2, BOX_TOP - next.height / 2, 0)
+          next.group.position.set(BOX_RIGHT - next.width / 2, next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2, 0)
           boxes.push(next)
           scene.add(next.group)
         }
