@@ -20,6 +20,8 @@ interface Spec {
   /** 'plane': the picture on a flat plane over the screen, letterboxed (a flat panel). 'surface': on the screen's
    *  own (curved) glass, filling it (a CRT, 4:3 as its games are). */
   picture: 'plane' | 'surface'
+  /** Its body's brightness under the stage's light (1: as modelled). */
+  tone?: number
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -35,7 +37,9 @@ const SPECS: Record<TvKind, Spec> = {
     width: 1,
     bottom: 0,
     screen: { x: -0.0033, y: 0.6873, w: 0.6892, h: 0.5132, z: 0.595 },
-    picture: 'surface'
+    picture: 'surface',
+    // Its cream plastic glared under the stage's key light (Henry).
+    tone: 0.62
   },
   crt90: {
     url: 'private/tv-crt90.vtm',
@@ -126,10 +130,11 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
         own.push(mesh.material)
       }
-    } else if (envMap && material.isMeshStandardMaterial) {
+    } else if (material.isMeshStandardMaterial && (envMap || spec.tone)) {
       const lit = material.clone()
       lit.envMap = envMap
-      lit.envMapIntensity = 0.5
+      lit.envMapIntensity = 0.5 * (spec.tone ?? 1)
+      if (spec.tone) lit.color.multiplyScalar(spec.tone)
       mesh.material = lit
       own.push(lit)
     }
