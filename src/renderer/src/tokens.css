@@ -227,7 +227,7 @@
   --dur-more-fade: 220ms;
   /* A tab coming in: its content fades up this slowly (app.css, "Moving between tabs"), long
      enough for its media to arrive. A fade only: the slide was too much on the big TV (Henry 2026-12-11). */
-  --dur-page: 1500ms;
+  --dur-page: 1200ms;
   /* Even, in and out (sine), so it's still coming up as the media pops in rather than all there at once. */
   --ease-page-fade: cubic-bezier(0.37, 0, 0.63, 1);
 }

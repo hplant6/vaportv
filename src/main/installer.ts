@@ -14,6 +14,7 @@
 // files, with the password typed on pistonTV's keyboard.
 
 import { execFile, spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
@@ -236,7 +237,24 @@ async function installIcon(): Promise<string> {
   return ICON
 }
 
-/** pistonTV's capsule, banner and hero for Steam's library (grid folder, named by app id). */
+/** The library art earlier versions put in Steam's grid folder (vaporTV's, by MD5): replaced like a missing
+ *  file, so a box set up before the rename gets pistonTV's (Henry 2026-12-11). Anything else there was chosen
+ *  by hand and is kept. */
+const OLD_ART = new Set([
+  '10388c85e15f2f85de24048b06a6af8c', '4fd829bf12404f5fadd9721bc17b10c4', 'd3d4bd6ffb7da4db7b0178f10767223f', // capsules
+  'e2443dd7a0fcfb2617cf65f3737cac5b', 'a805986977da80b0dd1b797576bd3b24', '84c20f79594409390afb4b619bb572a6', // headers
+  'f1253092f3953b6aca0d1c52ddc144c3', 'bd5317acd609db745749467851ef4543', '6fa2d828c1e77d83dfe40b7602d07c8a', // heroes
+  '45886a585953dd481ec9f47e4ac2e586', '2b6cb1f39003fdd1a698056df4584007', '6a7eb83dcdce9d46dc678a1cbf03a4da', 'a87c7ce2734d662a51e4529295efb110' // icons
+])
+
+/** Whether pistonTV may write `file`: it isn't there, or it's art an earlier version put there. */
+async function ourArtOrNone(file: string): Promise<boolean> {
+  if (!existsSync(file)) return true
+  const md5 = createHash('md5').update(await readFile(file)).digest('hex')
+  return OLD_ART.has(md5)
+}
+
+/** pistonTV's capsule, banner, hero and icon for Steam's library (grid folder, named by app id). */
 async function addLibraryArt(configDir: string, appid: number): Promise<void> {
   const grid = join(configDir, 'grid')
   await mkdir(grid, { recursive: true })
@@ -249,8 +267,11 @@ async function addLibraryArt(configDir: string, appid: number): Promise<void> {
   for (const [from, to] of art) {
     const source = resource('library-art', from)
     // Don't replace art someone chose themselves.
-    if (existsSync(source) && !existsSync(join(grid, to))) await writeFile(join(grid, to), await readFile(source))
+    if (existsSync(source) && (await ourArtOrNone(join(grid, to)))) await writeFile(join(grid, to), await readFile(source))
   }
+  // An old icon of ours in the grid folder would win over the shortcut's own: it's replaced, never added.
+  const icon = join(grid, `${appid}_icon.png`)
+  if (existsSync(icon) && (await ourArtOrNone(icon))) await writeFile(icon, await readFile(resource('library-art', 'icon.png')))
 }
 
 async function installAutostart(report: Report): Promise<void> {

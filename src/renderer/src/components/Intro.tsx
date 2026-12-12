@@ -6,6 +6,28 @@ import { focus, focusDefault, useTrapCloseSlot } from '../input/focus'
 // and the welcome tour wait for it (introDone).
 
 const FADE_MS = 600
+/** How long the sound output runs (silent) before the video starts. Over HDMI an idle output is
+ *  suspended, and waking it the TV or receiver drops the first second or two while it locks on: the
+ *  intro's opening sound went missing on the box (Henry 2026-12-11). Black meanwhile, as while loading. */
+const WARM_MS = 2000
+
+/** Opens the sound output with silence and keeps it open until the intro's done; resolves once it's
+ *  been running WARM_MS. Without Web Audio, straight away. */
+function warmAudio(): { warm: Promise<void>; stop: () => void } {
+  let ctx: AudioContext | null = null
+  try {
+    ctx = new AudioContext()
+    const source = ctx.createConstantSource()
+    source.offset.value = 0
+    source.connect(ctx.destination)
+    source.start()
+  } catch {
+    return { warm: Promise.resolve(), stop: () => {} }
+  }
+  const running = ctx.state === 'running' ? Promise.resolve() : ctx.resume().catch(() => {})
+  const warm = running.then(() => new Promise<void>((resolve) => setTimeout(resolve, WARM_MS)))
+  return { warm, stop: () => void ctx?.close().catch(() => {}) }
+}
 
 let finish: () => void = () => {}
 /** Resolves once the opening intro has played (or straight away, with none). */
@@ -16,28 +38,38 @@ export function Intro() {
   // Black from the first frame until main says whether there's an intro, so Home never
   // shows for a moment before the video starts.
   const [deciding, setDeciding] = useState(true)
+  // Started as pistonTV opens, alongside asking main for the intro, so the wait mostly overlaps loading.
+  const audio = useRef<ReturnType<typeof warmAudio> | null>(null)
 
   useEffect(() => {
+    audio.current = warmAudio()
     window.steamtv.intro
       .opening()
       .then((opening) => {
         if (opening) setUrl(opening)
-        else finish()
+        else {
+          audio.current?.stop()
+          finish()
+        }
       })
-      .catch(() => finish())
+      .catch(() => {
+        audio.current?.stop()
+        finish()
+      })
       .finally(() => setDeciding(false))
   }, [])
 
   const done = useCallback(() => {
+    audio.current?.stop()
     setUrl(null)
     finish()
   }, [])
 
-  if (url) return <Player url={url} onDone={done} />
+  if (url) return <Player url={url} warm={audio.current?.warm ?? Promise.resolve()} onDone={done} />
   return deciding ? <div className="intro" aria-hidden="true" /> : null
 }
 
-function Player({ url, onDone }: { url: string; onDone: () => void }) {
+function Player({ url, warm, onDone }: { url: string; warm: Promise<void>; onDone: () => void }) {
   const skip = useRef<HTMLButtonElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [leaving, setLeaving] = useState(false)
@@ -72,6 +104,19 @@ function Player({ url, onDone }: { url: string; onDone: () => void }) {
     }
   }, [end])
 
+  // Plays once the sound output is awake (warmAudio), not before.
+  // (Skipped while it waits: it never starts.)
+  useEffect(() => {
+    if (leaving) return
+    let live = true
+    warm.then(() => {
+      if (live) video.current?.play().catch(() => end())
+    })
+    return () => {
+      live = false
+    }
+  }, [warm, leaving, end])
+
   // Fading out takes the sound down with it.
   useEffect(() => {
     if (!leaving || !video.current) return
@@ -83,7 +128,7 @@ function Player({ url, onDone }: { url: string; onDone: () => void }) {
 
   return (
     <div className={`intro${leaving ? ' leaving' : ''}`} data-focus-trap="">
-      <video ref={video} src={url} autoPlay playsInline onEnded={end} onError={end} />
+      <video ref={video} src={url} preload="auto" playsInline onEnded={end} onError={end} />
       <button ref={skip} className="intro-skip" tabIndex={-1} data-focusable="" data-select-sound="move" aria-label="Skip intro" onClick={end} />
     </div>
   )
