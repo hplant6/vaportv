@@ -51,6 +51,9 @@ interface Spec {
   /** Of the screenMaterial meshes, only this one shows the clip (the rest stay dark glass): a 3DS's top screen.
    *  Its picture's laid flat in the mesh's own space, just over it (its UVs pruned; its tilt the mesh's own). */
   screenMesh?: string
+  /** The other screens' still image, by mesh (the backdrop's own, laid as it lays it: across the mesh's two
+   *  longest sides, cropped to the screen's shape; background/product/scene.ts showScreen). */
+  stills?: Record<string, { image: string; swapAxes?: boolean; flipX?: boolean; flipY?: boolean }>
   /** Mends a material (its clone) the export got wrong, as the backdrops' own fix for the same model. */
   fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
@@ -156,6 +159,8 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'surface',
     screenMaterial: 'Screen',
     screenMesh: 'Cube001_1',
+    // Its bottom screen: the backdrop's touch-screen image (Henry), as the backdrop maps it (products.ts).
+    stills: { Cube_2: { image: 'private/screen-3ds-bottom.jpg', swapAxes: true, flipX: true } },
     standUp: 0,
     // As dark as the DS's (Henry asked that one darker).
     tone: 0.5
@@ -308,6 +313,49 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     }
     if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
       if (spec.screenMesh) {
+        const still = spec.stills?.[mesh.name]
+        if (mesh.name !== spec.screenMesh && still) {
+          const geometry = mesh.geometry.clone()
+          geometry.computeBoundingBox()
+          const box = geometry.boundingBox!
+          const size = box.getSize(new THREE.Vector3())
+          const [long, second] = ([0, 1, 2] as const).slice().sort((a, b) => size.getComponent(b) - size.getComponent(a))
+          const [u, v] = still.swapAxes ? [second, long] : [long, second]
+          const position = geometry.getAttribute('position')
+          const uv = new Float32Array(position.count * 2)
+          for (let i = 0; i < position.count; i++) {
+            const x = (position.getComponent(i, u) - box.min.getComponent(u)) / size.getComponent(u)
+            const y = (position.getComponent(i, v) - box.min.getComponent(v)) / size.getComponent(v)
+            uv[i * 2] = still.flipX ? 1 - x : x
+            uv[i * 2 + 1] = still.flipY ? 1 - y : y
+          }
+          geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+          mesh.geometry = geometry
+          ownGeometry.push(geometry)
+          // Lit a little less than full, as a screen's light; black until its image is in.
+          const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
+          own.push(basic)
+          mesh.material = basic
+          void new THREE.TextureLoader().loadAsync(still.image).then((map) => {
+            map.colorSpace = THREE.SRGBColorSpace
+            map.anisotropy = 4
+            // Cropped to the screen's shape, centred (as the backdrop's).
+            const screenAspect = size.getComponent(u) / size.getComponent(v)
+            const imageAspect = map.image.width / map.image.height
+            if (imageAspect > screenAspect) {
+              map.repeat.set(screenAspect / imageAspect, 1)
+              map.offset.set((1 - map.repeat.x) / 2, 0)
+            } else {
+              map.repeat.set(1, imageAspect / screenAspect)
+              map.offset.set(0, (1 - map.repeat.y) / 2)
+            }
+            ownTextures.push(map)
+            basic.map = map
+            basic.color.setScalar(0.85)
+            basic.needsUpdate = true
+          })
+          return
+        }
         if (mesh.name !== spec.screenMesh) {
           mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
           own.push(mesh.material)
