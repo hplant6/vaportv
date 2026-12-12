@@ -35,6 +35,49 @@ Grouping systems by the physical object keeps this to seven builds rather than f
 | 6 | **Record sleeve** (Music tab) | Albums | Thin square jacket in a loose clear outer sleeve | Card jacket + soft crinkled poly sleeve | Thinner shape + plastic |
 | 7 | **Standard box** | Apps | Today's rounded card, unchanged | — | Done |
 
+## Keep case model (built 2026-12-11)
+
+Split from Henry's BlenderKit "PS5 games" set (`OneDrive/Desktop/vaporTV assets/3D/game-dvd.blend`;
+the single case is saved as `game-dvd-single.blend`, collection "DVD single"). Exported to
+`~/.config/vaportv/models/cases/dvd-case-<colour>.glb` (private, about 270 KB each, not in the repo).
+
+- **Three parts:** `Case` (the plastic shell), `Insert` (the printed cover, 0.2mm proud of the
+  shell), `Film` (the clear sleeve over it, base mesh without the subdivision, 4,260 vertices).
+- **Size:** 137 × 172 × 14 mm (a Blu-ray / PS5 case). DVD-height systems (PS2, Xbox, Wii, Wii U,
+  GameCube, Steam) stretch it to 190mm; Switch narrows it (see sizes below).
+- **The insert's UV (`wrap`)** is one image laid out like a real insert, left to right:
+  **back | spine | front**, aspect 1.672 : 1 (back and front each 0.4762 of the width, spine the
+  middle 0.0476), top of the image at the top of the case. The front faces +X in Blender (−Z in three.js
+  after the Y-up export), the spine is on its left.
+- **Colours exported:** black, blue, green, red, white, clear, cerulean. They're plain Principled
+  materials (the original's procedural plastic doesn't export); the app can just as well recolour
+  `Case` at runtime and use one file.
+
+## What each system's case looks like
+
+From the keep case reference table ([Wikipedia: Keep case](https://en.wikipedia.org/wiki/Keep_case))
+and case-size references ([CoverStitch](https://coverstitch.io/dimensions.html),
+[Slabbed](https://slabbed.studio/en-au/blogs/news/video-game-case-sizes-ps5-ps4-xbox-nintendo-switch),
+[Trevor Tyler Lee](https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/)). Sizes are
+height × width × depth in mm; where sources disagree it says so.
+
+| System | Case colour | Size | Export |
+|---|---|---|---|
+| PS2 | Black (NTSC); dark blue in PAL from 2001; silver Platinum, red Greatest Hits | 190 × 135 × 14–15 (DVD) | black |
+| PS3 | Translucent white / clear | ~171 × 135 × 13 (Blu-ray) | clear |
+| PS4 | Translucent blue | ~171 × 135 × 13 | blue |
+| PS5 | Translucent blue | ~171 × 135 × 13 | blue |
+| Xbox | Black | 190 × 135 × 15 (DVD) | black |
+| Xbox 360 / One / Series | Translucent green | 190 × 135 × 14 (DVD) | green |
+| GameCube | Black (NA, EU); clear in Japan | Sources disagree: DVD size, or 149 × 107 × 17 (JP) | black |
+| Wii | White | 190 × 135 × 14 | white |
+| Wii U | Bright cerulean | 190 × 135 × 14 | cerulean |
+| Switch | Red (sources only confirm Switch 2's red; Switch 1 is red too) | ~170 × 105 × 10 | red |
+| DS / 3DS | White (DS clear/white; New 3DS EU black) | 135 × 122 × 12–15 | white |
+| PSP | Clear | Sources disagree: 180 × 110, or 168 × 99 × 14 | clear |
+| PS Vita | Blue | 135 × 105 × 12 | blue |
+| Steam (Henry) | Black DVD case | 190 × 135 × 14 | black |
+
 ## Shared assets (made once)
 
 ### Materials
