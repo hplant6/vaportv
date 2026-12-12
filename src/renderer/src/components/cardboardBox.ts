@@ -263,3 +263,53 @@ export function makeCardboardBox(
   object.add(new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials))
   return { object, materials: [...new Set(materials)], textures, width, height }
 }
+
+/** A blank box's shape (width / height), as the system's real boxes: there's no cover to take it from. */
+const BLANK_ASPECT: Record<string, number> = {
+  nes: 0.71,
+  snes: 1.39,
+  n64: 1.38,
+  gb: 0.94,
+  gbc: 0.94,
+  gba: 0.94,
+  gamegear: 0.78,
+  lynx: 0.8,
+  atari7800: 0.72,
+  jaguar: 0.72,
+  atarijaguar: 0.72,
+  tg16: 0.75
+}
+export const blankBoxAspect = (platform: string): number => BLANK_ASPECT[platform] ?? 0.72
+
+let papers: Promise<string[]> | undefined
+/**
+ * A cartridge game with no cover's box front: plain black paper (Henry 2026-12-12: Pixelbuddha's Black Paper Textures, on his
+ * box only: private/box-papers.json), one of them by the title, cut to the box's shape. Null in anyone else's build.
+ */
+export async function blankPaper(title: string, aspect: number): Promise<HTMLImageElement | null> {
+  papers ??= fetch(new URL('private/box-papers.json', document.baseURI).href)
+    .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+    .catch(() => [] as string[])
+  const list = await papers
+  if (!list.length) return null
+  let hash = 0
+  for (const c of title) hash = (hash * 31 + c.charCodeAt(0)) >>> 0
+  const paper = new Image()
+  paper.src = new URL(`private/${list[hash % list.length]}`, document.baseURI).href
+  if (!(await paper.decode().then(() => true, () => false))) return null
+  // The middle of the sheet, in the box's shape (not stretched: the fibres keep their grain).
+  let h = paper.naturalHeight
+  let w = h * aspect
+  if (w > paper.naturalWidth) {
+    w = paper.naturalWidth
+    h = w / aspect
+  }
+  const [canvas, ctx] = sheet(Math.round(1024 * aspect), 1024)
+  ctx.drawImage(paper, (paper.naturalWidth - w) / 2, (paper.naturalHeight - h) / 2, w, h, 0, 0, canvas.width, canvas.height)
+  const out = new Image()
+  out.src = canvas.toDataURL('image/jpeg', 0.9)
+  return out.decode().then(
+    () => out,
+    () => null
+  )
+}

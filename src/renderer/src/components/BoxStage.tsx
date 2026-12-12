@@ -5,7 +5,7 @@ import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
-import { isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
+import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { loadConsole } from '../background/product/scene'
 import { PRODUCTS } from '../background/products'
@@ -578,12 +578,23 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
       // A tape: in one of the stock blank sleeves.
       const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
-      if (!url && !(blank && blankModel)) return swap(null)
+      if (!url && !(blank && (blankModel || isCardboard(console)))) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
       const fresh = console !== shownConsole
       if (fresh) swap(null)
       shownConsole = console
+      if (!url && isCardboard(console)) {
+        // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
+        const aspect = blankBoxAspect(console)
+        void Promise.all([blankPaper(title, aspect), loadCardboardLogo(console)]).then(([paper, logo]) => {
+          if (wanted !== id) return
+          if (!paper) return swap(null)
+          const height = Math.min(1, 0.8 / aspect)
+          swap(makeKeepBox(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
+        })
+        return
+      }
       if (!url) {
         void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
           if (wanted !== id) return
