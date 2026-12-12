@@ -274,7 +274,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   gba: { width: 0.46, x: 0.2, z: 0.0, yaw: -0.05 },
   nds: { width: 0.56, x: 0.2, z: 0.0, yaw: -0.05 },
   // 15% larger (Henry).
-  n3ds: { width: 0.64, x: 0.2, z: 0.0, yaw: -0.05 }
+  n3ds: { width: 0.64, x: 0.2, z: 0.15, yaw: -0.05 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
