@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds'
 
 interface Spec {
   url: string
@@ -48,6 +48,9 @@ interface Spec {
   dual?: boolean
   /** The screen's UVs are off in another tile of an atlas: fitted to 0..1 by their own bounds. */
   fitUv?: boolean
+  /** Of the screenMaterial meshes, only this one shows the clip (the rest stay dark glass): a 3DS's top screen.
+   *  Its picture's laid flat in the mesh's own space, just over it (its UVs pruned; its tilt the mesh's own). */
+  screenMesh?: string
   /** Mends a material (its clone) the export got wrong, as the backdrops' own fix for the same model. */
   fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
@@ -143,6 +146,20 @@ const SPECS: Record<TvKind, Spec> = {
     overlay: 0.0388,
     tone: 0.8
   },
+  n3ds: {
+    // The backdrops' 3DS (background/products.ts), open on its base. Its clips are the top screen's alone (400x240):
+    // that screen shows it, the bottom one stays dark.
+    url: 'private/3ds.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Screen',
+    screenMesh: 'Cube001_1',
+    standUp: 0,
+    // As dark as the DS's (Henry asked that one darker).
+    tone: 0.5
+  },
   nds: {
     // The backdrops' DS Lite (background/products.ts), open on its base; its clip across both screens.
     url: 'private/nds.vtm',
@@ -199,7 +216,8 @@ const ERA: Record<string, TvKind> = {
   gb: 'gameboy',
   gbc: 'gameboycolor',
   gba: 'gba',
-  nds: 'nds'
+  nds: 'nds',
+  n3ds: 'n3ds'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -289,6 +307,26 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       return
     }
     if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
+      if (spec.screenMesh) {
+        if (mesh.name !== spec.screenMesh) {
+          mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
+          own.push(mesh.material)
+          return
+        }
+        mesh.geometry.computeBoundingBox()
+        const box = mesh.geometry.boundingBox!
+        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
+        ownGeometry.push(geometry)
+        const basic = new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+        own.push(basic)
+        const over = new THREE.Mesh(geometry, basic)
+        // Facing the mesh's -y (its front, the viewer's side), the picture's top towards its -z, unmirrored.
+        over.rotation.set(Math.PI / 2, 0, Math.PI)
+        over.position.set((box.min.x + box.max.x) / 2, box.min.y - (box.max.x - box.min.x) * 0.002, (box.min.z + box.max.z) / 2)
+        mesh.add(over)
+        surface = over
+        return
+      }
       if (spec.dual) {
         const geometry = mesh.geometry.clone()
         const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
