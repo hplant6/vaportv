@@ -1,4 +1,5 @@
 import type { ButtonIconName } from '../../shared/buttonIcons'
+import { DEFAULT_SUBTITLE_STYLE, SUBTITLE_BACKGROUNDS, SUBTITLE_FONTS, type SubtitleStyle } from './subtitleStyle'
 
 // What the mpv player's on-screen controls do, apart from drawing them (playerOsd.ts) and from mpv
 // (externalPlayer.ts): the same controls as the page's player (MediaPlayer.tsx). The bar has two
@@ -6,6 +7,8 @@ import type { ButtonIconName } from '../../shared/buttonIcons'
 // audio & subtitles; D-pad left and right move along them), and, D-pad up, the seek bar (A plays
 // or pauses, left and right scrub; down goes back to the buttons).
 // The triggers skip back or on 10 seconds, Y opens Audio & subtitles, B closes that or stops.
+// Audio & subtitles has a Style column too (Henry 2026-12-11): the subtitles' font and what's behind
+// them, applied as it's picked (the menu stays open, so the change shows on the film behind it).
 // Pure: `now` comes in, and what mpv should do comes back as commands.
 
 export type PlayerInput =
@@ -26,6 +29,7 @@ export type PlayerCommand =
   | { pause: boolean }
   | { audio: number }
   | { subtitle: number | null }
+  | { subtitleStyle: SubtitleStyle }
   | { stop: true }
 
 export interface PlayerTrack {
@@ -53,8 +57,10 @@ export interface PlayerState {
   barUntil: number
   row: 'seek' | 'buttons'
   button: PlayerButtonId
+  /** How subtitles look (the Style column). */
+  subStyle: SubtitleStyle
   /** Audio & subtitles: the column and row the cursor's on. */
-  menu: { column: 'audio' | 'subtitles'; row: number } | null
+  menu: { column: MenuColumn; row: number } | null
   /** Where a scrub has the marker, until the presses stop and it jumps there. */
   scrub: { to: number; settleAt: number; streak: number; lastAt: number } | null
   /** A trigger's skip, said in the middle for a moment: seconds back (negative) or on. */
@@ -72,6 +78,19 @@ export interface PlayerShortcut {
   what: string
 }
 
+export type MenuColumn = 'audio' | 'subtitles' | 'style'
+
+/** A row of the menu: a track (its mpv id, null for Off) or a style choice ('font:…', 'background:…'). */
+export interface MenuRow {
+  id: number | string | null
+  name: string
+  checked: boolean
+  /** A font row: its id, so it's drawn in that font. */
+  font?: string
+  /** The first row of a new group (the backgrounds after the fonts): a line above it. */
+  groupStart?: boolean
+}
+
 export const SKIP_S = 10
 const SCRUB_SHARE = 1 / 120
 const SCRUB_MIN_S = 10
@@ -84,7 +103,7 @@ const BUTTONS_BAR_MS = 8000
 const SKIPPED_MS = 1400
 const NOTE_MS = 2500
 
-export function initialState(title: string, subtitle: string, now: number): PlayerState {
+export function initialState(title: string, subtitle: string, now: number, subStyle: SubtitleStyle = DEFAULT_SUBTITLE_STYLE): PlayerState {
   return {
     title,
     subtitle,
@@ -96,6 +115,7 @@ export function initialState(title: string, subtitle: string, now: number): Play
     subtitles: [],
     aid: null,
     sid: null,
+    subStyle,
     barUntil: now + BAR_MS,
     row: 'buttons',
     button: 'playPause',
@@ -121,13 +141,18 @@ export function barShown(state: PlayerState, now: number): boolean {
   return state.paused || now < state.barUntil || state.scrub !== null
 }
 
-/** The menu's columns: Audio when there's any, Subtitles always (it has Off). */
-export function menuColumns(state: PlayerState): ('audio' | 'subtitles')[] {
-  return state.audio.length ? ['audio', 'subtitles'] : ['subtitles']
+/** The menu's columns: Audio when there's any, Subtitles always (it has Off), Style when there are subtitles to style. */
+export function menuColumns(state: PlayerState): MenuColumn[] {
+  return [...(state.audio.length ? (['audio'] as const) : []), 'subtitles', ...(state.subtitles.length ? (['style'] as const) : [])]
 }
 
 /** A column's rows: its tracks, and for subtitles Off first. id null is Off. */
-export function menuRows(state: PlayerState, column: 'audio' | 'subtitles'): { id: number | null; name: string; checked: boolean }[] {
+export function menuRows(state: PlayerState, column: MenuColumn): MenuRow[] {
+  if (column === 'style')
+    return [
+      ...SUBTITLE_FONTS.map((f) => ({ id: `font:${f.id}`, name: f.name, checked: state.subStyle.font === f.id, font: f.id })),
+      ...SUBTITLE_BACKGROUNDS.map((b, i) => ({ id: `background:${b.id}`, name: b.name, checked: state.subStyle.background === b.id, groupStart: i === 0 }))
+    ]
   if (column === 'audio') return state.audio.map((t) => ({ id: t.id, name: t.name, checked: t.id === state.aid }))
   return [{ id: null, name: 'Off', checked: state.sid === null }, ...state.subtitles.map((t) => ({ id: t.id, name: t.name, checked: t.id === state.sid }))]
 }
@@ -194,8 +219,14 @@ export function handle(state: PlayerState, input: PlayerInput, now: number): [Pl
         const picked = rows[row]
         const closed = { ...state, menu: null, row: 'buttons' as const, button: 'tracks' as const }
         if (!picked) return [closed, []]
-        if (column === 'audio') return [{ ...closed, aid: picked.id }, picked.id === state.aid ? [] : [{ audio: picked.id! }]]
-        return [{ ...closed, sid: picked.id }, picked.id === state.sid ? [] : [{ subtitle: picked.id }]]
+        // A style: applied at once, the menu left open on it (to see it on the subtitles behind).
+        if (column === 'style' && typeof picked.id === 'string') {
+          const [kind, value] = picked.id.split(':')
+          const subStyle = kind === 'font' ? { ...state.subStyle, font: value } : { ...state.subStyle, background: value as SubtitleStyle['background'] }
+          return [{ ...state, subStyle }, picked.checked ? [] : [{ subtitleStyle: subStyle }]]
+        }
+        if (column === 'audio') return [{ ...closed, aid: picked.id as number }, picked.id === state.aid ? [] : [{ audio: picked.id as number }]]
+        return [{ ...closed, sid: picked.id as number | null }, picked.id === state.sid ? [] : [{ subtitle: picked.id as number | null }]]
       }
       case 'back':
       case 'tracks':

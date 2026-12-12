@@ -14,6 +14,9 @@ import { MpvIpc, type MpvEvent } from './mpvIpc'
 import { padId, readPads, type PadDirection } from './padInput'
 import { handle, initialState, tick, type PlayerCommand, type PlayerInput, type PlayerShortcut, type PlayerState, type PlayerTrack } from './playerUi'
 import { OSD_H, OSD_W, renderOsd, type OsdFonts } from './playerOsd'
+import { SUBTITLE_FONTS, subtitleProperties, subtitleStyleOf } from './subtitleStyle'
+import { app } from 'electron'
+import { loadConfig, saveConfig } from '../config'
 
 // Movies and shows play in mpv (a Flatpak, installed from Flathub the first time): it plays the
 // server's file as it is (H.265, any audio, picture subtitles) with the GPU decoding, so the
@@ -62,8 +65,10 @@ const KEYS: [string, PlayerInput][] = [
   ['y', 'tracks'],
   ['t', 'tracks']
 ]
+/** Held, these repeat (a remote's arrows: through a menu, along the seek bar). mpv repeats only commands marked so. */
+const REPEATING = new Set<PlayerInput>(['up', 'down', 'left', 'right'])
 const INPUT_CONF = `# Written by pistonTV each time it plays something: keys go back to pistonTV, which draws the controls.
-${KEYS.map(([key, input]) => `${key} script-message vtv ${input}`).join('\n')}
+${KEYS.map(([key, input]) => `${key} ${REPEATING.has(input) ? 'repeatable ' : ''}script-message vtv ${input}`).join('\n')}
 `
 
 export interface ExternalPlay {
@@ -96,6 +101,9 @@ export interface PlayerHooks {
   onDuration?: (seconds: number) => void
 }
 
+/** Where the subtitles' fonts are: the app's resources, or build/ in development. */
+const SUBTITLE_FONT_DIR = (): string => (app.isPackaged ? join(process.resourcesPath, 'subtitle-fonts') : join(app.getAppPath(), 'build', 'subtitle-fonts'))
+
 /** pistonTV's fonts, copied where mpv's sandbox can read them; the families' names for the drawing. */
 async function installFonts(log: (line: string) => void): Promise<OsdFonts> {
   const renderer = join(__dirname, '..', 'renderer')
@@ -109,7 +117,9 @@ async function installFonts(log: (line: string) => void): Promise<OsdFonts> {
     [find(/^bricolage-grotesque-latin-400-normal.*\.woff2$/), 'body-400.woff2'],
     [find(/^bricolage-grotesque-latin-800-normal.*\.woff2$/), 'body-800.woff2'],
     [find(/^TiltWarp.*\.ttf$/), 'tilt-warp.ttf'],
-    [join(renderer, 'private', 'display.woff2'), 'display.woff2']
+    [join(renderer, 'private', 'display.woff2'), 'display.woff2'],
+    // The subtitles' fonts (subtitleStyle.ts), packaged beside the app.
+    ...SUBTITLE_FONTS.filter((f) => f.file).map((f): [string, string] => [join(SUBTITLE_FONT_DIR(), f.file!), f.file!])
   ]
   await mkdir(FONTS_DIR, { recursive: true })
   for (const [from, to] of wanted) {
@@ -238,6 +248,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
   await rm(socket, { force: true })
 
   const start = play.startSeconds > 5 ? Math.floor(play.startSeconds) : 0
+  const subStyle = subtitleStyleOf((await loadConfig().catch(() => undefined))?.subtitleStyle)
   const args = [
     'run',
     // X11, not Wayland: gamescope tells apps apart by X window properties (see above).
@@ -250,6 +261,9 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--input-default-bindings=no',
     '--input-builtin-bindings=no',
     '--input-cursor=no',
+    // A held key repeats (REPEATING) at a controller's pace (padInput.ts: 400 ms, then every 130), not mpv's 40 a second.
+    '--input-ar-delay=400',
+    '--input-ar-rate=8',
     '--cursor-autohide=always',
     '--osc=no',
     '--osd-level=0',
@@ -270,12 +284,11 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
     '--network-timeout=30',
     `--osd-fonts-dir=${FONTS_DIR}`,
     `--sub-fonts-dir=${FONTS_DIR}`,
-    `--sub-font=${fonts.body}`,
+    // The saved font and background (subtitleStyle.ts; the menu's Style column changes them as it plays).
+    ...subtitleProperties(subStyle, fonts.body).map(([name, value]) => `--${name}=${value}`),
     '--sub-bold=no',
     // The page's 46 px subtitles: mpv's size is in 720p units, of the font's whole line height (Bricolage's is 1.56 em).
     '--sub-font-size=48',
-    '--sub-border-style=background-box',
-    '--sub-back-color=#9E000000',
     '--sub-margin-y=40',
     '--msg-level=all=warn',
     `--force-media-title=${play.title}`,
@@ -303,7 +316,7 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
   })
   void exited.then(() => (running = false))
 
-  let state: PlayerState = initialState(play.title, play.subtitle, Date.now())
+  let state: PlayerState = initialState(play.title, play.subtitle, Date.now(), subStyle)
   const pad = padId(await readFile('/proc/bus/input/devices', 'utf8').catch(() => ''))
   state.shortcuts = shortcutList(hooks.controls, pad ? controllerFamily(pad) : 'xbox', hooks.combos)
   if (play.durationSeconds) state.duration = play.durationSeconds
@@ -344,7 +357,10 @@ export async function playInMpv(play: ExternalPlay, hooks: PlayerHooks): Promise
         // Remembered for next time, as the server knows them.
         hooks.onTracks?.(state.aid === null ? undefined : audioToServer.get(state.aid), state.sid === null ? -1 : subtitleToServer.get(state.sid))
       }
-      else if ('stop' in c) ipc.send('quit')
+      else if ('subtitleStyle' in c) {
+        for (const [name, value] of subtitleProperties(c.subtitleStyle, fonts.body)) ipc.send('set_property', name, value)
+        void saveConfig({ subtitleStyle: c.subtitleStyle }).catch((err) => log(`player: couldn't save the subtitle style: ${err}`))
+      } else if ('stop' in c) ipc.send('quit')
     }
   }
 

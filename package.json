@@ -66,6 +66,14 @@
         "to": "voice"
       },
       {
+        "from": "build/subtitle-fonts",
+        "to": "subtitle-fonts",
+        "filter": [
+          "*.ttf",
+          "*.txt"
+        ]
+      },
+      {
         "from": "build/library-art",
         "to": "library-art",
         "filter": [

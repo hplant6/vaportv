@@ -1,5 +1,6 @@
 import { barShown, buttonsOf, menuColumns, menuRows, SKIP_S, type PlayerButtonId, type PlayerShortcut, type PlayerState } from './playerUi'
 import { glyphDrawing } from './buttonGlyphs'
+import { subtitleFamily } from './subtitleStyle'
 
 // Draws the mpv player's controls (playerUi.ts) as ASS for mpv's osd-overlay, on a 1920×1080
 // canvas mpv scales to the screen: the page player's look (MediaPlayer.tsx and app.css) redrawn
@@ -148,7 +149,7 @@ function circlePoints(cx: number, cy: number, r: number): Point[] {
   return Array.from({ length: 12 }, (_, i) => [cx + r * Math.cos((i * Math.PI) / 6), cy + r * Math.sin((i * Math.PI) / 6)] as Point)
 }
 
-export const ICONS: Record<'stop' | 'play' | 'pause' | 'back' | 'on' | 'subtitles' | 'check' | 'controller', Icon> = {
+export const ICONS: Record<'stop' | 'play' | 'pause' | 'back' | 'on' | 'subtitles' | 'check' | 'controller' | 'typography', Icon> = {
   stop: { fills: [roundRectPoints(6, 6, 12, 12, 1.5)], strokes: [] },
   play: { fills: [[[8, 5.5], [8, 18.5], [18.5, 12]]], strokes: [] },
   pause: {
@@ -172,6 +173,8 @@ export const ICONS: Record<'stop' | 'play' | 'pause' | 'back' | 'on' | 'subtitle
     ]
   },
   check: { fills: [], strokes: [[[5, 12.5], [10, 17], [19, 7]]] },
+  // Henry's typography icon (24-typography.svg): the T's bar with its serifs down, its stem, its foot.
+  typography: { fills: [], strokes: [[[4, 6], [4, 3], [20, 3], [20, 6]], [[12, 3], [12, 21]], [[9, 21], [15, 21]]] },
   // The page's controller icon, simplified: the body, the D-pad's cross, two face buttons.
   controller: {
     fills: [circlePoints(15.6, 11.8, 0.7), circlePoints(17, 13.2, 0.7)],
@@ -323,26 +326,33 @@ function bar(state: PlayerState, fonts: OsdFonts): string[] {
 }
 
 const MENU_COLUMN_W = 480
+/** Three columns (with Style): narrower, so the panel leaves the film some room. */
+const MENU_COLUMN_W_3 = 400
 const MENU_ROW_H = 64
 const MENU_GAP = 8
 const MENU_PAD = 28
 const MENU_HEADING_H = 56
 const MENU_VISIBLE = 7
+const MENU_HEADING: Record<'audio' | 'subtitles' | 'style', string> = { audio: 'Audio', subtitles: 'Subtitles', style: 'Style' }
 
 function menu(state: PlayerState, fonts: OsdFonts): string[] {
   if (!state.menu) return []
   const columns = menuColumns(state)
   const lines: string[] = []
   const rowsShown = Math.min(MENU_VISIBLE, Math.max(...columns.map((c) => menuRows(state, c).length)))
-  const w = columns.length * MENU_COLUMN_W + (columns.length - 1) * 24 + MENU_PAD * 2
+  const colW = columns.length > 2 ? MENU_COLUMN_W_3 : MENU_COLUMN_W
+  const w = columns.length * colW + (columns.length - 1) * 24 + MENU_PAD * 2
   const h = MENU_PAD * 2 + MENU_HEADING_H + rowsShown * (MENU_ROW_H + MENU_GAP) - MENU_GAP
   const x = OSD_W - 48 - w
   const y = OSD_H - 48 - h
   lines.push(shape(roundRect(x + 4, y + 30, w - 8, h, 28), BLACK, 0.5, '\\blur30'))
   lines.push(shape(roundRect(x, y, w, h, 28), PANEL, 0.92))
   columns.forEach((column, c) => {
-    const cx = x + MENU_PAD + c * (MENU_COLUMN_W + 24)
-    lines.push(text(cx + 24, y + MENU_PAD + 20, 4, fonts.display, 32, WHITE, column === 'audio' ? 'Audio' : 'Subtitles', '\\fsp1'))
+    const cx = x + MENU_PAD + c * (colW + 24)
+    // Style's heading has the typography icon before it.
+    const headingX = column === 'style' ? cx + 24 + 40 : cx + 24
+    if (column === 'style') lines.push(...icon(ICONS.typography, cx + 24 + 14, y + MENU_PAD + 20, 30, WHITE, fonts))
+    lines.push(text(headingX, y + MENU_PAD + 20, 4, fonts.display, 32, WHITE, MENU_HEADING[column], '\\fsp1'))
     const rows = menuRows(state, column)
     const focusedRow = state.menu!.column === column ? state.menu!.row : -1
     // Scrolled so the row with the cursor (or the one ticked) is in view.
@@ -351,12 +361,16 @@ function menu(state: PlayerState, fonts: OsdFonts): string[] {
     rows.slice(first, first + MENU_VISIBLE).forEach((row, i) => {
       const ry = y + MENU_PAD + MENU_HEADING_H + i * (MENU_ROW_H + MENU_GAP)
       const focused = first + i === focusedRow
-      if (focused) lines.push(shape(roundRect(cx, ry, MENU_COLUMN_W, MENU_ROW_H, 16), ACCENT, 0.4))
-      lines.push(text(cx + 24, ry + MENU_ROW_H / 2, 4, fonts.bodyBold, 24, WHITE, fit(row.name, MENU_COLUMN_W - 24 - 64, 24)))
-      if (row.checked) lines.push(...icon(ICONS.check, cx + MENU_COLUMN_W - 36, ry + MENU_ROW_H / 2, 30, focused ? WHITE : ACCENT, fonts))
+      if (focused) lines.push(shape(roundRect(cx, ry, colW, MENU_ROW_H, 16), ACCENT, 0.4))
+      // A group's first row (the backgrounds, after the fonts): a faint line above it.
+      if (row.groupStart && i > 0) lines.push(shape(roundRect(cx + 16, ry - MENU_GAP / 2 - 1, colW - 32, 2, 1), WHITE, 0.25))
+      // A font is shown in itself.
+      const face = row.font ? subtitleFamily(row.font, fonts.body) : fonts.bodyBold
+      lines.push(text(cx + 24, ry + MENU_ROW_H / 2, 4, face, row.font ? 28 : 24, WHITE, fit(row.name, colW - 24 - 64, 24)))
+      if (row.checked) lines.push(...icon(ICONS.check, cx + colW - 36, ry + MENU_ROW_H / 2, 30, focused ? WHITE : ACCENT, fonts))
     })
-    if (first > 0) lines.push(text(cx + MENU_COLUMN_W / 2, y + MENU_PAD + MENU_HEADING_H - 6, 2, fonts.body, 18, WHITE, '▲', '\\1a&H60&'))
-    if (first + MENU_VISIBLE < rows.length) lines.push(text(cx + MENU_COLUMN_W / 2, y + h - 6, 2, fonts.body, 18, WHITE, '▼', '\\1a&H60&'))
+    if (first > 0) lines.push(text(cx + colW / 2, y + MENU_PAD + MENU_HEADING_H - 6, 2, fonts.body, 18, WHITE, '▲', '\\1a&H60&'))
+    if (first + MENU_VISIBLE < rows.length) lines.push(text(cx + colW / 2, y + h - 6, 2, fonts.body, 18, WHITE, '▼', '\\1a&H60&'))
   })
   return lines
 }
