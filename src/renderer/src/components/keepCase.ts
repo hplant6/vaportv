@@ -6,7 +6,7 @@ import { loadModel } from '../background/product/scene'
 // The keep case (docs/physical-media-plan.md): the list view's game box for the disc systems and Steam
 // (Henry, 2026-12-11), in place of a cover on a black block. One model (private/dvd-case.vtm, split from a
 // BlenderKit set of PS5 cases): the plastic shell (Case), the printed insert (Insert) and the clear sleeve over
-// it (Film). Each system recolours the shell and sizes it to its real case; the insert is painted here, as a
+// it (Film, left out: it clipped in and out of the cover art, Henry 2026-12-11). Each system recolours the shell and sizes it to its real case; the insert is painted here, as a
 // real one is printed: back | spine | front, left to right, on one sheet. Without the model (anyone else's
 // build) BoxStage keeps its plain block.
 
@@ -75,7 +75,7 @@ const SHEET_H = 1024
 
 interface Template {
   /** Each part, as a unit cube (−0.5…0.5 on every axis), the front facing +z and the spine at −x. */
-  parts: { name: 'Case' | 'Insert' | 'Film'; geometry: THREE.BufferGeometry }[]
+  parts: { name: 'Case' | 'Insert'; geometry: THREE.BufferGeometry }[]
 }
 
 let template: Promise<Template | null> | null = null
@@ -93,7 +93,7 @@ export function loadKeepCase(): Promise<Template | null> {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       const name = (mesh.material as THREE.Material).name
-      if (name !== 'Case' && name !== 'Insert' && name !== 'Film') return
+      if (name !== 'Case' && name !== 'Insert') return
       const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
       geometry.computeBoundingBox()
       bounds.union(geometry.boundingBox!)
@@ -206,17 +206,16 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     opacity: look.opacity,
     envMap
   })
-  // The insert unlit, so the cover keeps its own colours (as the plain boxes'); the film's sheen lies over it.
+  // The insert unlit, so the cover keeps its own colours (as the plain boxes').
   const insert = new THREE.MeshBasicMaterial({ map: sheet })
-  const film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
   const object = new THREE.Group()
   for (const part of model.parts) {
-    const material = part.name === 'Case' ? shell : part.name === 'Insert' ? insert : film
+    const material = part.name === 'Case' ? shell : insert
     const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
-    // Drawn inside out: the shell, then the insert on it, then the film over both.
-    mesh.renderOrder = part.name === 'Case' ? 0 : part.name === 'Insert' ? 1 : 2
+    // The shell, then the insert on it.
+    mesh.renderOrder = part.name === 'Case' ? 0 : 1
     object.add(mesh)
   }
-  return { object, materials: [shell, insert, film], textures: [sheet], width, height }
+  return { object, materials: [shell, insert], textures: [sheet], width, height }
 }
