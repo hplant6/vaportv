@@ -182,7 +182,7 @@ const fonts = (): { display: string; body: string } => {
 }
 
 /** A back: the cover again, dark and soft, with the title over it (no back covers are scraped yet). */
-function paintBack(ctx: CanvasRenderingContext2D, image: HTMLImageElement, title: string, x: number, w: number, h: number): void {
+export function paintBack(ctx: CanvasRenderingContext2D, image: HTMLImageElement, title: string, x: number, w: number, h: number): void {
   const { display } = fonts()
   ctx.save()
   ctx.beginPath()

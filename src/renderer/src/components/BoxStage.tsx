@@ -4,6 +4,7 @@ import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
+import { DISC_OUT, makeRecord } from './recordSleeve'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
@@ -142,7 +143,7 @@ function makeBox(loaded: Loaded, platform: string): Box {
 }
 
 /** A disc system's game in its keep case (keepCase.ts), floating and shadowed as the plain boxes are. */
-function makeKeepBox(made: ReturnType<typeof makeKeepCase>): Box {
+function makeKeepBox(made: ReturnType<typeof makeKeepCase>, centre = false): Box {
   const shadowMap = shadowTexture()
   const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(made.width * 1.05, 0.12), shadowMaterial)
@@ -158,7 +159,7 @@ function makeKeepBox(made: ReturnType<typeof makeKeepCase>): Box {
     since: performance.now(),
     width: made.width,
     height: made.height,
-    centre: false
+    centre
   }
 }
 
@@ -304,6 +305,8 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         if (wanted !== id) return
         if (!loaded) return swap(null)
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
+        // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
+        if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
         swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
       })
     }
