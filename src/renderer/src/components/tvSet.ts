@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx'
 
 interface Spec {
   url: string
@@ -48,8 +48,9 @@ interface Spec {
   dual?: boolean
   /** The screen's UVs are off in another tile of an atlas: fitted to 0..1 by their own bounds. */
   fitUv?: boolean
-  /** Of the screenMaterial meshes, only this one shows the clip (the rest stay dark glass): a 3DS's top screen.
-   *  Its picture's laid flat in the mesh's own space, just over it (its UVs pruned; its tilt the mesh's own). */
+  /** The screen, by its mesh's name (screenMaterial's then unused): a 3DS's top screen, a Lynx's (its material
+   *  every part's). Without overlay its picture's laid flat in the mesh's own space, just over it (its UVs pruned;
+   *  its tilt the mesh's own). */
   screenMesh?: string
   /** The other screens' still image, by mesh (the backdrop's own, laid as it lays it: across the mesh's two
    *  longest sides, cropped to the screen's shape; background/product/scene.ts showScreen). */
@@ -161,6 +162,18 @@ const SPECS: Record<TvKind, Spec> = {
     standUp: Math.PI / 2,
     overlay: 0.0183
   },
+  lynx: {
+    // The backdrops' Lynx (background/products.ts), on its back: stood up. One material for every part: its screen
+    // is the Screen_geo mesh, its UVs the shared atlas's: the clip's laid just over it (its face at 0.004).
+    url: 'private/lynx.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMesh: 'Screen_geo_AtariLynx_mat_0',
+    standUp: Math.PI / 2,
+    overlay: 0.0045
+  },
   n3ds: {
     // The backdrops' 3DS (background/products.ts), open on its base. Its clips are the top screen's alone (400x240):
     // that screen shows it, the bottom one stays dark.
@@ -235,7 +248,8 @@ const ERA: Record<string, TvKind> = {
   gba: 'gba',
   nds: 'nds',
   n3ds: 'n3ds',
-  gamegear: 'gamegear'
+  gamegear: 'gamegear',
+  lynx: 'lynx'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -324,7 +338,27 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       mesh.visible = false
       return
     }
-    if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
+    // A screen: by its mesh's name when it's given (with any stills' meshes), else by its material's.
+    const isScreen = spec.screenMesh
+      ? mesh.name === spec.screenMesh || !!spec.stills?.[mesh.name]
+      : spec.screenMaterial
+        ? material.name === spec.screenMaterial
+        : /^(Screen|CRT Screen)$/.test(material.name)
+    if (isScreen) {
+      if (spec.overlay !== undefined) {
+        const box = new THREE.Box3().setFromObject(mesh)
+        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
+        ownGeometry.push(geometry)
+        const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
+        own.push(basic)
+        const over = new THREE.Mesh(geometry, basic)
+        // Facing up (the model on its back), its top towards -z, the device's top.
+        over.rotation.x = -Math.PI / 2
+        over.position.set((box.min.x + box.max.x) / 2, spec.overlay, (box.min.z + box.max.z) / 2)
+        overlays.push(over)
+        surface = over
+        return
+      }
       if (spec.screenMesh) {
         const still = spec.stills?.[mesh.name]
         if (mesh.name !== spec.screenMesh && still) {
@@ -369,11 +403,6 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
           })
           return
         }
-        if (mesh.name !== spec.screenMesh) {
-          mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
-          own.push(mesh.material)
-          return
-        }
         mesh.geometry.computeBoundingBox()
         const box = mesh.geometry.boundingBox!
         const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
@@ -406,20 +435,6 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         mesh.material = screenMaterial
         ownGeometry.push(geometry)
         screens.push({ mesh, geometry, raw, top: up / uv.count > 0.5 })
-        return
-      }
-      if (spec.overlay !== undefined) {
-        const box = new THREE.Box3().setFromObject(mesh)
-        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
-        ownGeometry.push(geometry)
-        const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
-        own.push(basic)
-        const over = new THREE.Mesh(geometry, basic)
-        // Facing up (the model on its back), its top towards -z, the device's top.
-        over.rotation.x = -Math.PI / 2
-        over.position.set((box.min.x + box.max.x) / 2, spec.overlay, (box.min.z + box.max.z) / 2)
-        overlays.push(over)
-        surface = over
         return
       }
       if (spec.picture === 'surface') {
