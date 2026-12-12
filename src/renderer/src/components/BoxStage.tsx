@@ -100,6 +100,8 @@ interface Box {
   yaw?: number
   /** Where it stands alone (the TV scene moves it from here). */
   home?: THREE.Vector3
+  /** A new system's first case: kept out until it's known whether it stands before a TV (or this time's up). */
+  hold?: number
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
@@ -344,6 +346,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     const tvLoading = new Set<TvKind>()
     const tvShadows: { dispose: () => void }[] = []
     let tv: TvSet | null = null
+    let tvSystemWas = platformRef.current
     let tvMix = 0
     const wantTv = (kind: TvKind): void => {
       if (tvLoading.has(kind)) return
@@ -373,6 +376,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       })
     }
 
+    let shownConsole: string | null = null
     show.current = (url, console, title) => {
       const id = `${url ?? ''}|${console}|${title}`
       if (id === wanted) return
@@ -386,6 +390,12 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
           dispose(box)
         }
         if (next) {
+          // Its system has a TV and a clip may be coming: wait for it, so the case doesn't show in the poster
+          // layout and then move (Henry).
+          if (fresh && tvFor(console) && !soloRef.current) {
+            next.hold = performance.now() + 1500
+            next.group.visible = false
+          }
           next.group.position.set(BOX_RIGHT - next.width / 2, next.centre ? SCREEN_MIDDLE : BOX_TOP - next.height / 2, 0)
           next.home = next.group.position.clone()
           boxes.push(next)
@@ -394,6 +404,11 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         dirty = true
       }
       if (!url) return swap(null)
+      // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
+      // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
+      const fresh = console !== shownConsole
+      if (fresh) swap(null)
+      shownConsole = console
       const look = keepCaseFor(console)
       void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null]).then(([loaded, model]) => {
         if (wanted !== id) return
@@ -539,10 +554,33 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       const kind = tvRef.current
       if (kind) wantTv(kind)
       // The set changes only once the scene's out (or straight away when it isn't in).
+      // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
+      // out first. The same system's art choice changing still eases it out.
+      const tvSystem = platformRef.current
+      if (tv && tv.kind !== kind && tvSystem !== tvSystemWas) {
+        tv.object.visible = false
+        tv = null
+        tvMix = 0
+        dirty = true
+      }
+      tvSystemWas = tvSystem
       if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
       const tvWant = kind && tv?.kind === kind ? 1 : 0
       if (tvMix !== tvWant) {
         tvMix = moving ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
+        animating = true
+      }
+      // A held case: straight into the TV scene once its TV's in, or out as it is when the clip doesn't come.
+      let holding = false
+      for (const box of boxes) {
+        if (box.hold === undefined) continue
+        if (tvWant) tvMix = 1
+        // Its TV still loading (the first time): a while longer.
+        const loading = kind !== null && tvLoading.has(kind) && now < box.hold + 2500
+        if (tvWant || (now > box.hold && !loading)) {
+          box.hold = undefined
+          box.group.visible = true
+        } else holding = true
         animating = true
       }
       const ease = tvMix * tvMix * (3 - 2 * tvMix)
@@ -595,7 +633,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
           if (w && h) tv.fit(w / h)
         }
       }
-      if (shown) shown.group.visible = ease <= 0.5
+      if (shown) shown.group.visible = ease <= 0.5 && !holding
       floor.visible = ease > 0
       floorMaterial.opacity = 0.55 * ease
       // A clip playing: every frame drawn (its texture updates as it plays).
