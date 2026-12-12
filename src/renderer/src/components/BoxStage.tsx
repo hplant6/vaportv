@@ -268,7 +268,8 @@ const FLAT_OPACITY = 0.82
 const TV_FLOOR = -0.5
 const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
-  crt80: { width: 0.78, x: -0.058, z: -0.45, yaw: -0.14 },
+  // Set back (from -0.45) to make room for its console in front (Henry).
+  crt80: { width: 0.78, x: -0.058, z: -0.75, yaw: -0.14 },
   crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 },
   cabinet: { width: 0.48, x: -0.118, z: 0.12, yaw: -0.14 },
   upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 },
@@ -298,9 +299,9 @@ const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
-// The case further back (behind a handheld), past TV_CASE.z.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
+// The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
@@ -318,7 +319,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */
 const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; tvCm: number }>> = {
-  crt80: { x: -0.62, z: 0.14, yaw: 0.3, tvCm: 45 }
+  // 15% larger than to scale (Henry): the TV taken as 39 cm, not 45.
+  crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 39 }
 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
@@ -410,10 +412,12 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
     // The TVs, each loaded the first time a system wants it, hidden until the scene does.
     let disposed = false
     const tvs = new Map<TvKind, TvSet>()
+    // Each system's console for the scene, loaded the first time its tab's TV is.
+    const consoles = new Map<string, THREE.Object3D | null>()
     const tvLoading = new Set<TvKind>()
     const tvShadows: { dispose: () => void }[] = []
     // Dev only: the stage's scene, to look into from the console.
-    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs }
+    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles }
     let tv: TvSet | null = null
     let sceneWas = false
     let tvSystemWas = platformRef.current
@@ -461,8 +465,6 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       })
     }
 
-    // Each system's console for the scene, loaded the first time its tab's TV is.
-    const consoles = new Map<string, THREE.Object3D | null>()
     const wantConsole = (platform: string, kind: TvKind): void => {
       const entry = SCENE_CONSOLES[platform]
       const spot = CONSOLE_SPOT[kind]
