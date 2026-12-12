@@ -160,7 +160,9 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'surface',
     screenMaterial: 'GG_LCD',
     standUp: Math.PI / 2,
-    overlay: 0.0183
+    overlay: 0.0183,
+    // Darker black plastic (Henry), as the DS's.
+    tone: 0.5
   },
   lynx: {
     // The backdrops' Lynx (background/products.ts), on its back: stood up. One material for every part: its screen
