@@ -82,6 +82,29 @@ export interface TvSet {
   dispose: () => void
 }
 
+/** A CRT's glare, in the picture's UVs (v up): a soft bright spot high on the left, a faint diagonal sweep. */
+function glareTexture(): THREE.CanvasTexture {
+  const size = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const spot = ctx.createRadialGradient(size * 0.24, size * 0.2, 0, size * 0.24, size * 0.2, size * 0.42)
+  spot.addColorStop(0, 'rgba(255,255,255,0.32)')
+  spot.addColorStop(0.35, 'rgba(255,255,255,0.1)')
+  spot.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = spot
+  ctx.fillRect(0, 0, size, size)
+  const sweep = ctx.createLinearGradient(0, 0, size, size)
+  sweep.addColorStop(0.28, 'rgba(255,255,255,0)')
+  sweep.addColorStop(0.38, 'rgba(255,255,255,0.07)')
+  sweep.addColorStop(0.46, 'rgba(255,255,255,0)')
+  ctx.fillStyle = sweep
+  ctx.fillRect(0, 0, size, size)
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
 const templates = new Map<TvKind, Promise<THREE.Group | null>>()
 
 /** A TV model, loaded once (null if it isn't in this build). */
@@ -106,6 +129,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const tv = model.clone(true)
   const own: THREE.Material[] = []
   const ownGeometry: THREE.BufferGeometry[] = []
+  const ownTextures: THREE.Texture[] = []
   let surface: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null
   tv.traverse((o) => {
     const mesh = o as THREE.Mesh
@@ -126,6 +150,43 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         geometry.setAttribute('uv', new THREE.BufferAttribute(flipped, 2))
         mesh.geometry = geometry
         ownGeometry.push(geometry)
+        // The glass's gloss over the picture (Henry): the room's reflection and the key light's highlight, added on
+        // (black otherwise), so the picture shows through as it is; offset so it never fights the picture's depth.
+        const glass = new THREE.MeshPhysicalMaterial({
+          color: 0x000000,
+          roughness: 0.06,
+          metalness: 0,
+          clearcoat: 1,
+          clearcoatRoughness: 0.04,
+          envMap,
+          envMapIntensity: 3,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2
+        })
+        const gloss = new THREE.Mesh(geometry, glass)
+        gloss.renderOrder = 1
+        mesh.add(gloss)
+        own.push(glass)
+        // And the glare a curved tube's glass always has: a soft highlight high on the left, a faint sweep across.
+        const glareMap = glareTexture()
+        const glareMaterial = new THREE.MeshBasicMaterial({
+          map: glareMap,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
+        })
+        const glare = new THREE.Mesh(geometry, glareMaterial)
+        glare.renderOrder = 2
+        mesh.add(glare)
+        own.push(glareMaterial)
+        ownTextures.push(glareMap)
         surface = mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
         own.push(basic)
       } else {
@@ -161,6 +222,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const dispose = (): void => {
     for (const m of own) m.dispose()
     for (const g of ownGeometry) g.dispose()
+    for (const t of ownTextures) t.dispose()
     if (plane) {
       plane.geometry.dispose()
       plane.material.dispose()
