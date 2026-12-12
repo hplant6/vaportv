@@ -14,7 +14,8 @@ import { loadModel } from '../background/product/scene'
 // spine as a real one is, its ends folded up either side.
 // Films and shows: a VHS tape in its cardboard sleeve (Henry 2026-12-11, private/vhs-case.vtm, one tape split from
 // his apps.blend): the sleeve (Sleeve), printed back | spine | front | inside, open down its right edge, where the
-// cassette (Tape) shows, pushed in flush. Only the front and that right edge are seen.
+// cassette (Tape) shows, slid partway out (TAPE_OUT; Henry: so it reads as a tape). Only the front and that right
+// edge are seen.
 
 /** A system's case: its plastic, and its real size in mm (height, width, depth). */
 interface CaseLook {
@@ -273,6 +274,8 @@ const SLEEVE_SPINE = 0.4337
 const SLEEVE_FRONT = 0.5415
 const SLEEVE_INSIDE = 0.9752
 const SLEEVE_ASPECT = 24.17 / 19.08
+/** How far the tape is slid out of the sleeve's open right side, as a share of the sleeve's width. */
+const TAPE_OUT = 0.16
 function paintSleeve(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
   const [canvas, ctx] = sheet(SHEET_H * SLEEVE_ASPECT, SHEET_H)
   const { width: w, height: h } = canvas
@@ -360,6 +363,12 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     // The shell, then what's printed on or under it.
     mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : 1
     object.add(mesh)
+  }
+  if (model.model === 'vhs') {
+    // The tape slid out to the right; the whole thing moved back by half that, so it stays centred in its space.
+    const out = width * TAPE_OUT
+    for (const mesh of object.children) mesh.position.x = (mesh as THREE.Mesh).material === shell ? out / 2 : -out / 2
+    return { object, materials: Object.values(materials), textures, width: width + out, height }
   }
   return { object, materials: Object.values(materials), textures, width, height }
 }
