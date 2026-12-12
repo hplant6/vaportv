@@ -9363,14 +9363,14 @@ button {
   height: 330px;
 }
 
-/* Across the whole screen at full strength, no fade and no shade (Henry's pick, 2026-12-11), from
-   just under the bar to the line. Above the backdrop (z-index -1 put it under the page here). */
+/* Across the whole screen at full strength, no shade (Henry's pick, 2026-12-11): fading in under
+   the bar (as Home in Sections' does), a hard edge at the line. Above the backdrop (z-index -1 put
+   it under the page here). */
 .home-list-shelf .home-shelf-picture {
   left: -96px;
-  top: -22px;
-  height: 464px;
+  height: 560px;
   z-index: 0;
-  mask-image: none;
+  mask-image: linear-gradient(to bottom, transparent 96px, #000 230px);
 }
 
 .home-list-shelf .spotlight-shade {
