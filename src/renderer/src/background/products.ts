@@ -81,7 +81,6 @@ const STEAM_DECK: Product = {
 
 export const STEAM_MACHINE: Product = {
   model: 'private/steam-machine.vtm',
-  spinTilt: 45,
   fix: (material) => {
     // Its black plastics were procedural (noise into colour ramps), which glTF can't carry: it exported them white.
     if (/^(bodyplastic|backplastic|valveplastic)/.test(material.name)) {
