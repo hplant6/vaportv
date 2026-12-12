@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear'
 
 interface Spec {
   url: string
@@ -149,6 +149,18 @@ const SPECS: Record<TvKind, Spec> = {
     overlay: 0.0388,
     tone: 0.8
   },
+  gamegear: {
+    // The backdrops' Game Gear (background/products.ts), on its back: stood up. Its LCD's a bare panel (GG_LCD,
+    // no UVs, at 0.018): the clip's laid just over it.
+    url: 'private/gamegear.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'GG_LCD',
+    standUp: Math.PI / 2,
+    overlay: 0.0183
+  },
   n3ds: {
     // The backdrops' 3DS (background/products.ts), open on its base. Its clips are the top screen's alone (400x240):
     // that screen shows it, the bottom one stays dark.
@@ -222,7 +234,8 @@ const ERA: Record<string, TvKind> = {
   gbc: 'gameboycolor',
   gba: 'gba',
   nds: 'nds',
-  n3ds: 'n3ds'
+  n3ds: 'n3ds',
+  gamegear: 'gamegear'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
