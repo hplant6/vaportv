@@ -126,6 +126,10 @@ function matcher<T extends { path: string; name: string }>(entries: T[]): (game:
     const folder = matchKey(basename(entry.path.slice(0, entry.path.length - basename(entry.path).length - 1)))
     if (file && !byFile.has(file)) byFile.set(file, entry)
     if (folder && !byFile.has(folder)) byFile.set(folder, entry)
+    // ES-DE keeps a game folder's or a cartridge dump's own extension in its media's names ("Cuphead.xci.mp4"):
+    // matched without it too, last (never over a match above).
+    const inner = matchKey(basename(entry.path).replace(/\.[a-z0-9]{1,7}$/i, ''))
+    if (inner && inner !== file && !byFile.has(inner)) byFile.set(inner, entry)
     const name = matchKey(entry.name)
     if (name && !byName.has(name)) byName.set(name, entry)
   }

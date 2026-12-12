@@ -1814,6 +1814,8 @@ describe('ES-DE game facts', () => {
       await mkdir(join(media, 'snes', kind, file.includes('/') ? 'Sub' : ''), { recursive: true })
       await writeFile(join(media, 'snes', kind, file), '')
     }
+    await mkdir(join(media, 'switch', 'videos'), { recursive: true })
+    await writeFile(join(media, 'switch', 'videos', 'Cruisn_Blast.xci.mp4'), '')
     await mkdir(join(home, 'settings'), { recursive: true })
     await writeFile(join(home, 'settings', 'es_settings.xml'), `<string name="MediaDirectory" value="${media}/" />`)
     vi.stubEnv('STEAMTV_ESDE_HOME', home)
@@ -1825,6 +1827,8 @@ describe('ES-DE game facts', () => {
       // In a sub-folder, and matched by title when the file's name differs.
       expect((await gameMedia({ id: 'snes:e', title: 'EarthBound', platform: 'snes' }, ['covers'])).covers).toBe(join(media, 'snes', 'covers', 'Sub', 'Earthbound (USA).png'))
       expect(await gameMedia({ id: 'snes:z', title: 'Zelda', platform: 'snes' })).toEqual({})
+      // Its own extension kept in the media's name (a cartridge dump's, a game folder's).
+      expect((await gameMedia({ id: 'switch:c', title: 'Cruisn Blast', platform: 'switch', path: '/roms/switch/Cruisn_Blast.xci' }, ['videos'])).videos).toBe(join(media, 'switch', 'videos', 'Cruisn_Blast.xci.mp4'))
       expect(await hasEsdeData()).toBe(true)
     } finally {
       vi.unstubAllEnvs()

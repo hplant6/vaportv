@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch'
 
 interface Spec {
   url: string
@@ -186,6 +186,21 @@ const SPECS: Record<TvKind, Spec> = {
       material.roughness = 0.3
     }
   },
+  switch: {
+    // The backdrops' Switch (background/products.ts), Joy-Cons on, on its back: stood up. Its display mesh lost its
+    // UVs, so the clip's laid over it (ns_main_body_3's bounds, 0.137 x 0.081: 16:9).
+    url: 'private/switch.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: '-',
+    screenRect: { x: 0.8595, z: 3.1995, w: 0.137, h: 0.081, y: 0.0572 },
+    standUp: Math.PI / 2,
+    fix: (material) => {
+      if (material.name.startsWith('ns_alpha_')) material.normalMap = null
+    }
+  },
   psvita: {
     // The backdrops' Vita (background/products.ts), on its back: stood up. One textured mesh, its screen painted
     // in: the clip's laid over where it is, the real one's 110 x 63 mm centred on its 182 x 83.5 mm face (the
@@ -279,7 +294,7 @@ const ERA: Record<string, TvKind> = {
   atomiswave: 'cabinet',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
-  xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat',
+  xboxone: 'flat', wiiu: 'flat', steam: 'flat',
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',
@@ -289,7 +304,9 @@ const ERA: Record<string, TvKind> = {
   gamegear: 'gamegear',
   lynx: 'lynx',
   psp: 'psp',
-  psvita: 'psvita'
+  psvita: 'psvita',
+  // A handheld too (Henry 2026-12-12), not on the flat TV.
+  switch: 'switch'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
