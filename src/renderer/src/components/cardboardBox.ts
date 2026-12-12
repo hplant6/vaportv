@@ -211,6 +211,9 @@ export function makeCardboardBox(
       tall *= H / 2 / long
       long = H / 2
     }
+    // A fifth smaller (Henry), still starting at the top.
+    tall *= 0.8
+    long *= 0.8
     const [inked, ictx] = sheet(Math.ceil(long), Math.ceil(tall))
     ictx.drawImage(logo, 0, 0, inked.width, inked.height)
     ictx.globalCompositeOperation = 'source-in'
