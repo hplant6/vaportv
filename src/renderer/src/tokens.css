@@ -225,12 +225,9 @@
   /* More's row: the bar's lower line dropping, then its band fading in. */
   --dur-more: 320ms;
   --dur-more-fade: 220ms;
-  /* A tab coming in: its content slides this far, from the side you moved away from, fading up
-     the whole way (app.css, "Moving between tabs"). Slowed and widened for Henry 2026-12-11. */
-  --dur-page: 700ms;
-  --page-shift: 120px;
-  /* A strong ease out (expo-like): it arrives fast and settles slowly into place. */
-  --ease-page: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The fade eases out too, but more gently, so it's still coming up as the slide settles. */
-  --ease-page-fade: cubic-bezier(0.33, 1, 0.68, 1);
+  /* A tab coming in: its content fades up this slowly (app.css, "Moving between tabs"), long
+     enough for its media to arrive. A fade only: the slide was too much on the big TV (Henry 2026-12-11). */
+  --dur-page: 1500ms;
+  /* Even, in and out (sine), so it's still coming up as the media pops in rather than all there at once. */
+  --ease-page-fade: cubic-bezier(0.37, 0, 0.63, 1);
 }

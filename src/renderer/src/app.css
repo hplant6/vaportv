@@ -113,39 +113,14 @@ button {
 
 /* ── Moving between tabs ──
    Each screen mounts afresh, so its content (all but the top bar and the clocks, which stay
-   put) slides in from the side you came from, fading up the whole time it moves: moving right
-   (R1, or a tab further along the bar) it comes in from the left, and moving left from the
-   right (Henry 2026-12-11). L1/R1 and the bar's order say which (App.tsx, data-page-dir);
-   anything else rises a little. Only the incoming screen moves;
-   the one going out has already gone, as the backdrops do.
+   put) fades up slowly, giving its pictures and 3D media time to arrive. It used to slide in from
+   the side as well, which on the big TV was too much (Henry 2026-12-11). Only the incoming screen
+   moves; the one going out has already gone, as the backdrops do.
    The fade makes each piece a backdrop root, so the frosted glass inside it would blur nothing
    and then snap sharp at the end. Instead the glass starts clear and its blur ramps up as the
    fade ends. */
-.stage {
-  --page-from: 0 0;
-}
-.stage[data-page-dir='next'] {
-  --page-from: calc(-1 * var(--page-shift)) 0;
-}
-.stage[data-page-dir='prev'] {
-  --page-from: var(--page-shift) 0;
-}
-.stage[data-page-dir='rise'] {
-  --page-from: 0 calc(var(--page-shift) / 3);
-}
-
 .page > :not(.nav, .clock-corner) {
-  /* Two curves: the slide a strong ease out, the fade a gentler one, so it's still coming up
-     while it settles rather than solid before it's moved. */
-  animation:
-    page-slide var(--dur-page) var(--ease-page) backwards,
-    page-fade var(--dur-page) var(--ease-page-fade) backwards;
-}
-
-@keyframes page-slide {
-  from {
-    translate: var(--page-from);
-  }
+  animation: page-fade var(--dur-page) var(--ease-page-fade) backwards;
 }
 
 @keyframes page-fade {
@@ -171,12 +146,6 @@ button {
 @keyframes glass-in {
   from {
     backdrop-filter: blur(0px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage {
-    --page-shift: 0px;
   }
 }
 
