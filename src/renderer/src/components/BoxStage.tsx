@@ -226,6 +226,8 @@ const BOX_X = 0.155
 /** Every box shares a tall one's right edge and top (Henry: square and wide boxes too). */
 const BOX_RIGHT = BOX_X + 0.355
 const BOX_TOP = 0.5
+/** The two-screen handhelds: their clips and stills are both screens, one over the other. */
+const DUAL_SCREEN = new Set(['nds', 'n3ds'])
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -239,6 +241,8 @@ export function BoxStage(props: Props) {
 function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, soloBoard = false }: Props) {
   const soloRef = useRef(soloBoard)
   soloRef.current = soloBoard
+  const platformRef = useRef(platform)
+  platformRef.current = platform
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -344,9 +348,15 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       drop(shown)
       board = shown = null
     }
-    const setFace = (texture: THREE.Texture, snap: boolean): void => {
+    const setFace = (texture: THREE.Texture, snap: boolean, w: number, h: number): void => {
       if (!board) return
       texture.colorSpace = THREE.SRGBColorSpace
+      // A DS's clip or still with both screens stacked (taller than wide): only the top screen shown (Henry), as
+      // the Cathode theme did; the board's 4:3 is the top screen's own shape.
+      if (DUAL_SCREEN.has(platformRef.current) && h > w) {
+        texture.repeat.set(1, 0.5)
+        texture.offset.set(0, 0.5)
+      }
       if (snap) texture.magFilter = THREE.NearestFilter
       board.textures.push(texture)
       board.face.map = texture
@@ -362,7 +372,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     }
     let clipFor = ''
     const onPlaying = (): void => {
-      if (board && clipFor === boardWanted && !(board.face.map instanceof THREE.VideoTexture)) setFace(new THREE.VideoTexture(clip), false)
+      if (board && clipFor === boardWanted && !(board.face.map instanceof THREE.VideoTexture)) setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
     }
     clip.addEventListener('playing', onPlaying)
     showMedia.current = (next) => {
@@ -396,7 +406,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
           if (board.face.map instanceof THREE.VideoTexture) return
           const texture = new THREE.Texture(loaded.image)
           texture.needsUpdate = true
-          setFace(texture, next.snap)
+          setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
         })
       }
       if (next.video) {
