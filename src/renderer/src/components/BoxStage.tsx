@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
@@ -11,6 +13,8 @@ import { pacer } from '../background/pace'
 // floats and sways a touch; a new game's board takes the old one's place at once, without turning
 // (Henry: smooth above all, nothing spinning as you move). One canvas, drawn at most 30 times a second (less on battery), and not at all while
 // the window's hidden or a game is in front.
+// The disc systems and Steam get a real keep case instead of the block (keepCase.ts, Henry 2026-12-11): its plastic
+// in the system's colour, the cover printed on an insert under a clear film, a spine with the title.
 
 /** How deep each console's box is, as a share of its height. Anything else: a medium box. */
 const DEPTH: Record<string, number> = {
@@ -137,6 +141,27 @@ function makeBox(loaded: Loaded, platform: string): Box {
   return { group, materials, textures, since: performance.now(), width, height, centre: shape?.centre ?? false }
 }
 
+/** A disc system's game in its keep case (keepCase.ts), floating and shadowed as the plain boxes are. */
+function makeKeepBox(made: ReturnType<typeof makeKeepCase>): Box {
+  const shadowMap = shadowTexture()
+  const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(made.width * 1.05, 0.12), shadowMaterial)
+  shadow.position.set(0, -made.height / 2 - 0.1, -0.2)
+  shadow.name = 'shadow'
+  made.object.name = 'box'
+  const group = new THREE.Group()
+  group.add(shadow, made.object)
+  return {
+    group,
+    materials: [...made.materials, shadowMaterial],
+    textures: [...made.textures, shadowMap],
+    since: performance.now(),
+    width: made.width,
+    height: made.height,
+    centre: false
+  }
+}
+
 /**
  * A game case's shape, rounded as a DVD or PS3 case is (Henry): a rounded rectangle extruded to the
  * depth. Its faces (group 0) carry the cover, right to the edge; its sides (group 1) are black. Centred on the origin, the front facing +z.
@@ -182,6 +207,8 @@ export interface BoardMedia {
 interface Props {
   /** The selected game's cover (its card's), or none. */
   cover?: string
+  /** Its title, for a keep case's spine. */
+  title?: string
   platform: string
   /** The video board's picture, or none (no board). */
   media?: BoardMedia | null
@@ -207,13 +234,13 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = false }: Props) {
+function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, soloBoard = false }: Props) {
   const soloRef = useRef(soloBoard)
   soloRef.current = soloBoard
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const show = useRef<(cover: string | undefined, platform: string) => void>(() => undefined)
+  const show = useRef<(cover: string | undefined, platform: string, title: string) => void>(() => undefined)
   const showMedia = useRef<(media: BoardMedia | null) => void>(() => undefined)
   const redraw = useRef<() => void>(() => undefined)
 
@@ -241,8 +268,19 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
     let wanted = ''
     let dirty = true
 
-    show.current = (url, console) => {
-      const id = `${url ?? ''}|${console}`
+    // The keep cases' reflections: a soft studio room, made the first time one's shown.
+    let room: THREE.Texture | null = null
+    const roomTexture = (): THREE.Texture => {
+      if (!room) {
+        const pmrem = new THREE.PMREMGenerator(renderer)
+        room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+        pmrem.dispose()
+      }
+      return room
+    }
+
+    show.current = (url, console, title) => {
+      const id = `${url ?? ''}|${console}|${title}`
       if (id === wanted) return
       wanted = id
       // One board at a time (fading ones overlapped and showed through each other when moving
@@ -261,9 +299,12 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
         dirty = true
       }
       if (!url) return swap(null)
-      void loadCover(url).then((loaded) => {
+      const look = keepCaseFor(console)
+      void Promise.all([loadCover(url), look ? loadKeepCase() : null]).then(([loaded, model]) => {
         if (wanted !== id) return
-        swap(loaded ? makeBox(loaded, console) : null)
+        if (!loaded) return swap(null)
+        // A disc system's case when the model's here; else (anyone else's build) the plain box.
+        swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
       })
     }
 
@@ -419,6 +460,7 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
       window.removeEventListener('focus', resume)
       document.removeEventListener('visibilitychange', resume)
       for (const box of boxes) dispose(box)
+      room?.dispose()
       dropBoard()
       clip.removeEventListener('playing', onPlaying)
       clip.pause()
@@ -432,8 +474,8 @@ function BoxCanvas({ cover, platform, media = null, hidden = false, soloBoard = 
   }, [])
 
   useEffect(() => {
-    show.current(cover, platform)
-  }, [cover, platform])
+    show.current(cover, platform, title)
+  }, [cover, platform, title])
   useEffect(() => {
     showMedia.current(media)
   }, [media])

@@ -274,7 +274,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} platform={selected.caseKind} media={selected.media} soloBoard={selected.soloBoard}
+          <BoxStage cover={selected.cover} title={item?.title} platform={selected.caseKind} media={selected.media} soloBoard={selected.soloBoard}
             hidden={!!panel}
           />
         )}

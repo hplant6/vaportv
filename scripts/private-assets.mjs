@@ -61,6 +61,9 @@ const ASSETS = [
   { from: 'models/apps-tv.glb', to: 'apps-tv.vtm', name: 'TV stand model' },
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },
+  // The keep case the list view's game boxes are built on (components/BoxStage.tsx): split from a BlenderKit set of PS5 cases; its Case recoloured per system at runtime.
+  // keepAttributes: its insert has no texture (the app paints one), so prune would drop the UVs it's painted through.
+  { from: 'models/cases/dvd-case-black.glb', to: 'dvd-case.vtm', name: 'DVD case model', keepAttributes: true },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
@@ -120,9 +123,9 @@ const CACHE = join(homedir(), '.cache', 'vaportv', 'models')
  * the rest at the encoder's default), geometry meshopt-compressed with finer than default
  * positions and normals, so curved surfaces' highlights don't band. Nothing simplified.
  */
-async function optimiseModel(from) {
+async function optimiseModel(from, keepAttributes = false) {
   const source = await readFile(from)
-  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}`).digest('hex').slice(0, 16)
+  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}${keepAttributes ? '+attributes' : ''}`).digest('hex').slice(0, 16)
   const cached = join(CACHE, `${hash}.glb`)
   if (existsSync(cached)) return readFile(cached)
   const [{ NodeIO }, { ALL_EXTENSIONS }, { dedup, prune, textureCompress, meshopt }, { MeshoptEncoder, MeshoptDecoder }, { default: sharp }] = await Promise.all([
@@ -138,7 +141,7 @@ async function optimiseModel(from) {
   const doc = await io.readBinary(new Uint8Array(source))
   await doc.transform(
     dedup(),
-    prune({ keepSolidTextures: false }),
+    prune({ keepSolidTextures: false, keepAttributes }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normalTexture$)/ }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normalTexture$/, quality: 95 }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12 })
@@ -154,7 +157,7 @@ const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)))
 if (found.length) await mkdir(OUT, { recursive: true })
 const key = found.some((asset) => asset.to.endsWith('.vtm')) ? await modelKey() : null
 for (const asset of found) {
-  if (asset.to.endsWith('.vtm')) await encrypt(await optimiseModel(join(SOURCE, asset.from)), join(OUT, asset.to), key)
+  if (asset.to.endsWith('.vtm')) await encrypt(await optimiseModel(join(SOURCE, asset.from), asset.keepAttributes), join(OUT, asset.to), key)
   else await copyFile(join(SOURCE, asset.from), join(OUT, asset.to))
 }
 // The cover sleeves: whichever are there, and a list of them for the app to choose from. Not

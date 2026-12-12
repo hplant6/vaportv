@@ -140,7 +140,7 @@ export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (sc
         </div>
         {/* The third column: the highlighted game's case, its poster art only (Henry). */}
         <div className="list-art">
-          <BoxStage cover={item ? (item.box ?? item.cover) : undefined} platform={selected.caseKind} media={null} soloBoard={false} hidden={!item} />
+          <BoxStage cover={item ? (item.box ?? item.cover) : undefined} title={item?.title} platform={selected.caseKind} media={null} soloBoard={false} hidden={!item} />
         </div>
       </div>
     </div>

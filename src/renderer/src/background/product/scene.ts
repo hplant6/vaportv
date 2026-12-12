@@ -151,7 +151,7 @@ function buildFloor(scene: THREE.Scene, size: number): Reflector {
 declare const __MODEL_KEY__: string
 
 /** A model as private-assets.mjs encrypted it (12-byte IV, then AES-256-GCM ciphertext and tag), decrypted. */
-async function loadModel(url: string): Promise<ArrayBuffer> {
+export async function loadModel(url: string): Promise<ArrayBuffer> {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`${url}: ${response.status}`)
   const data = new Uint8Array(await response.arrayBuffer())
