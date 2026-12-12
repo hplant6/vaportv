@@ -62,8 +62,10 @@ const ASSETS = [
   // The pistonTV website's retro CRT (warm-studio.glb, its backdrop taken out): the Apps tab's model since 2026-12-11.
   { from: 'models/crt-tv.glb', to: 'apps-crt.vtm', name: 'CRT TV model' },
   // The keep case the list view's game boxes are built on (components/BoxStage.tsx): split from a BlenderKit set of PS5 cases; its Case recoloured per system at runtime.
-  // keepAttributes: its insert has no texture (the app paints one), so prune would drop the UVs it's painted through.
+  // keepAttributes: its insert has no texture (the app paints one), so prune would drop the UVs it's painted through;
+  // and its parts are found by material name, so dedup mustn't merge the plain (identical) ones into one.
   { from: 'models/cases/dvd-case-black.glb', to: 'dvd-case.vtm', name: 'DVD case model', keepAttributes: true },
+  { from: 'models/cases/jewel-case.glb', to: 'jewel-case.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
@@ -125,7 +127,7 @@ const CACHE = join(homedir(), '.cache', 'vaportv', 'models')
  */
 async function optimiseModel(from, keepAttributes = false) {
   const source = await readFile(from)
-  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}${keepAttributes ? '+attributes' : ''}`).digest('hex').slice(0, 16)
+  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}${keepAttributes ? '+attributes+names' : ''}`).digest('hex').slice(0, 16)
   const cached = join(CACHE, `${hash}.glb`)
   if (existsSync(cached)) return readFile(cached)
   const [{ NodeIO }, { ALL_EXTENSIONS }, { dedup, prune, textureCompress, meshopt }, { MeshoptEncoder, MeshoptDecoder }, { default: sharp }] = await Promise.all([
@@ -140,7 +142,7 @@ async function optimiseModel(from, keepAttributes = false) {
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
   const doc = await io.readBinary(new Uint8Array(source))
   await doc.transform(
-    dedup(),
+    dedup({ keepUniqueNames: keepAttributes }),
     prune({ keepSolidTextures: false, keepAttributes }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normalTexture$)/ }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normalTexture$/, quality: 95 }),

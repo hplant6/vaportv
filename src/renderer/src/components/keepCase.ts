@@ -9,9 +9,16 @@ import { loadModel } from '../background/product/scene'
 // it (Film, left out: it clipped in and out of the cover art, Henry 2026-12-11). Each system recolours the shell and sizes it to its real case; the insert is painted here, as a
 // real one is printed: back | spine | front, left to right, on one sheet. Without the model (anyone else's
 // build) BoxStage keeps its plain block.
+// The CD systems' jewel case (Henry 2026-12-11, private/jewel-case.vtm, from his cd.blend, no disc): the clear
+// lid and base (Case), the tray (Tray), the booklet (Cover) and the back insert (Inlay), printed spine | back |
+// spine as a real one is, its ends folded up either side.
 
 /** A system's case: its plastic, and its real size in mm (height, width, depth). */
 interface CaseLook {
+  /** Which model: the keep case (DVD-style) or the CD jewel case. */
+  model: CaseModel
+  /** A jewel case's tray. */
+  tray?: number
   colour: number
   /** Below 1: translucent plastic. */
   opacity: number
@@ -26,16 +33,23 @@ interface CaseLook {
   spineText: string
 }
 
+export type CaseModel = 'keep' | 'jewel'
+
 const DVD: [number, number, number] = [190, 135, 14]
+/** A CD jewel case: 125 high, 142 wide (with the hinge), 10 deep. */
+const JEWEL: [number, number, number] = [125, 142, 10]
 const BLU_RAY: [number, number, number] = [171, 135, 13]
 
-const BLACK = { colour: 0x151517, opacity: 1, roughness: 0.32 }
-const BLUE = { colour: 0x1f56d6, opacity: 0.86, roughness: 0.2 }
-const GREEN = { colour: 0x2a9a3c, opacity: 0.86, roughness: 0.2 }
-const RED = { colour: 0xd0222a, opacity: 0.88, roughness: 0.2 }
-const WHITE = { colour: 0xececee, opacity: 1, roughness: 0.3 }
-const CLEAR = { colour: 0xdde4ee, opacity: 0.5, roughness: 0.12 }
-const CERULEAN = { colour: 0x2f9be6, opacity: 0.88, roughness: 0.2 }
+const BLACK = { model: 'keep' as const, colour: 0x151517, opacity: 1, roughness: 0.32 }
+const BLUE = { model: 'keep' as const, colour: 0x1f56d6, opacity: 0.86, roughness: 0.2 }
+const GREEN = { model: 'keep' as const, colour: 0x2a9a3c, opacity: 0.86, roughness: 0.2 }
+const RED = { model: 'keep' as const, colour: 0xd0222a, opacity: 0.88, roughness: 0.2 }
+const WHITE = { model: 'keep' as const, colour: 0xececee, opacity: 1, roughness: 0.3 }
+const CLEAR = { model: 'keep' as const, colour: 0xdde4ee, opacity: 0.5, roughness: 0.12 }
+const CERULEAN = { model: 'keep' as const, colour: 0x2f9be6, opacity: 0.88, roughness: 0.2 }
+
+/** The jewel case: clear lid and base, the tray's colour per system. */
+const JEWEL_CLEAR = { model: 'jewel' as const, colour: 0xe4eaf2, opacity: 0.22, roughness: 0.05, size: JEWEL }
 
 const dark = { spine: '#0d0d0f', spineText: '#f2f2f2' }
 const light = { spine: '#f4f4f4', spineText: '#202024' }
@@ -57,6 +71,12 @@ const CASES: Record<string, CaseLook> = {
   n3ds: { ...WHITE, size: [135, 122, 12], band: '#d0222a', bandText: '#ffffff', label: '3DS', ...light },
   psp: { ...CLEAR, size: [168, 99, 14], band: '#111114', bandText: '#ffffff', label: 'PSP', ...dark },
   psvita: { ...BLUE, size: [135, 105, 12], band: '#1f56d6', bandText: '#ffffff', label: 'PS Vita', ...dark },
+  // CD systems: jewel cases, black trays (the plan's table).
+  psx: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
+  saturn: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
+  segacd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA CD', ...dark },
+  dreamcast: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
+  tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
   // Henry: Steam's games in a plain black DVD case.
   steam: { ...BLACK, size: DVD, band: '#1b2838', bandText: '#c7d5e0', label: 'STEAM', ...dark }
 }
@@ -73,17 +93,26 @@ const SPINE_END = 0.5238
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 
+type PartName = 'Case' | 'Insert' | 'Tray' | 'Cover' | 'Inlay'
+
 interface Template {
+  model: CaseModel
   /** Each part, as a unit cube (−0.5…0.5 on every axis), the front facing +z and the spine at −x. */
-  parts: { name: 'Case' | 'Insert'; geometry: THREE.BufferGeometry }[]
+  parts: { name: PartName; geometry: THREE.BufferGeometry }[]
 }
 
-let template: Promise<Template | null> | null = null
+const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
+  keep: { url: 'private/dvd-case.vtm', parts: ['Case', 'Insert'], needs: 'Insert' },
+  jewel: { url: 'private/jewel-case.vtm', parts: ['Case', 'Tray', 'Cover', 'Inlay'], needs: 'Cover' }
+}
 
-/** The case model, loaded once (null if it isn't in this build). */
-export function loadKeepCase(): Promise<Template | null> {
-  template ??= (async () => {
-    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel('private/dvd-case.vtm'), '')
+const templates = new Map<CaseModel, Promise<Template | null>>()
+
+/** A case model, loaded once (null if it isn't in this build). */
+export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null> {
+  const spec = MODELS[model]
+  if (!templates.has(model)) templates.set(model, (async () => {
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await loadModel(spec.url), '')
     gltf.scene.updateMatrixWorld(true)
     // Blender's front (+X) is glTF's +X: turned a quarter so it faces +z, the spine to the left.
     const turn = new THREE.Matrix4().makeRotationY(-Math.PI / 2)
@@ -92,21 +121,25 @@ export function loadKeepCase(): Promise<Template | null> {
     gltf.scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
-      const name = (mesh.material as THREE.Material).name
-      if (name !== 'Case' && name !== 'Insert') return
+      // Blender's numbered duplicates (Case.001) are the part all the same.
+      const name = (mesh.material as THREE.Material).name.replace(/\.\d+$/, '') as PartName
+      if (!spec.parts.includes(name)) return
       const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
       geometry.computeBoundingBox()
       bounds.union(geometry.boundingBox!)
       parts.push({ name, geometry })
     })
-    if (!parts.some((p) => p.name === 'Insert')) return null
+    if (!parts.some((p) => p.name === spec.needs)) return null
     // To a unit cube round the origin, so each system scales it to its own size.
     const centre = bounds.getCenter(new THREE.Vector3())
     const size = bounds.getSize(new THREE.Vector3())
     for (const p of parts) p.geometry.translate(-centre.x, -centre.y, -centre.z).scale(1 / size.x, 1 / size.y, 1 / size.z)
-    return { parts }
-  })().catch(() => null)
-  return template
+    return { model, parts }
+  })().catch((err) => {
+    console.warn(`case model ${model}:`, err)
+    return null
+  }))
+  return templates.get(model)!
 }
 
 /** Fits `text` on one line no wider than `width`, shrinking from `size`. */
@@ -117,63 +150,106 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number, size: n
   return s
 }
 
-/** The insert's sheet for a game: its cover on the front, a spine with the system and its title, a back from the cover. */
-function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  const w = Math.round(SHEET_H * SHEET_ASPECT)
-  const h = SHEET_H
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')!
-  const backW = Math.round(w * BACK_END)
-  const spineX = backW
-  const spineW = Math.round(w * SPINE_END) - backW
-  const frontX = spineX + spineW
-  const frontW = w - frontX
-  const display = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif'
-  const body = getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim() || 'sans-serif'
+const fonts = (): { display: string; body: string } => {
+  const css = getComputedStyle(document.documentElement)
+  return { display: css.getPropertyValue('--font-display').trim() || 'sans-serif', body: css.getPropertyValue('--font-body').trim() || 'sans-serif' }
+}
 
-  // The front: the cover, to the edges (covers are made for their case's shape).
-  ctx.drawImage(image, frontX, 0, frontW, h)
-
-  // The back: the cover again, dark and soft, with the title over it (no back covers are scraped yet).
+/** A back: the cover again, dark and soft, with the title over it (no back covers are scraped yet). */
+function paintBack(ctx: CanvasRenderingContext2D, image: HTMLImageElement, title: string, x: number, w: number, h: number): void {
+  const { display } = fonts()
   ctx.save()
   ctx.beginPath()
-  ctx.rect(0, 0, backW, h)
+  ctx.rect(x, 0, w, h)
   ctx.clip()
   ctx.filter = 'blur(28px) brightness(0.42) saturate(1.2)'
-  ctx.drawImage(image, -60, -60, backW + 120, h + 120)
+  ctx.drawImage(image, x - 60, -60, w + 120, h + 120)
   ctx.filter = 'none'
   ctx.fillStyle = 'rgba(255,255,255,0.92)'
-  const backSize = fit(ctx, title, backW - 120, 52, display)
-  ctx.font = `${backSize}px ${display}`
+  const size = fit(ctx, title, w - 120, 52, display)
+  ctx.font = `${size}px ${display}`
   ctx.textAlign = 'left'
   ctx.textBaseline = 'top'
-  ctx.fillText(title, 60, 70)
+  ctx.fillText(title, x + 60, 70)
   ctx.restore()
+}
 
-  // The spine: the system's band at the top, the title down the rest, read from the top (as a shelf of them reads).
+/** A spine: the system's band at the top, the title down the rest, read from the top (as a shelf of them reads). */
+function paintSpine(ctx: CanvasRenderingContext2D, look: CaseLook, title: string, x: number, w: number, h: number): void {
+  const { display, body } = fonts()
   ctx.fillStyle = look.spine
-  ctx.fillRect(spineX, 0, spineW, h)
+  ctx.fillRect(x, 0, w, h)
   const bandH = Math.round(h * 0.15)
   ctx.fillStyle = look.band
-  ctx.fillRect(spineX, 0, spineW, bandH)
+  ctx.fillRect(x, 0, w, bandH)
   ctx.save()
-  ctx.translate(spineX + spineW / 2, 0)
+  ctx.translate(x + w / 2, 0)
   ctx.rotate(Math.PI / 2)
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
   ctx.fillStyle = look.bandText
-  const labelSize = fit(ctx, look.label, bandH - 24, Math.round(spineW * 0.5), display)
+  const labelSize = fit(ctx, look.label, bandH - 24, Math.round(w * 0.5), display)
   ctx.font = `${labelSize}px ${display}`
   ctx.fillText(look.label, bandH / 2, 0)
   ctx.fillStyle = look.spineText
-  const titleSize = fit(ctx, title, h - bandH - 60, Math.round(spineW * 0.46), body)
+  const titleSize = fit(ctx, title, h - bandH - 60, Math.round(w * 0.46), body)
   ctx.font = `600 ${titleSize}px ${body}`
   ctx.textAlign = 'left'
   ctx.fillText(title, bandH + 30, 0)
   ctx.restore()
+}
+
+function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(w)
+  canvas.height = Math.round(h)
+  return [canvas, canvas.getContext('2d')!]
+}
+
+/** The keep case's sheet for a game: back | spine | front, the front its cover to the edges (covers are made for their case's shape). */
+function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * SHEET_ASPECT, SHEET_H)
+  const { width: w, height: h } = canvas
+  const backW = Math.round(w * BACK_END)
+  const spineW = Math.round(w * SPINE_END) - backW
+  ctx.drawImage(image, backW + spineW, 0, w - backW - spineW, h)
+  paintBack(ctx, image, title, 0, backW, h)
+  paintSpine(ctx, look, title, backW, spineW, h)
   return canvas
+}
+
+/** The jewel case's booklet: 122 × 119 mm; the cover filling it, cropped (not stretched) where it's another shape. */
+const COVER_ASPECT = 122 / 119
+function paintCover(image: HTMLImageElement): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * COVER_ASPECT, SHEET_H)
+  const { width: w, height: h } = canvas
+  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
+  const iw = image.naturalWidth * scale
+  const ih = image.naturalHeight * scale
+  ctx.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih)
+  return canvas
+}
+
+/** The jewel case's back insert, as its UVs lay it out: spine | back | spine (each spine this share of the width). */
+const INLAY_SPINE = 0.0512
+const INLAY_ASPECT = 154 / 120
+function paintInlay(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * INLAY_ASPECT, SHEET_H)
+  const { width: w, height: h } = canvas
+  const spineW = Math.round(w * INLAY_SPINE)
+  paintBack(ctx, image, title, spineW, w - spineW * 2, h)
+  paintSpine(ctx, look, title, 0, spineW, h)
+  paintSpine(ctx, look, title, w - spineW, spineW, h)
+  return canvas
+}
+
+function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const t = new THREE.CanvasTexture(canvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  // glTF's UVs start at the top, as the canvas does: not flipped.
+  t.flipY = false
+  return t
 }
 
 export interface KeepCase {
@@ -185,18 +261,13 @@ export interface KeepCase {
   height: number
 }
 
-/** A game's keep case, sized to fit the box's space as the plain boxes are (1 high, or narrower). */
+/** A game's case, sized to fit the box's space as the plain boxes are (1 high, or narrower). */
 export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement, title: string, envMap: THREE.Texture | null): KeepCase {
   const [mmH, mmW, mmD] = look.size
   const aspect = mmW / mmH
   const height = Math.min(1, 0.8 / aspect)
   const width = height * aspect
   const depth = (height * mmD) / mmH
-  const sheet = new THREE.CanvasTexture(paintInsert(image, look, title))
-  sheet.colorSpace = THREE.SRGBColorSpace
-  sheet.anisotropy = 4
-  // glTF's UVs start at the top, as the canvas does: not flipped.
-  sheet.flipY = false
   const translucent = look.opacity < 1
   const shell = new THREE.MeshStandardMaterial({
     color: look.colour,
@@ -204,18 +275,33 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     metalness: 0,
     transparent: translucent,
     opacity: look.opacity,
+    // A clear jewel case's lid mustn't hide what's under it from the depth test.
+    depthWrite: !(translucent && model.model === 'jewel'),
     envMap
   })
-  // The insert unlit, so the cover keeps its own colours (as the plain boxes').
-  const insert = new THREE.MeshBasicMaterial({ map: sheet })
+  const textures: THREE.Texture[] = []
+  // The printed parts unlit, so the cover keeps its own colours (as the plain boxes'); both sides, as the
+  // inserts are thin sheets seen from either face.
+  const printed = (canvas: HTMLCanvasElement): THREE.MeshBasicMaterial => {
+    const map = texture(canvas)
+    textures.push(map)
+    return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
+  }
+  const materials: Partial<Record<PartName, THREE.Material>> = { Case: shell }
+  if (model.model === 'jewel') {
+    materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
+    materials.Cover = printed(paintCover(image))
+    materials.Inlay = printed(paintInlay(image, look, title))
+  } else materials.Insert = printed(paintInsert(image, look, title))
   const object = new THREE.Group()
   for (const part of model.parts) {
-    const material = part.name === 'Case' ? shell : insert
+    const material = materials[part.name]
+    if (!material) continue
     const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
-    // The shell, then the insert on it.
-    mesh.renderOrder = part.name === 'Case' ? 0 : 1
+    // The shell, then what's printed on or under it.
+    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : 1
     object.add(mesh)
   }
-  return { object, materials: [shell, insert], textures: [sheet], width, height }
+  return { object, materials: Object.values(materials), textures, width, height }
 }

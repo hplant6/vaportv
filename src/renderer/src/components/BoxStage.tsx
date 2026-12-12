@@ -300,7 +300,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       }
       if (!url) return swap(null)
       const look = keepCaseFor(console)
-      void Promise.all([loadCover(url), look ? loadKeepCase() : null]).then(([loaded, model]) => {
+      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null]).then(([loaded, model]) => {
         if (wanted !== id) return
         if (!loaded) return swap(null)
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
