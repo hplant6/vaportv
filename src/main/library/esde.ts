@@ -18,6 +18,7 @@ const SYSTEMS: Record<string, string[]> = {
   jaguar: ['atarijaguar', 'jaguar'],
   lynx: ['atarilynx', 'lynx'],
   tg16: ['tg16', 'pcengine'],
+  tgcd: ['tg-cd', 'pcenginecd'],
   segacd: ['segacd', 'megacd']
 }
 

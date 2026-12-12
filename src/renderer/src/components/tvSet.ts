@@ -268,6 +268,8 @@ const SPECS: Record<TvKind, Spec> = {
 const ERA: Record<string, TvKind> = {
   // The 80s.
   nes: 'crt80', mastersystem: 'crt80', atari2600: 'crt80', atari5200: 'crt80', atari7800: 'crt80', tg16: 'crt80',
+  // The CD add-on with the console it plugged into (Henry's TG16 tab holds both).
+  tgcd: 'crt80',
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
   snes: 'crt90', neogeo: 'crt90', segacd: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
