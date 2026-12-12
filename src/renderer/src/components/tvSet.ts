@@ -30,7 +30,9 @@ const SPECS: Record<TvKind, Spec> = {
     width: 1.227,
     bottom: -0.386,
     screen: { x: 0, y: (-0.3276 + 0.3467) / 2, w: 1.2118, h: 0.6743, z: 0.0247 },
-    picture: 'plane'
+    picture: 'plane',
+    // As the CRTs: toned down to sit in the stage's light (Henry).
+    tone: 0.5
   },
   crt80: {
     url: 'private/tv-crt80.vtm',
