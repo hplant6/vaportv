@@ -19,7 +19,10 @@ const SYSTEMS: Record<string, string> = {
   atari7800: 'ATARI 7800',
   jaguar: 'JAGUAR',
   atarijaguar: 'JAGUAR',
-  tg16: 'TURBOGRAFX-16'
+  tg16: 'TURBOGRAFX-16',
+  // Not game boxes, but boxed the same way (Henry 2026-12-12).
+  arcade: 'ARCADE',
+  app: 'APP'
 }
 
 export function isCardboard(platform: string): boolean {

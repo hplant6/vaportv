@@ -322,7 +322,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         // A cartridge system's cardboard box: today's size and depth, printed card.
         if (isCardboard(console)) {
           const height = Math.min(1, 0.8 / loaded.aspect)
-          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH))))
+          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH)), SHAPES[console]?.centre ?? false))
         }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
         swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
