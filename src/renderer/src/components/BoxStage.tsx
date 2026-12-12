@@ -124,9 +124,6 @@ interface Box {
  * as thick as a DVD case (Video's): its own short height would make it a wafer. Everything else: a
  * rounded case, its top on the line the tall boxes share, its thickness from its height.
  */
-/** A cardboard box's own shape (width / height) when the covers scanned aren't it: the Game Gear's small, nearly
- *  square boxes (Henry 2026-12-12; ES-DE's covers are tall). */
-const BOX_SHAPE: Record<string, number> = { gamegear: 0.92 }
 const SHAPES: Record<string, { round: boolean; centre: boolean; width?: number; depth?: number }> = {
   music: { round: false, centre: true },
   app: { round: true, centre: true, width: 0.8, depth: 0.24 }
@@ -475,10 +472,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         if (isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
         // A cartridge system's cardboard box: today's size and depth, printed card.
         if (isCardboard(console)) {
-          // Its box's own shape where the covers aren't it, else the cover's.
-          const aspect = BOX_SHAPE[console] ?? loaded.aspect
-          const height = Math.min(1, 0.8 / aspect)
-          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
+          const height = Math.min(1, 0.8 / loaded.aspect)
+          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
         }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
         swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
