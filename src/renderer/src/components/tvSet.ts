@@ -46,7 +46,9 @@ const SPECS: Record<TvKind, Spec> = {
     width: 0.3474,
     bottom: 0,
     screen: { x: 0, y: 0.1945, w: 0.272, h: 0.2042, z: 0.2096 },
-    picture: 'surface'
+    picture: 'surface',
+    // As the Hitachi: too bright under the stage's key light (Henry).
+    tone: 0.5
   }
 }
 
