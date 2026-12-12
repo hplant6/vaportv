@@ -18,7 +18,6 @@ export function isClamshell(platform: string): boolean {
 const W_MM = 133
 const H_MM = 190
 export const CLAMSHELL_ASPECT = W_MM / H_MM
-const DEPTH_MM = 85
 /** The cover: a thin shell, front and back and round the hinge (the spine), the inner halves sandwiched in it. */
 const SHELL_MM = 7
 /** How far the cover stands out past the inner halves on the open edge, top and bottom. */
@@ -26,6 +25,9 @@ const LIP_MM = 1.2
 /** The inner halves' corner radius, and the seam between them. */
 const INNER_RADIUS_MM = 7
 const SEAM_MM = 0.8
+/** Each inner half's thickness (Henry: 40% less than the 35 mm first tried); the case's depth follows. */
+const INNER_MM = 21
+const DEPTH_MM = SHELL_MM * 2 + SEAM_MM + INNER_MM * 2
 /** Turned a little further than the other cases, so its open edge shows. */
 export const CLAMSHELL_YAW = -0.42
 
@@ -79,7 +81,8 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   const standard = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
     new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0, envMap, envMapIntensity: 0.5, ...o })
   const black = standard({ color: 0x141415 })
-  const inner = standard({ color: 0x3a3a3d, roughness: 0.45 })
+  // One dark plastic throughout (Henry).
+  const inner = black
   const seam = new THREE.MeshBasicMaterial({ color: 0x050505 })
   const [back, bctx] = sheet(H * CLAMSHELL_ASPECT, H)
   paintBack(bctx, image, title, 0, back.width, H)
@@ -102,7 +105,7 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   // The two inner halves: a lip in from the covers on the open edge, top and bottom; the seam between them.
   const innerW = width - shell - lip
   const innerH = height - lip * 2
-  const halfD = (depth - shell * 2 - SEAM_MM * mm) / 2
+  const halfD = INNER_MM * mm
   const radius = Math.min(INNER_RADIUS_MM * mm, halfD / 2)
   const innerX = -width / 2 + shell + innerW / 2
   for (const z of [SEAM_MM * mm / 2 + halfD / 2, -(SEAM_MM * mm / 2 + halfD / 2)]) {
@@ -114,5 +117,5 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   const core = new THREE.Mesh(new THREE.BoxGeometry(innerW - radius * 2, innerH - radius * 2, SEAM_MM * mm * 1.5), seam)
   core.position.x = innerX
   object.add(core)
-  return { object, materials: [black, inner, seam, front, backFace], textures, width, height }
+  return { object, materials: [black, seam, front, backFace], textures, width, height }
 }
