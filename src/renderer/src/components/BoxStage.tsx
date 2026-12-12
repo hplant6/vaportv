@@ -26,7 +26,7 @@ const DEPTH: Record<string, number> = {
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
   switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.32, snes: 0.4, n64: 0.4, gb: 0.48, gbc: 0.48, gba: 0.48, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
+  nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.48, gbc: 0.48, gba: 0.48, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
@@ -245,13 +245,14 @@ const FLAT_OPACITY = 0.82
 const TV_FLOOR = -0.5
 const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
   flat: { width: 1.12, x: -0.27, z: -0.25, yaw: -0.12 },
-  crt80: { width: 0.78, x: -0.1, z: -0.3, yaw: -0.14 },
+  crt80: { width: 0.78, x: -0.058, z: -0.45, yaw: -0.14 },
   crt90: { width: 0.82, x: -0.22, z: -0.3, yaw: -0.14 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
-/** The case's size in front of each TV, as a share of that (Henry: 10% smaller before the Hitachi). */
+/** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi), and a nudge across. */
 const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { crt80: 0.9 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { crt80: 0.042 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -523,7 +524,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
           const k = 1 + (size - 1) * ease
           box.group.scale.setScalar(k)
           box.group.position.set(
-            box.home.x + (TV_CASE.x - box.home.x) * ease,
+            box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) - box.home.x) * ease,
             box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
             box.home.z + (TV_CASE.z - box.home.z) * ease
           )

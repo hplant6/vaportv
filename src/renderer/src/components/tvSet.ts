@@ -39,7 +39,7 @@ const SPECS: Record<TvKind, Spec> = {
     screen: { x: -0.0033, y: 0.6873, w: 0.6892, h: 0.5132, z: 0.595 },
     picture: 'surface',
     // Its cream plastic glared under the stage's key light (Henry).
-    tone: 0.62
+    tone: 0.5
   },
   crt90: {
     url: 'private/tv-crt90.vtm',
