@@ -29,7 +29,7 @@ export interface Product {
    * thin arcade cabinet): the camera this many degrees above it (default 18), the room left
    * round it (default 1.1), and `tall` to draw it over the empty space above and below its slot.
    */
-  spin?: { elevation?: number; margin?: number; tall?: boolean }
+  spin?: { elevation?: number; margin?: number; tall?: boolean; face?: number }
   /** A handheld: in the left bar's turning view (spin.ts), stood up this many degrees so its screen faces the camera, not the ceiling. */
   spinTilt?: number
   /** Fixes for what glTF couldn't carry over from Blender, by material. */

@@ -135,7 +135,7 @@ function useEntrySelected(entry: MoreEntry | null): ListSelected {
 }
 
 /**
- * On the right of More's list view: the picked tab's console itself, turning (Henry), once the
+ * On the right of More's list view: the picked tab's console itself, facing forward and swaying (Henry), once the
  * cursor has rested on it (scrolling past doesn't load each), fading in when drawn; put away while
  * a panel's out. A tab without a model: its logo.
  */
@@ -153,7 +153,7 @@ function MoreStage({ tab, hidden }: { tab: Screen | null; hidden: boolean }) {
   return (
     <div className={`more-stage${hidden ? ' hidden' : ''}${ready || !PRODUCTS[shown] || spinning === false ? ' ready' : ''}`}>
       {PRODUCTS[shown] && spinning !== false ? (
-        <ConsoleSpin key={shown} tab={shown} className="more-stage-spin" turnSeconds={TURN_SECONDS * 2} onReady={() => setReady(true)} />
+        <ConsoleSpin key={shown} tab={shown} className="more-stage-spin" motion="sway" onReady={() => setReady(true)} />
       ) : logo ? (
         <img className="more-stage-logo" src={logo} alt="" />
       ) : null}

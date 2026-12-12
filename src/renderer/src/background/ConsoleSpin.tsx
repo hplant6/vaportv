@@ -47,13 +47,16 @@ export function ConsoleSpin({
   tab,
   className = 'side-bar-model',
   onReady,
-  turnSeconds
+  turnSeconds,
+  motion
 }: {
   tab: string
   className?: string
   onReady?: () => void
   /** Seconds for one turn (spin.ts's own, unhurried, by default). */
   turnSeconds?: number
+  /** Round and round (the default), or facing forward, swaying (spin.ts). */
+  motion?: 'turn' | 'sway'
 }) {
   const product = PRODUCTS[tab]
   const on = useSpinningConsoles()
@@ -82,7 +85,8 @@ export function ConsoleSpin({
             onReady?.()
           },
           fail,
-          turnSeconds
+          turnSeconds,
+          motion
         )
       })
       .catch(fail)

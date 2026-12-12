@@ -82,8 +82,25 @@ function fits(camera: THREE.PerspectiveCamera, radius: number, height: number, m
   return true
 }
 
+/**
+ * How a console moves: 'turn', round and round (the small views: fine small, Henry); 'sway', facing the viewer and
+ * rocking gently a little either way, as on a display stand (the large ones: going round looked bad big, Henry 2026-12-12).
+ */
+export type SpinMotion = 'turn' | 'sway'
+/** The sway: its front turned this far to show a side, then this far either way, once every this many seconds. */
+const SWAY_BASE = -0.32
+const SWAY_REACH = 0.22
+const SWAY_SECONDS = 14
+
 /** Starts `product` turning on `canvas` (sized by CSS); onReady once its first frame is drawn. Returns a stop function. */
-export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: () => void, onError: (err: unknown) => void, turnSeconds = TURN_SECONDS): () => void {
+export function startSpin(
+  canvas: HTMLCanvasElement,
+  product: Product,
+  onReady: () => void,
+  onError: (err: unknown) => void,
+  turnSeconds = TURN_SECONDS,
+  motion: SpinMotion = 'turn'
+): () => void {
   const elevation = THREE.MathUtils.degToRad(product.spin?.elevation ?? ELEVATION)
   const margin = product.spin?.margin ?? MARGIN
   const width = canvas.clientWidth
@@ -164,6 +181,7 @@ export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: 
 
   let shown = false
   let angle = 0
+  let swayed = 0
   let last: number | null = null
   let raf = 0
   const pace = pacer(FPS)
@@ -174,9 +192,16 @@ export function startSpin(canvas: HTMLCanvasElement, product: Product, onReady: 
       return
     }
     if (!pace(now)) return
-    angle += last === null ? 0 : (Math.min((now - last) / 1000, 0.1) / turnSeconds) * Math.PI * 2
+    const step = last === null ? 0 : Math.min((now - last) / 1000, 0.1)
     last = now
-    turntable.rotation.y = angle
+    if (motion === 'sway') {
+      // The model's front (spin.face: its own turn, where its front isn't the camera's way) a little to one side, rocking.
+      swayed += step
+      turntable.rotation.y = (product.spin?.face ?? 0) + SWAY_BASE + Math.sin((swayed / SWAY_SECONDS) * Math.PI * 2) * SWAY_REACH
+    } else {
+      angle += (step / turnSeconds) * Math.PI * 2
+      turntable.rotation.y = angle
+    }
     if (renderer.getContext().isContextLost()) return
     draw(s, scene, camera, exposure, target)
     if (!shown) {
