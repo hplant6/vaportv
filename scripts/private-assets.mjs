@@ -185,8 +185,8 @@ if (sleeves.length) {
 // Blank cases' looks (Henry 2026-12-12), for a game or film with no cover, each folder listed for the app to pick from (by title):
 //   vhs-blanks: four of the stock prints from the VHS model (vaportv-site's vhs.glb: real tape brands' sleeves, and one
 //     unbranded), baked into the list view's sleeve layout (back | spine | front | inside).
-//   box-papers: Pixelbuddha's Black Paper Textures (cut to 1600 px), a cartridge game's plain black box.
-// Neither in the public release (VAPORTV_PUBLIC=1): brands' prints, and a licence for using, not handing out.
+//   box-papers: Henry's black card texture (henry-texture.png, cut to 1600 px), a cartridge game's plain black box.
+// Neither in the public release (VAPORTV_PUBLIC=1).
 for (const [dir, name] of [['vhs-blanks', 'blank VHS sleeves'], ['box-papers', 'black box papers']]) {
   const from = join(SOURCE, dir)
   const files = process.env.VAPORTV_PUBLIC !== '1' && existsSync(from) ? (await readdir(from)).filter((f) => f.endsWith('.webp')).sort() : []

@@ -283,8 +283,8 @@ export const blankBoxAspect = (platform: string): number => BLANK_ASPECT[platfor
 
 let papers: Promise<string[]> | undefined
 /**
- * A cartridge game with no cover's box front: plain black paper (Henry 2026-12-12: Pixelbuddha's Black Paper Textures, on his
- * box only: private/box-papers.json), one of them by the title, cut to the box's shape. Null in anyone else's build.
+ * A cartridge game with no cover's box front: plain black card (Henry 2026-12-12: his black texture, on his
+ * box only: private/box-papers.json; one by the title, if there are more), cut to the box's shape. Null in anyone else's build.
  */
 export async function blankPaper(title: string, aspect: number): Promise<HTMLImageElement | null> {
   papers ??= fetch(new URL('private/box-papers.json', document.baseURI).href)
