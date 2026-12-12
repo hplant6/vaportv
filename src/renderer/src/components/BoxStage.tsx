@@ -26,7 +26,7 @@ const DEPTH: Record<string, number> = {
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
   switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
-  nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
+  nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, jaguar: 0.4, lynx: 0.37, tg16: 0.28,
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
   cps: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
@@ -278,7 +278,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // 1.7x, then 15% back (Henry).
   gamegear: { width: 0.89, x: 0.18, z: 0.1, yaw: -0.05 },
   // About 1.5x its box's height across, as the real ones (27 cm; the box 18 cm tall; Henry's reference photo).
-  lynx: { width: 0.84, x: 0.18, z: 0.1, yaw: -0.05 }
+  lynx: { width: 0.92, x: 0.13, z: 0.1, yaw: -0.05 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
@@ -290,7 +290,7 @@ const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3d
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // The case further back (behind a handheld), past TV_CASE.z.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65 }
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.72 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
