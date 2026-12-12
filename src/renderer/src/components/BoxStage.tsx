@@ -300,6 +300,9 @@ const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.7
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
+/** A system's case larger in the scene than its shape allows (a wide box is held to a tall one's width), and moved
+ *  across to keep it on the stage. */
+const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.07 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
@@ -319,7 +322,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   tgcd: { product: 'tg16', cm: 35.6 },
   // The 90s, beside the PVM: about as big as each other too, rather than strictly to scale (the Dreamcast,
   // square, a little smaller). The Sega CD and 32X are the Genesis with them.
-  snes: { product: 'snes', cm: 30 },
+  // A little smaller, its wide box larger (Henry: the cartridge's box looked too small to fit it).
+  snes: { product: 'snes', cm: 27 },
   // Stacked on the Genesis, tall: smaller, under the screen.
   segacd: { product: 'segacd', cm: 29 },
   sega32x: { product: 'sega32x', cm: 27 },
@@ -743,11 +747,11 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
         if (box.home) {
           // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
-          const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1)
+          const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[platformRef.current]?.scale ?? 1)
           const k = 1 + (size - 1) * ease
           box.group.scale.setScalar(k)
           box.group.position.set(
-            box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) - box.home.x) * ease,
+            box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[platformRef.current]?.dx ?? 0) - box.home.x) * ease,
             box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
             box.home.z + (TV_CASE.z + (TV_CASE_DZ[tv?.kind ?? 'flat'] ?? 0) - box.home.z) * ease
           )
