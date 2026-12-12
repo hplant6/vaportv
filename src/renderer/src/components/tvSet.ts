@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy'
 
 interface Spec {
   url: string
@@ -27,11 +27,21 @@ interface Spec {
   screenMaterial?: string
   /** Materials left out (a glass pane over the screen: ours is drawn instead). */
   hide?: string[]
+  /** Meshes left out, by name (a pane sharing its material with what's kept). */
+  hideMeshes?: string[]
   /** The room's reflection on particular materials (by name), in place of the usual: a glossy black seen at a low
    *  angle mirrors the bright room and reads grey. */
   reflect?: Record<string, number>
   /** Where its middle stands, in its own units, when that isn't the origin: [x, z], moved there. */
   origin?: [number, number]
+  /** A model lying on its back (a handheld): stood up by this turn about x; then its width, feet and middle are
+   *  measured (width and bottom above are ignored). */
+  standUp?: number
+  /** The glass's reflection of the room, added over the picture (3 if not said). */
+  gloss?: number
+  /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
+   *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
+  overlay?: number
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -89,6 +99,23 @@ const SPECS: Record<TvKind, Spec> = {
     reflect: { 'Game Board.001': 0.12 },
     origin: [0.0057, 0.0116],
     tone: 0.85
+  },
+  gameboy: {
+    // The handhelds show their own screen, not a TV (Henry): the backdrops' Game Boy (background/products.ts),
+    // modelled lying on its back; stood up, leaning back a little as if propped.
+    url: 'private/gameboy.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Material.004',
+    hide: ['sccreen 001'],
+    // Its cover glass, over the whole bezel.
+    hideMeshes: ['Cube008_1'],
+    standUp: Math.PI / 2 - 0.18,
+    // Its LCD lies under a white part (the frame's top): the picture's laid over it, just above the face (0.0297).
+    overlay: 0.0299,
+    tone: 0.8
   }
 }
 
@@ -105,7 +132,9 @@ const ERA: Record<string, TvKind> = {
   atomiswave: 'cabinet',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
-  xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat'
+  xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat',
+  // The handhelds: themselves.
+  gb: 'gameboy'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -177,15 +206,31 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const ownTextures: THREE.Texture[] = []
   let surface: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null
   let quadScreen: THREE.Mesh | null = null
+  const overlays: THREE.Mesh[] = []
+  tv.updateMatrixWorld(true)
   tv.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
     const material = mesh.material as THREE.MeshStandardMaterial
-    if (spec.hide?.includes(material.name)) {
+    if (spec.hide?.includes(material.name) || spec.hideMeshes?.includes(mesh.name)) {
       mesh.visible = false
       return
     }
     if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
+      if (spec.overlay !== undefined) {
+        const box = new THREE.Box3().setFromObject(mesh)
+        const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
+        ownGeometry.push(geometry)
+        const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
+        own.push(basic)
+        const over = new THREE.Mesh(geometry, basic)
+        // Facing up (the model on its back), its top towards -z, the device's top.
+        over.rotation.x = -Math.PI / 2
+        over.position.set((box.min.x + box.max.x) / 2, spec.overlay, (box.min.z + box.max.z) / 2)
+        overlays.push(over)
+        surface = over
+        return
+      }
       if (spec.picture === 'surface') {
         const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
         mesh.material = basic
@@ -209,7 +254,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
           clearcoat: 1,
           clearcoatRoughness: 0.04,
           envMap,
-          envMapIntensity: 3,
+          envMapIntensity: spec.gloss ?? 3,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -253,8 +298,21 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       own.push(lit)
     }
   })
+  for (const over of overlays) tv.add(over)
   if (spec.origin) tv.position.set(-spec.origin[0], 0, -spec.origin[1])
   object.add(tv)
+  let width = spec.width
+  let bottom = spec.bottom
+  if (spec.standUp !== undefined) {
+    tv.rotation.x = spec.standUp
+    tv.updateMatrixWorld(true)
+    const bounds = new THREE.Box3().setFromObject(tv)
+    const middle = bounds.getCenter(new THREE.Vector3())
+    tv.position.x -= middle.x
+    tv.position.z -= middle.z
+    width = bounds.max.x - bounds.min.x
+    bottom = bounds.min.y
+  }
   const s = spec.screen
   let picture = surface as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null
   let plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
@@ -315,5 +373,5 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       plane.material.dispose()
     }
   }
-  return { kind, object, picture, fit, width: spec.width, bottom: spec.bottom, dispose }
+  return { kind, object, picture, fit, width, bottom, dispose }
 }
