@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
 import { isCardboard, makeCardboardBox } from './cardboardBox'
-import { CLAMSHELL_ASPECT, isClamshell, makeClamshell } from './segaClamshell'
+import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
@@ -95,6 +95,8 @@ interface Box {
   height: number
   /** Centred on the screen (an album, an app) rather than on the tall boxes' top line. */
   centre: boolean
+  /** Its own turn, when not the stage's. */
+  yaw?: number
 }
 
 /** A box for a cover: its size from the cover's proportions, its depth from the console. */
@@ -316,7 +318,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
         // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
         // Sega's plastic clamshell: its own proportions, the cover cropped to them.
-        if (isClamshell(console)) return swap(makeKeepBox(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())))
+        if (isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
         // A cartridge system's cardboard box: today's size and depth, printed card.
         if (isCardboard(console)) {
           const height = Math.min(1, 0.8 / loaded.aspect)
@@ -457,7 +459,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         const bob = moving ? Math.sin(now / 1300) * 0.018 : 0
         const sway = moving ? Math.sin(now / 2600) * 0.025 : 0
         mesh.position.y = bob
-        mesh.rotation.set(TILT, YAW + sway, 0)
+        mesh.rotation.set(TILT, (box.yaw ?? YAW) + sway, 0)
         shadow.scale.set(1 - bob * 4, 1, 1)
         if (moving) animating = true
       }
