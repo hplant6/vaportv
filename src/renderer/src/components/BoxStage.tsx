@@ -256,12 +256,15 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 },
   cabinet: { width: 0.48, x: -0.118, z: 0.12, yaw: -0.14 },
   upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 },
-  gameboy: { width: 0.44, x: -0.25, z: 0.05, yaw: -0.22 }
+  // Turned towards its box, which turns towards it (Henry).
+  gameboy: { width: 0.44, x: -0.25, z: 0.05, yaw: 0.4 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi), and a nudge across. */
 const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03 }
+// More turn for the case, past TV_CASE.yaw: facing a handheld beside it.
+const TV_CASE_YAW: Partial<Record<TvKind, number>> = { gameboy: -0.25 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: 0.08 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
@@ -605,7 +608,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         const bob = moving ? Math.sin(now / 1300) * 0.018 * (1 - ease) : 0
         const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
         mesh.position.y = bob
-        mesh.rotation.set(TILT, (box.yaw ?? YAW) + TV_CASE.yaw * ease + sway, 0)
+        mesh.rotation.set(TILT, (box.yaw ?? YAW) + (TV_CASE.yaw + (TV_CASE_YAW[tv?.kind ?? 'flat'] ?? 0)) * ease + sway, 0)
         // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
         if (box.home) {
           // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).

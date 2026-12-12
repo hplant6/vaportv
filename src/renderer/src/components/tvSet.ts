@@ -104,7 +104,7 @@ const SPECS: Record<TvKind, Spec> = {
   },
   gameboy: {
     // The handhelds show their own screen, not a TV (Henry): the backdrops' Game Boy (background/products.ts),
-    // modelled lying on its back; stood up, leaning back a little as if propped.
+    // modelled lying on its back; stood up.
     url: 'private/gameboy.vtm',
     width: 0,
     bottom: 0,
@@ -114,7 +114,8 @@ const SPECS: Record<TvKind, Spec> = {
     hide: ['sccreen 001'],
     // Its cover glass, over the whole bezel.
     hideMeshes: ['Cube008_1'],
-    standUp: Math.PI / 2 - 0.18,
+    // Standing straight up on the floor (Henry).
+    standUp: Math.PI / 2,
     // Its LCD lies under a white part (the frame's top): the picture's laid over it, just above the face (0.0297).
     overlay: 0.0299,
     // Modelled pure white: the DMG's warm grey-beige (Henry).
