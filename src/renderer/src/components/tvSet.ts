@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds'
 
 interface Spec {
   url: string
@@ -42,8 +42,14 @@ interface Spec {
   /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
    *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
   overlay?: number
+  /** Two screens (a DS): every screenMaterial mesh shows the clip, their UVs (one atlas tile, the top screen
+   *  over the bottom) splitting it: a tall clip top and bottom, a wide one left and right, a one-screen clip on
+   *  the top screen alone. */
+  dual?: boolean
   /** The screen's UVs are off in another tile of an atlas: fitted to 0..1 by their own bounds. */
   fitUv?: boolean
+  /** Mends a material (its clone) the export got wrong, as the backdrops' own fix for the same model. */
+  fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
   tint?: Record<string, number>
 }
@@ -137,6 +143,26 @@ const SPECS: Record<TvKind, Spec> = {
     overlay: 0.0388,
     tone: 0.8
   },
+  nds: {
+    // The backdrops' DS Lite (background/products.ts), open on its base; its clip across both screens.
+    url: 'private/nds.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Screen.002',
+    standUp: 0,
+    dual: true,
+    // Its black plastics came out white (Blender node groups): as the backdrop mends them (products.ts).
+    fix: (material) => {
+      if (/^(Black (Rough|Shiny) Plastic TEXTURE|Dark Grey Plastic)/.test(material.name)) material.color.setScalar(material.name.startsWith('Dark') ? 0.06 : 0.02)
+      if (material.name.startsWith('Glittery Plastic')) {
+        material.color.setRGB(0.01, 0.01, 0.05)
+        material.metalness = 0.3
+        material.roughness = 0.25
+      }
+    }
+  },
   gba: {
     // The backdrops' Game Boy Advance SP (background/products.ts), already open on its base: no standing up
     // (standUp 0, so it's still measured). Its screen's UVs sit in the atlas's fourth tile (u 3..4): fitted to 0..1.
@@ -170,7 +196,8 @@ const ERA: Record<string, TvKind> = {
   // The handhelds: themselves.
   gb: 'gameboy',
   gbc: 'gameboycolor',
-  gba: 'gba'
+  gba: 'gba',
+  nds: 'nds'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -243,6 +270,13 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   let surface: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null
   let quadScreen: THREE.Mesh | null = null
   const overlays: THREE.Mesh[] = []
+  // A DS's screens: each's own copy of its geometry, its UVs as the clip's (x across, y up; the top screen y 0.5..1).
+  const screens: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry; raw: Float32Array; top: boolean }[] = []
+  // The picture the stage sets is a stand-in (never drawn): its texture is the board's, cropped to a DS clip's top
+  // half; the screens draw an uncropped copy of it (a clone shares the video or image).
+  const dualMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 })
+  const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 })
+  let dualSource: THREE.Texture | null = null
   tv.updateMatrixWorld(true)
   tv.traverse((o) => {
     const mesh = o as THREE.Mesh
@@ -253,6 +287,26 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       return
     }
     if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
+      if (spec.dual) {
+        const geometry = mesh.geometry.clone()
+        const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
+        let u0 = Infinity
+        for (let i = 0; i < uv.count; i++) u0 = Math.min(u0, uv.getX(i))
+        const tile = Math.floor(u0 + 1e-3)
+        const raw = new Float32Array(uv.count * 2)
+        let up = 0
+        for (let i = 0; i < uv.count; i++) {
+          raw[i * 2] = uv.getX(i) - tile
+          raw[i * 2 + 1] = 1 - uv.getY(i)
+          up += raw[i * 2 + 1]
+        }
+        geometry.setAttribute('uv', new THREE.BufferAttribute(raw.slice(), 2))
+        mesh.geometry = geometry
+        mesh.material = screenMaterial
+        ownGeometry.push(geometry)
+        screens.push({ mesh, geometry, raw, top: up / uv.count > 0.5 })
+        return
+      }
       if (spec.overlay !== undefined) {
         const box = new THREE.Box3().setFromObject(mesh)
         const geometry = new THREE.PlaneGeometry(box.max.x - box.min.x, box.max.z - box.min.z)
@@ -335,12 +389,13 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         own.push(mesh.material)
         if (spec.picture === 'quad') quadScreen = mesh
       }
-    } else if (material.isMeshStandardMaterial && (envMap || spec.tone || spec.tint)) {
+    } else if (material.isMeshStandardMaterial && (envMap || spec.tone || spec.tint || spec.fix)) {
       const lit = material.clone()
       lit.envMap = envMap
       lit.envMapIntensity = spec.reflect?.[material.name] ?? 0.5 * (spec.tone ?? 1)
       const tint = spec.tint?.[material.name]
       if (tint !== undefined) lit.color.set(tint)
+      spec.fix?.(lit)
       if (spec.tone) lit.color.multiplyScalar(spec.tone)
       mesh.material = lit
       own.push(lit)
@@ -366,6 +421,12 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   let plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
   // A quad: the picture's four corners found inside the screen's (bilinear), so it lies on the tilted glass.
   let fitQuad: ((aspect: number) => void) | null = null
+  if (screens.length) {
+    own.push(dualMaterial, screenMaterial)
+    const standIn = new THREE.BufferGeometry()
+    ownGeometry.push(standIn)
+    picture = new THREE.Mesh(standIn, dualMaterial)
+  }
   if (!picture && quadScreen) {
     const screenMesh = quadScreen as THREE.Mesh
     const pos = screenMesh.geometry.getAttribute('position') as THREE.BufferAttribute
@@ -405,6 +466,39 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     picture = plane
   }
   const fit = (aspect: number): void => {
+    if (screens.length) {
+      // Where each screen's part of the clip is, then through the texture's own crop (a DS clip's board shows
+      // only its top half, by repeat and offset): uv = (where - offset) / repeat.
+      if (dualMaterial.map !== dualSource) {
+        dualSource = dualMaterial.map
+        screenMaterial.map?.dispose()
+        const copy = dualSource ? dualSource.clone() : null
+        if (copy) {
+          copy.repeat.set(1, 1)
+          copy.offset.set(0, 0)
+        }
+        screenMaterial.map = copy
+        screenMaterial.color.set(copy ? 0xffffff : 0x000000)
+        screenMaterial.needsUpdate = true
+      }
+      const [rx, ry, ox, oy] = [1, 1, 0, 0]
+      const layout = aspect < 1 ? 'stacked' : aspect >= 1.45 ? 'side' : 'one'
+      for (const { mesh, geometry, raw, top } of screens) {
+        mesh.visible = layout !== 'one' || top
+        const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
+        for (let i = 0; i < uv.count; i++) {
+          // Within its own screen, 0..1, y up (the bottom screen's tile is upside down to the top's, as the
+          // backdrop's flipY for it says).
+          const x = raw[i * 2]
+          const inY = top ? (raw[i * 2 + 1] - 0.5) * 2 : 1 - raw[i * 2 + 1] * 2
+          const [u, v] =
+            layout === 'side' ? [(top ? 0 : 0.5) + x * 0.5, inY] : layout === 'one' ? [x, inY] : [x, top ? 0.5 + inY * 0.5 : inY * 0.5]
+          uv.setXY(i, (u - ox) / rx, (v - oy) / ry)
+        }
+        uv.needsUpdate = true
+      }
+      return
+    }
     if (fitQuad) return fitQuad(aspect)
     if (!plane) return
     // Letterboxed or pillarboxed inside the screen, as a TV shows a picture not its own shape.
@@ -416,6 +510,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     for (const m of own) m.dispose()
     for (const g of ownGeometry) g.dispose()
     for (const t of ownTextures) t.dispose()
+    screenMaterial.map?.dispose()
     if (plane) {
       plane.geometry.dispose()
       plane.material.dispose()
