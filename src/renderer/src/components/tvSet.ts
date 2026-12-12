@@ -153,6 +153,8 @@ const SPECS: Record<TvKind, Spec> = {
     screenMaterial: 'Screen.002',
     standUp: 0,
     dual: true,
+    // Darker (Henry): colours and the room's reflection, which greyed the black, both down.
+    tone: 0.5,
     // Its black plastics came out white (Blender node groups): as the backdrop mends them (products.ts).
     fix: (material) => {
       if (/^(Black (Rough|Shiny) Plastic TEXTURE|Dark Grey Plastic)/.test(material.name)) material.color.setScalar(material.name.startsWith('Dark') ? 0.06 : 0.02)
