@@ -25,8 +25,10 @@ const LIP_MM = 1.2
 /** The inner halves' corner radius, and the seam between them. */
 const INNER_RADIUS_MM = 7
 const SEAM_MM = 0.8
-/** Each inner half's thickness (Henry: 40% less than the 35 mm first tried); the case's depth follows. */
-const INNER_MM = 21
+/** Each inner half's thickness (Henry: 40% less than the 35 mm first tried, then 10% less); the case's depth follows. */
+const INNER_MM = 18.9
+/** The inner halves' face, as a share of the space inside the covers' lip (Henry: 5% smaller). */
+const INNER_SCALE = 0.95
 const DEPTH_MM = SHELL_MM * 2 + SEAM_MM + INNER_MM * 2
 /** Turned a little further than the other cases, so its open edge shows. */
 export const CLAMSHELL_YAW = -0.42
@@ -103,8 +105,8 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   spine.position.x = -width / 2 + shell / 2
   object.add(spine)
   // The two inner halves: a lip in from the covers on the open edge, top and bottom; the seam between them.
-  const innerW = width - shell - lip
-  const innerH = height - lip * 2
+  const innerW = (width - shell - lip) * INNER_SCALE
+  const innerH = (height - lip * 2) * INNER_SCALE
   const halfD = INNER_MM * mm
   const radius = Math.min(INNER_RADIUS_MM * mm, halfD / 2)
   const innerX = -width / 2 + shell + innerW / 2
