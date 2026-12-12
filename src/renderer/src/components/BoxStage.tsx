@@ -232,6 +232,8 @@ const BOX_X = 0.155
 /** Every box shares a tall one's right edge and top (Henry: square and wide boxes too). */
 const BOX_RIGHT = BOX_X + 0.355
 const BOX_TOP = 0.5
+/** The stage's lights' strengths, and the floor colour bounced up (the Studio set's amber). */
+const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, floor: 0x9a6a3c, fill: 0.9 }
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
 const DUAL_SCREEN = new Set(['nds', 'n3ds'])
 /** The systems whose clip plays on a flat, semi-transparent pane, not the rounded board (all of them, once it's right). */
@@ -290,11 +292,17 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     // the list), its right and top edges just show.
     camera.position.set(0.22, 0.3, 2.55)
     camera.lookAt(0, 0, 0)
-    // One key light from the upper left, as the Studio set's; a soft fill.
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1))
-    const key = new THREE.DirectionalLight(0xffffff, 1.9)
-    key.position.set(2, 2.5, 2)
+    // Lit as the Studio set is (its Mark's lights, Henry 2026-12-12: the objects looked pasted on): a strong
+    // light from overhead, a touch right and behind; little ambient; the amber floor's warmth bounced up from
+    // below; a soft warm fill from the front so faces still read. The same for every backdrop.
+    scene.add(new THREE.AmbientLight(0xffffff, STAGE_LIGHT.ambient))
+    const key = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.key)
+    key.position.set(0.5, 3, -0.55)
     scene.add(key)
+    scene.add(new THREE.HemisphereLight(0x000000, STAGE_LIGHT.floor, STAGE_LIGHT.bounce))
+    const fill = new THREE.DirectionalLight(0xffe6c8, STAGE_LIGHT.fill)
+    fill.position.set(0.6, 0.5, 3)
+    scene.add(fill)
 
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const boxes: Box[] = []
