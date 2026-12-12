@@ -13,8 +13,9 @@ const SLIDE_MS = 12000
 const FADE_MS = 2000
 /** A quicker fade when the D-pad steps to another picture. */
 const STEP_FADE_MS = 500
-/** Taller than this (height / width) is shown whole over a blurred copy, not cropped to fill. */
-const PORTRAIT = 1.05
+/** Taller than this (height / width) is shown whole over a blurred copy, not cropped to fill: portraits, and
+ *  squares too (Henry 2026-12-12: a 1:1 photo zoomed in lost too much). 4:3 (0.75) and 5:4 (0.8) still fill. */
+const WHOLE_FROM = 0.9
 /** Ken Burns: each photo drifts towards one of these corners while it zooms. */
 const ORIGINS = ['20% 20%', '80% 20%', '20% 80%', '80% 80%', '50% 50%']
 
@@ -62,8 +63,8 @@ async function prepare(photo: ScreensaverPhoto, fadeMs: number, details: boolean
   } catch {
     return null
   }
-  // Your photos in portrait are shown whole; game art and screenshots always fill the screen.
-  const whole = photo.kind === 'photo' && img.naturalHeight / img.naturalWidth > PORTRAIT
+  // Your photos in portrait or square are shown whole; game art and screenshots always fill the screen.
+  const whole = photo.kind === 'photo' && img.naturalHeight / img.naturalWidth > WHOLE_FROM
   const shown = { ...photo, taken: (await date) ?? undefined }
   return { id: slideIds++, photo: shown, whole, origin: ORIGINS[Math.floor(Math.random() * ORIGINS.length)], fadeMs }
 }
