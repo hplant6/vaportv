@@ -27,6 +27,9 @@ interface Spec {
   screenMaterial?: string
   /** Materials left out (a glass pane over the screen: ours is drawn instead). */
   hide?: string[]
+  /** The room's reflection on particular materials (by name), in place of the usual: a glossy black seen at a low
+   *  angle mirrors the bright room and reads grey. */
+  reflect?: Record<string, number>
   /** Where its middle stands, in its own units, when that isn't the origin: [x, z], moved there. */
   origin?: [number, number]
 }
@@ -82,6 +85,8 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'quad',
     // The pane over its screen fogged the picture.
     hide: ['Glass'],
+    // The control panel: shiny black plastic (Henry), not a grey mirror of the room.
+    reflect: { 'Game Board.001': 0.12 },
     origin: [0.0057, 0.0116],
     tone: 0.85
   }
@@ -242,7 +247,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     } else if (material.isMeshStandardMaterial && (envMap || spec.tone)) {
       const lit = material.clone()
       lit.envMap = envMap
-      lit.envMapIntensity = 0.5 * (spec.tone ?? 1)
+      lit.envMapIntensity = spec.reflect?.[material.name] ?? 0.5 * (spec.tone ?? 1)
       if (spec.tone) lit.color.multiplyScalar(spec.tone)
       mesh.material = lit
       own.push(lit)
