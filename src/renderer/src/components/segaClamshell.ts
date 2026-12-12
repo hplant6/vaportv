@@ -7,8 +7,9 @@ import { paintBack, type KeepCase } from './keepCase'
 // sleeve. The open right edge (the one that's seen): the front half black, the seam, the back half a lighter
 // grey a little inset, a small latch at the middle. The left edge is the spine: black, the title down it.
 
-/** The systems in this case (Henry 2026-12-12: Sega's own, Neo Geo, Atari 2600/5200; Jaguar and 7800 are cardboard). */
-const SYSTEMS = new Set(['genesis', 'megadrive', 'megadrivejp', 'sega32x', 'mastersystem', 'gamegear', 'neogeo', 'atari2600', 'atari5200'])
+/** The systems in this case (Henry 2026-12-12: Sega's own, Neo Geo, Atari 2600/5200; Jaguar and 7800 are cardboard,
+ *  and the Game Gear's small square cardboard boxes). */
+const SYSTEMS = new Set(['genesis', 'megadrive', 'megadrivejp', 'sega32x', 'mastersystem', 'neogeo', 'atari2600', 'atari5200'])
 
 export function isClamshell(platform: string): boolean {
   return SYSTEMS.has(platform)

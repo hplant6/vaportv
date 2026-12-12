@@ -16,6 +16,8 @@ const SYSTEMS: Record<string, string> = {
   gbc: 'GAME BOY COLOR',
   gba: 'GAME BOY ADVANCE',
   lynx: 'LYNX',
+  // Small square cardboard boxes (Henry 2026-12-12; the cover's own shape gives the square).
+  gamegear: 'GAME GEAR',
   atari7800: 'ATARI 7800',
   jaguar: 'JAGUAR',
   atarijaguar: 'JAGUAR',
@@ -176,6 +178,12 @@ export function makeCardboardBox(
   depth: number,
   logo: HTMLImageElement | null = null
 ): KeepCase {
+  // A cover the wrong shape for its box (a Game Gear's tall scans, its boxes nearly square): cropped to the box's
+  // (width / height), its top kept (the title and art), the rest off the bottom.
+  const [sw, sh] = [image.naturalWidth, image.naturalHeight]
+  const shape = width / height
+  const [cw, ch] = sw / sh > shape ? [sh * shape, sh] : [sw, sw / shape]
+  const [cx, cy] = [(sw - cw) / 2, (sh - ch) * 0.15]
   const random = seeded(title + platform)
   const textures: THREE.Texture[] = []
   const card = edgeColour(image)
@@ -186,7 +194,7 @@ export function makeCardboardBox(
 
   // The front: the cover, weathered.
   const [front, fctx] = sheet(H * (width / height), H)
-  fctx.drawImage(image, 0, 0, front.width, front.height)
+  fctx.drawImage(image, cx, cy, cw, ch, 0, 0, front.width, front.height)
   weather(fctx, front.width, front.height, random)
 
   // The side (the right edge, and the left the same): card in the cover's edge colour, the system at the top, the title down it.
