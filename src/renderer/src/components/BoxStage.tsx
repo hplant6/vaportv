@@ -309,9 +309,9 @@ const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, 
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
- * its real width in cm, and a turn of its own to face the viewer.
+ * its real width in cm, a turn of its own to face the viewer, and a nudge back (dz) for a deep one.
  */
-const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number }> = {
+const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number; dz?: number }> = {
   // Larger than their real 26 and 28 cm, as big as the others (Henry: they read too small beside them; the NES, tall for its width, 10% back).
   nes: { product: 'nes', cm: 30.6 },
   mastersystem: { product: 'mastersystem', cm: 36.5 },
@@ -341,7 +341,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   xbox360: { product: 'xbox360', cm: 30 },
   gamecube: { product: 'gamecube', cm: 22 },
   wii: { product: 'wii', cm: 22 },
-  wiiu: { product: 'wiiu', cm: 25 },
+  // Deep: set back, or its front ran off the bottom of the stage (Henry: it looked sunk into the floor).
+  wiiu: { product: 'wiiu', cm: 25, dz: -0.1 },
   // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
   // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
   steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }
@@ -529,7 +530,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
           const turn = spot.yaw + (entry.yaw ?? 0)
           // Its left end at the spot: half its turned width across from it.
           const half = ((Math.abs(Math.cos(turn)) * size.x + Math.abs(Math.sin(turn)) * size.z) / 2) * scale
-          holder.position.set(spot.x + half, TV_FLOOR, spot.z)
+          holder.position.set(spot.x + half, TV_FLOOR, spot.z + (entry.dz ?? 0))
           holder.rotation.y = turn
           holder.visible = false
           scene.add(holder)
