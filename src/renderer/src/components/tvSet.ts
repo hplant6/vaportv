@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet'
 
 interface Spec {
   url: string
@@ -22,6 +22,12 @@ interface Spec {
   picture: 'plane' | 'surface'
   /** Its body's brightness under the stage's light (1: as modelled). */
   tone?: number
+  /** The screen's material, where it isn't 'Screen' or 'CRT Screen'. */
+  screenMaterial?: string
+  /** Materials left out (a glass pane over the screen: ours is drawn instead). */
+  hide?: string[]
+  /** Where its middle stands, in its own units, when that isn't the origin: [x, z], moved there. */
+  origin?: [number, number]
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -51,6 +57,19 @@ const SPECS: Record<TvKind, Spec> = {
     picture: 'surface',
     // As the Hitachi: too bright under the stage's key light (Henry).
     tone: 0.5
+  },
+  cabinet: {
+    // The arcade boards' clips on the Arcade tab's own cabinet (Henry): the Taito Egret 29 (background/products.ts),
+    // its screen mapped edge to edge by the model; it stands off the origin as exported.
+    url: 'private/arcade.vtm',
+    width: 0.097,
+    bottom: -0.0136,
+    screen: { x: 0, y: 0.114, w: 0.068, h: 0.049, z: 0.02 },
+    picture: 'surface',
+    screenMaterial: 'Egret29_Screen.001',
+    hide: ['Egret29_Glass.001'],
+    origin: [0.8512, 3.2802],
+    tone: 0.7
   }
 }
 
@@ -61,7 +80,10 @@ const ERA: Record<string, TvKind> = {
   genesis: 'crt80', megadrive: 'crt80', megadrivejp: 'crt80',
   // The 90s.
   snes: 'crt90', neogeo: 'crt90', segacd: 'crt90', sega32x: 'crt90', jaguar: 'crt90', atarijaguar: 'crt90',
-  saturn: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90', arcade: 'crt90',
+  saturn: 'crt90', psx: 'crt90', n64: 'crt90', dreamcast: 'crt90',
+  // The Arcade tab's games (each carries its board; MAME's are 'arcade'): on the arcade cabinet (Henry).
+  arcade: 'cabinet', cps: 'cabinet', model2: 'cabinet', model3: 'cabinet', naomi: 'cabinet', naomi2: 'cabinet',
+  atomiswave: 'cabinet',
   // The 2000s on.
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat'
@@ -137,7 +159,11 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
     const material = mesh.material as THREE.MeshStandardMaterial
-    if (/^(Screen|CRT Screen)$/.test(material.name)) {
+    if (spec.hide?.includes(material.name)) {
+      mesh.visible = false
+      return
+    }
+    if (spec.screenMaterial ? material.name === spec.screenMaterial : /^(Screen|CRT Screen)$/.test(material.name)) {
       if (spec.picture === 'surface') {
         const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
         mesh.material = basic
@@ -204,6 +230,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       own.push(lit)
     }
   })
+  if (spec.origin) tv.position.set(-spec.origin[0], 0, -spec.origin[1])
   object.add(tv)
   const s = spec.screen
   let picture = surface as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null
