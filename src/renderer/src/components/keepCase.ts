@@ -326,7 +326,7 @@ export interface KeepCase {
  * `image` null: a blank case (a game with no cover; DVD and jewel cases), nothing printed (Henry 2026-12-12): a DVD case's
  * shell under its clear sleeve; a jewel case's clear lid and base over its tray, empty.
  */
-export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null): KeepCase {
+export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null, stockSleeve?: HTMLImageElement): KeepCase {
   const [mmH, mmW, mmD] = look.size
   const aspect = mmW / mmH
   const height = Math.min(1, 0.8 / aspect)
@@ -363,8 +363,16 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
       materials.Cover = printed(paintCover(image))
       materials.Inlay = printed(paintInlay(image, look, title))
     }
+  } else if (!image && model.model === 'vhs') {
+    // A blank tape: a stock sleeve, already in the sleeve's layout (blankSleeve).
+    materials.Tape = shell
+    if (stockSleeve) {
+      const [canvas, ctx] = sheet(SHEET_H * SLEEVE_ASPECT, SHEET_H)
+      ctx.drawImage(stockSleeve, 0, 0, canvas.width, canvas.height)
+      materials.Sleeve = printed(canvas)
+    }
   } else if (!image) {
-    // (No blank VHS sleeve: BoxStage asks for none.)
+    // (Nothing else has a blank: BoxStage asks for none.)
   } else if (model.model === 'vhs') {
     materials.Tape = shell
     materials.Sleeve = printed(paintSleeve(image, look, title))
@@ -386,4 +394,35 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     return { object, materials: Object.values(materials), textures, width: width + out, height }
   }
   return { object, materials: Object.values(materials), textures, width, height }
+}
+
+let blankList: Promise<string[]> | undefined
+let blankCount = 0
+/** This build has blank tape sleeves (known once the list's in: asked for at start). */
+export function hasBlankSleeves(): boolean {
+  void listBlanks()
+  return blankCount > 0
+}
+function listBlanks(): Promise<string[]> {
+  blankList ??= fetch(new URL('private/vhs-blanks.json', document.baseURI).href)
+    .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+    .catch(() => [] as string[])
+    .then((list) => ((blankCount = list.length), list))
+  return blankList
+}
+/**
+ * A film with no poster's tape sleeve: one of the stock blank-tape prints on Henry's box (private/vhs-blanks.json; none in
+ * anyone else's build), the same one for the same title each time. Null when there are none.
+ */
+export async function blankSleeve(title: string): Promise<HTMLImageElement | null> {
+  const list = await listBlanks()
+  if (!list.length) return null
+  let hash = 0
+  for (const c of title) hash = (hash * 31 + c.charCodeAt(0)) >>> 0
+  const img = new Image()
+  img.src = new URL(`private/${list[hash % list.length]}`, document.baseURI).href
+  return img.decode().then(
+    () => img,
+    () => null
+  )
 }

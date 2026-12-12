@@ -182,4 +182,15 @@ if (sleeves.length) {
   await writeFile(join(OUT, 'sleeves.json'), JSON.stringify(sleeves.map((f) => `sleeves/${f}`)) + '\n')
   found.push({ name: `${sleeves.length} cover sleeves` })
 }
+// Blank VHS sleeves (Henry 2026-12-12): four of the stock prints from the VHS model (vaportv-site's vhs.glb: real
+// tape brands' sleeves, and one unbranded), baked into the list view's sleeve layout (back | spine | front | inside).
+// A film with no poster gets one, by its title. Brands' prints: not in the public release (VAPORTV_PUBLIC=1).
+const blanksDir = join(SOURCE, 'vhs-blanks')
+const blanks = process.env.VAPORTV_PUBLIC !== '1' && existsSync(blanksDir) ? (await readdir(blanksDir)).filter((f) => f.endsWith('.webp')).sort() : []
+if (blanks.length) {
+  await mkdir(join(OUT, 'vhs-blanks'), { recursive: true })
+  for (const f of blanks) await copyFile(join(blanksDir, f), join(OUT, 'vhs-blanks', f))
+  await writeFile(join(OUT, 'vhs-blanks.json'), JSON.stringify(blanks.map((f) => `vhs-blanks/${f}`)) + '\n')
+  found.push({ name: `${blanks.length} blank VHS sleeves` })
+}
 console.log(`private assets: ${found.map((asset) => asset.name).join(', ') || 'none (free fonts only)'}`)

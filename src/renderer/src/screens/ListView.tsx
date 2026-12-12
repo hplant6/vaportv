@@ -7,6 +7,7 @@ import { type Direction, focus, OWN_DIRECTION_EVENT, SIDE_BAR_EVENT, TRAP_SIDE_B
 import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
+import { hasBlankSleeves } from '../components/keepCase'
 import { useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
@@ -481,11 +482,13 @@ export function useMediaSelected(seen: MediaItem | null): ListSelected {
             : `${Math.round(item.progress * 100)}% watched`
           : 'Unwatched'
   ].filter((f): f is string => !!f)
-  // The still on the board: asked for (Screenshot), or standing in for a missing poster.
-  const stillOnBoard = item.wide && (art === 'screenshot' || !item.cover)
+  // The still on the board when asked for (Screenshot). No poster: a blank tape in a stock sleeve (Henry 2026-12-12; was
+  // the still standing in), where this build has the sleeves; else the still as before.
+  const stillOnBoard = item.wide && (art === 'screenshot' || (!item.cover && !hasBlankSleeves()))
   return {
     facts,
     cover: stillOnBoard ? undefined : item.cover,
+    blankCase: !stillOnBoard,
     caseKind: 'media',
     media: stillOnBoard ? { still: item.wide, snap: false } : null,
     soloBoard: !!stillOnBoard,

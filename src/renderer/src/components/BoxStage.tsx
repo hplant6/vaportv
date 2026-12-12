@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
+import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
 import { isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
@@ -576,7 +576,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       }
       const look = keepCaseFor(console)
       // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
-      const blankModel = look?.model === 'keep' || look?.model === 'jewel' ? look.model : null
+      // A tape: in one of the stock blank sleeves.
+      const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
       if (!url && !(blank && blankModel)) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
@@ -584,9 +585,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       if (fresh) swap(null)
       shownConsole = console
       if (!url) {
-        void loadKeepCase(blankModel ?? 'keep').then((model) => {
+        void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
           if (wanted !== id) return
-          swap(model && look ? makeKeepBox(makeKeepCase(model, look, null, title, roomTexture())) : null)
+          if (blankModel === 'vhs' && !stock) return swap(null)
+          swap(model && look ? makeKeepBox(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined)) : null)
         })
         return
       }
