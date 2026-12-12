@@ -286,6 +286,9 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
     renderer.setClearColor(0x000000, 0)
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    // Real soft shadows in the TV scene, as the Studio set's (its VSM, radius 4).
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.VSMShadowMap
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(30, canvas.clientWidth / canvas.clientHeight, 0.1, 20)
     // A little to the right of and above the board, looking at it: the cover faces left (towards
@@ -298,7 +301,22 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     scene.add(new THREE.AmbientLight(0xffffff, STAGE_LIGHT.ambient))
     const key = new THREE.DirectionalLight(0xffffff, STAGE_LIGHT.key)
     key.position.set(0.5, 3, -0.55)
-    scene.add(key)
+    key.target.position.set(0, TV_FLOOR, 0)
+    key.castShadow = true
+    key.shadow.mapSize.set(1024, 1024)
+    Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 6 })
+    key.shadow.radius = 4
+    key.shadow.blurSamples = 16
+    key.shadow.bias = -0.0005
+    scene.add(key, key.target)
+    // The floor the TV and the case stand on: shows only their shadows (the Studio set's way).
+    const floorMaterial = new THREE.ShadowMaterial({ opacity: 0 })
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), floorMaterial)
+    floor.rotation.x = -Math.PI / 2
+    floor.position.y = TV_FLOOR + 0.001
+    floor.receiveShadow = true
+    floor.visible = false
+    scene.add(floor)
     scene.add(new THREE.HemisphereLight(0x000000, STAGE_LIGHT.floor, STAGE_LIGHT.bounce))
     const fill = new THREE.DirectionalLight(0xffe6c8, STAGE_LIGHT.fill)
     fill.position.set(0.6, 0.5, 3)
@@ -338,9 +356,11 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         set.object.scale.setScalar(scale)
         set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
         set.object.rotation.y = at.yaw
+        set.object.traverse((o) => (o.castShadow = true))
         // A soft shadow lying on the floor under it (the case's upright one hid behind a TV's depth).
         const shadowMap = shadowTexture()
-        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 1.6 })
+        // Now only the contact darkness right under it; the cast shadow comes from the key light.
+        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.8 })
         const shadow = new THREE.Mesh(new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1), shadowMaterial)
         shadow.rotation.x = -Math.PI / 2
         shadow.position.set(0, set.bottom + 0.002 * set.width, 0)
@@ -548,6 +568,10 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
           )
         }
         shadow.scale.set(1 - bob * 4, 1, 1)
+        if (!box.group.userData.casts) {
+          mesh.traverse((o) => (o.castShadow = true))
+          box.group.userData.casts = true
+        }
         if (moving) animating = true
       }
       // The board where it belongs: beside the box, or alone in the middle, larger.
@@ -572,6 +596,8 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         }
       }
       if (shown) shown.group.visible = ease <= 0.5
+      floor.visible = ease > 0
+      floorMaterial.opacity = 0.55 * ease
       // A clip playing: every frame drawn (its texture updates as it plays).
       if (board?.face.map instanceof THREE.VideoTexture && !clip.paused) animating = true
       if (!animating && !dirty) return
@@ -608,6 +634,8 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       clip.removeEventListener('playing', onPlaying)
       clip.pause()
       clip.removeAttribute('src')
+      floor.geometry.dispose()
+      floorMaterial.dispose()
       renderer.dispose()
       markReleased(canvas)
       renderer.forceContextLoss()
