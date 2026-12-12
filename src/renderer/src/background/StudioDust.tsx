@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { pacer } from './pace'
 import { stageHeight } from '../stage'
 
-// Dust drifting in the Studio backdrop's light (StudioBackdrop.tsx): a few hundred soft motes in
+// Dust drifting in the Studio backdrop's light (StudioBackdrop.tsx): many fine motes in
 // the air over the lower right, where the light falls, brightest in the middle of it and gone at its
 // edges, so the light reads as a beam through real air. A 2D canvas over just that part of the
 // screen, at 24 frames a second: the 3D studio under it is never redrawn for it.
@@ -11,7 +11,8 @@ const STAGE_W = 1920
 /** The part of the screen the dust is drawn over (shares of the stage), and the light's middle and reach in it. */
 const AREA = { x: 0.45, y: 0.1, w: 0.55, h: 0.9 }
 const LIGHT = { x: 0.74, y: 0.55, rx: 0.26, ry: 0.42 }
-const MOTES = 180
+/** Fine and plentiful (Henry 2026-12-11: was 180 motes of 3–12px). */
+const MOTES = 720
 const FPS = 24
 
 interface Mote {
@@ -31,8 +32,10 @@ function speck(): HTMLCanvasElement {
   c.width = c.height = 32
   const g = c.getContext('2d')!
   const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
-  grad.addColorStop(0, 'rgba(255, 238, 205, 1)')
-  grad.addColorStop(0.35, 'rgba(255, 226, 180, 0.55)')
+  // A firm core, so even a mote a pixel or two across still catches the light.
+  grad.addColorStop(0, 'rgba(255, 240, 210, 1)')
+  grad.addColorStop(0.4, 'rgba(255, 230, 188, 0.85)')
+  grad.addColorStop(0.65, 'rgba(255, 220, 170, 0.3)')
   grad.addColorStop(1, 'rgba(255, 210, 150, 0)')
   g.fillStyle = grad
   g.fillRect(0, 0, 32, 32)
@@ -84,9 +87,9 @@ export function StudioDust() {
         const lit = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy))
         if (lit <= 0) continue
         // Catching the light as it turns: a slow glint.
-        const glint = 0.55 + 0.45 * Math.sin(t * m.spin + m.phase)
-        g.globalAlpha = Math.min(1, Math.sqrt(lit) * glint * (0.5 + 0.5 * (1 - m.z)))
-        const size = 3 + m.z * 9
+        const glint = 0.7 + 0.3 * Math.sin(t * m.spin + m.phase)
+        g.globalAlpha = Math.min(1, Math.sqrt(lit) * glint)
+        const size = 2 + m.z * m.z * 5
         g.drawImage(dot, m.x - size / 2, m.y - size / 2, size, size)
       }
     }

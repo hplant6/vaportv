@@ -96,6 +96,21 @@ export function App() {
   const screenRef = useRef(screen)
   screenRef.current = screen
   setCurrentScreen(screen)
+  // Which way the new tab's content comes in (app.css, "Moving between tabs"): L1/R1 say so
+  // themselves (they wrap round), otherwise the bar's order does; a screen off the bar's line
+  // (into one of More's tabs, or out of one) rises instead.
+  const tabStep = useRef(0)
+  const lastScreen = useRef(screen)
+  const pageDir = useRef<'next' | 'prev' | 'rise'>('rise')
+  if (lastScreen.current !== screen) {
+    const order = tabOrder()
+    const from = order.indexOf(lastScreen.current)
+    const to = order.indexOf(screen)
+    pageDir.current =
+      tabStep.current > 0 ? 'next' : tabStep.current < 0 ? 'prev' : from < 0 || to < 0 ? 'rise' : to > from ? 'next' : 'prev'
+    tabStep.current = 0
+    lastScreen.current = screen
+  }
   const [webgl, setWebgl] = useState(true)
   const disableWebgl = useCallback(() => setWebgl(false), [])
   // Null until the setting loads, so the sea doesn't flash up before another backdrop.
@@ -229,6 +244,7 @@ export function App() {
         // From the bar, the cursor stays in the bar, on the new tab.
         keepCursorInBar()
       }
+      if (target !== current) tabStep.current = step
       setScreen(target)
     }
     window.addEventListener(TAB_EVENT, onTab)
@@ -295,7 +311,7 @@ export function App() {
   const fallback: CSSProperties = { backgroundImage: `url("${FALLBACK_BACKGROUND}")` }
 
   return (
-    <div className="stage" style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})`, ['--stage-h' as string]: `${fit.height}px` }}>
+    <div className="stage" data-page-dir={pageDir.current} style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})`, ['--stage-h' as string]: `${fit.height}px` }}>
       {/* Every modal's panel drawn in 3D, as Settings' and the tabs' are. */}
       <DialogPanels />
       {/* Started again when the GPU resets, or Performance changes how they're drawn. */}
