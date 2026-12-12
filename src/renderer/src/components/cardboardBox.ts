@@ -15,8 +15,6 @@ const SYSTEMS: Record<string, string> = {
   gb: 'GAME BOY',
   gbc: 'GAME BOY COLOR',
   gba: 'GAME BOY ADVANCE',
-  atari7800: 'ATARI 7800',
-  jaguar: 'JAGUAR',
   lynx: 'LYNX'
 }
 
