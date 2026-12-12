@@ -270,7 +270,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
   // Set back (from -0.45) to make room for its console in front (Henry).
   crt80: { width: 0.78, x: -0.058, z: -0.75, yaw: -0.14 },
-  crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 },
+  // Set back (from -0.52) for its console, as the Hitachi.
+  crt90: { width: 0.82, x: -0.06, z: -0.75, yaw: -0.14 },
   cabinet: { width: 0.48, x: -0.118, z: 0.12, yaw: -0.14 },
   upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 },
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
@@ -294,34 +295,48 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
  * its real width in cm, and a turn of its own to face the viewer.
  */
 const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number }> = {
-  // Larger than their real 26 and 28 cm, as big as the others (Henry: they read too small beside them).
-  nes: { product: 'nes', cm: 34 },
+  // Larger than their real 26 and 28 cm, as big as the others (Henry: they read too small beside them; the NES, tall for its width, 10% back).
+  nes: { product: 'nes', cm: 30.6 },
   mastersystem: { product: 'mastersystem', cm: 36.5 },
   atari7800: { product: 'atari7800', cm: 33 },
   genesis: { product: 'genesis', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A TurboGrafx-CD game: the TG16 it plugged into.
-  tgcd: { product: 'tg16', cm: 35.6 }
+  tgcd: { product: 'tg16', cm: 35.6 },
+  // The 90s, beside the PVM: about as big as each other too, rather than strictly to scale (the Dreamcast,
+  // square, a little smaller). The Sega CD and 32X are the Genesis with them.
+  snes: { product: 'snes', cm: 30 },
+  // Stacked on the Genesis, tall: smaller, under the screen.
+  segacd: { product: 'segacd', cm: 29 },
+  sega32x: { product: 'sega32x', cm: 27 },
+  jaguar: { product: 'jaguar', cm: 30 },
+  saturn: { product: 'saturn', cm: 32 },
+  psx: { product: 'psx', cm: 32 },
+  n64: { product: 'n64', cm: 31 },
+  dreamcast: { product: 'dreamcast', cm: 28 },
+  neogeo: { product: 'neogeo', cm: 34 }
 }
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */
 const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; tvCm: number }>> = {
   // 15% larger than to scale (Henry): the TV taken as 39 cm, not 45.
-  crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 39 }
+  crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 39 },
+  // The same scale as the Hitachi's (it's 0.82 wide to the Hitachi's 0.78).
+  crt90: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 41 }
 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
