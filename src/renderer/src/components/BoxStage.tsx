@@ -222,10 +222,10 @@ function dispose(box: Box): void {
   box.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
 }
 
-/** The video board's picture: a still (pixel art kept sharp when `snap`), and the clip that replaces it once it plays. */
 /** Game art: Screenshot: each of a game's pictures in play on the screen this long. */
 const SHOT_MS = 5000
 
+/** The video board's picture: a still (pixel art kept sharp when `snap`), and the clip that replaces it once it plays. */
 export interface BoardMedia {
   still?: string
   /** More than one: the screen steps through them (Game art: Screenshot), the first being `still`. */
@@ -579,12 +579,14 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
       // A tape: in one of the stock blank sleeves.
       const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
-      if (!url && !(blank && (blankModel || isCardboard(console)))) return swap(null)
+      if (!url && !(blank && (blankModel || isCardboard(console) || isClamshell(console)))) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
       const fresh = console !== shownConsole
       if (fresh) swap(null)
       shownConsole = console
+      // A Sega clamshell's: the black case under its clear sleeve.
+      if (!url && isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
       if (!url && isCardboard(console)) {
         // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
         const aspect = blankBoxAspect(console)

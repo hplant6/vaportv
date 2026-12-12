@@ -48,27 +48,24 @@ function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return t
 }
 
-/** The cover cropped to the lid's shape, centred, a faint sheen of the clear sleeve over it. */
+/** The cover cropped to the lid's shape, centred (the clear sleeve's gloss is its own pane over it now). */
 function paintFront(image: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
   const [canvas, ctx] = sheet(w, h)
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
   const dw = image.naturalWidth * scale
   const dh = image.naturalHeight * scale
   ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh)
-  const g = ctx.createLinearGradient(0, 0, w * 0.6, h * 0.6)
-  g.addColorStop(0, 'rgba(255,255,255,0.08)')
-  g.addColorStop(0.5, 'rgba(255,255,255,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, w, h)
   return canvas
 }
 
 /**
  * A Genesis game's clamshell, `height` high, centred on the origin, the front facing +z (Henry's sketch): a thin
  * front cover with the art, two rounded inner halves (the seam between them where the case opens), a thin back
- * cover; the covers joined round the hinge by the spine, and standing a lip proud of the halves elsewhere.
+ * cover; the covers joined round the hinge by the spine, and standing a lip proud of the halves elsewhere. Over the
+ * front, the clear outer sleeve: a glossy pane (Henry 2026-12-12, as the DVD case's). `image` null: a blank case (a game
+ * with no cover): the black plastic under the sleeve, nothing printed.
  */
-export function makeClamshell(image: HTMLImageElement, title: string, height: number, envMap: THREE.Texture | null): KeepCase {
+export function makeClamshell(image: HTMLImageElement | null, title: string, height: number, envMap: THREE.Texture | null): KeepCase {
   const mm = height / H_MM
   const width = W_MM * mm
   const depth = DEPTH_MM * mm
@@ -87,10 +84,14 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   // One dark plastic throughout (Henry).
   const inner = black
   const seam = new THREE.MeshBasicMaterial({ color: 0x050505 })
-  const [back, bctx] = sheet(H * CLAMSHELL_ASPECT, H)
-  paintBack(bctx, image, title, 0, back.width, H)
-  const front = new THREE.MeshBasicMaterial({ map: map(paintFront(image, H * CLAMSHELL_ASPECT, H)) })
-  const backFace = standard({ map: map(back), roughness: 0.6 })
+  let front: THREE.Material = black
+  let backFace: THREE.Material = black
+  if (image) {
+    const [back, bctx] = sheet(H * CLAMSHELL_ASPECT, H)
+    paintBack(bctx, image, title, 0, back.width, H)
+    front = new THREE.MeshBasicMaterial({ map: map(paintFront(image, H * CLAMSHELL_ASPECT, H)) })
+    backFace = standard({ map: map(back), roughness: 0.6 })
+  }
 
   const object = new THREE.Group()
   // BoxGeometry's faces: +x (the open edge), −x (the hinge), +y, −y, +z (front), −z (back).
@@ -120,5 +121,27 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   const core = new THREE.Mesh(new THREE.BoxGeometry(innerW - radius * 2, innerH - radius * 2, SEAM_MM * mm * 1.5), seam)
   core.position.x = innerX
   object.add(core)
-  return { object, materials: [black, seam, front, backFace], textures, width, height }
+  // The clear sleeve over the front: a glossy pane a hair proud of it, catching the room's light.
+  // A soft diagonal glare across it (the light caught in the plastic), over the room's reflection.
+  const [glare, gctx] = sheet(256, 256 / CLAMSHELL_ASPECT)
+  const g = gctx.createLinearGradient(0, 0, glare.width, glare.height)
+  g.addColorStop(0, 'rgba(255,255,255,0.26)')
+  g.addColorStop(0.26, 'rgba(255,255,255,0.08)')
+  g.addColorStop(0.34, 'rgba(255,255,255,0.32)')
+  g.addColorStop(0.44, 'rgba(255,255,255,0.05)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  gctx.fillStyle = g
+  gctx.fillRect(0, 0, glare.width, glare.height)
+  // The plastic's reflection of the room (lit), and the glare added over it unlit (lit, it came out a dim grey).
+  const sleeve = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap, envMapIntensity: 2.2 })
+  // Half as much over a blank case's black, which it otherwise washed to grey.
+  const shine = new THREE.MeshBasicMaterial({ map: map(glare), transparent: true, opacity: image ? 1 : 0.45, depthWrite: false, blending: THREE.AdditiveBlending })
+  const paneGeometry = new THREE.PlaneGeometry(width, height)
+  for (const [material, order, lift] of [[sleeve, 2, 0.3], [shine, 3, 0.35]] as const) {
+    const pane = new THREE.Mesh(paneGeometry, material)
+    pane.position.z = depth / 2 + mm * lift
+    pane.renderOrder = order
+    object.add(pane)
+  }
+  return { object, materials: [...new Set([black, seam, front, backFace, sleeve, shine])], textures, width, height }
 }
