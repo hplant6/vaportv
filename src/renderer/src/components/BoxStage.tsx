@@ -87,6 +87,18 @@ function shadowTexture(): THREE.Texture {
   return new THREE.CanvasTexture(canvas)
 }
 
+/** A handheld's contact shadow: its footprint's rectangle, dark, its edges softened (the plane's 1.25 x its
+ *  footprint, so the solid part just reaches the edges). */
+function footprintShadow(): THREE.Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const ctx = canvas.getContext('2d')!
+  ctx.filter = 'blur(14px)'
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)'
+  ctx.fillRect(30, 30, 196, 196)
+  return new THREE.CanvasTexture(canvas)
+}
+
 interface Box {
   group: THREE.Group
   materials: THREE.Material[]
@@ -259,17 +271,19 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
   gameboy: { width: 0.4, x: 0.16, z: 0.2, yaw: -0.05 },
   gameboycolor: { width: 0.38, x: 0.16, z: 0.2, yaw: -0.05 },
-  gba: { width: 0.5, x: 0.18, z: 0.2, yaw: -0.05 }
+  gba: { width: 0.46, x: 0.2, z: 0.0, yaw: -0.05 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi), and a nudge across. */
 const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03 }
 // More turn for the case, past TV_CASE.yaw (none yet).
+/** The TV-scene kinds that are a handheld itself. */
+const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba'])
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // The case further back (behind a handheld), past TV_CASE.z.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45, gba: -0.45 }
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.44 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.6 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -371,6 +385,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       void loadTv(kind).then((model) => {
         if (!model || disposed) return
         const set = makeTv(kind, model, roomTexture())
+        // Its footprint in its own space, before it's placed.
+        const foot = new THREE.Box3().setFromObject(set.object)
         const at = TV[kind]
         const scale = at.width / set.width
         set.object.scale.setScalar(scale)
@@ -378,12 +394,25 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         set.object.rotation.y = at.yaw
         set.object.traverse((o) => (o.castShadow = true))
         // A soft shadow lying on the floor under it (the case's upright one hid behind a TV's depth).
-        const shadowMap = shadowTexture()
+        const handheld = HANDHELDS.has(kind)
+        const shadowMap = handheld ? footprintShadow() : shadowTexture()
         // Now only the contact darkness right under it; the cast shadow comes from the key light.
-        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 0.8 })
-        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1), shadowMaterial)
+        // A handheld's fits its own footprint, darker (Henry: the GBA SP's barely showed under its base, the TV's
+        // size centred on its middle, which the open lid pulls back).
+        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: handheld ? 1 : 0.8 })
+        const shadow = new THREE.Mesh(
+          handheld
+            ? new THREE.PlaneGeometry((foot.max.x - foot.min.x) * 1.25, (foot.max.z - foot.min.z) * 1.2)
+            : new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1),
+          shadowMaterial
+        )
         shadow.rotation.x = -Math.PI / 2
-        shadow.position.set(0, set.bottom + 0.002 * set.width, 0)
+        shadow.position.set(
+          handheld ? (foot.min.x + foot.max.x) / 2 : 0,
+          // Above the shadow-catching floor (TV_FLOOR + 0.001), which hid a handheld's (a small set's 0.002 widths fell under it).
+          set.bottom + Math.max(0.002 * set.width, 0.003 / scale),
+          handheld ? (foot.min.z + foot.max.z) / 2 : 0
+        )
         set.object.add(shadow)
         tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
         set.object.visible = false
