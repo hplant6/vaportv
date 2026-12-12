@@ -322,7 +322,10 @@ export interface KeepCase {
 }
 
 /** A game's case, sized to fit the box's space as the plain boxes are (1 high, or narrower). */
-/** `image` null: a blank case (a game with no cover; DVD cases only): the shell under its clear sleeve, nothing printed (Henry 2026-12-12). */
+/**
+ * `image` null: a blank case (a game with no cover; DVD and jewel cases), nothing printed (Henry 2026-12-12): a DVD case's
+ * shell under its clear sleeve; a jewel case's clear lid and base over its tray, empty.
+ */
 export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null): KeepCase {
   const [mmH, mmW, mmD] = look.size
   const aspect = mmW / mmH
@@ -349,15 +352,19 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
   }
   const materials: Partial<Record<PartName, THREE.Material>> = { Case: shell }
-  if (!image) {
+  if (!image && model.model === 'keep') {
     // Nothing printed: the insert's place is the case's own plastic inside, solid (else it's see-through: Henry), lit
     // as the shell is; the clear sleeve over it.
     materials.Insert = new THREE.MeshStandardMaterial({ color: look.colour, roughness: Math.max(look.roughness, 0.35), metalness: 0, side: THREE.DoubleSide, envMap })
     materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
   } else if (model.model === 'jewel') {
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
-    materials.Cover = printed(paintCover(image))
-    materials.Inlay = printed(paintInlay(image, look, title))
+    if (image) {
+      materials.Cover = printed(paintCover(image))
+      materials.Inlay = printed(paintInlay(image, look, title))
+    }
+  } else if (!image) {
+    // (No blank VHS sleeve: BoxStage asks for none.)
   } else if (model.model === 'vhs') {
     materials.Tape = shell
     materials.Sleeve = printed(paintSleeve(image, look, title))

@@ -575,15 +575,16 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         dirty = true
       }
       const look = keepCaseFor(console)
-      // No cover: a DVD-case system's case stands empty, under its clear sleeve (Henry 2026-12-12); anyone else's, none.
-      if (!url && !(blank && look?.model === 'keep')) return swap(null)
+      // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
+      const blankModel = look?.model === 'keep' || look?.model === 'jewel' ? look.model : null
+      if (!url && !(blank && blankModel)) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
       const fresh = console !== shownConsole
       if (fresh) swap(null)
       shownConsole = console
       if (!url) {
-        void loadKeepCase('keep').then((model) => {
+        void loadKeepCase(blankModel ?? 'keep').then((model) => {
           if (wanted !== id) return
           swap(model && look ? makeKeepBox(makeKeepCase(model, look, null, title, roomTexture())) : null)
         })
