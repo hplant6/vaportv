@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita'
 
 interface Spec {
   url: string
@@ -55,6 +55,9 @@ interface Spec {
   /** The other screens' still image, by mesh (the backdrop's own, laid as it lays it: across the mesh's two
    *  longest sides, cropped to the screen's shape; background/product/scene.ts showScreen). */
   stills?: Record<string, { image: string; swapAxes?: boolean; flipX?: boolean; flipY?: boolean }>
+  /** A screen painted into the model's texture (no mesh of its own): the clip's laid on a plane at this rectangle,
+   *  facing up (the model on its back, its top towards -z), in the model's space. */
+  screenRect?: { x: number; z: number; w: number; h: number; y: number }
   /** Mends a material (its clone) the export got wrong, as the backdrops' own fix for the same model. */
   fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
@@ -183,6 +186,18 @@ const SPECS: Record<TvKind, Spec> = {
       material.roughness = 0.3
     }
   },
+  psvita: {
+    // The backdrops' Vita (background/products.ts), on its back: stood up. One textured mesh, its screen painted
+    // in: the clip's laid over where it is, the real one's 110 x 63 mm centred on its 182 x 83.5 mm face (the
+    // model's 3.196 x 1.463 across x and z), just above the face (y 0.192, the sticks standing over it).
+    url: 'private/psvita.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenRect: { x: 0.017, z: -0.8, w: 1.93, h: 1.17, y: 0.194 },
+    standUp: Math.PI / 2
+  },
   lynx: {
     // The backdrops' Lynx (background/products.ts), on its back: stood up. One material for every part: its screen
     // is the Screen_geo mesh, its UVs the shared atlas's: the clip's laid just over it (its face at 0.004).
@@ -271,7 +286,8 @@ const ERA: Record<string, TvKind> = {
   n3ds: 'n3ds',
   gamegear: 'gamegear',
   lynx: 'lynx',
-  psp: 'psp'
+  psp: 'psp',
+  psvita: 'psvita'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -539,6 +555,18 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       own.push(lit)
     }
   })
+  if (spec.screenRect) {
+    const r = spec.screenRect
+    const geometry = new THREE.PlaneGeometry(r.w, r.h)
+    ownGeometry.push(geometry)
+    const basic = new THREE.MeshBasicMaterial({ color: 0x000000 })
+    own.push(basic)
+    const over = new THREE.Mesh(geometry, basic)
+    over.rotation.x = -Math.PI / 2
+    over.position.set(r.x, r.y, r.z)
+    overlays.push(over)
+    surface = over
+  }
   for (const over of overlays) tv.add(over)
   if (spec.origin) tv.position.set(-spec.origin[0], 0, -spec.origin[1])
   object.add(tv)
