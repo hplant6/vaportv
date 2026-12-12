@@ -39,6 +39,8 @@ const ASSETS = [
   { from: 'textures/cardboard.webp', to: 'card-texture.webp', name: 'Card texture' },
   { from: 'models/ps3-slim.glb', to: 'ps3-slim.vtm', name: 'PS3 Slim model' },
   { from: 'models/switch.glb', to: 'switch.vtm', name: 'Switch model' },
+  // Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png) at export.
+  { from: 'models/steam-machine.glb', to: 'steam-machine.vtm', name: 'Steam Machine model', keepAttributes: true },
   { from: 'models/wii.glb', to: 'wii.vtm', name: 'Wii model' },
   { from: 'models/wiiu.glb', to: 'wiiu.vtm', name: 'Wii U model' },
   { from: 'models/n64.glb', to: 'n64.vtm', name: 'N64 model' },

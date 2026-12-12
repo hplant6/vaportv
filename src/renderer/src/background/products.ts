@@ -55,6 +55,35 @@ export interface Screen {
   modelUv?: boolean
 }
 
+// The Steam Machine's LED bar, cycling slowly through the hues (Henry 2026-12-12): set as each frame's drawn, so it
+// runs wherever the model is (the spinner, the TV scene) with no loop of its own.
+const LED_CYCLE_SECONDS = 12
+function cyclingLed(material: MeshStandardMaterial): void {
+  material.color.setScalar(0)
+  material.emissiveIntensity = 3
+  material.onBeforeRender = () => {
+    material.emissive.setHSL(((performance.now() / 1000) % LED_CYCLE_SECONDS) / LED_CYCLE_SECONDS, 1, 0.5)
+  }
+}
+
+/**
+ * Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png, laid across at export) for
+ * pistonTV's own. For Steam on a desktop, the Steam Deck on a Deck.
+ */
+export const STEAM_MACHINE: Product = {
+  model: 'private/steam-machine.vtm',
+  spinTilt: 45,
+  fix: (material) => {
+    // Its black plastics were procedural (noise into colour ramps), which glTF can't carry: it exported them white.
+    if (/^(bodyplastic|backplastic|valveplastic)/.test(material.name)) {
+      material.color.setScalar(0.018)
+      material.roughness = 0.5
+      material.metalness = 0
+    }
+    if (material.name === 'led bar') cyclingLed(material)
+  }
+}
+
 const GENESIS: Product = {
   model: 'private/genesis.vtm',
   zoom: 0.85,
