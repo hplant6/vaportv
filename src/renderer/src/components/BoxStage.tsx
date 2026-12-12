@@ -237,6 +237,8 @@ export interface BoardMedia {
 interface Props {
   /** The selected game's cover (its card's), or none. */
   cover?: string
+  /** No cover: a blank case instead of none, where its system's is a DVD case (the layouts with a case). */
+  blankCase?: boolean
   /** Its title, for a keep case's spine. */
   title?: string
   platform: string
@@ -372,7 +374,7 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene }: Props) {
+function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene }: Props) {
   const onSceneRef = useRef(onScene)
   onSceneRef.current = onScene
   const soloRef = useRef(soloBoard)
@@ -386,7 +388,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const show = useRef<(cover: string | undefined, platform: string, title: string) => void>(() => undefined)
+  const show = useRef<(cover: string | undefined, platform: string, title: string, blank: boolean) => void>(() => undefined)
   const showMedia = useRef<(media: BoardMedia | null) => void>(() => undefined)
   const redraw = useRef<() => void>(() => undefined)
 
@@ -546,8 +548,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
     }
 
     let shownConsole: string | null = null
-    show.current = (url, console, title) => {
-      const id = `${url ?? ''}|${console}|${title}`
+    show.current = (url, console, title, blank) => {
+      const id = `${url ?? ''}|${console}|${title}|${blank}`
       if (id === wanted) return
       wanted = id
       // One board at a time (fading ones overlapped and showed through each other when moving
@@ -572,13 +574,21 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         }
         dirty = true
       }
-      if (!url) return swap(null)
+      const look = keepCaseFor(console)
+      // No cover: a DVD-case system's case stands empty, under its clear sleeve (Henry 2026-12-12); anyone else's, none.
+      if (!url && !(blank && look?.model === 'keep')) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
       const fresh = console !== shownConsole
       if (fresh) swap(null)
       shownConsole = console
-      const look = keepCaseFor(console)
+      if (!url) {
+        void loadKeepCase('keep').then((model) => {
+          if (wanted !== id) return
+          swap(model && look ? makeKeepBox(makeKeepCase(model, look, null, title, roomTexture())) : null)
+        })
+        return
+      }
       void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(([loaded, model, logo]) => {
         if (wanted !== id) return
         if (!loaded) return swap(null)
@@ -890,8 +900,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
   }, [])
 
   useEffect(() => {
-    show.current(cover, platform, title)
-  }, [cover, platform, title])
+    show.current(cover, platform, title, blankCase)
+  }, [cover, platform, title, blankCase])
   useEffect(() => {
     showMedia.current(media)
   }, [media])

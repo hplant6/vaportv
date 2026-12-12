@@ -48,6 +48,8 @@ export interface ListSelected {
   facts: string[]
   /** The picture on the 3D case, if one shows. */
   cover?: string
+  /** No cover: a blank case, not none (a game's, in the layouts with a case). */
+  blankCase?: boolean
   /** The kind of case (its depth: a console's id, 'media' a DVD case). */
   caseKind: string
   /** The video board's picture, or none. */
@@ -279,7 +281,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} title={item?.title} platform={selected.caseKind} year={selected.year} media={selected.media} soloBoard={selected.soloBoard}
+          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} media={selected.media} soloBoard={selected.soloBoard}
             hidden={!!panel}
             onScene={setInScene}
           />
@@ -408,6 +410,7 @@ export function useGameSelected(item: RecentItem | null): ListSelected {
   return {
     facts: item ? shelfFactsOf(item, undefined, d) : [],
     cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
+    blankCase: !!item && (art === 'both' || art === 'poster'),
     caseKind: item?.platform ?? '',
     media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video ? media : null,
     soloBoard: art === 'video',

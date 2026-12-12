@@ -101,7 +101,7 @@ const SPINE_END = 0.5238
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 
-type PartName = 'Case' | 'Insert' | 'Tray' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
+type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
 
 interface Template {
   model: CaseModel
@@ -110,7 +110,8 @@ interface Template {
 }
 
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
-  keep: { url: 'private/dvd-case.vtm', parts: ['Case', 'Insert'], needs: 'Insert' },
+  // Film: the clear sleeve, on a blank case only (over a cover it clipped in and out of the art).
+  keep: { url: 'private/dvd-case.vtm', parts: ['Case', 'Insert', 'Film'], needs: 'Insert' },
   jewel: { url: 'private/jewel-case.vtm', parts: ['Case', 'Tray', 'Cover', 'Inlay'], needs: 'Cover' },
   vhs: { url: 'private/vhs-case.vtm', parts: ['Sleeve', 'Tape'], needs: 'Sleeve' }
 }
@@ -152,7 +153,8 @@ export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null
       if (!spec.parts.includes(name)) return
       const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
       geometry.computeBoundingBox()
-      bounds.union(geometry.boundingBox!)
+      // The case's size is its shell and insert's, as before the film came back: it lies over them.
+      if (name !== 'Film') bounds.union(geometry.boundingBox!)
       parts.push({ name, geometry })
     })
     if (!parts.some((p) => p.name === spec.needs)) return null
@@ -320,7 +322,8 @@ export interface KeepCase {
 }
 
 /** A game's case, sized to fit the box's space as the plain boxes are (1 high, or narrower). */
-export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement, title: string, envMap: THREE.Texture | null): KeepCase {
+/** `image` null: a blank case (a game with no cover; DVD cases only): the shell under its clear sleeve, nothing printed (Henry 2026-12-12). */
+export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null): KeepCase {
   const [mmH, mmW, mmD] = look.size
   const aspect = mmW / mmH
   const height = Math.min(1, 0.8 / aspect)
@@ -346,7 +349,8 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
   }
   const materials: Partial<Record<PartName, THREE.Material>> = { Case: shell }
-  if (model.model === 'jewel') {
+  if (!image) materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
+  else if (model.model === 'jewel') {
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     materials.Cover = printed(paintCover(image))
     materials.Inlay = printed(paintInlay(image, look, title))
@@ -361,7 +365,7 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
     // The shell, then what's printed on or under it.
-    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : 1
+    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : part.name === 'Film' ? 2 : 1
     object.add(mesh)
   }
   if (model.model === 'vhs') {
