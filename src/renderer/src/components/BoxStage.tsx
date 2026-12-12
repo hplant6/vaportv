@@ -248,7 +248,7 @@ const FLAT_OPACITY = 0.82
 /** Each TV: its width, its middle across and depth, and its turn; their feet all on the floor. */
 const TV_FLOOR = -0.5
 const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
-  flat: { width: 1.12, x: -0.1, z: -0.5, yaw: -0.12 },
+  flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
   crt80: { width: 0.78, x: -0.058, z: -0.45, yaw: -0.14 },
   crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 }
 }
