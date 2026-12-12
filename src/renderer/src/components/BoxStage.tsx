@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
 import { isCardboard, makeCardboardBox } from './cardboardBox'
-import { loadTv, makeTv, type TvSet } from './tvSet'
+import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
@@ -238,15 +238,18 @@ const DUAL_SCREEN = new Set(['nds', 'n3ds'])
 const FLAT_BOARD = new Set(['nds'])
 const FLAT_OPACITY = 0.82
 /**
- * The TV scene (Henry 2026-12-12): with a clip to show, the systems here pull back to a TV playing it, the case
- * smaller, stood in front of it to the right; with none (poster only), the big case alone. By era (Henry): the
- * 2000s on (home consoles) on the flat screen; the 90s' on a Sony PVM and the 80s' on a Hitachi CRT, to come.
+ * The TV scene (Henry 2026-12-12): with a clip to show, a system with a TV (tvSet's eras) pulls back to the TV
+ * playing it, the case smaller, stood in front of it to the right; with none (poster only), the big case alone.
  */
-const TV_SYSTEMS = new Set(['ps2', 'gamecube', 'xbox', 'wii', 'ps3', 'ps4', 'ps5', 'xbox360', 'xboxone', 'wiiu', 'switch', 'steam'])
-/** The TV: its width, its feet's height (the floor), its middle across and depth, and its turn. */
-const TV = { width: 1.12, floor: -0.5, x: -0.27, z: -0.25, yaw: -0.12 }
+/** Each TV: its width, its middle across and depth, and its turn; their feet all on the floor. */
+const TV_FLOOR = -0.5
+const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> = {
+  flat: { width: 1.12, x: -0.27, z: -0.25, yaw: -0.12 },
+  crt80: { width: 0.78, x: -0.22, z: -0.3, yaw: -0.14 },
+  crt90: { width: 0.82, x: -0.22, z: -0.3, yaw: -0.14 }
+}
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
-const TV_CASE = { height: 0.56, x: 0.3, z: 0.3, yaw: -0.18 }
+const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -262,8 +265,8 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
   soloRef.current = soloBoard
   const platformRef = useRef(platform)
   platformRef.current = platform
-  const tvRef = useRef(false)
-  tvRef.current = !!media && !soloBoard && TV_SYSTEMS.has(platform)
+  const tvRef = useRef<TvKind | null>(null)
+  tvRef.current = media && !soloBoard ? tvFor(platform) : null
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -306,22 +309,29 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       return room
     }
 
-    // The TV, loaded once, hidden until the scene wants it.
+    // The TVs, each loaded the first time a system wants it, hidden until the scene does.
     let disposed = false
+    const tvs = new Map<TvKind, TvSet>()
+    const tvLoading = new Set<TvKind>()
     let tv: TvSet | null = null
     let tvMix = 0
-    let tvPicture: THREE.Texture | null = null
-    void loadTv().then((model) => {
-      if (!model || disposed) return
-      tv = makeTv(model, roomTexture())
-      const scale = TV.width / tv.width
-      tv.object.scale.setScalar(scale)
-      tv.object.position.set(TV.x, TV.floor - tv.bottom * scale, TV.z)
-      tv.object.rotation.y = TV.yaw
-      tv.object.visible = false
-      scene.add(tv.object)
-      dirty = true
-    })
+    const wantTv = (kind: TvKind): void => {
+      if (tvLoading.has(kind)) return
+      tvLoading.add(kind)
+      void loadTv(kind).then((model) => {
+        if (!model || disposed) return
+        const set = makeTv(kind, model, roomTexture())
+        const at = TV[kind]
+        const scale = at.width / set.width
+        set.object.scale.setScalar(scale)
+        set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
+        set.object.rotation.y = at.yaw
+        set.object.visible = false
+        scene.add(set.object)
+        tvs.set(kind, set)
+        dirty = true
+      })
+    }
 
     show.current = (url, console, title) => {
       const id = `${url ?? ''}|${console}|${title}`
@@ -486,7 +496,11 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       const moving = !calm.matches
       let animating = false
       // The TV scene coming in or going: eased, quickly (at once with reduced motion).
-      const tvWant = tvRef.current && tv ? 1 : 0
+      const kind = tvRef.current
+      if (kind) wantTv(kind)
+      // The set changes only once the scene's out (or straight away when it isn't in).
+      if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
+      const tvWant = kind && tv?.kind === kind ? 1 : 0
       if (tvMix !== tvWant) {
         tvMix = moving ? Math.max(0, Math.min(1, tvMix + (tvWant ? 0.09 : -0.09))) : tvWant
         animating = true
@@ -502,11 +516,13 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         mesh.rotation.set(TILT, (box.yaw ?? YAW) + TV_CASE.yaw * ease + sway, 0)
         // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
         if (box.home) {
-          const k = 1 + (TV_CASE.height / box.height - 1) * ease
+          // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
+          const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width)
+          const k = 1 + (size - 1) * ease
           box.group.scale.setScalar(k)
           box.group.position.set(
             box.home.x + (TV_CASE.x - box.home.x) * ease,
-            box.home.y + (TV.floor + TV_CASE.height / 2 - box.home.y) * ease,
+            box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
             box.home.z + (TV_CASE.z - box.home.z) * ease
           )
         }
@@ -520,11 +536,11 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         shown.group.scale.setScalar(solo ? SOLO.scale : 1)
       }
       // The TV: in when the scene's more than half in; the board's picture on its screen, the board itself away.
+      for (const set of tvs.values()) if (set !== tv) set.object.visible = false
       if (tv) {
         tv.object.visible = ease > 0.5
         const map = ease > 0.5 ? (shown?.face.map ?? null) : null
-        if (map !== tvPicture) {
-          tvPicture = map
+        if (map !== tv.picture.material.map) {
           tv.picture.material.map = map
           tv.picture.material.color.set(map ? 0xffffff : 0x000000)
           tv.picture.material.needsUpdate = true
@@ -559,10 +575,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
 
     return () => {
       disposed = true
-      if (tv) {
-        tv.picture.geometry.dispose()
-        tv.picture.material.dispose()
-      }
+      for (const set of tvs.values()) set.dispose()
       cancelAnimationFrame(frame)
       window.removeEventListener('blur', pause)
       window.removeEventListener('focus', resume)

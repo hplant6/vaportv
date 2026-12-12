@@ -68,6 +68,9 @@ const ASSETS = [
   { from: 'models/cases/jewel-case.glb', to: 'jewel-case.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/vhs-case.glb', to: 'vhs-case.vtm', name: 'VHS case model', keepAttributes: true },
   { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
+  { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CRT TV model', keepAttributes: true, textureSize: 2048 },
+  // The PVM: itshenry.me's (Cathode page) model, its KTX2 textures decoded to PNG for this pipeline, the screen re-mapped.
+  { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
@@ -127,9 +130,10 @@ const CACHE = join(homedir(), '.cache', 'vaportv', 'models')
  * the rest at the encoder's default), geometry meshopt-compressed with finer than default
  * positions and normals, so curved surfaces' highlights don't band. Nothing simplified.
  */
-async function optimiseModel(from, keepAttributes = false) {
+/** `textureSize`: its textures no bigger than this square (a model with 4K maps, small on screen). */
+async function optimiseModel(from, keepAttributes = false, textureSize = 0) {
   const source = await readFile(from)
-  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}${keepAttributes ? '+attributes+names' : ''}`).digest('hex').slice(0, 16)
+  const hash = createHash('sha256').update(source).update(`v${OPTIMISE_VERSION}${keepAttributes ? '+attributes+names' : ''}${textureSize ? `+${textureSize}` : ''}`).digest('hex').slice(0, 16)
   const cached = join(CACHE, `${hash}.glb`)
   if (existsSync(cached)) return readFile(cached)
   const [{ NodeIO }, { ALL_EXTENSIONS }, { dedup, prune, textureCompress, meshopt }, { MeshoptEncoder, MeshoptDecoder }, { default: sharp }] = await Promise.all([
@@ -146,8 +150,8 @@ async function optimiseModel(from, keepAttributes = false) {
   await doc.transform(
     dedup({ keepUniqueNames: keepAttributes }),
     prune({ keepSolidTextures: false, keepAttributes }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normalTexture$)/ }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normalTexture$/, quality: 95 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normalTexture$)/, ...(textureSize && { resize: [textureSize, textureSize] }) }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normalTexture$/, quality: 95, ...(textureSize && { resize: [textureSize, textureSize] }) }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12 })
   )
   const out = Buffer.from(await io.writeBinary(doc))
@@ -161,7 +165,7 @@ const found = ASSETS.filter((asset) => existsSync(join(SOURCE, asset.from)))
 if (found.length) await mkdir(OUT, { recursive: true })
 const key = found.some((asset) => asset.to.endsWith('.vtm')) ? await modelKey() : null
 for (const asset of found) {
-  if (asset.to.endsWith('.vtm')) await encrypt(await optimiseModel(join(SOURCE, asset.from), asset.keepAttributes), join(OUT, asset.to), key)
+  if (asset.to.endsWith('.vtm')) await encrypt(await optimiseModel(join(SOURCE, asset.from), asset.keepAttributes, asset.textureSize), join(OUT, asset.to), key)
   else await copyFile(join(SOURCE, asset.from), join(OUT, asset.to))
 }
 // The cover sleeves: whichever are there, and a list of them for the app to choose from. Not
