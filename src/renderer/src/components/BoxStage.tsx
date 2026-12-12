@@ -382,9 +382,16 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
       if (id === boardWanted) return
       boardWanted = id
-      // The one waiting for a picture goes; the shown one stays until the new one has its own.
+      // The one waiting for a picture goes; the shown one stays until the new one has its own, but black (Henry):
+      // the last game's clip mustn't linger while the list scrolls on.
       if (board && board !== shown) drop(board)
       board = null
+      if (shown?.face.map) {
+        shown.face.map = null
+        shown.face.color.set(0x000000)
+        shown.face.needsUpdate = true
+        dirty = true
+      }
       clip.pause()
       clip.removeAttribute('src')
       if (!next || (!next.still && !next.video)) {
