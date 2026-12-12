@@ -5,6 +5,7 @@ import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
+import { isCardboard, makeCardboardBox } from './cardboardBox'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
 // right as the boxes do in ES-DE's Alpha theme: the cover on the front of a black board (Henry,
@@ -306,6 +307,11 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         if (!loaded) return swap(null)
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
         // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
+        // A cartridge system's cardboard box: today's size and depth, printed card.
+        if (isCardboard(console)) {
+          const height = Math.min(1, 0.8 / loaded.aspect)
+          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH))))
+        }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
         swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
       })
