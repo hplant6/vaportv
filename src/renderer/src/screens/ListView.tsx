@@ -113,6 +113,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
   const selected = useSelected(item)
   const title = useRef<HTMLButtonElement>(null)
   const [owning, setOwning] = useState(false)
+  // The TV scene in (BoxStage): the console's in it, so its turning model here goes.
+  const [inScene, setInScene] = useState(false)
   /** The panel out: the lists (left) or the filters (right). */
   const [panel, setPanel] = useState<'lists' | 'filters' | null>(null)
   const openPanel = (which: 'lists' | 'filters'): void => {
@@ -211,7 +213,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             the space under it open; nothing for a console without a model). */}
         <div className="list-console">
           {logo ? <img src={logo} alt={consoleName} /> : <span className="display">{consoleName}</span>}
-          <ConsoleSpin tab={tab} className="side-bar-model list-model" />
+          {/* Put away while the TV scene shows the console itself (Henry 2026-12-12); back without a clip. */}
+          <ConsoleSpin tab={tab} className={`side-bar-model list-model${inScene ? ' in-scene' : ''}`} />
         </div>
         <div className="list-head">
           <button
@@ -278,6 +281,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
         {art ? art(item, !!panel) : (
           <BoxStage cover={selected.cover} title={item?.title} platform={selected.caseKind} year={selected.year} media={selected.media} soloBoard={selected.soloBoard}
             hidden={!!panel}
+            onScene={setInScene}
           />
         )}
       </div>

@@ -8956,6 +8956,12 @@ button {
   width: 260px;
   height: 146px;
   margin: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* The TV scene's in, the console itself in it: this one put away. */
+.list-console .list-model.in-scene {
+  opacity: 0;
 }
 
 /* The title and its facts, sitting on the line (Henry): their foot 56px above it (560px), the

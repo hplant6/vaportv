@@ -7,6 +7,8 @@ import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
 import { isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
+import { loadConsole } from '../background/product/scene'
+import { PRODUCTS } from '../background/products'
 import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
 // List view's box (docs/list-view-plan.md, step 4): the selected game's box in 3D, floating on the
@@ -239,6 +241,8 @@ interface Props {
   media?: BoardMedia | null
   /** Put away (a list view panel's out): not drawn, the clip paused. */
   hidden?: boolean
+  /** Told when the TV scene comes in or goes (the list puts its turning model away while it's in). */
+  onScene?: (inScene: boolean) => void
   /** The video board on its own (Game art: Video or Screenshot): larger, in the middle of the art's place. */
   soloBoard?: boolean
 }
@@ -252,7 +256,7 @@ const BOX_TOP = 0.5
 /** The stage's lights' strengths, and the floor colour bounced up (the Studio set's amber). */
 const STAGE_LIGHT = { ambient: 0.25, key: 3.2, bounce: 1.4, floor: 0x9a6a3c, fill: 0.9 }
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
-const DUAL_SCREEN = new Set(['nds', 'n3ds', 'gamegear', 'lynx', 'psp', 'psvita', 'switch'])
+const DUAL_SCREEN = new Set(['nds', 'n3ds'])
 /** The systems whose clip plays on a flat, semi-transparent pane, not the rounded board (all of them, once it's right). */
 const FLAT_BOARD = new Set(['nds'])
 const FLAT_OPACITY = 0.82
@@ -297,6 +301,25 @@ const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // The case further back (behind a handheld), past TV_CASE.z.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
+/**
+ * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
+ * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
+ * its real width in cm, and a turn of its own to face the viewer.
+ */
+const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number }> = {
+  nes: { product: 'nes', cm: 25.6 },
+  mastersystem: { product: 'mastersystem', cm: 36.5 },
+  atari7800: { product: 'atari7800', cm: 33 },
+  genesis: { product: 'genesis', cm: 28 },
+  tg16: { product: 'tg16', cm: 35.6 },
+  // A TurboGrafx-CD game: the TG16 it plugged into.
+  tgcd: { product: 'tg16', cm: 35.6 }
+}
+/** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
+ *  stage), its turn, and the TV's own width in cm, for scale. */
+const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; tvCm: number }>> = {
+  crt80: { x: -0.62, z: 0.14, yaw: 0.3, tvCm: 45 }
+}
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -307,7 +330,9 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = false, soloBoard = false }: Props) {
+function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene }: Props) {
+  const onSceneRef = useRef(onScene)
+  onSceneRef.current = onScene
   const soloRef = useRef(soloBoard)
   soloRef.current = soloBoard
   const platformRef = useRef(platform)
@@ -390,6 +415,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
     // Dev only: the stage's scene, to look into from the console.
     if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs }
     let tv: TvSet | null = null
+    let sceneWas = false
     let tvSystemWas = platformRef.current
     let tvMix = 0
     const wantTv = (kind: TvKind): void => {
@@ -433,6 +459,46 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         tvs.set(kind, set)
         dirty = true
       })
+    }
+
+    // Each system's console for the scene, loaded the first time its tab's TV is.
+    const consoles = new Map<string, THREE.Object3D | null>()
+    const wantConsole = (platform: string, kind: TvKind): void => {
+      const entry = SCENE_CONSOLES[platform]
+      const spot = CONSOLE_SPOT[kind]
+      const product = entry && PRODUCTS[entry.product]
+      if (!entry || !spot || !product || consoles.has(platform)) return
+      consoles.set(platform, null)
+      void loadConsole(product)
+        .then((model) => {
+          if (disposed) return
+          const foot = new THREE.Box3().setFromObject(model)
+          const size = foot.getSize(new THREE.Vector3())
+          const scale = ((entry.cm / spot.tvCm) * TV[kind].width) / size.x
+          const holder = new THREE.Group()
+          model.position.set(-(foot.min.x + foot.max.x) / 2, -foot.min.y, -(foot.min.z + foot.max.z) / 2)
+          holder.add(model)
+          // The contact darkness under it, as a handheld's: its own footprint.
+          const shadowMap = footprintShadow()
+          const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
+          const shadow = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.25, size.z * 1.2), shadowMaterial)
+          shadow.rotation.x = -Math.PI / 2
+          shadow.position.y = Math.max(0.002 * size.x, 0.003 / scale)
+          holder.add(shadow)
+          tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
+          model.traverse((o) => (o.castShadow = true))
+          holder.scale.setScalar(scale)
+          const turn = spot.yaw + (entry.yaw ?? 0)
+          // Its left end at the spot: half its turned width across from it.
+          const half = ((Math.abs(Math.cos(turn)) * size.x + Math.abs(Math.sin(turn)) * size.z) / 2) * scale
+          holder.position.set(spot.x + half, TV_FLOOR, spot.z)
+          holder.rotation.y = turn
+          holder.visible = false
+          scene.add(holder)
+          consoles.set(platform, holder)
+          dirty = true
+        })
+        .catch((err) => console.warn(`scene console ${platform}:`, err))
     }
 
     let shownConsole: string | null = null
@@ -615,6 +681,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       const era = soloRef.current ? null : tvFor(platformRef.current, yearRef.current)
       if (era) wantTv(era)
       if (kind) wantTv(kind)
+      if (era) wantConsole(platformRef.current, era)
       // The set changes only once the scene's out (or straight away when it isn't in).
       // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
       // out first. The same system's art choice changing still eases it out.
@@ -696,6 +763,15 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         }
       }
       if (shown) shown.group.visible = ease <= 0.5 && !holding
+      // Its console beside it, with it.
+      for (const [platform, holder] of consoles) {
+        if (holder) holder.visible = !!tv && tv.object.visible && platform === platformRef.current
+      }
+      const sceneIn = !!tv && tv.object.visible
+      if (sceneIn !== sceneWas) {
+        sceneWas = sceneIn
+        onSceneRef.current?.(sceneIn)
+      }
       floor.visible = ease > 0
       floorMaterial.opacity = 0.55 * ease
       // A clip playing: every frame drawn (its texture updates as it plays).
@@ -724,6 +800,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       disposed = true
       for (const set of tvs.values()) set.dispose()
       for (const d of tvShadows) d.dispose()
+      for (const holder of consoles.values()) holder?.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
+      onSceneRef.current?.(false)
       cancelAnimationFrame(frame)
       window.removeEventListener('blur', pause)
       window.removeEventListener('focus', resume)
