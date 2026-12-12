@@ -604,6 +604,10 @@ export interface SpotlightDetails {
   /** A console game's screenshot and gameplay clip (ES-DE's), for the Shelf's Screenshot and Video pictures. */
   screenshot?: string
   video?: string
+  /** The video is the console's commercial (the Alpha theme's default media), the game having no clip of its own. */
+  videoIsDefault?: boolean
+  /** All its pictures in play (title screen, screenshot), for Game art: Screenshot's slideshow. */
+  screenshots?: string[]
   /** From ES-DE's gamelist, for a console game: who made it, how many can play, its rating (0–1). */
   developer?: string
   players?: string

@@ -130,15 +130,19 @@ function gameById(config: Config, id: string): Promise<EmulatedGame | undefined>
 async function consoleDetails(config: Config, id: string): Promise<SpotlightDetails> {
   const game = await gameById(config, id).catch(() => undefined)
   if (!game) return {}
-  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
+  const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'titlescreens', 'videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
   const snap = media.screenshots ?? (await libretroSnap(game))
   // None scraped: the console's own commercial (the Alpha theme's default media).
   const video = media.videos ?? defaultMedia(game, 'videos')
+  // Every picture of it in play, for Game art: Screenshot's slideshow on the scene's screen: its title screen first.
+  const screenshots = [media.titlescreens, snap].filter((path): path is string => !!path).map(artUrl)
   return {
     ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
     logo: media.marquees && artUrl(media.marquees),
     screenshot: snap ? artUrl(snap) : undefined,
     video: video && artUrl(video),
+    ...(video && !media.videos ? { videoIsDefault: true } : {}),
+    screenshots,
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,

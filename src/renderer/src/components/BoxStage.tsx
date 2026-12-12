@@ -223,8 +223,13 @@ function dispose(box: Box): void {
 }
 
 /** The video board's picture: a still (pixel art kept sharp when `snap`), and the clip that replaces it once it plays. */
+/** Game art: Screenshot: each of a game's pictures in play on the screen this long. */
+const SHOT_MS = 5000
+
 export interface BoardMedia {
   still?: string
+  /** More than one: the screen steps through them (Game art: Screenshot), the first being `still`. */
+  stills?: string[]
   video?: string
   snap: boolean
 }
@@ -641,6 +646,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       dirty = true
     }
     let clipFor = ''
+    // Game art: Screenshot's slideshow: the next picture every SHOT_MS.
+    let stepping: ReturnType<typeof setInterval> | undefined
     const onPlaying = (): void => {
       if (board && clipFor === boardWanted && !(board.face.map instanceof THREE.VideoTexture)) setFace(new THREE.VideoTexture(clip), false, clip.videoWidth, clip.videoHeight)
     }
@@ -649,6 +656,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       const id = next ? `${next.still ?? ''}|${next.video ?? ''}` : ''
       if (id === boardWanted) return
       boardWanted = id
+      clearInterval(stepping)
       // The one waiting for a picture goes; the shown one stays until the new one has its own, but black (Henry):
       // the last game's clip mustn't linger while the list scrolls on.
       if (board && board !== shown) drop(board)
@@ -688,6 +696,25 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
           texture.needsUpdate = true
           setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
         })
+      }
+      const stills = next.stills
+      if (stills && stills.length > 1) {
+        let at = 0
+        stepping = setInterval(() => {
+          at = (at + 1) % stills.length
+          void loadCover(stills[at]).then((loaded) => {
+            if (!loaded || boardWanted !== id || !board || board !== shown) return
+            const was = board.face.map
+            const texture = new THREE.Texture(loaded.image)
+            texture.needsUpdate = true
+            setFace(texture, next.snap, loaded.image.naturalWidth, loaded.image.naturalHeight)
+            // The last one's freed: the board would otherwise hold every picture it had shown.
+            if (was && was !== texture) {
+              was.dispose()
+              board.textures = board.textures.filter((t) => t !== was)
+            }
+          })
+        }, SHOT_MS)
       }
       if (next.video) {
         clipFor = id
@@ -848,6 +875,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       for (const box of boxes) dispose(box)
       room?.dispose()
       dropBoard()
+      clearInterval(stepping)
       clip.removeEventListener('playing', onPlaying)
       clip.pause()
       clip.removeAttribute('src')

@@ -369,13 +369,17 @@ function SidePanel({ side, heading, open, onClose, children }: { side: 'left' | 
  * keeps the last game's picture until the new one's details are in and its still has loaded, so it
  * never blanks or flickers while the cursor moves.
  */
-function useBoardMedia(ready: boolean, still: string | undefined, video: string | undefined, snap: boolean): BoardMedia | null {
+function useBoardMedia(ready: boolean, still: string | undefined, video: string | undefined, snap: boolean, stills?: string[]): BoardMedia | null {
   const [shown, setShown] = useState<BoardMedia | null>(null)
+  const many = stills && stills.length > 1 ? stills.join('\n') : ''
   useEffect(() => {
     if (!ready) return
     let live = true
     const swap = (): void => {
-      if (live) setShown((was) => (was?.still === still && was?.video === video ? was : { still, video, snap }))
+      if (live)
+        setShown((was) =>
+          was?.still === still && was?.video === video && (was?.stills?.join('\n') ?? '') === many ? was : { still, video, snap, ...(many ? { stills: many.split('\n') } : {}) }
+        )
     }
     if (!still) return swap()
     const img = new Image()
@@ -384,19 +388,8 @@ function useBoardMedia(ready: boolean, still: string | undefined, video: string 
     return () => {
       live = false
     }
-  }, [ready, still, video, snap])
+  }, [ready, still, video, snap, many])
   return shown
-}
-
-// The board's still alone (Game art: Screenshot), kept the same object while the still's the same.
-const stills = new WeakMap<BoardMedia, BoardMedia>()
-function stillOnly(media: BoardMedia): BoardMedia {
-  let found = stills.get(media)
-  if (!found) {
-    found = { still: media.still, snap: media.snap }
-    stills.set(media, found)
-  }
-  return found
 }
 
 /**
@@ -408,12 +401,16 @@ export function useGameSelected(item: RecentItem | null): ListSelected {
   const [d, ready] = useDetailsState(item)
   const art = useListArt()
   const media = useBoardMedia(ready, d.screenshot ?? item?.hero ?? item?.wide, d.video, !!d.screenshot)
+  // Game art: Screenshot (Henry 2026-12-12): the TV or handheld alone, no case, its screen stepping through all the
+  // game's pictures in play; none, the console's commercial plays there instead.
+  const shots = d.screenshots?.length ? d.screenshots : d.screenshot ? [d.screenshot] : []
+  const shotMedia = useBoardMedia(ready && art === 'screenshot', shots[0], shots.length ? undefined : d.video, shots.length > 0, shots)
   return {
     facts: item ? shelfFactsOf(item, undefined, d) : [],
     cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
     caseKind: item?.platform ?? '',
-    media: art === 'poster' ? null : art === 'screenshot' ? (media ? stillOnly(media) : null) : media?.video ? media : null,
-    soloBoard: art === 'video' || art === 'screenshot',
+    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video ? media : null,
+    soloBoard: art === 'video',
     year: item?.year,
     attrs: item ? { 'data-item-id': item.id } : {},
     open: () => item && startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
