@@ -255,7 +255,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   crt80: { width: 0.78, x: -0.058, z: -0.45, yaw: -0.14 },
   crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 },
   cabinet: { width: 0.48, x: -0.118, z: 0.12, yaw: -0.14 },
-  upright: { width: 0.5, x: -0.118, z: 0.12, yaw: -0.14 }
+  upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
