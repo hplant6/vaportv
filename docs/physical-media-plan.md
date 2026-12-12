@@ -27,7 +27,7 @@ Grouping systems by the physical object keeps this to seven builds rather than f
 
 | # | Family | Systems | Case | Plastic / finish | Status |
 |---|---|---|---|---|---|
-| 1 | **Keep case** (DVD-style) | PS2, PS3, PS4, Xbox, Xbox 360, Wii, Wii U, GameCube (shorter), Switch (narrow), DS/3DS, PSP, Vita (small); **Steam** (a plain DVD case) | One model, sized per system | Coloured plastic shell + clear sleeve film over the insert | To build |
+| 1 | **Keep case** (DVD-style) | PS2, PS3, PS4, Xbox, Xbox 360, Wii, Wii U, GameCube (shorter), Switch (narrow), DS/3DS, PSP, Vita (small); **Steam** (a plain DVD case) | One model, sized per system | Coloured plastic shell (the clear sleeve film left out, Henry 2026-12-11) | Built 2026-12-11 (a0cbea7, 5bbe610) |
 | 2 | **Jewel case** | PlayStation, Saturn, Sega CD, Dreamcast, 3DO, PC Engine CD, Neo Geo CD | Clear hard plastic + tray | Clear, glossy; tray black or clear | Built 2026-12-11 (Henry's cd.blend → jewel-case.vtm; no disc); wired for psx, saturn, segacd, dreamcast, tgcd |
 | 3 | **Cardboard box** | NES, SNES, N64, Game Boy / Color / Advance, Atari 7800, Jaguar, Lynx | Today's block, re-skinned | Printed card: paper grain, worn edges | Re-skin of today's shape |
 | 4 | **Sega clamshell** | Genesis, Master System, Game Gear, 32X; **Arcade** and **Neo Geo** (the same black box Neo Geo games came in) | Keep case variant, ridged | Black plastic + clear sleeve film | Variant of 1 |
