@@ -258,17 +258,18 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   upright: { width: 0.5, x: -0.1, z: 0.05, yaw: 0.5 },
   // In front of its box, to the right, covering the box's side, facing the viewer (Henry).
   gameboy: { width: 0.4, x: 0.16, z: 0.2, yaw: -0.05 },
-  gameboycolor: { width: 0.38, x: 0.16, z: 0.2, yaw: -0.05 }
+  gameboycolor: { width: 0.38, x: 0.16, z: 0.2, yaw: -0.05 },
+  gba: { width: 0.5, x: 0.18, z: 0.2, yaw: -0.05 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // The case further back (behind a handheld), past TV_CASE.z.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45 }
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52 }
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { gameboy: -0.45, gameboycolor: -0.45, gba: -0.45 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.042, crt90: 0.042, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.44 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }

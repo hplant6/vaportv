@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba'
 
 interface Spec {
   url: string
@@ -42,6 +42,8 @@ interface Spec {
   /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
    *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
   overlay?: number
+  /** The screen's UVs are off in another tile of an atlas: fitted to 0..1 by their own bounds. */
+  fitUv?: boolean
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
   tint?: Record<string, number>
 }
@@ -134,6 +136,20 @@ const SPECS: Record<TvKind, Spec> = {
     standUp: Math.PI / 2,
     overlay: 0.0388,
     tone: 0.8
+  },
+  gba: {
+    // The backdrops' Game Boy Advance SP (background/products.ts), already open on its base: no standing up
+    // (standUp 0, so it's still measured). Its screen's UVs sit in the atlas's fourth tile (u 3..4): fitted to 0..1.
+    url: 'private/gba.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Screen',
+    standUp: 0,
+    fitUv: true,
+    gloss: 1,
+    tone: 0.8
   }
 }
 
@@ -153,7 +169,8 @@ const ERA: Record<string, TvKind> = {
   xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat',
   // The handhelds: themselves.
   gb: 'gameboy',
-  gbc: 'gameboycolor'
+  gbc: 'gameboycolor',
+  gba: 'gba'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
@@ -257,9 +274,19 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         const geometry = mesh.geometry.clone()
         const uv = geometry.getAttribute('uv') as THREE.BufferAttribute
         const flipped = new Float32Array(uv.count * 2)
+        let [u0, v0, u1, v1] = [0, 0, 1, 1]
+        if (spec.fitUv) {
+          ;[u0, v0, u1, v1] = [Infinity, Infinity, -Infinity, -Infinity]
+          for (let i = 0; i < uv.count; i++) {
+            u0 = Math.min(u0, uv.getX(i))
+            u1 = Math.max(u1, uv.getX(i))
+            v0 = Math.min(v0, uv.getY(i))
+            v1 = Math.max(v1, uv.getY(i))
+          }
+        }
         for (let i = 0; i < uv.count; i++) {
-          flipped[i * 2] = uv.getX(i)
-          flipped[i * 2 + 1] = 1 - uv.getY(i)
+          flipped[i * 2] = (uv.getX(i) - u0) / (u1 - u0 || 1)
+          flipped[i * 2 + 1] = 1 - (uv.getY(i) - v0) / (v1 - v0 || 1)
         }
         geometry.setAttribute('uv', new THREE.BufferAttribute(flipped, 2))
         mesh.geometry = geometry
