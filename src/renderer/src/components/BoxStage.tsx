@@ -293,8 +293,8 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
-/** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.9, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32 }
+/** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.9, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
@@ -308,10 +308,11 @@ const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, 
  * its real width in cm, and a turn of its own to face the viewer.
  */
 const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number }> = {
-  nes: { product: 'nes', cm: 25.6 },
+  // Larger than their real 26 and 28 cm, as big as the others (Henry: they read too small beside them).
+  nes: { product: 'nes', cm: 34 },
   mastersystem: { product: 'mastersystem', cm: 36.5 },
   atari7800: { product: 'atari7800', cm: 33 },
-  genesis: { product: 'genesis', cm: 28 },
+  genesis: { product: 'genesis', cm: 34 },
   tg16: { product: 'tg16', cm: 35.6 },
   // A TurboGrafx-CD game: the TG16 it plugged into.
   tgcd: { product: 'tg16', cm: 35.6 }
