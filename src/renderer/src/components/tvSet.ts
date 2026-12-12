@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp'
 
 interface Spec {
   url: string
@@ -164,6 +164,25 @@ const SPECS: Record<TvKind, Spec> = {
     // Darker black plastic (Henry), as the DS's.
     tone: 0.5
   },
+  psp: {
+    // The backdrops' PSP (background/products.ts), on its back: stood up. Its screen's a quad whose UVs are part of
+    // its texture (v 0.44..1): fitted to 0..1.
+    url: 'private/psp.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'Screen',
+    standUp: Math.PI / 2,
+    fitUv: true,
+    gloss: 1,
+    // Its fingerprint roughness maps read as blotches (as the backdrop mends them).
+    fix: (material) => {
+      if (material.name !== 'Body') return
+      material.roughnessMap = null
+      material.roughness = 0.3
+    }
+  },
   lynx: {
     // The backdrops' Lynx (background/products.ts), on its back: stood up. One material for every part: its screen
     // is the Screen_geo mesh, its UVs the shared atlas's: the clip's laid just over it (its face at 0.004).
@@ -251,7 +270,8 @@ const ERA: Record<string, TvKind> = {
   nds: 'nds',
   n3ds: 'n3ds',
   gamegear: 'gamegear',
-  lynx: 'lynx'
+  lynx: 'lynx',
+  psp: 'psp'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
