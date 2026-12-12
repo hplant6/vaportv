@@ -5,7 +5,7 @@ import type { SpotlightDetails } from '../shared/types'
 import type { Config } from './config'
 import { artUrl } from './library/art'
 import type { EmulatedGame } from './library/emulated'
-import { gameMedia, gameText } from './library/esde'
+import { defaultMedia, gameMedia, gameText } from './library/esde'
 import { libretroSnap } from './library/libretroSnaps'
 import { emulatedGames, hasSteam, steamRoot } from './library/recents'
 import { activeUserDir, steamGameHero } from './library/steam'
@@ -132,11 +132,13 @@ async function consoleDetails(config: Config, id: string): Promise<SpotlightDeta
   if (!game) return {}
   const [media, about] = await Promise.all([gameMedia(game, ['marquees', 'screenshots', 'videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>), gameText(game).catch(() => undefined)])
   const snap = media.screenshots ?? (await libretroSnap(game))
+  // None scraped: the console's own commercial (the Alpha theme's default media).
+  const video = media.videos ?? defaultMedia(game, 'videos')
   return {
     ...(snap ? { backdrop: artUrl(snap), snap: true } : {}),
     logo: media.marquees && artUrl(media.marquees),
     screenshot: snap ? artUrl(snap) : undefined,
-    video: media.videos && artUrl(media.videos),
+    video: video && artUrl(video),
     description: about?.description,
     developer: about?.developer ?? about?.publisher,
     players: about?.players,

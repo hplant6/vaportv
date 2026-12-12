@@ -220,6 +220,24 @@ export async function gameMedia(game: Lookup & { platform: string }, kinds: Medi
   return media
 }
 
+/**
+ * A system's own stand-in where ES-DE has nothing for the game: the Alpha theme's default media (its 'videos' are
+ * each console's TV commercials), from wherever ES-DE has the theme installed: read there, never shipped with
+ * pistonTV (Henry 2026-12-12). By ES-DE's system names, as its media folders are.
+ */
+export function defaultMediaRoot(): string {
+  return join(esdeHome(), 'themes', 'alpha-es-de', 'assets', 'default-media')
+}
+
+export function defaultMedia(game: { id: string; platform: string }, kind: 'videos'): string | undefined {
+  const dir = join(defaultMediaRoot(), kind)
+  for (const system of systemsFor(game)) {
+    const file = join(dir, `${system}.mp4`)
+    if (existsSync(file)) return file
+  }
+  return undefined
+}
+
 /** Forgets the folder listings (after ES-DE has scraped more, say). */
 export function forgetMedia(): void {
   mediaCache.clear()

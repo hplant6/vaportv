@@ -42,7 +42,7 @@ import { listen, microphone, setVoiceHints, finishListening, stopListening, type
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
 import { setJapaneseVoice, setSpeechListeners } from './speech'
 import { spotlightDetails } from './spotlight'
-import { hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
+import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
 import { smartSearch } from './claudeSearch'
@@ -1641,7 +1641,7 @@ app.whenReady().then(async () => {
   // Local files the page may load: game art, the background-music folder and screensaver photos.
   // ES-DE's media folder (box art, fanart, logos, screenshots it scraped) too: where it is is read once here.
   const esdeMedia = await esdeMediaDir()
-  handleArtScheme(() => [esdeMedia, join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
+  handleArtScheme(() => [esdeMedia, defaultMediaRoot(), join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
   media.handleMediaScheme()
   if (setupMode) return createWindow()
   if (EXTRAS) startDriveSync()
