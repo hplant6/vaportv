@@ -13,9 +13,9 @@ export function isClamshell(platform: string): boolean {
   return SYSTEMS.has(platform)
 }
 
-/** A real case is about 133 × 190 mm and 23 mm deep. */
+/** A real case is about 133 × 190 mm, and about 28 mm deep: two DVD cases (Henry). */
 export const CLAMSHELL_ASPECT = 133 / 190
-const DEPTH = 23 / 190
+const DEPTH = 28 / 190
 /** The front half's share of the depth (the lid), the rest the back half. */
 const LID = 0.46
 
