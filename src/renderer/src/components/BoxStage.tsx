@@ -316,6 +316,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     let disposed = false
     const tvs = new Map<TvKind, TvSet>()
     const tvLoading = new Set<TvKind>()
+    const tvShadows: { dispose: () => void }[] = []
     let tv: TvSet | null = null
     let tvMix = 0
     const wantTv = (kind: TvKind): void => {
@@ -329,6 +330,14 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         set.object.scale.setScalar(scale)
         set.object.position.set(at.x, TV_FLOOR - set.bottom * scale, at.z)
         set.object.rotation.y = at.yaw
+        // A soft shadow lying on the floor under it (the case's upright one hid behind a TV's depth).
+        const shadowMap = shadowTexture()
+        const shadowMaterial = new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: 1.6 })
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(set.width * 1.35, set.width * 1.1), shadowMaterial)
+        shadow.rotation.x = -Math.PI / 2
+        shadow.position.set(0, set.bottom + 0.002 * set.width, 0)
+        set.object.add(shadow)
+        tvShadows.push(shadowMap, shadowMaterial, shadow.geometry)
         set.object.visible = false
         scene.add(set.object)
         tvs.set(kind, set)
@@ -512,9 +521,10 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
       for (const box of [...boxes]) {
         const mesh = box.group.getObjectByName('box')!
         const shadow = box.group.getObjectByName('shadow')!
-        // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks.
-        const bob = moving ? Math.sin(now / 1300) * 0.018 : 0
-        const sway = moving ? Math.sin(now / 2600) * 0.025 : 0
+        // Floating: a slow bob and a gentle sway, the shadow under it growing as it sinks; still in the TV scene,
+        // where it stands on the floor (Henry).
+        const bob = moving ? Math.sin(now / 1300) * 0.018 * (1 - ease) : 0
+        const sway = moving ? Math.sin(now / 2600) * 0.025 * (1 - ease) : 0
         mesh.position.y = bob
         mesh.rotation.set(TILT, (box.yaw ?? YAW) + TV_CASE.yaw * ease + sway, 0)
         // In the TV scene: smaller, in front of the TV to the right, its bottom on the floor.
@@ -579,6 +589,7 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
     return () => {
       disposed = true
       for (const set of tvs.values()) set.dispose()
+      for (const d of tvShadows) d.dispose()
       cancelAnimationFrame(frame)
       window.removeEventListener('blur', pause)
       window.removeEventListener('focus', resume)
