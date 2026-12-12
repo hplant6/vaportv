@@ -15,7 +15,11 @@ const SYSTEMS: Record<string, string> = {
   gb: 'GAME BOY',
   gbc: 'GAME BOY COLOR',
   gba: 'GAME BOY ADVANCE',
-  lynx: 'LYNX'
+  lynx: 'LYNX',
+  atari7800: 'ATARI 7800',
+  jaguar: 'JAGUAR',
+  atarijaguar: 'JAGUAR',
+  tg16: 'TURBOGRAFX-16'
 }
 
 export function isCardboard(platform: string): boolean {
