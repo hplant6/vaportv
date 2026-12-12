@@ -309,7 +309,7 @@ const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3d
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 /** A system's case larger in the scene than its shape allows (a wide box is held to a tall one's width), and moved
  *  across to keep it on the stage. */
-const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.07 } }
+const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
@@ -318,7 +318,7 @@ const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, 
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),
  * its real width in cm, a turn of its own to face the viewer, and a nudge back (dz) for a deep one.
  */
-const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number; dz?: number }> = {
+const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number; dz?: number; dx?: number }> = {
   // Larger than their real 26 and 28 cm, as big as the others (Henry: they read too small beside them; the NES, tall for its width, 10% back).
   nes: { product: 'nes', cm: 30.6 },
   mastersystem: { product: 'mastersystem', cm: 36.5 },
@@ -330,7 +330,8 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   // The 90s, beside the PVM: about as big as each other too, rather than strictly to scale (the Dreamcast,
   // square, a little smaller). The Sega CD and 32X are the Genesis with them.
   // A little smaller, its wide box larger (Henry: the cartridge's box looked too small to fit it).
-  snes: { product: 'snes', cm: 27 },
+  // Left with its box (Henry: the box ran off the screen's right edge).
+  snes: { product: 'snes', cm: 27, dx: -0.04 },
   // Stacked on the Genesis, tall: smaller, under the screen.
   segacd: { product: 'segacd', cm: 29 },
   sega32x: { product: 'sega32x', cm: 27 },
@@ -537,7 +538,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
           const turn = spot.yaw + (entry.yaw ?? 0)
           // Its left end at the spot: half its turned width across from it.
           const half = ((Math.abs(Math.cos(turn)) * size.x + Math.abs(Math.sin(turn)) * size.z) / 2) * scale
-          holder.position.set(spot.x + half, TV_FLOOR, spot.z + (entry.dz ?? 0))
+          holder.position.set(spot.x + half + (entry.dx ?? 0), TV_FLOOR, spot.z + (entry.dz ?? 0))
           holder.rotation.y = turn
           holder.visible = false
           scene.add(holder)
