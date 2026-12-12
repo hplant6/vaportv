@@ -27,13 +27,13 @@ Grouping systems by the physical object keeps this to seven builds rather than f
 
 | # | Family | Systems | Case | Plastic / finish | Status |
 |---|---|---|---|---|---|
-| 1 | **Keep case** (DVD-style) | PS2, PS3, PS4, Xbox, Xbox 360, Wii, Wii U, GameCube (shorter), Switch (narrow), DS/3DS, PSP, Vita (small) | One model, sized per system | Coloured plastic shell + clear sleeve film over the insert | To build |
+| 1 | **Keep case** (DVD-style) | PS2, PS3, PS4, Xbox, Xbox 360, Wii, Wii U, GameCube (shorter), Switch (narrow), DS/3DS, PSP, Vita (small); **Steam** (a plain DVD case) | One model, sized per system | Coloured plastic shell + clear sleeve film over the insert | To build |
 | 2 | **Jewel case** | PlayStation, Saturn, Sega CD, Dreamcast, 3DO, PC Engine CD, Neo Geo CD | Clear hard plastic + tray | Clear, glossy; tray black or clear | To build |
 | 3 | **Cardboard box** | NES, SNES, N64, Game Boy / Color / Advance, Atari 7800, Jaguar, Lynx | Today's block, re-skinned | Printed card: paper grain, worn edges | Re-skin of today's shape |
-| 4 | **Sega clamshell** | Genesis, Master System, Game Gear, 32X | Keep case variant, ridged | Black plastic + clear sleeve film | Variant of 1 |
+| 4 | **Sega clamshell** | Genesis, Master System, Game Gear, 32X; **Arcade** and **Neo Geo** (the same black box Neo Geo games came in) | Keep case variant, ridged | Black plastic + clear sleeve film | Variant of 1 |
 | 5 | **VHS clamshell** (Video tab) | Films and shows | `vhs.glb` | Black case, clear outer film, printed sleeve | Model on hand |
 | 6 | **Record sleeve** (Music tab) | Albums | Thin square jacket in a loose clear outer sleeve | Card jacket + soft crinkled poly sleeve | Thinner shape + plastic |
-| 7 | **No physical media** | Steam, Arcade, Apps | Steam: decide (PC DVD case? card?). Arcade: decide (marquee light box? flyer?). Apps: keep today's card | — | Henry's call |
+| 7 | **Standard box** | Apps | Today's rounded card, unchanged | — | Done |
 
 ## Shared assets (made once)
 
@@ -70,6 +70,7 @@ case's texture at runtime. Each system needs a template:
 | PS3 | Black/silver band, PS3 logo | Clear, blue tint (check) |
 | PS4 | Blue band, PS4 logo | Blue |
 | Xbox | Black/green band, Xbox logo | Black |
+| Steam | Plain DVD case: Steam logo + title | Black (check) |
 | Xbox 360 | Green band, 360 logo | Green |
 | Wii | White, Wii logo | White |
 | Wii U | Blue band, Wii U logo | Blue |
@@ -81,6 +82,7 @@ case's texture at runtime. Each system needs a template:
 | Saturn / Sega CD / Dreamcast | System logo strip | (jewel) |
 | NES / SNES / N64 / GB family | Printed card spine: system logo + title | (cardboard) |
 | Genesis / Master System / Game Gear | Insert spine: system logo strip + title | Black |
+| Arcade / Neo Geo | Insert spine: title (Neo Geo logo for Neo Geo) | Black |
 | VHS (Video) | Title rotated, year | Black case |
 | Record (Music) | Artist — Album | (card) |
 
@@ -97,7 +99,7 @@ The system logos already exist for the tabs (the More tiles' logos), so they can
 
 ## Open questions for Henry
 
-1. **Steam and Arcade:** what object are they? PC DVD case, a Steam-branded card, a marquee light box?
+1. ~~Steam and Arcade~~ decided (Henry 2026-12-11): Steam a DVD case, Arcade the Sega/Neo Geo black clamshell, Apps today's standard box.
 2. **Back covers:** scrape them (ES-DE can, and it takes a re-scrape), or generate them?
 3. **Cover resolution:** look for higher-res fronts for consoles (the same problem that parked
    the Slate Shelf), or accept the soft upscale?
@@ -108,8 +110,7 @@ The system logos already exist for the tabs (the More tiles' logos), so they can
 
 1. Records (Music): thinnest change: a shape tweak + poly sleeve material.
 2. VHS (Video): model on hand; build the runtime sleeve painter (poster, spine, back) on its layout.
-3. Keep case, with the spine painter: covers six of the box's tabs.
-4. Sega clamshell, as a keep case variant.
+3. Keep case, with the spine painter: covers six of the box's tabs, Steam included.
+4. Sega clamshell, as a keep case variant: Arcade and Neo Geo too.
 5. Jewel case.
 6. Cardboard re-skin.
-7. Steam / Arcade, once decided.
