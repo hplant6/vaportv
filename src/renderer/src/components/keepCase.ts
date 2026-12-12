@@ -349,8 +349,12 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
   }
   const materials: Partial<Record<PartName, THREE.Material>> = { Case: shell }
-  if (!image) materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
-  else if (model.model === 'jewel') {
+  if (!image) {
+    // Nothing printed: the insert's place is the case's own plastic inside, solid (else it's see-through: Henry), lit
+    // as the shell is; the clear sleeve over it.
+    materials.Insert = new THREE.MeshStandardMaterial({ color: look.colour, roughness: Math.max(look.roughness, 0.35), metalness: 0, side: THREE.DoubleSide, envMap })
+    materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
+  } else if (model.model === 'jewel') {
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     materials.Cover = printed(paintCover(image))
     materials.Inlay = printed(paintInlay(image, look, title))
