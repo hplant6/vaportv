@@ -5,7 +5,7 @@ import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
 import { DISC_OUT, makeRecord } from './recordSleeve'
-import { isCardboard, makeCardboardBox } from './cardboardBox'
+import { isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
 
@@ -423,7 +423,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       if (fresh) swap(null)
       shownConsole = console
       const look = keepCaseFor(console)
-      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null]).then(([loaded, model]) => {
+      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(([loaded, model, logo]) => {
         if (wanted !== id) return
         if (!loaded) return swap(null)
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
@@ -433,7 +433,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
         // A cartridge system's cardboard box: today's size and depth, printed card.
         if (isCardboard(console)) {
           const height = Math.min(1, 0.8 / loaded.aspect)
-          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH)), SHAPES[console]?.centre ?? false))
+          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
         }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
         swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))

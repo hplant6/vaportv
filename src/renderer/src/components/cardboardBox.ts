@@ -36,6 +36,56 @@ export function isCardboard(platform: string): boolean {
   return platform in SYSTEMS
 }
 
+// The systems' logos (white, the ES-DE Alpha theme's, as the sidebar's), printed on the side in the name's place
+// (Henry 2026-12-12); the name's still printed where a system has none.
+// Their SVGs' own text (fetching their URLs failed in the app), loaded as each's first wanted.
+const LOGO_SVGS = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default' })).map(([path, load]) => [
+    path.slice(path.lastIndexOf('/') + 1, -'.svg'.length),
+    load
+  ])
+)
+/** A system whose logo is filed under another name. */
+const LOGO_AS: Record<string, string> = {
+  atarijaguar: 'jaguar',
+  arcade: 'arcade-arcade',
+  cps: 'arcade-cps2',
+  model2: 'arcade-model2',
+  model3: 'arcade-model3',
+  naomi: 'arcade-naomi',
+  naomi2: 'arcade-naomi2',
+  atomiswave: 'arcade-atomiswave'
+}
+const logos = new Map<string, Promise<HTMLImageElement | null>>()
+
+/** A system's logo, ready to print (null if it has none, or it won't load). Its SVG is sized from its viewBox
+ *  first, as one with only a viewBox has no size of its own to draw at. */
+export function loadCardboardLogo(platform: string): Promise<HTMLImageElement | null> {
+  const name = LOGO_AS[platform] ?? platform
+  const load = LOGO_SVGS[name]
+  if (!load) return Promise.resolve(null)
+  let logo = logos.get(name)
+  if (!logo) {
+    logo = load()
+      .then((svg) => {
+        const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+        const root = doc.documentElement
+        const box = (root.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number)
+        const w = box[2] || parseFloat(root.getAttribute('width') ?? '') || 300
+        const h = box[3] || parseFloat(root.getAttribute('height') ?? '') || 100
+        root.setAttribute('width', String(1024))
+        root.setAttribute('height', String((1024 * h) / w))
+        // A data: URL (the page's CSP allows those for images, not blob:).
+        const image = new Image()
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(doc))
+        return image.decode().then(() => image)
+      })
+      .catch(() => null)
+    logos.set(name, logo)
+  }
+  return logo
+}
+
 const fonts = (): { display: string; body: string } => {
   const css = getComputedStyle(document.documentElement)
   return { display: css.getPropertyValue('--font-display').trim() || 'sans-serif', body: css.getPropertyValue('--font-body').trim() || 'sans-serif' }
@@ -117,7 +167,15 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#141414' : '#f4f1ea')
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
-export function makeCardboardBox(image: HTMLImageElement, platform: string, title: string, width: number, height: number, depth: number): KeepCase {
+export function makeCardboardBox(
+  image: HTMLImageElement,
+  platform: string,
+  title: string,
+  width: number,
+  height: number,
+  depth: number,
+  logo: HTMLImageElement | null = null
+): KeepCase {
   const random = seeded(title + platform)
   const textures: THREE.Texture[] = []
   const card = edgeColour(image)
@@ -143,10 +201,28 @@ export function makeCardboardBox(image: HTMLImageElement, platform: string, titl
   const across = side.width
   let size = Math.round(across * 0.32)
   sctx.font = `${size}px ${display}`
-  const label = SYSTEMS[platform] ?? ''
   sctx.textAlign = 'left'
-  sctx.fillText(label, 40, 0)
-  const labelEnd = 40 + sctx.measureText(label).width + 50
+  let labelEnd: number
+  if (logo) {
+    // The logo, in the side's ink: no taller than half across, no longer than half the side (the title fits the rest).
+    let tall = across * 0.5
+    let long = (tall * logo.naturalWidth) / logo.naturalHeight
+    if (long > H / 2) {
+      tall *= H / 2 / long
+      long = H / 2
+    }
+    const [inked, ictx] = sheet(Math.ceil(long), Math.ceil(tall))
+    ictx.drawImage(logo, 0, 0, inked.width, inked.height)
+    ictx.globalCompositeOperation = 'source-in'
+    ictx.fillStyle = ink
+    ictx.fillRect(0, 0, inked.width, inked.height)
+    sctx.drawImage(inked, 40, -tall / 2, long, tall)
+    labelEnd = 40 + long + 50
+  } else {
+    const label = SYSTEMS[platform] ?? ''
+    sctx.fillText(label, 40, 0)
+    labelEnd = 40 + sctx.measureText(label).width + 50
+  }
   size = Math.round(across * 0.4)
   sctx.font = `600 ${size}px ${body}`
   while (size > 12 && sctx.measureText(title).width > H - labelEnd - 40) sctx.font = `600 ${(size -= 2)}px ${body}`
