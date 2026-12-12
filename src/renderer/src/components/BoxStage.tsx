@@ -28,6 +28,7 @@ const DEPTH: Record<string, number> = {
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
   nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.48, gbc: 0.48, gba: 0.48, atari7800: 0.4, jaguar: 0.4, lynx: 0.44, tg16: 0.28,
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.32, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
+  cps: 0.36, model2: 0.36, model3: 0.36, naomi: 0.36, naomi2: 0.36, atomiswave: 0.36,
   // The Video tab's films and shows: a DVD case, as the disc consoles'. Music's albums: a CD's jewel case.
   media: 0.24,
   music: 0.16
@@ -251,7 +252,7 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   flat: { width: 1.26, x: -0.03, z: -0.5, yaw: -0.12 },
   crt80: { width: 0.78, x: -0.058, z: -0.45, yaw: -0.14 },
   crt90: { width: 0.82, x: -0.06, z: -0.52, yaw: -0.14 },
-  cabinet: { width: 0.5, x: -0.1, z: -0.85, yaw: -0.14 }
+  cabinet: { width: 0.48, x: -0.16, z: 0.12, yaw: -0.14 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }

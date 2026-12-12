@@ -22,6 +22,13 @@ const SYSTEMS: Record<string, string> = {
   tg16: 'TURBOGRAFX-16',
   // Not game boxes, but boxed the same way (Henry 2026-12-12).
   arcade: 'ARCADE',
+  // The Arcade tab's other boards (its games carry their board, not 'arcade'): the same box, the board named.
+  cps: 'CAPCOM CPS',
+  model2: 'SEGA MODEL 2',
+  model3: 'SEGA MODEL 3',
+  naomi: 'NAOMI',
+  naomi2: 'NAOMI 2',
+  atomiswave: 'ATOMISWAVE',
   app: 'APP'
 }
 
