@@ -228,6 +228,9 @@ const BOX_RIGHT = BOX_X + 0.355
 const BOX_TOP = 0.5
 /** The two-screen handhelds: their clips and stills are both screens, one over the other. */
 const DUAL_SCREEN = new Set(['nds', 'n3ds'])
+/** The systems whose clip plays on a flat, semi-transparent pane, not the rounded board (all of them, once it's right). */
+const FLAT_BOARD = new Set(['nds'])
+const FLAT_OPACITY = 0.82
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
 const SOLO = { x: 0.02, y: 0.0, z: 0.1, scale: 1.5 }
@@ -388,10 +391,13 @@ function BoxCanvas({ cover, title = '', platform, media = null, hidden = false, 
         dropBoard()
         return void (dirty = true)
       }
-      const face = new THREE.MeshBasicMaterial({ color: 0x000000 })
+      // A flat, see-through pane, square-cornered (Henry: trying it on the DS first); else the rounded board.
+      const flat = FLAT_BOARD.has(platformRef.current)
+      const face = new THREE.MeshBasicMaterial(flat ? { color: 0x000000, transparent: true, opacity: FLAT_OPACITY, depthWrite: false } : { color: 0x000000 })
       const side = new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.45, metalness: 0 })
-      const geometry = roundedCase(BOARD.w, BOARD.h, BOARD.d)
-      const mesh = new THREE.Mesh(geometry, [face, side])
+      const geometry = flat ? new THREE.PlaneGeometry(BOARD.w, BOARD.h) : roundedCase(BOARD.w, BOARD.h, BOARD.d)
+      const mesh = new THREE.Mesh(geometry, flat ? face : [face, side])
+      if (flat) mesh.renderOrder = 4
       const group = new THREE.Group()
       group.add(mesh)
       group.position.set(BOARD.x, BOARD.y, BOARD.z)
