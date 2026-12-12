@@ -332,7 +332,19 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   psx: { product: 'psx', cm: 32 },
   n64: { product: 'n64', cm: 31 },
   dreamcast: { product: 'dreamcast', cm: 28 },
-  neogeo: { product: 'neogeo', cm: 34 }
+  neogeo: { product: 'neogeo', cm: 34 },
+  // Before the flat screen. The small cubes (GameCube, Wii, the Steam Machine) a little smaller than the rest.
+  ps2: { product: 'ps2', cm: 30 },
+  ps3: { product: 'ps3', cm: 29 },
+  ps4: { product: 'ps4', cm: 28 },
+  xbox: { product: 'xbox', cm: 32 },
+  xbox360: { product: 'xbox360', cm: 30 },
+  gamecube: { product: 'gamecube', cm: 22 },
+  wii: { product: 'wii', cm: 22 },
+  wiiu: { product: 'wiiu', cm: 25 },
+  // The Steam Machine on a desktop, the Deck on a Deck (PRODUCTS.steam picks).
+  // The Machine's front is its model's +x: turned a quarter to face out. A 15 cm cube; a little larger.
+  steam: { product: 'steam', cm: 17, yaw: -Math.PI / 2 }
 }
 /** Where a TV's console stands (on the floor: its left end, so a wide one reaches towards the TV, never off the
  *  stage), its turn, and the TV's own width in cm, for scale. */
@@ -340,7 +352,9 @@ const CONSOLE_SPOT: Partial<Record<TvKind, { x: number; z: number; yaw: number; 
   // 15% larger than to scale (Henry): the TV taken as 39 cm, not 45.
   crt80: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 39 },
   // The same scale as the Hitachi's (it's 0.82 wide to the Hitachi's 0.78).
-  crt90: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 41 }
+  crt90: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 41 },
+  // The same scale again (1.26 wide: 63 cm).
+  flat: { x: -0.62, z: 0.22, yaw: 0.3, tvCm: 63 }
 }
 const BOARD = { x: -0.16, y: -0.24, z: 0.34, w: 0.73, h: 0.54, d: 0.13 }
 /** The board alone: where the pair's middle is, half as big again. */
@@ -432,6 +446,8 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
     // The TVs, each loaded the first time a system wants it, hidden until the scene does.
     let disposed = false
     const tvs = new Map<TvKind, TvSet>()
+    // The system whose console the scene shows: the tab's (dev: window.__sceneAs, to try one with no games here).
+    const sceneSystem = (): string => (import.meta.env.DEV && (window as unknown as { __sceneAs?: string }).__sceneAs) || platformRef.current
     // Each system's console for the scene, loaded the first time its tab's TV is.
     const consoles = new Map<string, THREE.Object3D | null>()
     const tvLoading = new Set<TvKind>()
@@ -703,7 +719,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       const era = soloRef.current ? null : tvFor(platformRef.current, yearRef.current)
       if (era) wantTv(era)
       if (kind) wantTv(kind)
-      if (era) wantConsole(platformRef.current, era)
+      if (era) wantConsole(sceneSystem(), era)
       // The set changes only once the scene's out (or straight away when it isn't in).
       // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
       // out first. The same system's art choice changing still eases it out.
@@ -787,7 +803,7 @@ function BoxCanvas({ cover, title = '', platform, year, media = null, hidden = f
       if (shown) shown.group.visible = ease <= 0.5 && !holding
       // Its console beside it, with it.
       for (const [platform, holder] of consoles) {
-        if (holder) holder.visible = !!tv && tv.object.visible && platform === platformRef.current
+        if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem()
       }
       const sceneIn = !!tv && tv.object.visible
       if (sceneIn !== sceneWas) {
