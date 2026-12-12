@@ -70,6 +70,15 @@ function cyclingLed(material: MeshStandardMaterial): void {
  * Henry's Steam Machine (steammachine.blend), its faceplate woodgrain (his wood.png, laid across at export) for
  * pistonTV's own. For Steam on a desktop, the Steam Deck on a Deck.
  */
+const STEAM_DECK: Product = {
+  model: 'private/steamdeck.vtm',
+  // A Steam Deck: long and thin, so it looks small at the others' distance, and flat, so it sits high.
+  zoom: 1.1,
+  shiftDown: 0.05,
+  spinTilt: 45,
+  screen: { image: 'private/screen-steamdeck.jpg', material: 'M_Screen', flipX: true }
+}
+
 export const STEAM_MACHINE: Product = {
   model: 'private/steam-machine.vtm',
   spinTilt: 45,
@@ -125,14 +134,8 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
       }
     }
   },
-  steam: {
-    model: 'private/steamdeck.vtm',
-    // A Steam Deck: long and thin, so it looks small at the others' distance, and flat, so it sits high.
-    zoom: 1.1,
-    shiftDown: 0.05,
-    spinTilt: 45,
-    screen: { image: 'private/screen-steamdeck.jpg', material: 'M_Screen', flipX: true }
-  },
+  // On a Steam Deck, the Deck; anywhere else, the Steam Machine (Henry 2026-12-12).
+  steam: typeof window !== 'undefined' && window.steamtv?.isSteamDeck ? STEAM_DECK : STEAM_MACHINE,
   ps3: {
     model: 'private/ps3-slim.vtm',
     white: 0.9,

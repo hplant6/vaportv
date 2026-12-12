@@ -145,6 +145,7 @@ import { registerBrowser } from './browser'
 import { registerTerminal } from './terminal'
 import { getWeather } from './weather'
 import { arrangeTabs, TAB_LIST } from '../shared/tabs'
+import { isSteamDeck } from './device'
 
 // Every call the page makes to main goes in Report a problem's activity trail (trail.ts): before any handler is registered.
 traceIpc(ipcMain)
@@ -854,6 +855,12 @@ async function tabsWithContent(config: Config): Promise<HideableTab[]> {
 }
 
 // What the bar and More show: tabs with something in them, less those switched off, where Settings put them.
+// Asked once, synchronously, as the preload starts: the renderer picks its models with it as it loads.
+const onSteamDeck = isSteamDeck()
+ipcMain.on('device:isSteamDeck', (event) => {
+  event.returnValue = onSteamDeck
+})
+
 ipcMain.handle('tabs:available', async (): Promise<TabArrangement> => {
   const config = await loadConfig()
   return arrangeTabs(await tabsWithContent(config), config.tabsHidden ?? [], config.tabLayout)

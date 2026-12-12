@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { ClaudeEvent, ClaudeLoginState, GooglePhotosProgress, MusicIndexStatus, SteamTvApi, TranslatorEvent, UpdateState, VoicePurpose, VoiceState, ArtProgress } from '../shared/types'
 
 const api: SteamTvApi = {
+  isSteamDeck: ipcRenderer.sendSync('device:isSteamDeck') === true,
   getHome: () => ipcRenderer.invoke('home:get'),
   getWeather: () => ipcRenderer.invoke('weather:get'),
   getSunTimes: () => ipcRenderer.invoke('sun:get'),

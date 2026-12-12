@@ -1105,6 +1105,8 @@ export interface InstallOptions {
 }
 
 export interface SteamTvApi {
+  /** Running on a Steam Deck (its hardware's name): Steam's console is the Deck there, a Steam Machine elsewhere. */
+  isSteamDeck: boolean
   getHome(): Promise<HomeData>
   getWeather(): Promise<Weather | null>
   /** Today's sunrise/sunset for the configured location, or null when none is set. */
