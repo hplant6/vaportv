@@ -42,6 +42,8 @@ interface Spec {
   /** The screen's buried under other parts (a handheld modelled with its LCD under a white frame): the picture's
    *  drawn on a plane over its rectangle at this height instead (in the model's space, the model on its back). */
   overlay?: number
+  /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
+  tint?: Record<string, number>
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -115,6 +117,8 @@ const SPECS: Record<TvKind, Spec> = {
     standUp: Math.PI / 2 - 0.18,
     // Its LCD lies under a white part (the frame's top): the picture's laid over it, just above the face (0.0297).
     overlay: 0.0299,
+    // Modelled pure white: the DMG's warm grey-beige (Henry).
+    tint: { body: 0xb8b3a4 },
     tone: 0.8
   }
 }
@@ -289,10 +293,12 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
         own.push(mesh.material)
         if (spec.picture === 'quad') quadScreen = mesh
       }
-    } else if (material.isMeshStandardMaterial && (envMap || spec.tone)) {
+    } else if (material.isMeshStandardMaterial && (envMap || spec.tone || spec.tint)) {
       const lit = material.clone()
       lit.envMap = envMap
       lit.envMapIntensity = spec.reflect?.[material.name] ?? 0.5 * (spec.tone ?? 1)
+      const tint = spec.tint?.[material.name]
+      if (tint !== undefined) lit.color.set(tint)
       if (spec.tone) lit.color.multiplyScalar(spec.tone)
       mesh.material = lit
       own.push(lit)
