@@ -71,6 +71,8 @@ const ASSETS = [
   { from: 'models/cases/tv-crt80.glb', to: 'tv-crt80.vtm', name: 'Hitachi CRT TV model', keepAttributes: true, textureSize: 2048 },
   // The PVM: itshenry.me's (Cathode page) model, its KTX2 textures decoded to PNG for this pipeline, the screen re-mapped.
   { from: 'models/cases/tv-crt90.glb', to: 'tv-crt90.vtm', name: 'Sony PVM monitor model', keepAttributes: true, textureSize: 2048 },
+  // The classic arcade games' upright cabinet (generic-arcade.blend, its Mortal Kombat art stripped, the controls kept).
+  { from: 'models/cases/arcade-upright.glb', to: 'arcade-upright.vtm', name: 'Upright arcade cabinet model', keepAttributes: true, textureSize: 1024 },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },

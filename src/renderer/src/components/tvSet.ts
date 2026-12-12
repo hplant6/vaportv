@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright'
 
 interface Spec {
   url: string
@@ -18,8 +18,9 @@ interface Spec {
   /** The screen's middle, size and front. */
   screen: { x: number; y: number; w: number; h: number; z: number }
   /** 'plane': the picture on a flat plane over the screen, letterboxed (a flat panel). 'surface': on the screen's
-   *  own (curved) glass, filling it (a CRT, 4:3 as its games are). */
-  picture: 'plane' | 'surface'
+   *  own (curved) glass, filling it (a CRT, 4:3 as its games are). 'quad': inside the screen's own (tilted) four
+   *  corners, at the picture's proportions (a wide screen showing a 4:3 or upright game). */
+  picture: 'plane' | 'surface' | 'quad'
   /** Its body's brightness under the stage's light (1: as modelled). */
   tone?: number
   /** The screen's material, where it isn't 'Screen' or 'CRT Screen'. */
@@ -70,6 +71,19 @@ const SPECS: Record<TvKind, Spec> = {
     hide: ['Egret29_Glass.001'],
     origin: [0.8512, 3.2802],
     tone: 0.7
+  },
+  upright: {
+    // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
+    // off, the controls' colours kept. Its screen's a wide, tilted quad.
+    url: 'private/arcade-upright.vtm',
+    width: 0.1116,
+    bottom: -0.004,
+    screen: { x: 0.0062, y: 0.148, w: 0.086, h: 0.05, z: 0.01 },
+    picture: 'quad',
+    // The pane over its screen fogged the picture.
+    hide: ['Glass'],
+    origin: [0.0057, 0.0116],
+    tone: 0.85
   }
 }
 
@@ -89,7 +103,9 @@ const ERA: Record<string, TvKind> = {
   xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat'
 }
 
-export function tvFor(platform: string): TvKind | null {
+/** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
+export function tvFor(platform: string, year?: number): TvKind | null {
+  if (platform === 'arcade') return year && year >= 1990 ? 'cabinet' : 'upright'
   return ERA[platform] ?? null
 }
 
@@ -155,6 +171,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const ownGeometry: THREE.BufferGeometry[] = []
   const ownTextures: THREE.Texture[] = []
   let surface: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null
+  let quadScreen: THREE.Mesh | null = null
   tv.traverse((o) => {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
@@ -220,6 +237,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
       } else {
         mesh.material = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.12, metalness: 0, envMap, envMapIntensity: 0.4 })
         own.push(mesh.material)
+        if (spec.picture === 'quad') quadScreen = mesh
       }
     } else if (material.isMeshStandardMaterial && (envMap || spec.tone)) {
       const lit = material.clone()
@@ -235,6 +253,40 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
   const s = spec.screen
   let picture = surface as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null
   let plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null
+  // A quad: the picture's four corners found inside the screen's (bilinear), so it lies on the tilted glass.
+  let fitQuad: ((aspect: number) => void) | null = null
+  if (!picture && quadScreen) {
+    const screenMesh = quadScreen as THREE.Mesh
+    const pos = screenMesh.geometry.getAttribute('position') as THREE.BufferAttribute
+    const points: THREE.Vector3[] = []
+    for (let i = 0; i < pos.count; i++) points.push(new THREE.Vector3().fromBufferAttribute(pos, i))
+    const mid = points.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(points.length)
+    const corner = (right: boolean, top: boolean): THREE.Vector3 =>
+      points.find((p) => p.x > mid.x === right && p.y > mid.y === top) ?? mid.clone()
+    const [tl, tr, bl, br] = [corner(false, true), corner(true, true), corner(false, false), corner(true, false)]
+    const geometry = new THREE.PlaneGeometry(1, 1)
+    ownGeometry.push(geometry)
+    const material = new THREE.MeshBasicMaterial({ color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    own.push(material)
+    const quad = new THREE.Mesh(geometry, material)
+    screenMesh.add(quad)
+    picture = quad
+    const at = (u: number, v: number): THREE.Vector3 =>
+      new THREE.Vector3().lerpVectors(bl, br, u).lerp(new THREE.Vector3().lerpVectors(tl, tr, u), v)
+    const across = tl.distanceTo(tr)
+    const up = bl.distanceTo(tl)
+    fitQuad = (aspect) => {
+      const screen = across / up
+      const w = aspect >= screen ? 1 : aspect / screen
+      const h = aspect >= screen ? screen / aspect : 1
+      const [u0, u1, v0, v1] = [(1 - w) / 2, (1 + w) / 2, (1 - h) / 2, (1 + h) / 2]
+      // PlaneGeometry's order: top left, top right, bottom left, bottom right.
+      const p = geometry.getAttribute('position') as THREE.BufferAttribute
+      ;[at(u0, v1), at(u1, v1), at(u0, v0), at(u1, v0)].forEach((c, i) => p.setXYZ(i, c.x, c.y, c.z))
+      p.needsUpdate = true
+      geometry.computeBoundingSphere()
+    }
+  }
   if (!picture) {
     plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000 }))
     plane.position.set(s.x, s.y, s.z + 0.002)
@@ -242,6 +294,7 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     picture = plane
   }
   const fit = (aspect: number): void => {
+    if (fitQuad) return fitQuad(aspect)
     if (!plane) return
     // Letterboxed or pillarboxed inside the screen, as a TV shows a picture not its own shape.
     const screen = s.w / s.h
