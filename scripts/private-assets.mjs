@@ -67,6 +67,7 @@ const ASSETS = [
   { from: 'models/cases/dvd-case-black.glb', to: 'dvd-case.vtm', name: 'DVD case model', keepAttributes: true },
   { from: 'models/cases/jewel-case.glb', to: 'jewel-case.vtm', name: 'Jewel case model', keepAttributes: true },
   { from: 'models/cases/vhs-case.glb', to: 'vhs-case.vtm', name: 'VHS case model', keepAttributes: true },
+  { from: 'models/cases/tv-flat.glb', to: 'tv-flat.vtm', name: 'Flat-screen TV model', keepAttributes: true },
   { from: 'models/gameboy.glb', to: 'gameboy.vtm', name: 'Game Boy model' },
   { from: 'models/gameboycolor.glb', to: 'gameboycolor.vtm', name: 'Game Boy Color model' },
   { from: 'models/gba.glb', to: 'gba.vtm', name: 'Game Boy Advance SP model' },
