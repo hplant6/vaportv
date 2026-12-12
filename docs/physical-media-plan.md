@@ -31,7 +31,7 @@ Grouping systems by the physical object keeps this to seven builds rather than f
 | 2 | **Jewel case** | PlayStation, Saturn, Sega CD, Dreamcast, 3DO, PC Engine CD, Neo Geo CD | Clear hard plastic + tray | Clear, glossy; tray black or clear | Built 2026-12-11 (Henry's cd.blend → jewel-case.vtm; no disc); wired for psx, saturn, segacd, dreamcast, tgcd |
 | 3 | **Cardboard box** | NES, SNES, N64, Game Boy / Color / Advance, Atari 7800, Jaguar, Lynx | Today's block, re-skinned | Printed card: paper grain, worn edges | Re-skin of today's shape |
 | 4 | **Sega clamshell** | Genesis, Master System, Game Gear, 32X; **Arcade** and **Neo Geo** (the same black box Neo Geo games came in) | Keep case variant, ridged | Black plastic + clear sleeve film | Variant of 1 |
-| 5 | **VHS clamshell** (Video tab) | Films and shows | `vhs.glb` | Black case, clear outer film, printed sleeve | Model on hand |
+| 5 | **VHS sleeve** (Video tab) | Films and shows | One tape from apps.blend (vhs-single.blend → vhs-case.vtm): a cardboard slipcase, not a clamshell | Printed card sleeve, black cassette flush in its open right edge | Built 2026-12-11 |
 | 6 | **Record sleeve** (Music tab) | Albums | Thin square jacket in a loose clear outer sleeve | Card jacket + soft crinkled poly sleeve | Thinner shape + plastic |
 | 7 | **Standard box** | Apps | Today's rounded card, unchanged | — | Done |
 

@@ -12,6 +12,9 @@ import { loadModel } from '../background/product/scene'
 // The CD systems' jewel case (Henry 2026-12-11, private/jewel-case.vtm, from his cd.blend, no disc): the clear
 // lid and base (Case), the tray (Tray), the booklet (Cover) and the back insert (Inlay), printed spine | back |
 // spine as a real one is, its ends folded up either side.
+// Films and shows: a VHS tape in its cardboard sleeve (Henry 2026-12-11, private/vhs-case.vtm, one tape split from
+// his apps.blend): the sleeve (Sleeve), printed back | spine | front | inside, open down its right edge, where the
+// cassette (Tape) shows, pushed in flush. Only the front and that right edge are seen.
 
 /** A system's case: its plastic, and its real size in mm (height, width, depth). */
 interface CaseLook {
@@ -33,11 +36,13 @@ interface CaseLook {
   spineText: string
 }
 
-export type CaseModel = 'keep' | 'jewel'
+export type CaseModel = 'keep' | 'jewel' | 'vhs'
 
 const DVD: [number, number, number] = [190, 135, 14]
 /** A CD jewel case: 125 high, 142 wide (with the hinge), 10 deep. */
 const JEWEL: [number, number, number] = [125, 142, 10]
+/** A VHS sleeve, as the model's proportions (a real one is about 194 × 107 × 26). */
+const VHS: [number, number, number] = [194, 107, 26.5]
 const BLU_RAY: [number, number, number] = [171, 135, 13]
 
 const BLACK = { model: 'keep' as const, colour: 0x151517, opacity: 1, roughness: 0.32 }
@@ -77,6 +82,8 @@ const CASES: Record<string, CaseLook> = {
   segacd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA CD', ...dark },
   dreamcast: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
   tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
+  // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
+  media: { model: 'vhs', colour: 0x161618, opacity: 1, roughness: 0.42, size: VHS, band: '#0d0d0f', bandText: '#e8e8e8', label: 'VHS', ...dark },
   // Henry: Steam's games in a plain black DVD case.
   steam: { ...BLACK, size: DVD, band: '#1b2838', bandText: '#c7d5e0', label: 'STEAM', ...dark }
 }
@@ -93,7 +100,7 @@ const SPINE_END = 0.5238
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 
-type PartName = 'Case' | 'Insert' | 'Tray' | 'Cover' | 'Inlay'
+type PartName = 'Case' | 'Insert' | 'Tray' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
 
 interface Template {
   model: CaseModel
@@ -103,7 +110,25 @@ interface Template {
 
 const MODELS: Record<CaseModel, { url: string; parts: PartName[]; needs: PartName }> = {
   keep: { url: 'private/dvd-case.vtm', parts: ['Case', 'Insert'], needs: 'Insert' },
-  jewel: { url: 'private/jewel-case.vtm', parts: ['Case', 'Tray', 'Cover', 'Inlay'], needs: 'Cover' }
+  jewel: { url: 'private/jewel-case.vtm', parts: ['Case', 'Tray', 'Cover', 'Inlay'], needs: 'Cover' },
+  vhs: { url: 'private/vhs-case.vtm', parts: ['Sleeve', 'Tape'], needs: 'Sleeve' }
+}
+
+/**
+ * A copy with every attribute in plain floats. The optimiser packs them into normalised 16-bit integers
+ * (−1…1, the scale kept on the node): transformed in place, a model bigger than a unit across (the VHS tape)
+ * overflowed and came out torn.
+ */
+function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  const geometry = source.clone()
+  for (const [name, attr] of Object.entries(geometry.attributes)) {
+    const a = attr as THREE.BufferAttribute
+    if (a.array instanceof Float32Array && !a.normalized) continue
+    const out = new Float32Array(a.count * a.itemSize)
+    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) out[i * a.itemSize + c] = a.getComponent(i, c)
+    geometry.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize))
+  }
+  return geometry
 }
 
 const templates = new Map<CaseModel, Promise<Template | null>>()
@@ -124,7 +149,7 @@ export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null
       // Blender's numbered duplicates (Case.001) are the part all the same.
       const name = (mesh.material as THREE.Material).name.replace(/\.\d+$/, '') as PartName
       if (!spec.parts.includes(name)) return
-      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
+      const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).applyMatrix4(turn)
       geometry.computeBoundingBox()
       bounds.union(geometry.boundingBox!)
       parts.push({ name, geometry })
@@ -243,6 +268,36 @@ function paintInlay(image: HTMLImageElement, look: CaseLook, title: string): HTM
   return canvas
 }
 
+/** The VHS sleeve, as its UVs lay it out: back | spine | front | inside (these shares of the width); its height runs down the tape. */
+const SLEEVE_SPINE = 0.4337
+const SLEEVE_FRONT = 0.5415
+const SLEEVE_INSIDE = 0.9752
+const SLEEVE_ASPECT = 24.17 / 19.08
+function paintSleeve(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * SLEEVE_ASPECT, SHEET_H)
+  const { width: w, height: h } = canvas
+  const spineX = Math.round(w * SLEEVE_SPINE)
+  const frontX = Math.round(w * SLEEVE_FRONT)
+  const insideX = Math.round(w * SLEEVE_INSIDE)
+  // The front: the poster filling it, cropped (not stretched).
+  const fw = insideX - frontX
+  const scale = Math.max(fw / image.naturalWidth, h / image.naturalHeight)
+  const iw = image.naturalWidth * scale
+  const ih = image.naturalHeight * scale
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(frontX, 0, fw, h)
+  ctx.clip()
+  ctx.drawImage(image, frontX + (fw - iw) / 2, (h - ih) / 2, iw, ih)
+  ctx.restore()
+  paintBack(ctx, image, title, 0, spineX, h)
+  paintSpine(ctx, look, title, spineX, frontX - spineX, h)
+  // The inside, the ends and the open edge: plain grey card.
+  ctx.fillStyle = '#2b2825'
+  ctx.fillRect(insideX, 0, w - insideX, h)
+  return canvas
+}
+
 function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas)
   t.colorSpace = THREE.SRGBColorSpace
@@ -292,6 +347,9 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     materials.Cover = printed(paintCover(image))
     materials.Inlay = printed(paintInlay(image, look, title))
+  } else if (model.model === 'vhs') {
+    materials.Tape = shell
+    materials.Sleeve = printed(paintSleeve(image, look, title))
   } else materials.Insert = printed(paintInsert(image, look, title))
   const object = new THREE.Group()
   for (const part of model.parts) {
@@ -300,7 +358,7 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     const mesh = new THREE.Mesh(part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
     // The shell, then what's printed on or under it.
-    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : 1
+    mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : 1
     object.add(mesh)
   }
   return { object, materials: Object.values(materials), textures, width, height }
