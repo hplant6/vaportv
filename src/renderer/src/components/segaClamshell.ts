@@ -14,14 +14,19 @@ export function isClamshell(platform: string): boolean {
   return SYSTEMS.has(platform)
 }
 
-/** A real case is about 133 × 190 mm; its depth by eye (Henry: 2.5 times the 34 mm tried first). */
-export const CLAMSHELL_ASPECT = 133 / 190
-const DEPTH = 85 / 190
-/** The back half's share of the depth; the front lid is the rest. */
-const BACK = 0.5
-/** How far the back half stands out past the lid on the open edge, the top and the bottom (the lip), of the height. */
-const LIP = 3 / 190
-/** Turned a little further than the other cases, so its open edge and the lip show. */
+/** A real case is about 133 × 190 mm; its depth by eye (Henry). Everything below in mm, scaled to the height. */
+const W_MM = 133
+const H_MM = 190
+export const CLAMSHELL_ASPECT = W_MM / H_MM
+const DEPTH_MM = 85
+/** The cover: a thin shell, front and back and round the hinge (the spine), the inner halves sandwiched in it. */
+const SHELL_MM = 7
+/** How far the cover stands out past the inner halves on the open edge, top and bottom. */
+const LIP_MM = 1.2
+/** The inner halves' corner radius, and the seam between them. */
+const INNER_RADIUS_MM = 7
+const SEAM_MM = 0.8
+/** Turned a little further than the other cases, so its open edge shows. */
 export const CLAMSHELL_YAW = -0.42
 
 function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -53,33 +58,17 @@ function paintFront(image: HTMLImageElement, w: number, h: number): HTMLCanvasEl
   return canvas
 }
 
-/** An edge of black plastic: a catch of light along its front corner (the left of the canvas). */
-function paintEdge(w: number, h: number, colour: string, light = 0.16): HTMLCanvasElement {
-  const [canvas, ctx] = sheet(w, h)
-  const g = ctx.createLinearGradient(0, 0, w, 0)
-  g.addColorStop(0, colour)
-  g.addColorStop(1, colour)
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = `rgba(255,255,255,${light})`
-  ctx.fillRect(0, 0, 3, h)
-  ctx.fillStyle = 'rgba(0,0,0,0.5)'
-  ctx.fillRect(w - 3, 0, 3, h)
-  return canvas
-}
-
 /**
- * A Genesis game's clamshell, `height` high, centred on the origin, the front facing +z: the back half full size,
- * the front lid on it a lip smaller on the open edge, top and bottom (flush at the hinge), the cover on the lid.
+ * A Genesis game's clamshell, `height` high, centred on the origin, the front facing +z (Henry's sketch): a thin
+ * front cover with the art, two rounded inner halves (the seam between them where the case opens), a thin back
+ * cover; the covers joined round the hinge by the spine, and standing a lip proud of the halves elsewhere.
  */
 export function makeClamshell(image: HTMLImageElement, title: string, height: number, envMap: THREE.Texture | null): KeepCase {
-  const width = height * CLAMSHELL_ASPECT
-  const depth = height * DEPTH
-  const lip = height * LIP
-  const backD = depth * BACK
-  const lidD = depth - backD
-  const lidW = width - lip
-  const lidH = height - lip * 2
+  const mm = height / H_MM
+  const width = W_MM * mm
+  const depth = DEPTH_MM * mm
+  const shell = SHELL_MM * mm
+  const lip = LIP_MM * mm
   const H = 1024
   const textures: THREE.Texture[] = []
   const map = (canvas: HTMLCanvasElement): THREE.CanvasTexture => {
@@ -90,26 +79,40 @@ export function makeClamshell(image: HTMLImageElement, title: string, height: nu
   const standard = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
     new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0, envMap, envMapIntensity: 0.5, ...o })
   const black = standard({ color: 0x141415 })
-  const grey = standard({ color: 0x3c3c3f, roughness: 0.45 })
-  const edgePx = Math.max(64, (H * lidD) / height)
-  const lidEdge = standard({ map: map(paintEdge(edgePx, H, '#151516')) })
-  const backEdge = standard({ map: map(paintEdge(edgePx, H, '#3e3e41', 0.1)), roughness: 0.45 })
+  const inner = standard({ color: 0x3a3a3d, roughness: 0.45 })
+  const seam = new THREE.MeshBasicMaterial({ color: 0x050505 })
   const [back, bctx] = sheet(H * CLAMSHELL_ASPECT, H)
   paintBack(bctx, image, title, 0, back.width, H)
-  const front = new THREE.MeshBasicMaterial({ map: map(paintFront(image, (H * lidW) / height, (H * lidH) / height)) })
+  const front = new THREE.MeshBasicMaterial({ map: map(paintFront(image, H * CLAMSHELL_ASPECT, H)) })
   const backFace = standard({ map: map(back), roughness: 0.6 })
 
   const object = new THREE.Group()
   // BoxGeometry's faces: +x (the open edge), −x (the hinge), +y, −y, +z (front), −z (back).
-  // The inner (back) case's corners rounded more than the lid's (Henry).
-  const backHalf = new THREE.Mesh(new RoundedBoxGeometry(width, height, backD, 4, lip * 1.6), [backEdge, black, grey, grey, grey, backFace])
-  backHalf.position.z = -depth / 2 + backD / 2
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(lidW, lidH, lidD), [lidEdge, black, black, black, front, black])
-  lid.position.set(-lip / 2, 0, depth / 2 - lidD / 2)
-  // The latch: a small black tab on the open edge, across the seam, at the middle.
-  const latch = new THREE.Mesh(new THREE.BoxGeometry(lip * 1.2, height * 0.07, depth * 0.36), black)
-  latch.position.set(width / 2 - lip * 0.4, 0, -depth / 2 + backD)
-  object.add(backHalf, lid, latch)
-  const materials = [black, grey, lidEdge, backEdge, front, backFace]
-  return { object, materials, textures, width, height }
+  const plate = (faces: THREE.Material[], z: number): void => {
+    const m = new THREE.Mesh(new RoundedBoxGeometry(width, height, shell, 2, shell * 0.3), faces)
+    m.position.z = z
+    object.add(m)
+  }
+  plate([black, black, black, black, front, black], depth / 2 - shell / 2)
+  plate([black, black, black, black, black, backFace], -depth / 2 + shell / 2)
+  // The spine: the cover round the hinge side, between the plates.
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(shell, height, depth - shell * 2), black)
+  spine.position.x = -width / 2 + shell / 2
+  object.add(spine)
+  // The two inner halves: a lip in from the covers on the open edge, top and bottom; the seam between them.
+  const innerW = width - shell - lip
+  const innerH = height - lip * 2
+  const halfD = (depth - shell * 2 - SEAM_MM * mm) / 2
+  const radius = Math.min(INNER_RADIUS_MM * mm, halfD / 2)
+  const innerX = -width / 2 + shell + innerW / 2
+  for (const z of [SEAM_MM * mm / 2 + halfD / 2, -(SEAM_MM * mm / 2 + halfD / 2)]) {
+    const m = new THREE.Mesh(new RoundedBoxGeometry(innerW, innerH, halfD, 4, radius), inner)
+    m.position.set(innerX, 0, z)
+    object.add(m)
+  }
+  // Dark in the seam (no gap to see through).
+  const core = new THREE.Mesh(new THREE.BoxGeometry(innerW - radius * 2, innerH - radius * 2, SEAM_MM * mm * 1.5), seam)
+  core.position.x = innerX
+  object.add(core)
+  return { object, materials: [black, inner, seam, front, backFace], textures, width, height }
 }
