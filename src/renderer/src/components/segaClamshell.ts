@@ -27,8 +27,8 @@ const INNER_RADIUS_MM = 7
 const SEAM_MM = 0.8
 /** Each inner half's thickness (Henry: 40% less than the 35 mm first tried, then 10% less); the case's depth follows. */
 const INNER_MM = 18.9
-/** The inner halves' face, as a share of the space inside the covers' lip (Henry: 5% smaller). */
-const INNER_SCALE = 0.95
+/** The inner halves' face, as a share of the space inside the covers' lip (Henry: 1.5% smaller; 5% was too much). */
+const INNER_SCALE = 0.985
 const DEPTH_MM = SHELL_MM * 2 + SEAM_MM + INNER_MM * 2
 /** Turned a little further than the other cases, so its open edge shows. */
 export const CLAMSHELL_YAW = -0.42
