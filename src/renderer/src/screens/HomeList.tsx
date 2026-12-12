@@ -3,9 +3,11 @@ import type { HomeData, RecentItem } from '../../../shared/types'
 import { BoxStage, preloadCovers } from '../components/BoxStage'
 import { NavBar, type Screen } from '../components/NavBar'
 import { HomeShelf } from './Home'
-import { type Direction, focus, OWN_DIRECTION_EVENT } from '../input/focus'
+import { toast } from '../components/Toast'
+import { type Direction, FAVORITE_EVENT, focus, OWN_DIRECTION_EVENT } from '../input/focus'
 import { play } from '../input/sounds'
 import { useGameSelected } from './ListView'
+import { HOME_CHANGED_EVENT } from './Settings'
 
 /** Names shown in each column at once; the window follows the cursor. */
 const ROWS = 5
@@ -23,7 +25,7 @@ const place = { column: 0, rows: [0, 0] }
 export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
   const played = data.recents.length > 0
   const columns: { id: string; name: string; items: RecentItem[]; empty: string }[] = [
-    { id: 'recent', name: played ? 'Recent' : 'Your games', items: played ? data.recents : data.yourGames, empty: 'Nothing played yet.' },
+    { id: 'recent', name: played ? 'Recent' : 'Your games', items: played ? data.recents : data.yourGames, empty: 'No games yet.' },
     { id: 'favorites', name: 'Favorites', items: data.favoriteGames ?? [], empty: 'Press Y on a game to make it a favorite.' }
   ]
   const [column, setColumn] = useState(() => (columns[place.column].items.length ? place.column : columns.findIndex((c) => c.items.length) === -1 ? 0 : columns.findIndex((c) => c.items.length)))
@@ -41,6 +43,24 @@ export function HomeList({ data, onNavigate }: { data: HomeData; onNavigate: (sc
     const i = at(column)
     preloadCovers([list[i + 1], list[i - 1]].map((g) => g && (g.box ?? g.cover)))
   }, [column, rows, data])
+
+  // Y stars the highlighted game (or unstars it), as in its own tab; Home reloads, so Favorites shows
+  // it at once. (Home had no handler for a game's Y: only Favorite Apps', in App.)
+  useEffect(() => {
+    const onFavorite = (event: Event): void => {
+      const el = (event as CustomEvent<HTMLElement>).detail
+      const id = el?.dataset.itemId
+      if (!id || el.dataset.appId || !el.closest('.home-list')) return
+      const name = el.getAttribute('aria-label') ?? 'Game'
+      window.steamtv.toggleFavorite(id).then((on) => {
+        play(on ? 'favorite' : 'move')
+        toast(on ? `Added ${name} to Favorites` : `Removed ${name} from Favorites`)
+        window.dispatchEvent(new Event(HOME_CHANGED_EVENT))
+      })
+    }
+    window.addEventListener(FAVORITE_EVENT, onFavorite)
+    return () => window.removeEventListener(FAVORITE_EVENT, onFavorite)
+  }, [])
 
   useEffect(() => {
     if (!owning) return

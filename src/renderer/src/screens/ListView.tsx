@@ -147,7 +147,8 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     const onDirection = (event: Event): void => {
       const direction = (event as CustomEvent<Direction>).detail
       if (direction === 'left') return openPanel('lists')
-      if (direction === 'right') return openPanel('filters')
+      // No filters (More): right does nothing, rather than bring out an empty panel.
+      if (direction === 'right') return menus.length ? openPanel('filters') : undefined
       const step = direction === 'down' ? 1 : -1
       if (direction === 'up' && at === 0) {
         const tab = document.querySelector<HTMLElement>('.nav .nav-tab.active')
@@ -161,7 +162,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
     }
     window.addEventListener(OWN_DIRECTION_EVENT, onDirection)
     return () => window.removeEventListener(OWN_DIRECTION_EVENT, onDirection)
-  }, [owning, at, items.length])
+  }, [owning, at, items.length, menus.length])
 
   const side = (
     <>
@@ -266,7 +267,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             </>
           )}
           <span className="list-hint">
-            <DpadIcon leftRight /> Lists and filters
+            <DpadIcon leftRight /> {menus.length ? 'Lists and filters' : 'Lists'}
           </span>
         </p>
       </div>
