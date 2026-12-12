@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor'
 
 interface Spec {
   url: string
@@ -121,6 +121,19 @@ const SPECS: Record<TvKind, Spec> = {
     // Modelled pure white: the DMG's warm grey-beige (Henry).
     tint: { body: 0xb8b3a4 },
     tone: 0.8
+  },
+  gameboycolor: {
+    // The backdrops' Game Boy Color (background/products.ts), on its back like the Game Boy's: stood up. Its
+    // screen's a flat plate (at 0.0386) whose UVs the asset build pruned: the picture's laid just over it.
+    url: 'private/gameboycolor.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    screenMaterial: 'M_Screen',
+    standUp: Math.PI / 2,
+    overlay: 0.0388,
+    tone: 0.8
   }
 }
 
@@ -139,7 +152,8 @@ const ERA: Record<string, TvKind> = {
   ps2: 'flat', gamecube: 'flat', xbox: 'flat', wii: 'flat', ps3: 'flat', ps4: 'flat', ps5: 'flat', xbox360: 'flat',
   xboxone: 'flat', wiiu: 'flat', switch: 'flat', steam: 'flat',
   // The handhelds: themselves.
-  gb: 'gameboy'
+  gb: 'gameboy',
+  gbc: 'gameboycolor'
 }
 
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
