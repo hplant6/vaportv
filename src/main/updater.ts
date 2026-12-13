@@ -23,7 +23,7 @@ import type { Config } from './config'
 // Only a download signed with that key is installed, so a release put up by anyone else
 // (a stolen GitHub login, say) is never offered, and a changed download never swapped in.
 
-const RELEASES = 'https://api.github.com/repos/hplant6/vaportv/releases?per_page=30'
+const RELEASES = 'https://api.github.com/repos/hplant6/pistontv/releases?per_page=30'
 // Still vaporTV.AppImage after the rename to pistonTV (2026-12-06): every copy already out there
 // looks for this name in the latest release, so it can't change without stranding them.
 const ASSET = 'vaporTV.AppImage'

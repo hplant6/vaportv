@@ -1,6 +1,6 @@
 {
   "name": "steamtv",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "private": true,
   "description": "pistonTV: an Android TV-style front end for SteamOS",
   "main": "./out/main/index.js",

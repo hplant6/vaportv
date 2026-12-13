@@ -6,6 +6,11 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 0.20.1
+
+### Changed
+- **pistonTV is moving to github.com/hplant6/pistontv.** This update points pistonTV there, so the next updates (starting with 1.0.0) arrive from its new home as usual. Nothing else changes.
+
 ## 0.20.0
 
 ### Added
