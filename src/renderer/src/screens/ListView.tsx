@@ -268,6 +268,13 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
           <div className="list-about" key={`about-${keyOf(item)}`}>
             {/* Each fact whole: a long line breaks between them, never inside one. No console: its logo is right above (Henry). */}
             <p className="list-facts">
+              {/* A favourite says so first, in gold (Henry 2026-12-13: list view had no way to tell). */}
+              {item.favorite && (
+                <span>
+                  <span className="list-fact list-favorite">★ Favourite</span>
+                  {selected.facts.length > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
+                </span>
+              )}
               {selected.facts.map((fact, i) => (
                 <span key={i}>
                   {i > 0 && <span className="list-fact-dot">{"  ·  "}</span>}
@@ -289,6 +296,11 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
             return (
               <li key={keyOf(next)} className="list-name" data-d={d < 0 ? 'past' : d === 0 ? 'title' : d > UPCOMING ? 'next' : 'row'} style={style}>
                 {next.title}
+                {next.favorite && (
+                  <span className="list-name-star" aria-label="Favourite">
+                    ★
+                  </span>
+                )}
               </li>
             )
           })}

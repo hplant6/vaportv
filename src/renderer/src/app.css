@@ -9069,6 +9069,17 @@ button {
 }
 
 /* Leaving the top of the list (the new title): fading as it slides up out of the first row. */
+/* A favourite: its star in gold, after the name below the title, and first in the title's facts. */
+.list-name-star {
+  margin-left: 14px;
+  font-size: 0.8em;
+  color: var(--color-accent-line);
+}
+
+.list-favorite {
+  color: var(--color-accent-line);
+}
+
 .list-name[data-d='title'] {
   opacity: 0;
 }
