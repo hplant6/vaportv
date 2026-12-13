@@ -439,6 +439,13 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     window.steamtv.setSleepOnControllerOff(on).then(() => window.dispatchEvent(new Event(SLEEP_SETTING_EVENT)))
   }
 
+  const toggleSteamTrailers = (): void => {
+    if (!settings) return
+    const on = !settings.steamTrailers
+    setSettings({ ...settings, steamTrailers: on })
+    void window.steamtv.setSteamTrailers(on)
+  }
+
   const toggleSleepWarning = (): void => {
     if (!settings) return
     const on = !settings.sleepWarning
@@ -941,6 +948,30 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <KeyHelp url={KEY_SERVICES.steamgriddb.url} steps={KEY_SERVICES.steamgriddb.steps} />
           <div className="setting-list" data-focus-memory="settings-key">
             {settings && <KeyRow service="SteamGridDB" hint={settings.steamGridDbKeyHint} onSave={saveKey} />}
+          </div>
+        </div>
+
+        <div className="settings-group">
+          <h3 className="settings-heading display">Steam trailers</h3>
+          <p className="settings-help">Installed Steam games' trailers, from Steam's store, play in the list view (36 seconds, about 6 MB a game).</p>
+          <div className="setting-list">
+            {settings && (
+              <button
+                className={`setting-row${settings.steamTrailers ? ' on' : ''}`}
+                tabIndex={-1}
+                role="switch"
+                aria-checked={settings.steamTrailers}
+                aria-label="Get Steam trailers"
+                data-focusable=""
+                data-select-sound="move"
+                onClick={toggleSteamTrailers}
+              >
+                <span className="toggle" aria-hidden="true">
+                  <span className="toggle-knob" />
+                </span>
+                <span className="setting-name display">Get Steam trailers</span>
+              </button>
+            )}
           </div>
         </div>
 

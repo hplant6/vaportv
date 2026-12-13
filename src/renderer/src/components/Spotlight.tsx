@@ -22,6 +22,13 @@ function details(id: string): Promise<SpotlightDetails> {
   return found
 }
 
+/** Whose details changed since asked (a Steam trailer arrived): forgotten, and the hooks showing them ask again. */
+const changed = new Set<(id: string) => void>()
+window.steamtv.onSpotlightChanged?.((id) => {
+  known.delete(id)
+  for (const hear of changed) hear(id)
+})
+
 /** The item's details, once the cursor's settled on it ({} until then, and for ones without). */
 function useDetails(item: RecentItem | null): SpotlightDetails {
   return useDetailsState(item)[0]
@@ -30,6 +37,13 @@ function useDetails(item: RecentItem | null): SpotlightDetails {
 /** The item's details and whether they've arrived yet (the logo's place waits for them, rather than showing the name first). */
 export function useDetailsState(item: RecentItem | null): [SpotlightDetails, boolean] {
   const [shown, setShown] = useState<{ id: string; details: SpotlightDetails } | null>(null)
+  const [fresh, setFresh] = useState(0)
+  useEffect(() => {
+    if (!item) return
+    const hear = (id: string): void => (id === item.id ? setFresh((n) => n + 1) : undefined)
+    changed.add(hear)
+    return () => void changed.delete(hear)
+  }, [item])
   useEffect(() => {
     if (!item) return
     let live = true
@@ -38,7 +52,7 @@ export function useDetailsState(item: RecentItem | null): [SpotlightDetails, boo
       live = false
       clearTimeout(timer)
     }
-  }, [item])
+  }, [item, fresh])
   return shown && item && shown.id === item.id ? [shown.details, true] : [{}, false]
 }
 

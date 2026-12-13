@@ -1,3 +1,4 @@
+import { fillSteamTrailers } from './steamTrailers'
 import { startArtJob } from '../artProgress'
 import { stat } from 'node:fs/promises'
 import type { CollectionRow, LibraryTab, RecentItem } from '../../shared/types'
@@ -123,6 +124,8 @@ export async function loadSteamTab(config: Config, favorites?: string[]): Promis
   const collections = (await readCollections(userDir)).filter(isSupported)
 
   const games = await steamGames(root, userDir)
+  // Their trailers, for the list view's board and TV, fetched in the background (Settings can turn it off).
+  if (config.steamTrailers !== false) fillSteamTrailers(games.map((game) => game.appid))
   const shortcuts = await shortcutTabGames(config, userDir)
   const favs = favorites ?? (await readFavorites())
   // Steam games and non-Steam shortcuts side by side, each made into a card its own way.

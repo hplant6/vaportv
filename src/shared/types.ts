@@ -879,6 +879,8 @@ export interface Settings {
   sleepOnControllerOff: boolean
   /** With sleepOnControllerOff: a few seconds' warning first, cancelled by switching it back on. */
   sleepWarning: boolean
+  /** Installed Steam games' trailers fetched from Steam's store for the list view (default on). */
+  steamTrailers: boolean
   /** What each controller button does. */
   controls: Controls
   /** The two-button presses: close, sound off, Report a problem. */
@@ -1509,6 +1511,8 @@ export interface SteamTvApi {
   }
   /** The Shelf's details for a card (by its id), as far as they're known. */
   spotlight(id: string): Promise<SpotlightDetails>
+  /** A game's details changed (a Steam trailer arrived): asked again when next wanted. */
+  onSpotlightChanged(callback: (id: string) => void): () => void
   /** Whether ES-DE has scraped descriptions or media on this box (Settings offers the Shelf only then). */
   esdeAvailable(): Promise<boolean>
   /** A GitHub issue link (and its QR code) for a bug report. */
@@ -1690,6 +1694,7 @@ export interface SteamTvApi {
   /** Adds an app to Home's Favorite Apps or takes it off; resolves with whether it's now a favorite. */
   toggleFavoriteApp(id: string): Promise<boolean>
   setSleepWarning(on: boolean): Promise<void>
+  setSteamTrailers(on: boolean): Promise<void>
   /** Google Photos add-on (screensaver photos). */
   googlePhotos: {
     status(): Promise<GooglePhotosStatus>

@@ -6,9 +6,10 @@ import type { Config } from './config'
 import { artUrl } from './library/art'
 import type { EmulatedGame } from './library/emulated'
 import { defaultMedia, gameMedia, gameText } from './library/esde'
+import { steamTrailer, wantSteamTrailer } from './library/steamTrailers'
 import { libretroSnap } from './library/libretroSnaps'
 import { emulatedGames, hasSteam, steamRoot } from './library/recents'
-import { activeUserDir, steamGameHero } from './library/steam'
+import { activeUserDir, steamGameHero, steamGames } from './library/steam'
 
 // The Spotlight layout's big picture, logo and description for the game the cursor's on, asked
 // for once the cursor settles. Steam games (and games added to Steam): their hero banner and logo
@@ -105,8 +106,28 @@ export async function spotlightDetails(config: Config, id: string): Promise<Spot
   return {
     backdrop: art.hero && artUrl(art.hero),
     logo: art.logo && artUrl(art.logo),
-    description
+    description,
+    ...(kind === 'steam' ? await steamVideo(config, appid) : {})
   }
+}
+
+/**
+ * A Steam game's clip for the board and TV: ES-DE's, where it scraped one (by the game's name), else the trailer
+ * pistonTV fetched from Steam's store (library/steamTrailers.ts; asked for first now, if it hasn't one yet), else the
+ * Steam commercial (the Alpha theme's default media) meanwhile.
+ */
+async function steamVideo(config: Config, appid: string): Promise<Pick<SpotlightDetails, 'video' | 'videoIsDefault'>> {
+  const root = steamRoot(config)
+  const userDir = await activeUserDir(root)
+  const game = userDir ? (await steamGames(root, userDir).catch(() => [])).find((g) => g.appid === appid) : undefined
+  const id = `steam:${appid}`
+  const scraped = game ? (await gameMedia({ id, title: game.title, platform: 'steam' }, ['videos']).catch(() => ({}) as Awaited<ReturnType<typeof gameMedia>>)).videos : undefined
+  if (scraped) return { video: artUrl(scraped) }
+  const trailer = steamTrailer(appid)
+  if (trailer) return { video: artUrl(trailer) }
+  if (game && config.steamTrailers !== false) wantSteamTrailer(appid)
+  const commercial = defaultMedia({ id, platform: 'steam' }, 'videos')
+  return commercial ? { video: artUrl(commercial), videoIsDefault: true } : {}
 }
 
 // Console games: a screenshot of the game in play (the libretro thumbnails' Named_Snaps) as the

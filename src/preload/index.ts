@@ -144,6 +144,7 @@ const api: SteamTvApi = {
   setCombos: (combos) => ipcRenderer.invoke('settings:combos', combos),
   setKeys: (keys) => ipcRenderer.invoke('settings:keys', keys),
   setSleepWarning: (on) => ipcRenderer.invoke('settings:sleepWarning', on),
+  setSteamTrailers: (on) => ipcRenderer.invoke('settings:steamTrailers', on),
   art: {
     progress: () => ipcRenderer.invoke('art:progress'),
     onProgress: (callback) => {
@@ -387,6 +388,11 @@ const api: SteamTvApi = {
     }
   },
   spotlight: (id) => ipcRenderer.invoke('spotlight:details', id),
+  onSpotlightChanged: (callback) => {
+    const listener = (_event: Electron.IpcRendererEvent, id: string): void => callback(id)
+    ipcRenderer.on('spotlight:changed', listener)
+    return () => ipcRenderer.removeListener('spotlight:changed', listener)
+  },
   esdeAvailable: () => ipcRenderer.invoke('esde:available'),
   tabSections: {
     get: (tab) => ipcRenderer.invoke('tabSections:get', tab),

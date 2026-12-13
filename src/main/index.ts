@@ -42,6 +42,7 @@ import { listen, microphone, setVoiceHints, finishListening, stopListening, type
 import { answerPermission, claudeBin, claudeStatus, endClaude, interruptClaude, quietClaude, sendToClaude, setClaudeListeners, setClaudeVoice } from './claude'
 import { setJapaneseVoice, setSpeechListeners } from './speech'
 import { spotlightDetails } from './spotlight'
+import { onSteamTrailer, STEAM_TRAILERS, stopSteamTrailers } from './library/steamTrailers'
 import { defaultMediaRoot, hasEsdeData, mediaDir as esdeMediaDir } from './library/esde'
 import { SECTION_STYLES, type SectionStyle, type TabSection } from '../shared/tabSections'
 import { endTranslation, installVoice, japaneseVoiceInstalled, japaneseWav, quietTranslator, stopJapaneseVoice, saveTranslatorSettings, say, setTranslatorListeners, setTranslatorOpen, translate, translatorStatus } from './addons/translator'
@@ -279,6 +280,8 @@ registerBrowser(logInput)
 registerTerminal(toWindow, logInput)
 // The background artwork downloads, for the indicator in the corner.
 onArtProgress((progress) => win && !win.isDestroyed() && win.webContents.send('art:progress', progress))
+// A Steam game's trailer arrived: its details change (the list view's board picks it up).
+onSteamTrailer((appid) => win && !win.isDestroyed() && win.webContents.send('spotlight:changed', `steam:${appid}`))
 ipcMain.handle('art:progress', () => artProgress())
 // The Claude app's Japanese is said by the translator's voice too, once it's downloaded.
 if (EXTRAS) setJapaneseVoice((text) => (japaneseVoiceInstalled() ? japaneseWav(text) : Promise.resolve(null)), japaneseVoiceInstalled)
@@ -971,6 +974,7 @@ ipcMain.handle('settings:get', async (): Promise<Settings> => {
     musicFolder: musicFolder(config).replace(homedir(), '~'),
     sleepOnControllerOff: config.sleepOnControllerOff ?? false,
     sleepWarning: config.sleepWarning ?? true,
+    steamTrailers: config.steamTrailers ?? true,
     controls: resolveControls(config.controls),
     combos: resolveCombos(config.combos),
     keys: resolveKeys(config.keys),
@@ -1217,6 +1221,10 @@ ipcMain.handle('settings:combos', async (_event, combos: Combos) => {
 let closeCombo = DEFAULT_COMBOS.closeApp
 void loadConfig().then((config) => (closeCombo = resolveCombos(config.combos).closeApp))
 ipcMain.handle('settings:sleepWarning', (_event, on: boolean) => saveConfig({ sleepWarning: on }))
+ipcMain.handle('settings:steamTrailers', async (_event, on: boolean) => {
+  await saveConfig({ steamTrailers: on })
+  if (!on) stopSteamTrailers()
+})
 ipcMain.handle('settings:screensaverStyle', (_event, style: ScreensaverStyle) => saveConfig({ screensaverStyle: style }))
 ipcMain.handle('settings:screensaverClock', (_event, spot: ScreensaverClockSpot) => saveConfig({ screensaverClock: spot }))
 ipcMain.handle('settings:screensaverDetails', (_event, on: boolean) => saveConfig({ screensaverDetails: on }))
@@ -1565,7 +1573,7 @@ function settingsSummary(c: Config): Record<string, unknown> {
   const CHOICES = [
     'theme', 'backdrop', 'homeBackdrop', 'tabBackdrops', 'backdropTime', 'driftSpeed', 'tunnelColors', 'dotWaveColor', 'dotWaveSpeed', 'hexFieldColor', 'diamondColor', 'consoleBackdropQuality', 'spinningConsoles', 'studioMotion', 'backdropQuality', 'panelEffects', 'performanceDetected',
     'music', 'musicVolume', 'musicLevel', 'musicBar', 'musicVisualizer', 'musicCoverMotion', 'musicVisualizerPower', 'ambience', 'ambienceVolume', 'ambienceLevel', 'screensaverDelay', 'screensaverStyle', 'screensaverClock', 'introVideo',
-    'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
+    'claudeModel', 'claudeSpeak', 'sleepOnControllerOff', 'sleepWarning', 'steamTrailers', 'recentDays', 'recentLimit', 'welcomeSeen', 'favoritesLayout'
   ]
   for (const key of CHOICES) if (key in record) out[key] = choice(record[key])
   for (const [key, value] of Object.entries(record)) if (key.endsWith('Layout') && !(key in out)) out[key] = choice(value)
@@ -1641,7 +1649,7 @@ app.whenReady().then(async () => {
   // Local files the page may load: game art, the background-music folder and screensaver photos.
   // ES-DE's media folder (box art, fanart, logos, screenshots it scraped) too: where it is is read once here.
   const esdeMedia = await esdeMediaDir()
-  handleArtScheme(() => [esdeMedia, defaultMediaRoot(), join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
+  handleArtScheme(() => [esdeMedia, defaultMediaRoot(), STEAM_TRAILERS, join(root, 'appcache'), join(root, 'userdata'), ART_CACHE, CUSTOM_TILES, ps3.hdd0, ps3.discs, musicFolder(config), INTRO_FOLDER, BACKDROP_FOLDER, MUSIC_COVERS, ARTIST_PHOTOS, ...screensaverFolders(config)], wasOpened)
   media.handleMediaScheme()
   if (setupMode) return createWindow()
   if (EXTRAS) startDriveSync()

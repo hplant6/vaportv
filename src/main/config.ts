@@ -20,6 +20,8 @@ export interface MediaAccount {
 }
 
 export interface Config {
+  /** Fetch installed Steam games' trailers from Steam's store for the list view (default on; about 6 MB a game). */
+  steamTrailers?: boolean
   /** Each game tab's sections (its Customize window): their order, style, and which are hidden. */
   tabSections?: Record<string, import('../shared/tabSections').TabSection[]>
   /** The translator's people, wording and voice (an extra). */
