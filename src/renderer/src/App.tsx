@@ -55,6 +55,7 @@ import { OPEN_SCREEN_EVENT, type Screen } from './components/NavBar'
 import { toast, Toast } from './components/Toast'
 import { VolumeOsd } from './components/VolumeOsd'
 import { Apps } from './screens/Apps'
+import { BlankMedia } from './screens/BlankMedia'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
 import { Library } from './screens/Library'
@@ -343,6 +344,7 @@ export function App() {
       {screen === 'more' && <More onNavigate={setScreen} />}
       {screen === 'media' && <MediaTab onNavigate={setScreen} />}
       {screen === 'music' && <MusicTab onNavigate={setScreen} />}
+      {import.meta.env.DEV && screen === 'blanks' && <BlankMedia onNavigate={setScreen} />}
       {screen === 'switch' && home && (
         <Library
           screen="switch"
