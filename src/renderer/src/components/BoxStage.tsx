@@ -616,9 +616,11 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       shownConsole = console
       // A Sega clamshell's: the black case under its clear sleeve.
       // Every blank case with Henry's stickers on (stickers.ts), once they're on.
-      const stuck = (made: KeepCase, then: (made: KeepCase) => void): void => {
-        void withStickers(made, title).then((m) => (wanted === id ? then(m) : undefined))
+      const stuck = (made: KeepCase, then: (made: KeepCase) => void, noBoxes = true): void => {
+        void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
       }
+      // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
+      const covered = (made: KeepCase, then: (made: KeepCase) => void): void => stuck(made, then, false)
       if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
       // An album's: a record with a white label in a worn black jacket.
       if (!url && console === 'music') {
@@ -658,14 +660,18 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
         // An album: its record, half out of its jacket, in a clear sleeve (as wide as the square sleeve was).
         // Sega's plastic clamshell: its own proportions, the cover cropped to them.
-        if (isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
+        if (isClamshell(console)) return covered(makeClamshell(loaded.image, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
         // A cartridge system's cardboard box: today's size and depth, printed card.
         if (isCardboard(console)) {
           const height = Math.min(1, 0.8 / loaded.aspect)
-          return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
+          return covered(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
         }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
-        swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)) : makeBox(loaded, console))
+        if (!look || !model) return swap(makeBox(loaded, console))
+        const made = makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)
+        // Games' cases only: a film's tape sleeve stays as printed.
+        if (look.model === 'vhs') return swap(makeKeepBox(made))
+        covered(made, (m) => swap(makeKeepBox(m)))
       })
     }
 

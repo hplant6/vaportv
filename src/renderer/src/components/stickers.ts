@@ -56,7 +56,7 @@ interface Placed {
 }
 
 /** The stickers for `title` on a front `w` × `h` mm. */
-function layout(all: Sticker[], title: string, w: number, h: number): Placed[] {
+function layout(all: Sticker[], title: string, w: number, h: number, noBoxes: boolean): Placed[] {
   const random = seeded(`stickers:${title}`)
   const pick = (kind: Kind): Sticker | null => {
     const of = all.filter((s) => s.kind === kind)
@@ -69,7 +69,7 @@ function layout(all: Sticker[], title: string, w: number, h: number): Placed[] {
   const tilt = (degrees: number): number => ((random() * 2 - 1) * degrees * Math.PI) / 180
   const badge = pick('badge')
   const price = pick('price')
-  const noBox = pick('no-box')
+  const noBox = noBoxes ? pick('no-box') : null
   if ((random() < 0.5 || !noBox) && badge && price) {
     // A badge with a price under it, in a corner: a few mm in from the edges, their middles on one line, each a little askew.
     const [bw, bh] = size(badge)
@@ -100,17 +100,18 @@ function layout(all: Sticker[], title: string, w: number, h: number): Placed[] {
 }
 
 /**
- * `made`, a blank case, with its stickers on its front (as it is where this build hasn't Henry's stickers, or the case
- * says nowhere for them).
+ * `made` with its stickers on its front (as it is where this build hasn't Henry's stickers, or the case says nowhere
+ * for them). A blank case's can be a no-box sticker; a game's own cover only ever gets a badge and its price (Henry
+ * 2026-12-13: "turn them on, except for the no box variants").
  */
-export async function withStickers(made: KeepCase, title: string): Promise<KeepCase> {
+export async function withStickers(made: KeepCase, title: string, noBoxes = true): Promise<KeepCase> {
   const front = made.front
   if (!front) return made
   const all = await loadStickers()
   if (!all.length) return made
   const w = front.width / front.perMm
   const h = front.height / front.perMm
-  const placed = layout(all, title, w, h)
+  const placed = layout(all, title, w, h, noBoxes)
   if (!placed.length) return made
   // The sheet: the front's shape, 1536 px on its longer side.
   const px = 1536 / Math.max(w, h)
