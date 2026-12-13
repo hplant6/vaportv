@@ -21,8 +21,8 @@ import { loadModel } from '../background/product/scene'
 interface CaseLook {
   /** Which model: the keep case (DVD-style) or the CD jewel case. */
   model: CaseModel
-  /** A jewel case's tray. */
-  tray?: number
+  /** A jewel case's tray: its colour, or clear plastic (Henry 2026-12-13: PlayStation's, Dreamcast's). */
+  tray?: number | 'clear'
   /** A jewel case's spine bar (the tray's ribbed strip down the left of the front): its plastic, black unless said. */
   hinge?: number
   /**
@@ -100,10 +100,10 @@ const CASES: Record<string, CaseLook> = {
   psp: { ...CLEAR, size: [168, 99, 14], band: '#111114', bandText: '#ffffff', label: 'PSP', ...dark },
   psvita: { ...BLUE, size: [135, 105, 12], band: '#1f56d6', bandText: '#ffffff', label: 'PS Vita', ...dark },
   // CD systems: jewel cases, black trays (the plan's table).
-  psx: { ...JEWEL_CLEAR, tray: 0x141416, prints: ['ps1-spine', 'ps1-spine'], band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
+  psx: { ...JEWEL_CLEAR, tray: 'clear', prints: ['ps1-spine', 'ps1-spine'], band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
   saturn: { ...JEWEL_CLEAR, size: LONG_JEWEL, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
   segacd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA CD', ...dark },
-  dreamcast: { ...JEWEL_CLEAR, tray: 0x141416, prints: ['dreamcast-white', 'dreamcast-black'], band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
+  dreamcast: { ...JEWEL_CLEAR, tray: 'clear', prints: ['dreamcast-white', 'dreamcast-black'], band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
   tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
   // Henry's coming systems, on the standard case: the Neo Geo CD's, and the PC-FX's with its white spine bar.
   neogeocd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'NEO GEO CD', ...dark },
@@ -528,10 +528,14 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Insert = new THREE.MeshStandardMaterial({ color: look.colour, roughness: Math.max(look.roughness, 0.35), metalness: 0, side: THREE.DoubleSide, envMap })
     materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
   } else if (model.model === 'jewel') {
-    materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
+    materials.Tray =
+      look.tray === 'clear'
+        ? new THREE.MeshStandardMaterial({ color: 0xe8edf3, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false, envMap })
+        : new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     // The spine bar: its plastic; or, with a print (Henry: the ribs are the print's, inside the case), none: the
     // case's own clear front over the print.
-    if (!(spinePrint && image)) materials.Hinge = new THREE.MeshStandardMaterial({ color: look.hinge ?? look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
+    // A clear-spined case's blank has none either (its print is a game's).
+    if (!look.prints) materials.Hinge = new THREE.MeshStandardMaterial({ color: look.hinge ?? (typeof look.tray === 'number' ? look.tray : 0x141416), roughness: 0.45, metalness: 0, envMap })
     if (image) {
       // A long box's sheets are taller by as much as the case (the booklet 122 × 119 in the standard case; the back insert 154 × 120).
       const extra = mmH - JEWEL[0]
