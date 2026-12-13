@@ -41,7 +41,7 @@ import { setTabView, type TabLayout, useTabLayout, useTabView } from "../theme";
 // playlists made in pistonTV. Changes are kept as they're made.
 
 interface Props {
-  tab: LayoutTab;
+  tab: LayoutTab | "apps";
   label: string;
   /** Every list the tab has, shown or not (games, or the Video tab's films and shows). */
   lists: SideList<unknown>[];
@@ -64,7 +64,7 @@ interface Props {
 }
 
 /** What the tab's first group holds, under its heading. */
-function libraryNote(tab: LayoutTab): string {
+function libraryNote(tab: LayoutTab | "apps"): string {
   if (tab === "media") return "From your folders and media servers";
   if (tab === "music") return "From your music";
   return "Made by pistonTV";
@@ -158,7 +158,7 @@ function ViewPage({ tab, label }: { tab: string; label: string }) {
  * Customize → Backdrop: this tab's own backdrop, or the default (Settings → Backdrop, where each
  * one's options are). It changes behind the window as it's chosen.
  */
-function BackdropPage({ tab, label }: { tab: LayoutTab; label: string }) {
+function BackdropPage({ tab, label }: { tab: LayoutTab | "apps"; label: string }) {
   const [state, setState] = useState<{
     own: BackdropStyle | null;
     fallback: BackdropStyle;
@@ -513,7 +513,7 @@ export function TabCustomize({
                     if (!list) return null;
                     // Each group's heading above its first row. What a tab brings in has one of its own where
                     // it's named (Steam, Arcade); elsewhere it goes on under the library's.
-                    const brought = BROUGHT[tab];
+                    const brought = tab === "apps" ? undefined : BROUGHT[tab];
                     const kind = (id: string): string =>
                       !brought && sectionGroup(id) === "brought"
                         ? "library"

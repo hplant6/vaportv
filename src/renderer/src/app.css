@@ -4858,6 +4858,12 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Apps beside its bar (Henry 2026-12-13): three tiles across the room left; without the bar, four across as before. */
+.side-layout:not(.closed) .side-grid .favorites-grid {
+  --tile-cols: 3;
+  --tile-w: calc((var(--side-grid-w) - (var(--tile-cols) - 1) * var(--card-gap)) / var(--tile-cols));
+}
+
 /* Beside the bar, five portrait cards fill the width at about the carousels' size (same shape),
    the card gap apart; without the bar, they're the carousels' size, six across. */
 .side-layout:not(.closed) .poster-grid {
