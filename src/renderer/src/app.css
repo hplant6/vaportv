@@ -9110,12 +9110,16 @@ button {
    round it for the turn, the float and the shadow. */
 .list-box {
   position: absolute;
-  /* Both pieces, the box and the video board in front of its lower left (BoxStage places them). */
-  left: 990px;
+  /* Both pieces, the box and the video board in front of its lower left (BoxStage places them). The scene is
+     framed for 930×960 at 990,82; the canvas runs 320px further left and 38px lower, to the screen's bottom
+     (BoxStage's BLEED), so shadows and consoles reaching past that frame aren't cut off in a straight line
+     (Henry 2026-12-13). Its left end fades out, so nothing can end at an edge. */
+  left: 670px;
   top: 82px;
-  width: 930px;
-  height: 960px;
+  width: 1250px;
+  height: 998px;
   pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 240px);
 }
 
 /* "◀▶ Lists and filters", on the count's line after the numbers. */
@@ -9446,5 +9450,6 @@ button {
    foot (920px), its right edge where the others' is. */
 .home-list .list-box {
   transform: scale(0.61);
-  transform-origin: 820px 803px;
+  /* The same point as before the canvas bled 320px left. */
+  transform-origin: 1140px 803px;
 }

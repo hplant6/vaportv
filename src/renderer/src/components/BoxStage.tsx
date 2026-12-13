@@ -260,6 +260,9 @@ interface Props {
   noConsole?: boolean
 }
 
+/** How far the canvas runs past the frame the scene is laid out in (CSS .list-box), so shadows aren't cut off. */
+const BLEED = { left: 320, bottom: 38 }
+
 // The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
 // in front of the box's lower left, as Alpha places them. World units: 1 = 702px at the box.
 const BOX_X = 0.155
@@ -421,7 +424,12 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.VSMShadowMap
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(30, canvas.clientWidth / canvas.clientHeight, 0.1, 20)
+    // Framed for the 930×960 the scene was laid out in; the canvas bleeds past it left and down (CSS .list-box),
+    // drawn as more of the same view rather than a wider one, so nothing moves.
+    const frameW = canvas.clientWidth - BLEED.left
+    const frameH = canvas.clientHeight - BLEED.bottom
+    const camera = new THREE.PerspectiveCamera(30, frameW / frameH, 0.1, 20)
+    camera.setViewOffset(frameW, frameH, -BLEED.left, 0, canvas.clientWidth, canvas.clientHeight)
     // A little to the right of and above the board, looking at it: the cover faces left (towards
     // the list), its right and top edges just show.
     camera.position.set(0.22, 0.3, 2.55)
