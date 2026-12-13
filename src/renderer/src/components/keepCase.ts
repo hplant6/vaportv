@@ -500,8 +500,9 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
   } else if (model.model === 'jewel') {
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
-    // The spine bar: its plastic, or clear with the print behind it.
-    materials.Hinge = spinePrint && image ? shell : new THREE.MeshStandardMaterial({ color: look.hinge ?? look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
+    // The spine bar: its plastic; or, with a print (Henry: the ribs are the print's, inside the case), none: the
+    // case's own clear front over the print.
+    if (!(spinePrint && image)) materials.Hinge = new THREE.MeshStandardMaterial({ color: look.hinge ?? look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     if (image) {
       // A long box's sheets are taller by as much as the case (the booklet 122 × 119 in the standard case; the back insert 154 × 120).
       const extra = mmH - JEWEL[0]
