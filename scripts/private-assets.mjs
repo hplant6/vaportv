@@ -187,8 +187,10 @@ if (sleeves.length) {
 //     unbranded), baked into the list view's sleeve layout (back | spine | front | inside).
 //   box-papers: Henry's black card texture (henry-texture.png, cut to 1600 px), a cartridge game's plain black box.
 //   record-blanks: Henry's worn black LP jacket (vinyl-1.png, 1024 px, its torn edges see-through), an album's.
+//   jewel-spines: Henry's prints behind a clear jewel case spine bar (2026-12-13; game\textures): PlayStation's, and
+//     Dreamcast's white and black (picked by the cover), by name.
 // None in the public release (VAPORTV_PUBLIC=1).
-for (const [dir, name] of [['vhs-blanks', 'blank VHS sleeves'], ['box-papers', 'black box papers'], ['record-blanks', 'blank record jackets']]) {
+for (const [dir, name] of [['vhs-blanks', 'blank VHS sleeves'], ['box-papers', 'black box papers'], ['record-blanks', 'blank record jackets'], ['jewel-spines', 'jewel case spine prints']]) {
   const from = join(SOURCE, dir)
   const files = process.env.VAPORTV_PUBLIC !== '1' && existsSync(from) ? (await readdir(from)).filter((f) => f.endsWith('.webp')).sort() : []
   if (!files.length) continue

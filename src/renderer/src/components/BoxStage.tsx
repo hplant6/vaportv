@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
+import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor } from './keepCase'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
@@ -309,7 +309,8 @@ const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3d
 const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 /** A system's case larger in the scene than its shape allows (a wide box is held to a tall one's width), and moved
  *  across to keep it on the stage. */
-const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 } }
+// Saturn's long box a little in from the screen's right edge (Henry: the SNES box was cut off there).
+const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 }, saturn: { scale: 1, dx: -0.04 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
@@ -614,7 +615,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         })
         return
       }
-      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(([loaded, model, logo]) => {
+      void Promise.all([loadCover(url), look ? loadKeepCase(look.model) : null, isCardboard(console) ? loadCardboardLogo(console) : null]).then(async ([loaded, model, logo]) => {
+        if (wanted !== id) return
+        // A clear spine bar's print (PlayStation's, Dreamcast's), chosen by the cover.
+        const print = await spinePrintFor(look, loaded?.image ?? null)
         if (wanted !== id) return
         if (!loaded) return swap(null)
         // A disc system's case when the model's here; else (anyone else's build) the plain box.
@@ -627,7 +631,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
           return swap(makeKeepBox(makeCardboardBox(loaded.image, console, title, height * loaded.aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
         }
         if (console === 'music') return swap(makeKeepBox(makeRecord(loaded.image, title, 0.8 / (1 + DISC_OUT), roomTexture()), true))
-        swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture())) : makeBox(loaded, console))
+        swap(look && model ? makeKeepBox(makeKeepCase(model, look, loaded.image, title, roomTexture(), undefined, print)) : makeBox(loaded, console))
       })
     }
 

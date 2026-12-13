@@ -23,6 +23,13 @@ interface CaseLook {
   model: CaseModel
   /** A jewel case's tray. */
   tray?: number
+  /** A jewel case's spine bar (the tray's ribbed strip down the left of the front): its plastic, black unless said. */
+  hinge?: number
+  /**
+   * A jewel case whose spine bar is clear, a print behind it (Henry 2026-12-13: PlayStation's, Dreamcast's): the prints'
+   * names (private/jewel-spines/<name>.webp). Two: the first (a white band) for a cover light down its left edge, else the second.
+   */
+  prints?: string[]
   colour: number
   /** Below 1: translucent plastic. */
   opacity: number
@@ -42,6 +49,21 @@ export type CaseModel = 'keep' | 'jewel' | 'vhs'
 const DVD: [number, number, number] = [190, 135, 14]
 /** A CD jewel case: 125 high, 142 wide (with the hinge), 10 deep. */
 const JEWEL: [number, number, number] = [125, 142, 10]
+/**
+ * Saturn's long box (Henry 2026-12-13; the Sega CD's games, their covers square, in the standard case): the same case, about twice as tall and twice as thick, as wide.
+ * 220 high from his straight-on photo of an empty one (1.55 times its width); a game's own as tall as its cover needs
+ * (jewelSize). Its games from Japan and Europe came in the standard case: a cover about square gets that.
+ */
+const LONG_JEWEL: [number, number, number] = [220, 142, 20]
+
+/** A case's size for this cover: a long box's as tall as the cover's shape asks (its booklet 122 wide), or the standard case's for a square one. */
+function jewelSize(look: CaseLook, image: HTMLImageElement | null): [number, number, number] {
+  if (look.model !== 'jewel' || look.size === JEWEL || !image) return look.size
+  const aspect = image.naturalWidth / image.naturalHeight
+  if (aspect >= 0.8) return JEWEL
+  const booklet = 122 / aspect
+  return [Math.min(240, Math.max(160, JEWEL[0] + booklet - 119)), look.size[1], look.size[2]]
+}
 /** A VHS sleeve, as the model's proportions (a real one is about 194 × 107 × 26). */
 const VHS: [number, number, number] = [194, 107, 26.5]
 const BLU_RAY: [number, number, number] = [171, 135, 13]
@@ -78,11 +100,14 @@ const CASES: Record<string, CaseLook> = {
   psp: { ...CLEAR, size: [168, 99, 14], band: '#111114', bandText: '#ffffff', label: 'PSP', ...dark },
   psvita: { ...BLUE, size: [135, 105, 12], band: '#1f56d6', bandText: '#ffffff', label: 'PS Vita', ...dark },
   // CD systems: jewel cases, black trays (the plan's table).
-  psx: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
-  saturn: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
+  psx: { ...JEWEL_CLEAR, tray: 0x141416, prints: ['ps1-spine', 'ps1-spine'], band: '#0d0d0f', bandText: '#ffffff', label: 'PlayStation', ...dark },
+  saturn: { ...JEWEL_CLEAR, size: LONG_JEWEL, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA SATURN', ...dark },
   segacd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'SEGA CD', ...dark },
-  dreamcast: { ...JEWEL_CLEAR, tray: 0x141416, band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
+  dreamcast: { ...JEWEL_CLEAR, tray: 0x141416, prints: ['dreamcast-white', 'dreamcast-black'], band: '#f4f4f4', bandText: '#f26b1d', label: 'Dreamcast', ...light },
   tgcd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#ff8a1c', label: 'TurboGrafx-CD', ...dark },
+  // Henry's coming systems, on the standard case: the Neo Geo CD's, and the PC-FX's with its white spine bar.
+  neogeocd: { ...JEWEL_CLEAR, tray: 0x141416, band: '#0d0d0f', bandText: '#e8e8e8', label: 'NEO GEO CD', ...dark },
+  pcfx: { ...JEWEL_CLEAR, tray: 0x141416, hinge: 0xc9c9cc, band: '#f4f4f4', bandText: '#202024', label: 'PC-FX', ...light },
   // Films and shows (Video): a VHS tape in its sleeve; the cassette black.
   media: { model: 'vhs', colour: 0x161618, opacity: 1, roughness: 0.42, size: VHS, band: '#0d0d0f', bandText: '#e8e8e8', label: 'VHS', ...dark },
   // Henry: Steam's games in a plain black DVD case.
@@ -101,7 +126,7 @@ const SPINE_END = 0.5238
 const SHEET_ASPECT = 1.6718
 const SHEET_H = 1024
 
-type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
+type PartName = 'Case' | 'Insert' | 'Film' | 'Tray' | 'Hinge' | 'Cover' | 'Inlay' | 'Sleeve' | 'Tape'
 
 interface Template {
   model: CaseModel
@@ -133,6 +158,112 @@ function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
   return geometry
 }
 
+/** The jewel case's spine bar, in the unit cube: its right edge, and its front face's (Henry's prints fill that face). */
+const HINGE_LEFT = -0.499
+const HINGE_RIGHT = -0.41
+const HINGE_TOP = 0.49
+/** Just behind the bar's front (0.5), in front of its inner face (0.453): the print, seen through the clear bar. */
+const HINGE_PRINT_Z = 0.485
+
+/** `geometry`'s triangles in two: those `pick` doesn't take (by their corners' x), and those it does. */
+function splitTriangles(geometry: THREE.BufferGeometry, pick: (xs: number[]) => boolean): [THREE.BufferGeometry, THREE.BufferGeometry] {
+  const flat = geometry.index ? geometry.toNonIndexed() : geometry
+  const keep: number[] = []
+  const taken: number[] = []
+  const position = flat.attributes.position
+  for (let i = 0; i < position.count; i += 3) (pick([position.getX(i), position.getX(i + 1), position.getX(i + 2)]) ? taken : keep).push(i)
+  const build = (starts: number[]): THREE.BufferGeometry => {
+    const out = new THREE.BufferGeometry()
+    for (const [name, attr] of Object.entries(flat.attributes)) {
+      const a = attr as THREE.BufferAttribute
+      const array = new Float32Array(starts.length * 3 * a.itemSize)
+      starts.forEach((start, t) => {
+        for (let k = 0; k < 3; k++) for (let c = 0; c < a.itemSize; c++) array[(t * 3 + k) * a.itemSize + c] = a.getComponent(start + k, c)
+      })
+      out.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize))
+    }
+    return out
+  }
+  return [build(keep), build(taken)]
+}
+
+/**
+ * A taller, thicker jewel case from the standard one (Henry: the long box is the same case, bigger), in the unit cube of
+ * `size`. Not stretched whole: the case's detail (corners, hinge knuckles, rims) is in its top and bottom tenths, so the
+ * height goes into the plain runs between them and the disc's hub, which stays round; the depth into a band of the base's
+ * walls with next to nothing in it. The booklet and back insert, flat sheets, stretch evenly (their art not bent).
+ */
+function stretchJewel(geometry: THREE.BufferGeometry, part: PartName, size: [number, number, number]): THREE.BufferGeometry {
+  const [baseH, , baseD] = JEWEL
+  const [h, , d] = size
+  const extraH = (h - baseH) / baseH / 2
+  const extraD = (d - baseD) / baseD
+  // Height: the hub's middle kept, the runs from 0.15 to 0.42 out taking the extra, the ends moved by all of it.
+  const HUB = 0.15
+  const RUN = 0.42
+  const tall = (y: number): number => {
+    const a = Math.abs(y)
+    const out = a <= HUB ? a : a <= RUN ? HUB + (a - HUB) * (1 + extraH / (RUN - HUB)) : a + extraH
+    return Math.sign(y) * out
+  }
+  // Depth: the band from −0.32 to −0.2 (the base's walls) taking the extra; the front half and the base's back moved.
+  const BAND_BACK = -0.32
+  const BAND_FRONT = -0.2
+  const deep = (z: number): number => (z >= BAND_FRONT ? z + extraD / 2 : z <= BAND_BACK ? z - extraD / 2 : BAND_BACK - extraD / 2 + (z - BAND_BACK) * (1 + extraD / (BAND_FRONT - BAND_BACK)))
+  const out = geometry.clone()
+  const position = out.attributes.position as THREE.BufferAttribute
+  out.computeBoundingBox()
+  const top = Math.max(Math.abs(out.boundingBox!.min.y), Math.abs(out.boundingBox!.max.y))
+  const sheetScale = tall(top) / top
+  const flatSheet = part === 'Cover' || part === 'Inlay'
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i)
+    position.setY(i, (flatSheet ? y * sheetScale : tall(y)) / (1 + extraH * 2))
+    position.setZ(i, deep(position.getZ(i)) / (1 + extraD))
+  }
+  out.computeVertexNormals()
+  out.computeBoundingBox()
+  return out
+}
+
+const prints = new Map<string, Promise<HTMLImageElement | null>>()
+function loadPrint(name: string): Promise<HTMLImageElement | null> {
+  let print = prints.get(name)
+  if (!print) {
+    const image = new Image()
+    image.src = new URL(`private/jewel-spines/${name}.webp`, document.baseURI).href
+    print = image.decode().then(
+      () => image,
+      () => null
+    )
+    prints.set(name, print)
+  }
+  return print
+}
+
+/**
+ * The print behind a clear spine bar for `look`'s case with this cover (null: none, or this build hasn't Henry's prints).
+ * Two to choose from (Dreamcast's): the white one where the cover's left edge is light, as its own band is.
+ */
+export async function spinePrintFor(look: CaseLook | undefined, cover: HTMLImageElement | null): Promise<HTMLImageElement | null> {
+  if (!look?.prints || !cover) return null
+  const [light, dark] = look.prints
+  if (light === dark) return loadPrint(light)
+  const c = document.createElement('canvas')
+  c.width = 4
+  c.height = 32
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  // Its left 6%, top to bottom, squeezed to a few pixels: a band is light and even down its length (art to the edge, as
+  // Europe's covers are, isn't, however bright).
+  ctx.drawImage(cover, 0, 0, cover.naturalWidth * 0.06, cover.naturalHeight, 0, 0, 4, 32)
+  const data = ctx.getImageData(0, 0, 4, 32).data
+  const lum: number[] = []
+  for (let i = 0; i < data.length; i += 4) lum.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
+  const mean = lum.reduce((a, b) => a + b, 0) / lum.length
+  const spread = Math.sqrt(lum.reduce((a, b) => a + (b - mean) ** 2, 0) / lum.length)
+  return loadPrint(mean > 170 && spread < 35 ? light : dark)
+}
+
 const templates = new Map<CaseModel, Promise<Template | null>>()
 
 /** A case model, loaded once (null if it isn't in this build). */
@@ -162,6 +293,15 @@ export function loadKeepCase(model: CaseModel = 'keep'): Promise<Template | null
     const centre = bounds.getCenter(new THREE.Vector3())
     const size = bounds.getSize(new THREE.Vector3())
     for (const p of parts) p.geometry.translate(-centre.x, -centre.y, -centre.z).scale(1 / size.x, 1 / size.y, 1 / size.z)
+    if (model === 'jewel') {
+      // The tray's spine bar (its ribbed strip down the front's left edge) a part of its own, for its own plastic.
+      const tray = parts.find((p) => p.name === 'Tray')
+      if (tray) {
+        const [rest, bar] = splitTriangles(tray.geometry, (xs) => Math.max(...xs) < HINGE_RIGHT + 0.005)
+        tray.geometry = rest
+        parts.push({ name: 'Hinge', geometry: bar })
+      }
+    }
     return { model, parts }
   })().catch((err) => {
     console.warn(`case model ${model}:`, err)
@@ -248,8 +388,8 @@ function paintInsert(image: HTMLImageElement, look: CaseLook, title: string): HT
 
 /** The jewel case's booklet: 122 × 119 mm; the cover filling it, cropped (not stretched) where it's another shape. */
 const COVER_ASPECT = 122 / 119
-function paintCover(image: HTMLImageElement): HTMLCanvasElement {
-  const [canvas, ctx] = sheet(SHEET_H * COVER_ASPECT, SHEET_H)
+function paintCover(image: HTMLImageElement, aspect = COVER_ASPECT): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * aspect, SHEET_H)
   const { width: w, height: h } = canvas
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
   const iw = image.naturalWidth * scale
@@ -261,8 +401,8 @@ function paintCover(image: HTMLImageElement): HTMLCanvasElement {
 /** The jewel case's back insert, as its UVs lay it out: spine | back | spine (each spine this share of the width). */
 const INLAY_SPINE = 0.0512
 const INLAY_ASPECT = 154 / 120
-function paintInlay(image: HTMLImageElement, look: CaseLook, title: string): HTMLCanvasElement {
-  const [canvas, ctx] = sheet(SHEET_H * INLAY_ASPECT, SHEET_H)
+function paintInlay(image: HTMLImageElement, look: CaseLook, title: string, aspect = INLAY_ASPECT): HTMLCanvasElement {
+  const [canvas, ctx] = sheet(SHEET_H * aspect, SHEET_H)
   const { width: w, height: h } = canvas
   const spineW = Math.round(w * INLAY_SPINE)
   paintBack(ctx, image, title, spineW, w - spineW * 2, h)
@@ -326,8 +466,9 @@ export interface KeepCase {
  * `image` null: a blank case (a game with no cover; DVD and jewel cases), nothing printed (Henry 2026-12-12): a DVD case's
  * shell under its clear sleeve; a jewel case's clear lid and base over its tray, empty.
  */
-export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null, stockSleeve?: HTMLImageElement): KeepCase {
-  const [mmH, mmW, mmD] = look.size
+export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageElement | null, title: string, envMap: THREE.Texture | null, stockSleeve?: HTMLImageElement, spinePrint?: HTMLImageElement | null): KeepCase {
+  const size = jewelSize(look, image)
+  const [mmH, mmW, mmD] = size
   const aspect = mmW / mmH
   const height = Math.min(1, 0.8 / aspect)
   const width = height * aspect
@@ -359,9 +500,13 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Film = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.1, depthWrite: false, envMap })
   } else if (model.model === 'jewel') {
     materials.Tray = new THREE.MeshStandardMaterial({ color: look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
+    // The spine bar: its plastic, or clear with the print behind it.
+    materials.Hinge = spinePrint && image ? shell : new THREE.MeshStandardMaterial({ color: look.hinge ?? look.tray ?? 0x141416, roughness: 0.45, metalness: 0, envMap })
     if (image) {
-      materials.Cover = printed(paintCover(image))
-      materials.Inlay = printed(paintInlay(image, look, title))
+      // A long box's sheets are taller by as much as the case (the booklet 122 × 119 in the standard case; the back insert 154 × 120).
+      const extra = mmH - JEWEL[0]
+      materials.Cover = printed(paintCover(image, COVER_ASPECT * (119 / (119 + extra))))
+      materials.Inlay = printed(paintInlay(image, look, title, INLAY_ASPECT * (120 / (120 + extra))))
     }
   } else if (!image && model.model === 'vhs') {
     // A blank tape: a stock sleeve, already in the sleeve's layout (blankSleeve).
@@ -378,14 +523,31 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Sleeve = printed(paintSleeve(image, look, title))
   } else materials.Insert = printed(paintInsert(image, look, title))
   const object = new THREE.Group()
+  const long = model.model === 'jewel' && (mmH !== JEWEL[0] || mmD !== JEWEL[2])
   for (const part of model.parts) {
     const material = materials[part.name]
     if (!material) continue
-    const mesh = new THREE.Mesh(part.geometry.clone(), material)
+    const mesh = new THREE.Mesh(long ? stretchJewel(part.geometry, part.name, size) : part.geometry.clone(), material)
     mesh.scale.set(width, height, depth)
     // The shell, then what's printed on or under it.
     mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : part.name === 'Film' ? 2 : 1
     object.add(mesh)
+  }
+  if (model.model === 'jewel' && spinePrint && image) {
+    // The print behind the clear spine bar, filling its front (Henry's prints are its shape), read from the front.
+    const map = new THREE.Texture(spinePrint)
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = 4
+    map.needsUpdate = true
+    textures.push(map)
+    const face = new THREE.MeshBasicMaterial({ map })
+    // (Kept with the materials, to be disposed of with them: the jewel case has no film of its own.)
+    materials.Film = face
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(HINGE_RIGHT - HINGE_LEFT, HINGE_TOP * 2), face)
+    plane.position.set(((HINGE_LEFT + HINGE_RIGHT) / 2) * width, 0, HINGE_PRINT_Z * depth)
+    plane.scale.set(width, height, 1)
+    plane.renderOrder = 1
+    object.add(plane)
   }
   if (model.model === 'vhs') {
     // The tape slid out to the right; the whole thing moved back by half that, so it stays centred in its space.

@@ -23,7 +23,7 @@ const SYSTEMS: [string, string][] = [
   ['ps2', 'PlayStation 2'], ['ps3', 'PlayStation 3'], ['ps4', 'PlayStation 4'], ['psp', 'PSP'], ['psvita', 'PS Vita'],
   ['xbox', 'Xbox'], ['xbox360', 'Xbox 360'], ['gamecube', 'GameCube'], ['wii', 'Wii'], ['wiiu', 'Wii U'],
   ['switch', 'Switch'], ['nds', 'Nintendo DS'], ['n3ds', 'Nintendo 3DS'], ['steam', 'Steam'],
-  ['psx', 'PlayStation'], ['saturn', 'Saturn'], ['segacd', 'Sega CD'], ['dreamcast', 'Dreamcast'],
+  ['psx', 'PlayStation'], ['saturn', 'Saturn'], ['segacd', 'Sega CD'], ['dreamcast', 'Dreamcast'], ['neogeocd', 'Neo Geo CD'], ['pcfx', 'PC-FX'],
   ['nes', 'NES'], ['snes', 'Super NES'], ['n64', 'Nintendo 64'], ['gb', 'Game Boy'], ['gbc', 'Game Boy Color'],
   ['gba', 'Game Boy Advance'], ['lynx', 'Atari Lynx'], ['atari7800', 'Atari 7800'], ['jaguar', 'Atari Jaguar'],
   ['tg16', 'TurboGrafx-16'], ['gamegear', 'Game Gear'],
