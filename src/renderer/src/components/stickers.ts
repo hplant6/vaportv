@@ -21,7 +21,8 @@ interface Sticker {
 function widthMm(kind: Kind, aspect: number): number {
   if (kind === 'badge') return aspect > 1.8 ? 35 : 22
   if (kind === 'price') return aspect > 1.6 ? 30 : 26
-  return 60
+  // Henry: 30% smaller than the 60 first tried.
+  return 42
 }
 
 let stickers: Promise<Sticker[]> | null = null
