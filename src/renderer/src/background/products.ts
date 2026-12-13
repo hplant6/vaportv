@@ -253,6 +253,10 @@ export const PRODUCTS: Partial<Record<string, Product>> = {
     // The Neo Geo AES: black, with its gold logo.
     model: 'private/neogeo.vtm'
   },
+  pcfx: {
+    // The PC-FX tower (Henry's Tripo model, 2026-12-13), standing on its end.
+    model: 'private/pcfx.vtm'
+  },
   neogeocd: {
     // The top-loading Neo Geo CD (Tripo, mended in Blender 2026-12-13: Henry's logo and POWER print, the extra button off).
     model: 'private/neogeocd.vtm'
