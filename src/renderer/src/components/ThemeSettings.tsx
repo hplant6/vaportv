@@ -156,6 +156,7 @@ export function ThemeSettings() {
           and in List, what shows on its right. */}
       <div className="settings-group">
         <h3 className="settings-heading display">Layout</h3>
+        <p className="settings-help">The default for every tab. Any tab can have its own in Settings → Tabs → View.</p>
         <div className="setting-list" data-focus-memory="settings-theme-tabs">
           {TAB_LAYOUTS.map((l) => (
             <button

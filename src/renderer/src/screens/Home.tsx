@@ -16,7 +16,7 @@ import { usePageScroll } from './usePageScroll'
 
 /** Home: in List (Settings → Theme → Layout), the list view's (HomeList); otherwise its rows. */
 export function Home({ data, onNavigate }: { data: HomeData; onNavigate: (screen: Screen) => void }) {
-  const layout = useTabLayout()
+  const layout = useTabLayout('home')
   return layout === 'list' ? <HomeList data={data} onNavigate={onNavigate} /> : <HomeSections data={data} onNavigate={onNavigate} />
 }
 

@@ -154,7 +154,7 @@ function cardKey(card: Card): string {
 }
 
 export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
-  const layout = useTabLayout()
+  const layout = useTabLayout('music')
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
   const open = useSideBarOpen(SCREEN, layout !== 'list')
   const [albums, setAlbums] = useState<MusicAlbum[] | null>(null)
@@ -585,6 +585,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
           <ListView
             placeKey={`${SCREEN}:${current?.id ?? 'recent-played'}:${sort}:${genre}`}
             tab={SCREEN}
+            viewTab={SCREEN}
             items={(current?.items ?? []).map(entryOf)}
             useSelected={useEntrySelected}
             coverOf={(entry) => entry.selected.cover}

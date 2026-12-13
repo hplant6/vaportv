@@ -189,7 +189,7 @@ export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
     pickedFromMore(id)
     onNavigate(id)
   }
-  const layout = useTabLayout()
+  const layout = useTabLayout('more')
   const [list, setList] = useState(() => remembered().lists.more ?? 'all')
 
   if (layout === 'list') {
@@ -206,6 +206,7 @@ export function More({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
         <ListView
           placeKey={`more:${current.id}`}
           tab="more"
+          viewTab="more"
           items={current.items.map(entryOf)}
           useSelected={useEntrySelected}
           countIcon={MORE_ICON}

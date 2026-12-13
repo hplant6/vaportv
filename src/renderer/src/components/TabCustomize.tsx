@@ -30,6 +30,7 @@ import { OnScreenKeyboard } from "./Keyboard";
 import { SortMenu, type SideList } from "./SideBar";
 import { MoveIcon } from "./icons";
 import { toast } from "./Toast";
+import { setTabView, type TabLayout, useTabLayout, useTabView } from "../theme";
 
 // A game tab's Customize window (the button at the bottom of its left bar): a row per section,
 // in the order they stack down the page. Each row: its name (A picks it up; up and down move it;
@@ -107,6 +108,51 @@ function revealFocused(event: React.FocusEvent<HTMLElement>): void {
 
 const LISTS_PAGE = { id: "lists", name: "Lists" };
 const BACKDROP_PAGE = { id: "backdrop", name: "Backdrop" };
+const VIEW_PAGE = { id: "view", name: "View" };
+
+/**
+ * Customize → View (Henry 2026-12-13): this tab in Sections (as now) or List, or the default (Settings → Theme →
+ * Layout). Choosing List takes the tab there at once, the window closing with it.
+ */
+function ViewPage({ tab, label }: { tab: string; label: string }) {
+  const own = useTabView(tab);
+  const fallback = useTabLayout();
+  const name = (l: TabLayout): string => (l === "list" ? "List" : "Sections");
+  const choices: { id: TabLayout | null; name: string; detail: string }[] = [
+    { id: null, name: "Same as default", detail: name(fallback) },
+    { id: "sections", name: "Sections", detail: "Stacked rows and grids, with the left bar" },
+    { id: "list", name: "List", detail: "One list, the game on the right" },
+  ];
+  return (
+    <div className="customize-page">
+      <p className="settings-help">
+        How the {label} tab lays out, or the default for every tab (Settings → Theme → Layout).
+      </p>
+      <div className="customize-list" data-focus-memory={`customize-view-${tab}`} onFocus={revealFocused}>
+        {choices.map((c) => {
+          const selected = own === c.id;
+          return (
+            <button
+              key={c.id ?? "default"}
+              className={`setting-row${selected ? " on" : ""}`}
+              tabIndex={-1}
+              role="radio"
+              aria-checked={selected}
+              aria-label={c.name}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => setTabView(tab, c.id)}
+            >
+              <span className="radio" aria-hidden="true" />
+              <span className="setting-name display">{c.name}</span>
+              <span className="setting-detail">{c.detail}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Customize → Backdrop: this tab's own backdrop, or the default (Settings → Backdrop, where each
@@ -225,7 +271,7 @@ export function TabCustomize({
     up: boolean;
   } | null>(null);
   const [allPlaylists, setAllPlaylists] = useState<PlaylistRow[]>([]);
-  const pages = [LISTS_PAGE, ...ownPages, BACKDROP_PAGE];
+  const pages = [LISTS_PAGE, ...ownPages, VIEW_PAGE, BACKDROP_PAGE];
   const [page, setPage] = useState(startPage ?? "lists");
   const own = ownPages.find((p) => p.id === page);
   const api = window.steamtv.gamePlaylists;
@@ -422,6 +468,8 @@ export function TabCustomize({
               </div>
             ) : page === "backdrop" ? (
               <BackdropPage tab={tab} label={label} />
+            ) : page === "view" ? (
+              <ViewPage tab={tab} label={label} />
             ) : (
               <div className="customize-page">
                 <p className="settings-help">

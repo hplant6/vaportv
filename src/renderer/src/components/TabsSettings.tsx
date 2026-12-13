@@ -5,6 +5,7 @@ import { focus, GRAB_CANCEL_EVENT, GRAB_MOVE_EVENT, type Direction } from '../in
 import { refreshTabs } from '../availableTabs'
 import { toast } from './Toast'
 import { MoveIcon } from './icons'
+import { setTabView, tabLayout, type TabLayout, tabView, THEME_CHANGED_EVENT } from '../theme'
 
 type Place = 'bar' | 'more' | 'off'
 type Places = Record<Place, HideableTab[]>
@@ -154,6 +155,51 @@ export function TabsSettings() {
       )}
       {group('more', 'More', 'Any number of tabs, as tiles on the More screen: the More tab at the end of the bar opens it.', places.more)}
       {group('off', 'Off', "Tabs you don't use. Consoles appear in this list once they have games.", places.off)}
+      <TabViews tabs={['home', ...places.bar, 'more', ...places.more]} />
     </>
+  )
+}
+
+const VIEW_NAME: Record<TabLayout, string> = { sections: 'Sections', list: 'List' }
+/** A press steps on: the default, then Sections, then List, then the default again. */
+const NEXT_VIEW = (view: TabLayout | null): TabLayout | null => (view === null ? 'sections' : view === 'sections' ? 'list' : null)
+
+/**
+ * Settings → Tabs → View (Henry 2026-12-13): each tab's layout, Sections or List, or the default (Settings → Theme →
+ * Layout). A steps through them; it's kept at once. The tabs in the bar, then More and the tabs in it.
+ */
+function TabViews({ tabs }: { tabs: string[] }) {
+  const [, redraw] = useState(0)
+  useEffect(() => {
+    const on = (): void => redraw((n) => n + 1)
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [])
+  const fallback = VIEW_NAME[tabLayout()]
+  return (
+    <div className="settings-group">
+      <h3 className="settings-heading display">View</h3>
+      <p className="settings-help">{`Sections or List, tab by tab. Default follows Settings → Theme → Layout (now ${fallback}). A changes it; each tab's own Customize window and List's Filters can too.`}</p>
+      <div className="setting-list" data-focus-memory="settings-tabs-view">
+        {tabs.map((id) => {
+          const view = tabView(id)
+          const name = id === 'more' ? 'More' : label(id as HideableTab)
+          return (
+            <button
+              key={id}
+              className={`setting-row tab-view-row${view ? ' on' : ''}`}
+              tabIndex={-1}
+              aria-label={`${name}: ${view ? VIEW_NAME[view] : `Default, ${fallback}`}`}
+              data-focusable=""
+              data-select-sound="move"
+              onClick={() => setTabView(id, NEXT_VIEW(view))}
+            >
+              <span className="setting-name display">{name}</span>
+              <span className="setting-detail">{view ? VIEW_NAME[view] : `Default (${fallback})`}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }

@@ -56,7 +56,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
   const scroll = usePageScroll()
   const [tab, setTab] = useState<LibraryTab | null>(null)
   const bar = hasSideBar(screen)
-  const layout = useTabLayout()
+  const layout = useTabLayout(screen)
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
   // In List the left bar's button opens the Filters instead (ListView), so the bar's state is left alone.
   const open = useSideBarOpen(screen, bar && layout !== 'list')
@@ -209,6 +209,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
           <ListView
             placeKey={`${screen}:${current?.id ?? 'all'}`}
             tab={screen}
+            viewTab={screen}
             useSelected={useGameSelected}
             coverOf={(game) => game.box ?? game.cover}
             items={current?.items ?? []}

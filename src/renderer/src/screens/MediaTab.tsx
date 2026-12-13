@@ -90,7 +90,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   const [librariesLoaded, setLibrariesLoaded] = useState(false)
   // Playlists set to show here (Settings → Home → a playlist → Show on), their films and episodes.
   const [playlists, setPlaylists] = useState<PlaylistRow[]>([])
-  const layout = useTabLayout()
+  const layout = useTabLayout('media')
   // In List the left bar's button brings out the lists' panel instead (ListView): the bar's state is left alone.
   const open = useSideBarOpen(SCREEN, layout !== 'list')
   const [selected, setSelected] = useState(() => remembered().lists[SCREEN] ?? 'continue')
@@ -323,6 +323,7 @@ export function MediaTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
         <ListView
           placeKey={`${SCREEN}:${current?.id ?? 'continue'}:${sort}:${unwatched}`}
           tab={SCREEN}
+          viewTab={SCREEN}
           items={current?.items ?? []}
           useSelected={useMediaSelected}
           keyOf={(item) => `${item.source}:${item.id}`}

@@ -8,7 +8,7 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { useListArt } from '../theme'
+import { flipTabView, type TabLayout, useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -105,7 +105,14 @@ interface Props<T extends Entry> {
   art?: (item: T | null, hidden: boolean) => ReactNode
   /** No favourites' count (More: its tabs can't be favourites). */
   noFavorites?: boolean
+  /** The tab whose layout the Filters panel's View flips back to Sections (Henry 2026-12-13); none: no View. */
+  viewTab?: string
 }
+
+const VIEW_OPTIONS = [
+  { id: 'sections', name: 'Sections' },
+  { id: 'list', name: 'List' }
+]
 
 const PAD_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -113,7 +120,11 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
+  // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
+  const menus: ToolbarMenu[] = viewTab
+    ? [...ownMenus, { id: 'view', label: 'View', value: 'list', options: VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }]
+    : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
   const item = items[at] ?? null

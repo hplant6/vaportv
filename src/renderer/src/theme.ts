@@ -72,16 +72,22 @@ export type TabLayout = 'sections' | 'list'
 export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'screenshot']
 
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; listArt?: ListArt }
+/** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both' }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both' }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
+}
+
+function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
+  if (!saved || typeof saved !== 'object') return {}
+  return Object.fromEntries(Object.entries(saved).filter(([, v]) => v === 'list' || v === 'sections')) as Record<string, TabLayout>
 }
 
 let state: State = remembered()
@@ -112,7 +118,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || next.listArt !== state.listArt
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.listArt !== state.listArt
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -212,22 +218,56 @@ export function useListArt(): ListArt {
   return art
 }
 
-/** The game tabs' layout (Settings → Theme → Layout), either theme. */
-export const tabLayout = (): TabLayout => state.tabLayout ?? 'sections'
+/**
+ * The tabs' layout (Henry 2026-12-13: each tab can be Sections or List on its own). Settings → Theme → Layout is
+ * the default; a tab set apart (Settings → Tabs, or the View row in the tab's Customize window or List's panel)
+ * keeps its own. Without a tab: the default.
+ */
+export const tabLayout = (tab?: string): TabLayout => (tab ? state.tabViews?.[tab] : undefined) ?? state.tabLayout ?? 'sections'
 
+/** The default layout, for every tab not set apart. */
 export function setTabLayout(layout: TabLayout): void {
   apply({ ...state, tabLayout: layout })
 }
 
-/** The game tabs' layout, re-rendering when it changes. */
-export function useTabLayout(): TabLayout {
-  const [layout, setLayout] = useState(tabLayout)
+/** A tab's own layout, or null to follow the default again. */
+export const tabView = (tab: string): TabLayout | null => state.tabViews?.[tab] ?? null
+
+export function setTabView(tab: string, layout: TabLayout | null): void {
+  const views = { ...state.tabViews }
+  if (layout) views[tab] = layout
+  else delete views[tab]
+  apply({ ...state, tabViews: views })
+}
+
+/** Flipping a tab from the tab itself (its Customize window, List's Filters): the default's own layout clears its
+ *  setting, so it follows the default again; the other sets it apart. */
+export function flipTabView(tab: string, layout: TabLayout): void {
+  setTabView(tab, layout === tabLayout() ? null : layout)
+}
+
+/** A tab's layout (or the default, without one), re-rendering when it changes. */
+export function useTabLayout(tab?: string): TabLayout {
+  const [layout, setLayout] = useState(() => tabLayout(tab))
   useEffect(() => {
-    const on = (): void => setLayout(tabLayout())
+    const on = (): void => setLayout(tabLayout(tab))
+    on()
     window.addEventListener(THEME_CHANGED_EVENT, on)
     return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
-  }, [])
+  }, [tab])
   return layout
+}
+
+/** A tab's own layout (null: following the default), re-rendering when it changes. */
+export function useTabView(tab: string): TabLayout | null {
+  const [view, setView] = useState(() => tabView(tab))
+  useEffect(() => {
+    const on = (): void => setView(tabView(tab))
+    on()
+    window.addEventListener(THEME_CHANGED_EVENT, on)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
+  }, [tab])
+  return view
 }
 
 /** What fills the Shelf. */

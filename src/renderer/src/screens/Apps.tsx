@@ -57,7 +57,7 @@ const SORTS = [
 /** The Apps tab: every app tile, laid out like Home's Favorite Apps. Y adds one to Home or takes it off. In List (Settings → Theme → Layout), a list view as the other tabs. */
 export function Apps({ apps, onNavigate }: { apps: HomeData['apps']; onNavigate: (screen: Screen) => void }) {
   const scroll = usePageScroll()
-  const layout = useTabLayout()
+  const layout = useTabLayout('apps')
   const [list, setList] = useState(() => remembered().lists[SCREEN] ?? 'all')
   const [sort, setSort] = useState(() => remembered().sorts[SCREEN] ?? 'order')
 
@@ -88,6 +88,7 @@ export function Apps({ apps, onNavigate }: { apps: HomeData['apps']; onNavigate:
         <ListView
           placeKey={`${SCREEN}:${current.id}:${sort}`}
           tab={SCREEN}
+          viewTab={SCREEN}
           items={current.items.map(entryOf)}
           useSelected={useEntrySelected}
           coverOf={(entry) => entry.selected.cover}
