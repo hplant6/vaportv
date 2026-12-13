@@ -306,12 +306,14 @@ const TV: Record<TvKind, { width: number; x: number; z: number; yaw: number }> =
   // As wide as the PSP (18 cm against its 17), before its smaller case.
   psvita: { width: 0.95, x: 0.07, z: 0.1, yaw: -0.05 },
   // 24 cm with its Joy-Cons, its case 17 cm tall: the case about 0.7 of its width (Henry 2026-12-12, from a photo).
-  switch: { width: 0.92, x: 0.11, z: 0.1, yaw: -0.05 }
+  switch: { width: 0.92, x: 0.11, z: 0.1, yaw: -0.05 },
+  // 30 cm across, its game's case 19 cm tall: about 1.6 times the case's height.
+  steamdeck: { width: 0.98, x: 0.02, z: 0.1, yaw: -0.05 }
 }
 /** The case in the TV scene: its height, where it stands (its bottom on the floor), and its extra turn. */
 const TV_CASE = { height: 0.56, width: 0.44, x: 0.26, z: 0.3, yaw: -0.18 }
 /** The case before each TV: its size as a share of that (Henry: 10% smaller before the Hitachi, then 15% more), and a nudge across. */
-const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32 }
+const TV_CASE_SCALE: Partial<Record<TvKind, number>> = { flat: 0.765, crt80: 0.765, crt90: 0.765, cabinet: 0.48, upright: 0.48, gameboy: 1.03, gameboycolor: 1.03, gba: 1.03, nds: 0.9, n3ds: 0.9, gamegear: 1.2, lynx: 1, psp: 1.38, psvita: 1.2, switch: 1.32, steamdeck: 1.15 }
 // More turn for the case, past TV_CASE.yaw (none yet).
 /** The TV-scene kinds that are a handheld itself. */
 const HANDHELDS = new Set<TvKind>(['gameboy', 'gameboycolor', 'gba', 'nds', 'n3ds'])
@@ -321,10 +323,10 @@ const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 // Saturn's long box a little in from the screen's right edge (Henry: the SNES box was cut off there).
 const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 }, saturn: { scale: 1, dx: -0.04 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
-const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
+const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65, steamdeck: -0.65 }
 /** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
 const NO_CASE = new Set<TvKind>(['cabinet', 'upright'])
-const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
+const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75, steamdeck: -0.8 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
  * real size beside the TV (the list's turning model put away meanwhile). By the system's tab: its model (PRODUCTS),

@@ -8,7 +8,7 @@ import { loadModel } from '../background/product/scene'
 // the 80s' systems on a Hitachi CRT, the 90s' on a Sony PVM monitor, the 2000s' on a flat screen. Private models,
 // each exported with its screen mapped edge to edge.
 
-export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch'
+export type TvKind = 'flat' | 'crt80' | 'crt90' | 'cabinet' | 'upright' | 'gameboy' | 'gameboycolor' | 'gba' | 'nds' | 'n3ds' | 'gamegear' | 'lynx' | 'psp' | 'psvita' | 'switch' | 'steamdeck'
 
 interface Spec {
   url: string
@@ -210,6 +210,20 @@ const SPECS: Record<TvKind, Spec> = {
       if (material.name.startsWith('ns_alpha_')) material.normalMap = null
     }
   },
+  steamdeck: {
+    // Steam's games on a Steam Deck (Henry 2026-12-13): the Deck itself, as the Switch on its tab, not the TV and
+    // Steam Machine. The backdrops' Deck (background/products.ts), on its back: stood up. Its screen (M_Screen) lost
+    // its UVs in the asset build: the clip's laid over its rectangle (0.210 x 0.131, 16:10), just above it.
+    url: 'private/steamdeck.vtm',
+    width: 0,
+    bottom: 0,
+    screen: { x: 0, y: 0, w: 0, h: 0, z: 0 },
+    picture: 'surface',
+    // Matching none: the rectangle's the screen, as the Switch's.
+    screenMaterial: '-',
+    screenRect: { x: 0.8602, z: 3.1179, w: 0.2102, h: 0.1305, y: -0.0398 },
+    standUp: Math.PI / 2
+  },
   psvita: {
     // The backdrops' Vita (background/products.ts), on its back: stood up. One textured mesh, its screen painted
     // in: the clip's laid over where it is, the real one's 110 x 63 mm centred on its 182 x 83.5 mm face (the
@@ -321,6 +335,8 @@ const ERA: Record<string, TvKind> = {
 /** A system's TV; MAME's ('arcade') by its year: before 1990 (or unknown), the upright; after, the Egret. */
 export function tvFor(platform: string, year?: number): TvKind | null {
   if (platform === 'arcade') return year && year >= 1990 ? 'cabinet' : 'upright'
+  // On a Steam Deck, Steam's games play on the Deck (Henry 2026-12-13: only there; elsewhere the TV and Machine).
+  if (platform === 'steam' && typeof window !== 'undefined' && window.steamtv?.isSteamDeck) return 'steamdeck'
   return ERA[platform] ?? null
 }
 
