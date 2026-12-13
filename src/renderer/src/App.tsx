@@ -615,6 +615,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'pcfx' && home && (
+        <Library
+          screen="pcfx"
+          load={window.steamtv.getPcfxTab}
+          empty="No PC-FX games found. pistonTV looks in your EmuDeck roms/pcfx folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'neogeocd' && home && (
         <Library
           screen="neogeocd"

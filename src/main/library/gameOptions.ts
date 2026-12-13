@@ -28,6 +28,7 @@ import { loadN3dsGames, n3dsRoot } from './n3dsTab'
 import { gameGearRoot, loadGameGearGames } from './gamegearTab'
 import { loadSegaCdGames, segaCdRoot } from './segacdTab'
 import { loadNeoGeoCdGames, neoGeoCdRoot } from './neogeocdTab'
+import { loadPcfxGames, pcfxRoot } from './pcfxTab'
 import { loadTg16HuCards, loadTgCdGames, tg16Root, tgCdRoot } from './tg16Tab'
 import { loadMasterSystemGames, masterSystemRoot } from './mastersystemTab'
 import { jaguarRoot, loadJaguarGames } from './jaguarTab'
@@ -68,6 +69,7 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
   gamegear: { load: loadGameGearGames, root: gameGearRoot },
   segacd: { load: loadSegaCdGames, root: segaCdRoot },
   neogeocd: { load: loadNeoGeoCdGames, root: neoGeoCdRoot },
+  pcfx: { load: loadPcfxGames, root: pcfxRoot },
   tg16: { load: loadTg16HuCards, root: tg16Root },
   tgcd: { load: loadTgCdGames, root: tgCdRoot },
   mastersystem: { load: loadMasterSystemGames, root: masterSystemRoot },
@@ -105,6 +107,7 @@ const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   gamegear: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   segacd: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   neogeocd: { name: 'NeoCD', core: 'neocd' },
+  pcfx: { name: 'Beetle PC-FX', core: 'mednafen_pcfx' },
   tg16: { name: 'Beetle PCE', core: 'mednafen_pce' },
   tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },
   mastersystem: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },

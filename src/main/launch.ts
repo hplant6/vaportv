@@ -23,6 +23,7 @@ import { azaharCommand, loadN3dsGames } from './library/n3dsTab'
 import { gameGearCommand, loadGameGearGames } from './library/gamegearTab'
 import { loadSegaCdGames, segaCdCommand, segaCdContent } from './library/segacdTab'
 import { loadNeoGeoCdGames, neoGeoCdCommand, neoGeoCdContent } from './library/neogeocdTab'
+import { loadPcfxGames, pcfxCommand, pcfxContent } from './library/pcfxTab'
 import { loadTg16Games, pceCommand, tg16Content } from './library/tg16Tab'
 import { loadMasterSystemGames, masterSystemCommand } from './library/mastersystemTab'
 import { jaguarCommand, loadJaguarGames } from './library/jaguarTab'
@@ -429,6 +430,19 @@ async function launchSegaCd(config: Config, id: string): Promise<boolean> {
   return true
 }
 
+/** PC-FX games open in RetroArch's Beetle PC-FX core. */
+async function launchPcfx(config: Config, id: string): Promise<boolean> {
+  const game = (await loadPcfxGames(config)).find((g) => g.id === id)
+  if (!game) return false
+  const { command, args } = pcfxCommand(config, await pcfxContent(game))
+  console.log(`steamtv: launching ${game.path} in Beetle PC-FX`)
+  run(command, args, { played: id })
+  emulatorGame = game.title
+  directIsApp = false
+  await recordPlay(id)
+  return true
+}
+
 /** Neo Geo CD games open in RetroArch's NeoCD core. */
 async function launchNeoGeoCd(config: Config, id: string): Promise<boolean> {
   const game = (await loadNeoGeoCdGames(config)).find((g) => g.id === id)
@@ -658,6 +672,7 @@ export async function launch(config: Config, kind: LaunchKind, id: string, name?
   if (id.startsWith('gamegear:')) return launchGameGear(config, id)
   if (id.startsWith('segacd:')) return launchSegaCd(config, id)
   if (id.startsWith('neogeocd:')) return launchNeoGeoCd(config, id)
+  if (id.startsWith('pcfx:')) return launchPcfx(config, id)
   if (id.startsWith('tg16:') || id.startsWith('tgcd:')) return launchTg16(config, id)
   if (id.startsWith('mastersystem:')) return launchMasterSystem(config, id)
   if (id.startsWith('jaguar:')) return launchJaguar(config, id)

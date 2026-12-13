@@ -67,6 +67,7 @@ const LOADERS: Record<string, () => Promise<LibraryTab>> = {
   psvita: () => window.steamtv.getVitaTab(),
   neogeo: () => window.steamtv.getNeoGeoTab(),
   neogeocd: () => window.steamtv.getNeoGeoCdTab(),
+  pcfx: () => window.steamtv.getPcfxTab(),
   arcade: () => window.steamtv.getArcadeTab()
 }
 
