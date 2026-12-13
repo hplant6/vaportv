@@ -14,4 +14,4 @@ A proper theming engine, as flexible as ES-DE's but not built on XML. A theme wi
 
 ## Ideas and problems
 
-Ideas are welcome on [GitHub](https://github.com/hplant6/vaportv/issues). To report something that's broken, use **Settings → Help → Report a problem**.
+Ideas are welcome on [GitHub](https://github.com/hplant6/pistontv/issues). To report something that's broken, use **Settings → Help → Report a problem**.

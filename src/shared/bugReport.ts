@@ -10,7 +10,7 @@
 // names of network shares, and the box's address on the home network. The log on the box
 // keeps them, for looking into over ssh.
 
-const NEW_ISSUE = 'https://github.com/hplant6/vaportv/issues/new'
+const NEW_ISSUE = 'https://github.com/hplant6/pistontv/issues/new'
 /** Longest link put in the code: dense enough to scan off a TV across a room. */
 const MAX_URL = 2000
 /** Error lines kept ahead of the latest ones. */

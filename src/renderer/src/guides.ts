@@ -6,7 +6,7 @@ import { guideIndex, guideTitle, parseMarkdown, type Block } from '../../shared/
 const sources = import.meta.glob<string>('../../../docs/guides/*.md', { query: '?raw', import: 'default', eager: true })
 const images = import.meta.glob<string>('../../../docs/guides/images/*', { query: '?url', import: 'default', eager: true })
 
-const GITHUB = 'https://github.com/hplant6/vaportv/blob/main/docs/guides/'
+const GITHUB = 'https://github.com/hplant6/pistontv/blob/main/docs/guides/'
 
 export interface Guide {
   file: string

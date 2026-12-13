@@ -4,7 +4,7 @@
 # Run from a clean main that's already pushed; the release is tagged at that commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REPO=hplant6/vaportv
+REPO=hplant6/pistontv
 VERSION=$(node -p "require('./package.json').version")
 TAG="v$VERSION"
 

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hplant6/vaportv/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/hplant6/pistontv/releases/latest"><b>Download</b></a> ·
   <a href="#before-you-start">Before you start</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
@@ -17,7 +17,7 @@
 
 ![pistonTV's Home screen: Recents and Favorite Apps over a backdrop](docs/screenshots/home.jpg)
 
-> **Status: early.** pistonTV runs daily on its author's living-room box. Expect rough edges, and please [report them](https://github.com/hplant6/vaportv/issues): **Settings → Help → Report a problem** fills in the details for you.
+> **Status: early.** pistonTV runs daily on its author's living-room box. Expect rough edges, and please [report them](https://github.com/hplant6/pistontv/issues): **Settings → Help → Report a problem** fills in the details for you.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ A controller is all you need to use it; a TV remote (such as a Sofabaton) or a k
 
 ## Install
 
-1. In **Desktop Mode**, download `vaporTV.AppImage` from the [latest release](https://github.com/hplant6/vaportv/releases/latest).
+1. In **Desktop Mode**, download `vaporTV.AppImage` from the [latest release](https://github.com/hplant6/pistontv/releases/latest).
 2. Open it from Dolphin (your Downloads folder). If Plasma asks whether to run it, allow it; if nothing happens, right-click it → **Properties** → **Permissions** → tick **Is executable**, then open it again.
 3. The **pistonTV setup** window opens. Choose:
    - **Open pistonTV when Gaming Mode starts** (recommended)
