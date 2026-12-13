@@ -61,6 +61,8 @@ export interface ListSelected {
   year?: number
   /** Its logo (ES-DE's marquee): an arcade game's, lit in its cabinet's sign. */
   marquee?: string
+  /** The TV scene without its console (Game art: Screenshot). */
+  noConsole?: boolean
   /** The attributes Y, X and Start act on (as on its card). */
   attrs: Record<string, string>
   /** A: what its card does (the title stands in for its card: windows open from it). */
@@ -284,7 +286,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} media={selected.media} soloBoard={selected.soloBoard}
+          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} media={selected.media} soloBoard={selected.soloBoard}
             hidden={!!panel}
             onScene={setInScene}
           />
@@ -419,6 +421,7 @@ export function useGameSelected(item: RecentItem | null): ListSelected {
     soloBoard: art === 'video',
     year: item?.year,
     marquee: d.logo,
+    noConsole: art === 'screenshot',
     attrs: item ? { 'data-item-id': item.id } : {},
     open: () => item && startLaunch('recent', item.id, item.title, `Can't launch ${item.title}`)
   }

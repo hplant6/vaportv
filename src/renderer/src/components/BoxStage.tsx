@@ -256,6 +256,8 @@ interface Props {
   soloBoard?: boolean
   /** An arcade game's logo (ES-DE's marquee), lit in its cabinet's sign; none, the board's logo. */
   marquee?: string
+  /** The TV scene without its console (Game art: Screenshot, Henry 2026-12-13): the TV or handheld alone. */
+  noConsole?: boolean
 }
 
 // The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
@@ -382,7 +384,9 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee }: Props) {
+function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false }: Props) {
+  const noConsoleRef = useRef(noConsole)
+  noConsoleRef.current = noConsole
   const marqueeRef = useRef(marquee)
   marqueeRef.current = marquee
   const onSceneRef = useRef(onScene)
@@ -906,7 +910,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       }
       // Its console beside it, with it.
       for (const [platform, holder] of consoles) {
-        if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem()
+        const was = holder?.visible
+        if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem() && !noConsoleRef.current
+        if (holder && holder.visible !== was) dirty = true
       }
       const sceneIn = !!tv && tv.object.visible
       if (sceneIn !== sceneWas) {
