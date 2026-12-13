@@ -8,6 +8,7 @@ import { withStickers } from './stickers'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
+import { marqueeTexture } from './marquee'
 import { loadConsole } from '../background/product/scene'
 import { PRODUCTS } from '../background/products'
 import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './segaClamshell'
@@ -253,6 +254,8 @@ interface Props {
   onScene?: (inScene: boolean) => void
   /** The video board on its own (Game art: Video or Screenshot): larger, in the middle of the art's place. */
   soloBoard?: boolean
+  /** An arcade game's logo (ES-DE's marquee), lit in its cabinet's sign; none, the board's logo. */
+  marquee?: string
 }
 
 // The canvas spans both pieces (CSS .list-box): the box sits right of its centre, the video board
@@ -314,6 +317,8 @@ const TV_CASE_YAW: Partial<Record<TvKind, number>> = {}
 const TV_CASE_BY_SYSTEM: Record<string, { scale: number; dx: number }> = { snes: { scale: 1.3, dx: -0.11 }, saturn: { scale: 1, dx: -0.04 } }
 // The case further back (behind a handheld), past TV_CASE.z; or forward, in front of a wide console's end.
 const TV_CASE_DZ: Partial<Record<TvKind, number>> = { crt80: 0.1, crt90: 0.1, gameboy: -0.45, gameboycolor: -0.45, gba: -0.65, nds: -0.65, n3ds: -0.65, gamegear: -0.65, lynx: -0.65, psp: -0.65, psvita: -0.65, switch: -0.65 }
+/** The arcade cabinets: no case in front (Henry 2026-12-13), the game's marquee lit on the cabinet instead. */
+const NO_CASE = new Set<TvKind>(['cabinet', 'upright'])
 const TV_CASE_DX: Partial<Record<TvKind, number>> = { flat: 0.042, crt80: 0.11, crt90: 0.11, cabinet: 0.06, upright: 0.06, gameboy: -0.52, gameboycolor: -0.52, gba: -0.5, nds: -0.5, n3ds: -0.5, gamegear: -0.72, lynx: -0.76, psp: -0.72, psvita: -0.72, switch: -0.75 }
 /**
  * The console itself in the TV scene (Henry 2026-12-12): its backdrop model on the floor to the TV's left, at its
@@ -377,7 +382,9 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene }: Props) {
+function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee }: Props) {
+  const marqueeRef = useRef(marquee)
+  marqueeRef.current = marquee
   const onSceneRef = useRef(onScene)
   onSceneRef.current = onScene
   const soloRef = useRef(soloBoard)
@@ -464,8 +471,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     const tvLoading = new Set<TvKind>()
     const tvShadows: { dispose: () => void }[] = []
     // Dev only: the stage's scene, to look into from the console.
-    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles }
+    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera }
     let tv: TvSet | null = null
+    /** Which sign the cabinet's marquee shows (its cabinet, board and logo). */
+    let marqueeKey = ''
     let sceneWas = false
     let tvSystemWas = platformRef.current
     let tvMix = 0
@@ -838,8 +847,12 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         if (box.home) {
           // As tall as a tall case, no wider than one (a wide box, an SNES's, smaller).
           const size = Math.min(TV_CASE.height / box.height, TV_CASE.width / box.width) * (TV_CASE_SCALE[tv?.kind ?? 'flat'] ?? 1) * (TV_CASE_BY_SYSTEM[platformRef.current]?.scale ?? 1)
-          const k = 1 + (size - 1) * ease
-          box.group.scale.setScalar(k)
+          // An arcade cabinet: the case shrinks away as it comes in.
+          const gone = NO_CASE.has(tv?.kind ?? 'flat') ? ease : 0
+          const k = (1 + (size - 1) * ease) * (1 - gone)
+          box.group.scale.setScalar(Math.max(k, 1e-4))
+          if (gone > 0.999) box.group.visible = false
+          else if (box.hold === undefined) box.group.visible = true
           box.group.position.set(
             box.home.x + (TV_CASE.x + (TV_CASE_DX[tv?.kind ?? 'flat'] ?? 0) + (TV_CASE_BY_SYSTEM[platformRef.current]?.dx ?? 0) - box.home.x) * ease,
             box.home.y + (TV_FLOOR + (box.height * size) / 2 - box.home.y) * ease,
@@ -875,6 +888,22 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         }
       }
       if (shown) shown.group.visible = ease <= 0.5 && !holding
+      // An arcade cabinet's sign: the game's marquee, drawn once it changes (the cabinet's own until then).
+      if (tv?.marquee) {
+        const want = `${tv.kind}|${platformRef.current}|${marqueeRef.current ?? ''}`
+        if (want !== marqueeKey) {
+          marqueeKey = want
+          const sign = tv.marquee
+          void marqueeTexture(marqueeRef.current, platformRef.current, tv.marqueeAspect).then((texture) => {
+            if (marqueeKey !== want) return texture.dispose()
+            sign.map?.dispose()
+            sign.map = texture
+            sign.color.set(0xffffff)
+            sign.needsUpdate = true
+            dirty = true
+          })
+        }
+      }
       // Its console beside it, with it.
       for (const [platform, holder] of consoles) {
         if (holder) holder.visible = !!tv && tv.object.visible && platform === sceneSystem()

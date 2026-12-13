@@ -62,6 +62,11 @@ interface Spec {
   fix?: (material: THREE.MeshStandardMaterial) => void
   /** Materials' colours (by name), in place of the model's: a shell modelled pure white that should be beige. */
   tint?: Record<string, number>
+  /**
+   * An arcade cabinet's marquee (Henry 2026-12-13): the lit sign over its screen, where the game's own goes, laid
+   * just in front of the model's panel (its middle, size, lean back about x, and how far its ends curve back).
+   */
+  marquee?: { x: number; y: number; z: number; w: number; h: number; tilt: number; bow?: number }
 }
 
 const SPECS: Record<TvKind, Spec> = {
@@ -103,7 +108,9 @@ const SPECS: Record<TvKind, Spec> = {
     screenMaterial: 'Egret29_Screen.001',
     hide: ['Egret29_Glass.001'],
     origin: [0.8512, 3.2802],
-    tone: 0.7
+    tone: 0.7,
+    // The header's front panel (printed EGRET 29), leaning forward over the player, its ends curving back.
+    marquee: { x: 0.85145, y: 0.1987, z: 3.2831, w: 0.066, h: 0.0096, tilt: 0.606, bow: 0.0024 }
   },
   upright: {
     // MAME's older games (before 1990) on a classic upright (Henry): generic-arcade.blend, its Mortal Kombat art taken
@@ -118,7 +125,9 @@ const SPECS: Record<TvKind, Spec> = {
     // The control panel: shiny black plastic (Henry), not a grey mirror of the room.
     reflect: { 'Game Board.001': 0.12 },
     origin: [0.0057, 0.0116],
-    tone: 0.85
+    tone: 0.85,
+    // Its header's front (Plane062), leaning back.
+    marquee: { x: 0.0062, y: 0.1934, z: 0.024, w: 0.102, h: 0.0172, tilt: -0.273 }
   },
   gameboy: {
     // The handhelds show their own screen, not a TV (Henry): the backdrops' Game Boy (background/products.ts),
@@ -324,6 +333,9 @@ export interface TvSet {
   fit: (aspect: number) => void
   width: number
   bottom: number
+  /** An arcade cabinet's lit sign: its map is the game's marquee (marquee.ts), its proportions `marqueeAspect`. */
+  marquee: THREE.MeshBasicMaterial | null
+  marqueeAspect: number
   /** What to dispose with it (its own materials and the plane; the model's geometry is shared). */
   dispose: () => void
 }
@@ -587,6 +599,23 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     surface = over
   }
   for (const over of overlays) tv.add(over)
+  let marquee: THREE.MeshBasicMaterial | null = null
+  if (spec.marquee) {
+    const m = spec.marquee
+    const geometry = new THREE.PlaneGeometry(m.w, m.h, 16, 1)
+    if (m.bow) {
+      const p = geometry.getAttribute('position') as THREE.BufferAttribute
+      for (let i = 0; i < p.count; i++) p.setZ(i, -m.bow * (p.getX(i) / (m.w / 2)) ** 2)
+      geometry.computeVertexNormals()
+    }
+    ownGeometry.push(geometry)
+    marquee = new THREE.MeshBasicMaterial({ color: 0x000000 })
+    own.push(marquee)
+    const sign = new THREE.Mesh(geometry, marquee)
+    sign.position.set(m.x, m.y, m.z)
+    sign.rotation.x = m.tilt
+    tv.add(sign)
+  }
   if (spec.origin) tv.position.set(-spec.origin[0], 0, -spec.origin[1])
   object.add(tv)
   let width = spec.width
@@ -696,10 +725,11 @@ export function makeTv(kind: TvKind, model: THREE.Group, envMap: THREE.Texture |
     for (const g of ownGeometry) g.dispose()
     for (const t of ownTextures) t.dispose()
     screenMaterial.map?.dispose()
+    marquee?.map?.dispose()
     if (plane) {
       plane.geometry.dispose()
       plane.material.dispose()
     }
   }
-  return { kind, object, picture, fit, width, bottom, dispose }
+  return { kind, object, picture, fit, width, bottom, marquee, marqueeAspect: spec.marquee ? spec.marquee.w / spec.marquee.h : 1, dispose }
 }
