@@ -188,42 +188,71 @@ function splitTriangles(geometry: THREE.BufferGeometry, pick: (xs: number[]) => 
 }
 
 /**
- * A taller, thicker jewel case from the standard one (Henry: the long box is the same case, bigger), in the unit cube of
- * `size`. Not stretched whole: the case's detail (corners, hinge knuckles, rims) is in its top and bottom tenths, so the
- * height goes into the plain runs between them and the disc's hub, which stays round; the depth into a band of the base's
- * walls with next to nothing in it. The booklet and back insert, flat sheets, stretch evenly (their art not bent).
+ * A taller, thicker jewel case from the standard one (Henry: the long box is the same case, bigger), as maps from the
+ * standard case's unit cube to the long one's. Not stretched whole: the case's detail (corners, hinge knuckles, rims) is
+ * in its top and bottom tenths, so the height goes into the plain runs between them (`tall`); the depth into a band of the
+ * base's walls with next to nothing in it (`deep`).
  */
-function stretchJewel(geometry: THREE.BufferGeometry, part: PartName, size: [number, number, number]): THREE.BufferGeometry {
+function longJewel(size: [number, number, number]): { tall: (y: number) => number; deep: (z: number) => number; extraH: number } {
   const [baseH, , baseD] = JEWEL
   const [h, , d] = size
   const extraH = (h - baseH) / baseH / 2
   const extraD = (d - baseD) / baseD
-  // Height: the hub's middle kept, the runs from 0.15 to 0.42 out taking the extra, the ends moved by all of it.
+  // Height: the middle to 0.15 kept, the runs from 0.15 to 0.42 out taking the extra, the ends moved by all of it.
   const HUB = 0.15
   const RUN = 0.42
   const tall = (y: number): number => {
     const a = Math.abs(y)
     const out = a <= HUB ? a : a <= RUN ? HUB + (a - HUB) * (1 + extraH / (RUN - HUB)) : a + extraH
-    return Math.sign(y) * out
+    return (Math.sign(y) * out) / (1 + extraH * 2)
   }
   // Depth: the band from −0.32 to −0.2 (the base's walls) taking the extra; the front half and the base's back moved.
   const BAND_BACK = -0.32
   const BAND_FRONT = -0.2
-  const deep = (z: number): number => (z >= BAND_FRONT ? z + extraD / 2 : z <= BAND_BACK ? z - extraD / 2 : BAND_BACK - extraD / 2 + (z - BAND_BACK) * (1 + extraD / (BAND_FRONT - BAND_BACK)))
+  const deep = (z: number): number =>
+    (z >= BAND_FRONT ? z + extraD / 2 : z <= BAND_BACK ? z - extraD / 2 : BAND_BACK - extraD / 2 + (z - BAND_BACK) * (1 + extraD / (BAND_FRONT - BAND_BACK))) / (1 + extraD)
+  return { tall, deep, extraH }
+}
+
+/**
+ * A part of the long box. The tray keeps its height (Henry: its disc well stays a CD's, round; flat plates fill the rest,
+ * longTrayPlates); the booklet, back insert and spine bar, flat, stretch evenly (their art not bent); the case as `tall`.
+ */
+function stretchJewel(geometry: THREE.BufferGeometry, part: PartName, size: [number, number, number]): THREE.BufferGeometry {
+  const { tall, deep, extraH } = longJewel(size)
   const out = geometry.clone()
   const position = out.attributes.position as THREE.BufferAttribute
   out.computeBoundingBox()
   const top = Math.max(Math.abs(out.boundingBox!.min.y), Math.abs(out.boundingBox!.max.y))
   const sheetScale = tall(top) / top
-  const flatSheet = part === 'Cover' || part === 'Inlay'
+  const flat = part === 'Cover' || part === 'Inlay' || part === 'Hinge'
   for (let i = 0; i < position.count; i++) {
     const y = position.getY(i)
-    position.setY(i, (flatSheet ? y * sheetScale : tall(y)) / (1 + extraH * 2))
-    position.setZ(i, deep(position.getZ(i)) / (1 + extraD))
+    position.setY(i, part === 'Tray' ? y / (1 + extraH * 2) : flat ? y * sheetScale : tall(y))
+    position.setZ(i, deep(position.getZ(i)))
   }
   out.computeVertexNormals()
   out.computeBoundingBox()
   return out
+}
+
+/** The standard tray's ends, its top face's depth and its back's, and its sides (past the spine bar), in its unit cube. */
+const TRAY_END = 0.49
+const TRAY_TOP = 0.15
+const TRAY_BACK = -0.46
+const TRAY_LEFT = -0.41
+const TRAY_RIGHT = 0.484
+
+/** A long box's tray past the standard one's ends: a flat plate above and below, level with its top, out to the case's ends. */
+function longTrayPlates(size: [number, number, number]): THREE.BufferGeometry[] {
+  const { tall, deep, extraH } = longJewel(size)
+  const inner = (TRAY_END - 0.004) / (1 + extraH * 2)
+  const outer = tall(TRAY_END)
+  const back = deep(TRAY_BACK)
+  const front = deep(TRAY_TOP)
+  return [1, -1].map((sign) =>
+    new THREE.BoxGeometry(TRAY_RIGHT - TRAY_LEFT, outer - inner, front - back).translate((TRAY_LEFT + TRAY_RIGHT) / 2, (sign * (inner + outer)) / 2, (front + back) / 2)
+  )
 }
 
 const prints = new Map<string, Promise<HTMLImageElement | null>>()
@@ -533,6 +562,14 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     // The shell, then what's printed on or under it.
     mesh.renderOrder = part.name === 'Case' ? (model.model === 'jewel' ? 2 : 0) : part.name === 'Tape' ? 0 : part.name === 'Film' ? 2 : 1
     object.add(mesh)
+  }
+  if (long && materials.Tray) {
+    for (const geometry of longTrayPlates(size)) {
+      const plate = new THREE.Mesh(geometry, materials.Tray)
+      plate.scale.set(width, height, depth)
+      plate.renderOrder = 1
+      object.add(plate)
+    }
   }
   if (model.model === 'jewel' && spinePrint && image) {
     // The print behind the clear spine bar, filling its front (Henry's prints are its shape), read from the front.
