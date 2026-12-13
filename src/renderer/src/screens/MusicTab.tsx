@@ -425,7 +425,7 @@ export function MusicTab({ onNavigate }: { onNavigate: (screen: Screen) => void 
   // Each card as a list view entry: its name, its facts, its cover, and opening it as its card does.
   const entryOf = (card: Card): MusicEntry => {
     const songs = (n: number): string => `${n} ${n === 1 ? 'song' : 'songs'}`
-    const base = { caseKind: 'music', media: null, soloBoard: false, attrs: {} as Record<string, string>, open: (from: HTMLElement) => openCard(card, from) }
+    const base = { caseKind: 'music', media: null, soloBoard: false, blankCase: true, attrs: {} as Record<string, string>, open: (from: HTMLElement) => openCard(card, from) }
     if (card.kind === 'album') {
       const a = card.album
       const minutes = Math.round(a.duration / 60)

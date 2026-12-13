@@ -4,7 +4,7 @@ import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase } from './keepCase'
-import { DISC_OUT, makeRecord } from './recordSleeve'
+import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
 import { loadConsole } from '../background/product/scene'
@@ -579,7 +579,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       // No cover: a DVD or jewel case stands empty, a DVD case's under its clear sleeve (Henry 2026-12-12); anyone else's, none.
       // A tape: in one of the stock blank sleeves.
       const blankModel = look?.model === 'keep' || look?.model === 'jewel' || look?.model === 'vhs' ? look.model : null
-      if (!url && !(blank && (blankModel || isCardboard(console) || isClamshell(console)))) return swap(null)
+      if (!url && !(blank && (blankModel || console === 'music' || isCardboard(console) || isClamshell(console)))) return swap(null)
       // Another system (a tab changed): the last one's case goes at once, not when the new cover's in (Henry:
       // the previous scene showed first). Scrolling one list keeps the old case until the new one's ready.
       const fresh = console !== shownConsole
@@ -587,6 +587,14 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       shownConsole = console
       // A Sega clamshell's: the black case under its clear sleeve.
       if (!url && isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
+      // An album's: a record with a white label in a worn black jacket.
+      if (!url && console === 'music') {
+        void blankJacket(title).then((jacket) => {
+          if (wanted !== id) return
+          swap(jacket ? makeKeepBox(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), true) : null)
+        })
+        return
+      }
       if (!url && isCardboard(console)) {
         // A cartridge game's: a plain box of black paper, the system and title down its side as ever.
         const aspect = blankBoxAspect(console)

@@ -95,8 +95,42 @@ function paintDisc([r, g, b]: [number, number, number]): HTMLCanvasElement {
   return canvas
 }
 
+/** A blank jacket's record: a white label, as a test pressing's. */
+export const WHITE_LABEL: [number, number, number] = [226, 220, 204]
+
+let jackets: Promise<string[]> | null = null
+/**
+ * An album with no cover (Henry 2026-12-12): a plain black jacket, worn at its edges and creased (his vinyl-1.png, a
+ * private asset: private/record-blanks), picked by the title where there are several. Its torn, see-through edges laid
+ * on black card. Null where this build hasn't them.
+ */
+export async function blankJacket(title: string): Promise<HTMLImageElement | null> {
+  jackets ??= fetch(new URL('private/record-blanks.json', document.baseURI).href)
+    .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+    .catch(() => [] as string[])
+  const list = await jackets
+  if (!list.length) return null
+  let hash = 0
+  for (const c of title) hash = (hash * 31 + c.charCodeAt(0)) >>> 0
+  const print = new Image()
+  print.src = new URL(`private/${list[hash % list.length]}`, document.baseURI).href
+  if (!(await print.decode().then(() => true, () => false))) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1024
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#0a0a0a'
+  ctx.fillRect(0, 0, 1024, 1024)
+  ctx.drawImage(print, 0, 0, 1024, 1024)
+  const out = new Image()
+  out.src = canvas.toDataURL('image/jpeg', 0.92)
+  return out.decode().then(
+    () => out,
+    () => null
+  )
+}
+
 /** An album's record in its jacket, `size` square (the jacket's side), centred on the origin, the front facing +z. */
-export function makeRecord(image: HTMLImageElement, title: string, size: number, envMap: THREE.Texture | null): KeepCase {
+export function makeRecord(image: HTMLImageElement, title: string, size: number, envMap: THREE.Texture | null, label?: [number, number, number]): KeepCase {
   const textures: THREE.Texture[] = []
   const materials: THREE.Material[] = []
   const keep = <T extends THREE.Material>(m: T): T => (materials.push(m), m)
@@ -124,7 +158,7 @@ export function makeRecord(image: HTMLImageElement, title: string, size: number,
   object.add(jacket)
 
   // The record, inside the jacket and slid out to the right; standing on its edge, its faces to the front and back.
-  const face = canvasTexture(paintDisc(colour))
+  const face = canvasTexture(paintDisc(label ?? colour))
   textures.push(face)
   const vinyl = keep(new THREE.MeshStandardMaterial({ map: face, roughness: 0.32, metalness: 0, envMap, envMapIntensity: 0.6 }))
   const rim = keep(new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.4, metalness: 0 }))

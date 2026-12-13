@@ -186,8 +186,9 @@ if (sleeves.length) {
 //   vhs-blanks: four of the stock prints from the VHS model (vaportv-site's vhs.glb: real tape brands' sleeves, and one
 //     unbranded), baked into the list view's sleeve layout (back | spine | front | inside).
 //   box-papers: Henry's black card texture (henry-texture.png, cut to 1600 px), a cartridge game's plain black box.
-// Neither in the public release (VAPORTV_PUBLIC=1).
-for (const [dir, name] of [['vhs-blanks', 'blank VHS sleeves'], ['box-papers', 'black box papers']]) {
+//   record-blanks: Henry's worn black LP jacket (vinyl-1.png, 1024 px, its torn edges see-through), an album's.
+// None in the public release (VAPORTV_PUBLIC=1).
+for (const [dir, name] of [['vhs-blanks', 'blank VHS sleeves'], ['box-papers', 'black box papers'], ['record-blanks', 'blank record jackets']]) {
   const from = join(SOURCE, dir)
   const files = process.env.VAPORTV_PUBLIC !== '1' && existsSync(from) ? (await readdir(from)).filter((f) => f.endsWith('.webp')).sort() : []
   if (!files.length) continue
