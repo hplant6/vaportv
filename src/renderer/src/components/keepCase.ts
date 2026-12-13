@@ -488,6 +488,18 @@ export interface KeepCase {
   textures: THREE.Texture[]
   width: number
   height: number
+  /** Where its front is, for stickers (a blank case's: stickers.ts). */
+  front?: CaseFront
+}
+
+/** A case's front, in its object's space: its middle, its size, the depth just outside it (on any clear plastic); and its units per mm. */
+export interface CaseFront {
+  x: number
+  y: number
+  width: number
+  height: number
+  z: number
+  perMm: number
 }
 
 /** A game's case, sized to fit the box's space as the plain boxes are (1 high, or narrower). */
@@ -557,6 +569,9 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     materials.Sleeve = printed(paintSleeve(image, look, title))
   } else materials.Insert = printed(paintInsert(image, look, title))
   const object = new THREE.Group()
+  // Its scale (units per mm), and a sticker's lift off its front.
+  const perMm = height / mmH
+  const lift = perMm * 0.5
   const long = model.model === 'jewel' && (mmH !== JEWEL[0] || mmD !== JEWEL[2])
   for (const part of model.parts) {
     const material = materials[part.name]
@@ -595,9 +610,14 @@ export function makeKeepCase(model: Template, look: CaseLook, image: HTMLImageEl
     // The tape slid out to the right; the whole thing moved back by half that, so it stays centred in its space.
     const out = width * TAPE_OUT
     for (const mesh of object.children) mesh.position.x = (mesh as THREE.Mesh).material === shell ? out / 2 : -out / 2
-    return { object, materials: Object.values(materials), textures, width: width + out, height }
+    return { object, materials: Object.values(materials), textures, width: width + out, height, front: { x: -out / 2, y: 0, width, height, z: depth / 2 + lift, perMm } }
   }
-  return { object, materials: Object.values(materials), textures, width, height }
+  // A jewel case's front: its lid, right of the spine bar.
+  const front: CaseFront =
+    model.model === 'jewel'
+      ? { x: ((HINGE_RIGHT + 0.5) / 2) * width, y: 0, width: (0.5 - HINGE_RIGHT) * width, height, z: depth / 2 + lift, perMm }
+      : { x: 0, y: 0, width, height, z: depth / 2 + lift, perMm }
+  return { object, materials: Object.values(materials), textures, width, height, front }
 }
 
 let blankList: Promise<string[]> | undefined

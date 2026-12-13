@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { markReleased, useGpuGeneration } from '../background/gpuRecovery'
 import { pacer } from '../background/pace'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor } from './keepCase'
+import { blankSleeve, keepCaseFor, loadKeepCase, makeKeepCase, spinePrintFor, type KeepCase } from './keepCase'
+import { withStickers } from './stickers'
 import { blankJacket, DISC_OUT, makeRecord, WHITE_LABEL } from './recordSleeve'
 import { blankBoxAspect, blankPaper, isCardboard, loadCardboardLogo, makeCardboardBox } from './cardboardBox'
 import { loadTv, makeTv, tvFor, type TvKind, type TvSet } from './tvSet'
@@ -587,12 +588,17 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       if (fresh) swap(null)
       shownConsole = console
       // A Sega clamshell's: the black case under its clear sleeve.
-      if (!url && isClamshell(console)) return swap({ ...makeKeepBox(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture())), yaw: CLAMSHELL_YAW })
+      // Every blank case with Henry's stickers on (stickers.ts), once they're on.
+      const stuck = (made: KeepCase, then: (made: KeepCase) => void): void => {
+        void withStickers(made, title).then((m) => (wanted === id ? then(m) : undefined))
+      }
+      if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
       // An album's: a record with a white label in a worn black jacket.
       if (!url && console === 'music') {
         void blankJacket(title).then((jacket) => {
           if (wanted !== id) return
-          swap(jacket ? makeKeepBox(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), true) : null)
+          if (!jacket) return swap(null)
+          stuck(makeRecord(jacket, title, 0.8 / (1 + DISC_OUT), roomTexture(), WHITE_LABEL), (m) => swap(makeKeepBox(m, true)))
         })
         return
       }
@@ -603,7 +609,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
           if (wanted !== id) return
           if (!paper) return swap(null)
           const height = Math.min(1, 0.8 / aspect)
-          swap(makeKeepBox(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), SHAPES[console]?.centre ?? false))
+          stuck(makeCardboardBox(paper, console, title, height * aspect, height, height * (DEPTH[console] ?? DEFAULT_DEPTH), logo), (m) => swap(makeKeepBox(m, SHAPES[console]?.centre ?? false)))
         })
         return
       }
@@ -611,7 +617,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         void Promise.all([loadKeepCase(blankModel ?? 'keep'), blankModel === 'vhs' ? blankSleeve(title) : undefined]).then(([model, stock]) => {
           if (wanted !== id) return
           if (blankModel === 'vhs' && !stock) return swap(null)
-          swap(model && look ? makeKeepBox(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined)) : null)
+          if (!model || !look) return swap(null)
+          stuck(makeKeepCase(model, look, null, title, roomTexture(), stock ?? undefined), (m) => swap(makeKeepBox(m)))
         })
         return
       }

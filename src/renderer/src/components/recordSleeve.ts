@@ -194,5 +194,8 @@ export function makeRecord(image: HTMLImageElement, title: string, size: number,
 
   // Centred on what's there: the jacket and the record out to its right.
   for (const child of object.children) child.position.x -= out / 2
-  return { object, materials, textures, width: size + out, height: size }
+  // Its front for stickers: the jacket's, on the poly sleeve over it (a real jacket's 314 mm).
+  const perMm = size / 314
+  const outside = (SLEEVE_ON ? depth / 2 + size * SLEEVE_GAP : depth / 2) + perMm * 0.5
+  return { object, materials, textures, width: size + out, height: size, front: { x: -out / 2, y: 0, width: size, height: size, z: outside, perMm } }
 }

@@ -94,7 +94,7 @@ const fonts = (): { display: string; body: string } => {
 }
 
 /** A seeded random, so a box's wear doesn't change each time it's drawn. */
-function seeded(text: string): () => number {
+export function seeded(text: string): () => number {
   let h = 2166136261
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
   return () => {
@@ -169,6 +169,9 @@ function sheet(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
 const inkFor = ([r, g, b]: [number, number, number]): string => (0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#141414' : '#f4f1ea')
 
 /** A cartridge game's cardboard box, `width` × `height` × `depth`, centred on the origin, the front facing +z. */
+/** A cartridge box's longer side, in mm (for stickers' size): a console game's about 180, a handheld's smaller. */
+const LONG_SIDE_MM: Record<string, number> = { gb: 125, gbc: 125, gba: 125, gamegear: 150, lynx: 150 }
+
 export function makeCardboardBox(
   image: HTMLImageElement,
   platform: string,
@@ -261,7 +264,8 @@ export function makeCardboardBox(
   const materials: THREE.Material[] = [sides, sides, lids, lids, new THREE.MeshBasicMaterial({ map: frontMap }), lit(back)]
   const object = new THREE.Group()
   object.add(new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), materials))
-  return { object, materials: [...new Set(materials)], textures, width, height }
+  const perMm = Math.max(width, height) / (LONG_SIDE_MM[platform] ?? 180)
+  return { object, materials: [...new Set(materials)], textures, width, height, front: { x: 0, y: 0, width, height, z: depth / 2 + perMm * 0.3, perMm } }
 }
 
 /** A blank box's shape (width / height), as the system's real boxes: there's no cover to take it from. */

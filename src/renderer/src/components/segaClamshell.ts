@@ -143,5 +143,5 @@ export function makeClamshell(image: HTMLImageElement | null, title: string, hei
     pane.renderOrder = order
     object.add(pane)
   }
-  return { object, materials: [...new Set([black, seam, front, backFace, sleeve, shine])], textures, width, height }
+  return { object, materials: [...new Set([black, seam, front, backFace, sleeve, shine])], textures, width, height, front: { x: 0, y: 0, width, height, z: depth / 2 + mm * 0.5, perMm: mm } }
 }
