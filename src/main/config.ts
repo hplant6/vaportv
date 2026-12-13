@@ -179,6 +179,8 @@ export interface Config {
   gamegearLayout?: SteamLayout
   /** How the Sega CD tab lays out its games (default rows). Set from Settings. */
   segacdLayout?: SteamLayout
+  /** How the Neo Geo CD tab lays out its games (default rows). Set from Settings. */
+  neogeocdLayout?: SteamLayout
   /** How the TurboGrafx-16 tab lays out its games (default rows). Set from Settings. */
   tg16Layout?: SteamLayout
   /** How the Master System tab lays out its games (default rows). Set from Settings. */
@@ -246,6 +248,8 @@ export interface Config {
   gamegearTitles?: Record<string, string>
   /** Name overrides for Sega CD games, by file name (relative to roms/segacd). */
   segacdTitles?: Record<string, string>
+  /** Name overrides for Neo Geo CD games, by file name (relative to roms/neogeocd). */
+  neogeocdTitles?: Record<string, string>
   /** Name overrides for TurboGrafx-16 HuCards, by file name (relative to roms/tg16). */
   tg16Titles?: Record<string, string>
   /** Name overrides for TurboGrafx-CD games, by file name (relative to roms/tg-cd). */
@@ -273,6 +277,8 @@ export interface Config {
   snes9xCore?: string
   /** RetroArch's Genesis Plus GX core for the Genesis tab (default: the Flatpak's cores folder). */
   genesisPlusGxCore?: string
+  /** NeoCD's libretro core (the Neo Geo CD tab). */
+  neocdCore?: string
   /** RetroArch's PicoDrive core for the 32X tab (default: the Flatpak's cores folder). */
   picodriveCore?: string
   /** RetroArch core for the Game Boy and Game Boy Color tabs (default Gambatte, else SameBoy or mGBA, from the Flatpak's cores folder). */

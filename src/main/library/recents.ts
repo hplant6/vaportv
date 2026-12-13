@@ -21,6 +21,7 @@ import { atari7800Games } from './atari7800Tab'
 import { n3dsGames } from './n3dsTab'
 import { gameGearGames } from './gamegearTab'
 import { segaCdGames } from './segacdTab'
+import { neoGeoCdGames } from './neogeocdTab'
 import { tg16Games } from './tg16Tab'
 import { masterSystemGames } from './mastersystemTab'
 import { jaguarGames } from './jaguarTab'
@@ -166,6 +167,7 @@ export async function emulatedGames(config: Config): Promise<EmulatedGame[]> {
     ...(await n3dsGames(config)),
     ...(await gameGearGames(config)),
     ...(await segaCdGames(config)),
+    ...(await neoGeoCdGames(config)),
     ...(await tg16Games(config)),
     ...(await masterSystemGames(config)),
     ...(await jaguarGames(config)),

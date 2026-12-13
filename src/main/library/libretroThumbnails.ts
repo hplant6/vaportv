@@ -57,6 +57,7 @@ const SYSTEMS: Record<string, string[]> = {
   genesis: ['Sega - Mega Drive - Genesis'],
   sega32x: ['Sega - 32X'],
   segacd: ['Sega - Mega-CD - Sega CD'],
+  neogeocd: ['SNK - Neo Geo CD'],
   mastersystem: ['Sega - Master System - Mark III'],
   tg16: ['NEC - PC Engine - TurboGrafx 16', 'NEC - PC Engine SuperGrafx'],
   tgcd: ['NEC - PC Engine CD - TurboGrafx-CD'],

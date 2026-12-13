@@ -62,6 +62,7 @@ export const KRONOS_CORE = join(CORES, 'kronos_libretro.so')
 export const MESEN_CORE = join(CORES, 'mesen_libretro.so')
 export const SNES9X_CORE = join(CORES, 'snes9x_libretro.so')
 export const GENESIS_PLUS_GX_CORE = join(CORES, 'genesis_plus_gx_libretro.so')
+export const NEOCD_CORE = join(CORES, 'neocd_libretro.so')
 export const PICODRIVE_CORE = join(CORES, 'picodrive_libretro.so')
 /** RetroArch cores for the Atari Lynx tab, best first (Handy is EmuDeck's; Beetle Lynx too). */
 export const LYNX_CORES = ['handy', 'mednafen_lynx'].map((core) => join(CORES, `${core}_libretro.so`))
@@ -197,6 +198,8 @@ export function emulatorInstalled(config: Config, tab: Exclude<LayoutTab, 'steam
     case 'gb':
     case 'gbc':
       return canRun(config.retroarch ?? RETROARCH) && existsSync(gameBoyCoreFile(config))
+    case 'neogeocd':
+      return canRun(config.retroarch ?? RETROARCH) && existsSync(config.neocdCore ?? NEOCD_CORE)
     case 'neogeo':
       return canRun(config.retroarch ?? RETROARCH) && (['fbneo', 'mame'] as const).some((core) => existsSync(arcadeCoreFile(config, core)))
     case 'arcade':

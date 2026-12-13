@@ -46,6 +46,7 @@ export const TAB_LIST: { id: 'home' | HideableTab; label: string }[] = [
   { id: 'gamegear', label: 'Game Gear' },
   { id: 'lynx', label: 'Lynx' },
   { id: 'neogeo', label: 'Neo Geo' },
+  { id: 'neogeocd', label: 'Neo Geo CD' },
   { id: 'arcade', label: 'Arcade' }
 ]
 

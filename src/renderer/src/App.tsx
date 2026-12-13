@@ -615,6 +615,16 @@ export function App() {
           onNavigate={setScreen}
         />
       )}
+      {screen === 'neogeocd' && home && (
+        <Library
+          screen="neogeocd"
+          load={window.steamtv.getNeoGeoCdTab}
+          empty="No Neo Geo CD games found. pistonTV looks in your EmuDeck roms/neogeocd folder."
+          onFavorite={window.steamtv.toggleFavorite}
+          logos={home.platformLogos}
+          onNavigate={setScreen}
+        />
+      )}
       {screen === 'segacd' && home && (
         <Library
           screen="segacd"

@@ -28,7 +28,7 @@ import { CLAMSHELL_ASPECT, CLAMSHELL_YAW, isClamshell, makeClamshell } from './s
 const DEPTH: Record<string, number> = {
   // Disc cases: DVD-style keep cases and jewel cases.
   ps2: 0.24, ps3: 0.24, ps4: 0.24, xbox: 0.24, xbox360: 0.24, gamecube: 0.24, wii: 0.24, wiiu: 0.24,
-  switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
+  switch: 0.24, psx: 0.24, dreamcast: 0.24, saturn: 0.26, segacd: 0.26, neogeocd: 0.24, pcfx: 0.24, psp: 0.28, psvita: 0.28, nds: 0.3, n3ds: 0.3,
   // Cardboard cartridge boxes, and Sega's plastic clamshells: a little thicker.
   nes: 0.26, snes: 0.4, n64: 0.4, gb: 0.41, gbc: 0.41, gba: 0.36, atari7800: 0.4, jaguar: 0.4, lynx: 0.3, tg16: 0.28,
   genesis: 0.32, mastersystem: 0.32, gamegear: 0.26, sega32x: 0.32, neogeo: 0.4, arcade: 0.36,
@@ -343,6 +343,7 @@ const SCENE_CONSOLES: Record<string, { product: string; cm: number; yaw?: number
   snes: { product: 'snes', cm: 27, dx: -0.04 },
   // Stacked on the Genesis, tall: smaller, under the screen.
   segacd: { product: 'segacd', cm: 29 },
+  neogeocd: { product: 'neogeocd', cm: 31 },
   sega32x: { product: 'sega32x', cm: 27 },
   jaguar: { product: 'jaguar', cm: 30 },
   saturn: { product: 'saturn', cm: 32 },

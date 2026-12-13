@@ -291,6 +291,7 @@ const api: SteamTvApi = {
   getN3dsTab: () => ipcRenderer.invoke('n3ds-tab:get'),
   getGameGearTab: () => ipcRenderer.invoke('gamegear-tab:get'),
   getSegaCdTab: () => ipcRenderer.invoke('segacd-tab:get'),
+  getNeoGeoCdTab: () => ipcRenderer.invoke('neogeocd-tab:get'),
   getTg16Tab: () => ipcRenderer.invoke('tg16-tab:get'),
   getMasterSystemTab: () => ipcRenderer.invoke('mastersystem-tab:get'),
   getJaguarTab: () => ipcRenderer.invoke('jaguar-tab:get'),

@@ -121,6 +121,7 @@ const ABOUT: Record<string, [string, string, Kind]> = {
   gamegear: ['Sega', '1990', 'handheld'],
   lynx: ['Atari', '1989', 'handheld'],
   neogeo: ['SNK', '1990', 'home'],
+  neogeocd: ['SNK', '1994', 'home'],
   arcade: ['Arcade', '', 'arcade']
 }
 type Kind = 'home' | 'hybrid' | 'handheld' | 'pc' | 'arcade'
