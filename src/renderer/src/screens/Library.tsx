@@ -210,6 +210,7 @@ export function Library({ screen, load, empty, onFavorite, logos, onNavigate }: 
             placeKey={`${screen}:${current?.id ?? 'all'}`}
             tab={screen}
             viewTab={screen}
+            gameCovers
             useSelected={useGameSelected}
             coverOf={(game) => game.box ?? game.cover}
             items={current?.items ?? []}

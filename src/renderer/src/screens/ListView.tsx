@@ -8,7 +8,7 @@ import { play } from '../input/sounds'
 import { startLaunch } from '../launch'
 import { type BoardMedia, BoxStage, preloadCovers } from '../components/BoxStage'
 import { hasBlankSleeves } from '../components/keepCase'
-import { flipTabView, type TabLayout, useListArt } from '../theme'
+import { flipTabStickers, flipTabView, type TabLayout, useCoverStickers, useListArt } from '../theme'
 import { useDetailsState } from '../components/Spotlight'
 import { shelfFactsOf } from '../components/spotlightParts'
 import { ConsoleSpin } from '../background/ConsoleSpin'
@@ -107,7 +107,14 @@ interface Props<T extends Entry> {
   noFavorites?: boolean
   /** The tab whose layout the Filters panel's View flips back to Sections (Henry 2026-12-13); none: no View. */
   viewTab?: string
+  /** A game tab, its cases games' covers: its Filters panel offers Stickers. */
+  gameCovers?: boolean
 }
+
+const STICKER_OPTIONS = [
+  { id: 'on', name: 'On' },
+  { id: 'off', name: 'Off' }
+]
 
 const VIEW_OPTIONS = [
   { id: 'sections', name: 'Sections' },
@@ -120,10 +127,16 @@ const PAD_ICON = (
   </svg>
 )
 
-export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
+export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleName, empty, lists, list, onList, menus: ownMenus, viewTab, gameCovers, useSelected, keyOf = (i) => i.id, coverOf, countIcon = PAD_ICON, onNearEnd, art, noFavorites }: Props<T>) {
   // The Filters panel ends with the tab's View: List (this) or Sections, for this tab alone.
+  // …and its Stickers, on games' own covers (Henry 2026-12-13), for this tab alone.
+  const stickers = useCoverStickers(viewTab ?? tab)
   const menus: ToolbarMenu[] = viewTab
-    ? [...ownMenus, { id: 'view', label: 'View', value: 'list', options: VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }]
+    ? [
+        ...ownMenus,
+        ...(gameCovers ? [{ id: 'stickers', label: 'Stickers', value: stickers ? 'on' : 'off', options: STICKER_OPTIONS, onPick: (id: string) => flipTabStickers(viewTab, id === 'on') }] : []),
+        { id: 'view', label: 'View', value: 'list', options: VIEW_OPTIONS, onPick: (id) => flipTabView(viewTab, id as TabLayout) }
+      ]
     : ownMenus
   const [index, setIndex] = useState(() => Math.min(places.get(placeKey) ?? 0, Math.max(0, items.length - 1)))
   const at = Math.min(index, Math.max(0, items.length - 1))
@@ -297,7 +310,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} media={selected.media} soloBoard={selected.soloBoard}
+          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard}
             hidden={!!panel}
             onScene={setInScene}
           />

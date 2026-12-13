@@ -258,6 +258,8 @@ interface Props {
   marquee?: string
   /** The TV scene without its console (Game art: Screenshot, Henry 2026-12-13): the TV or handheld alone. */
   noConsole?: boolean
+  /** Henry's stickers on a game's own cover (Settings → Theme → Stickers, or the tab's Filters); a blank case's either way. */
+  stickers?: boolean
 }
 
 /** How far the canvas runs past the frame the scene is laid out in (CSS .list-box), so shadows aren't cut off. */
@@ -393,7 +395,9 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false }: Props) {
+function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true }: Props) {
+  const stickersRef = useRef(stickers)
+  stickersRef.current = stickers
   const noConsoleRef = useRef(noConsole)
   noConsoleRef.current = noConsole
   const marqueeRef = useRef(marquee)
@@ -579,7 +583,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
 
     let shownConsole: string | null = null
     show.current = (url, console, title, blank) => {
-      const id = `${url ?? ''}|${console}|${title}|${blank}`
+      const id = `${url ?? ''}|${console}|${title}|${blank}|${stickersRef.current}`
       if (id === wanted) return
       wanted = id
       // One board at a time (fading ones overlapped and showed through each other when moving
@@ -620,7 +624,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         void withStickers(made, title, noBoxes).then((m) => (wanted === id ? then(m) : undefined))
       }
       // A game's own cover gets them too, a badge and its price, never a no-box sticker (Henry 2026-12-13).
-      const covered = (made: KeepCase, then: (made: KeepCase) => void): void => stuck(made, then, false)
+      const covered = (made: KeepCase, then: (made: KeepCase) => void): void => (stickersRef.current ? stuck(made, then, false) : then(made))
       if (!url && isClamshell(console)) return stuck(makeClamshell(null, title, Math.min(1, 0.8 / CLAMSHELL_ASPECT), roomTexture()), (m) => swap({ ...makeKeepBox(m), yaw: CLAMSHELL_YAW }))
       // An album's: a record with a white label in a worn black jacket.
       if (!url && console === 'music') {
@@ -992,7 +996,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
 
   useEffect(() => {
     show.current(cover, platform, title, blankCase)
-  }, [cover, platform, title, blankCase])
+  }, [cover, platform, title, blankCase, stickers])
   useEffect(() => {
     showMedia.current(media)
   }, [media])

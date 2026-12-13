@@ -73,13 +73,13 @@ export type ListArt = 'both' | 'video' | 'poster' | 'screenshot'
 const LIST_ARTS: ListArt[] = ['both', 'video', 'poster', 'screenshot']
 
 /** tabViews: a tab's own layout, where it's been set apart from the default (tabLayout), by its screen id. */
-type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt }
+type State = { id: ThemeId; slate: ThemeOptions; pistonShelf?: boolean; shelfPicture?: ShelfPicture; tabLayout?: TabLayout; tabViews?: Record<string, TabLayout>; listArt?: ListArt; coverStickers?: boolean; tabStickers?: Record<string, boolean> }
 
 function remembered(): State {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<State> | null
     const picture = SHELF_PICTURES.find((p) => p === saved?.shelfPicture) ?? 'art'
-    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both' }
+    return { id: saved?.id === 'slate' ? 'slate' : 'pistontv', slate: slateOptions(saved?.slate), pistonShelf: saved?.pistonShelf === true, shelfPicture: picture, tabLayout: saved?.tabLayout === 'list' ? 'list' : 'sections', tabViews: tabViewsFrom(saved?.tabViews), listArt: LIST_ARTS.find((a) => a === saved?.listArt) ?? 'both', coverStickers: saved?.coverStickers !== false, tabStickers: tabStickersFrom(saved?.tabStickers) }
   } catch {
     return { id: 'pistontv', slate: slateOptions(undefined) }
   }
@@ -88,6 +88,11 @@ function remembered(): State {
 function tabViewsFrom(saved: unknown): Record<string, TabLayout> {
   if (!saved || typeof saved !== 'object') return {}
   return Object.fromEntries(Object.entries(saved).filter(([, v]) => v === 'list' || v === 'sections')) as Record<string, TabLayout>
+}
+
+function tabStickersFrom(saved: unknown): Record<string, boolean> {
+  if (!saved || typeof saved !== 'object') return {}
+  return Object.fromEntries(Object.entries(saved).filter(([, v]) => typeof v === 'boolean')) as Record<string, boolean>
 }
 
 let state: State = remembered()
@@ -118,7 +123,7 @@ function attributes(o: ThemeOptions): Record<string, string> {
 const ATTRIBUTES = Object.keys(attributes(slateOptions(undefined)))
 
 function apply(next: State): void {
-  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.listArt !== state.listArt
+  const changed = next.id !== state.id || JSON.stringify(next.slate) !== JSON.stringify(state.slate) || !!next.pistonShelf !== !!state.pistonShelf || next.shelfPicture !== state.shelfPicture || next.tabLayout !== state.tabLayout || JSON.stringify(next.tabViews ?? {}) !== JSON.stringify(state.tabViews ?? {}) || next.coverStickers !== state.coverStickers || JSON.stringify(next.tabStickers ?? {}) !== JSON.stringify(state.tabStickers ?? {}) || next.listArt !== state.listArt
   state = next
   localStorage.setItem(STORE, JSON.stringify(next))
   const html = document.documentElement
@@ -256,6 +261,36 @@ export function useTabLayout(tab?: string): TabLayout {
     return () => window.removeEventListener(THEME_CHANGED_EVENT, on)
   }, [tab])
   return layout
+}
+
+/**
+ * Henry's stickers on games' own covers in List (Henry 2026-12-13): on by default (Settings → Theme → Stickers), each
+ * tab on or off on its own from its Filters panel. Blank cases keep theirs either way.
+ */
+export const coverStickers = (tab?: string): boolean => (tab ? state.tabStickers?.[tab] : undefined) ?? state.coverStickers !== false
+
+export function setCoverStickers(on: boolean): void {
+  apply({ ...state, coverStickers: on })
+}
+
+/** Flipping a tab's stickers from the tab: the default's own setting clears it, so it follows the default again. */
+export function flipTabStickers(tab: string, on: boolean): void {
+  const own = { ...state.tabStickers }
+  if (on === coverStickers()) delete own[tab]
+  else own[tab] = on
+  apply({ ...state, tabStickers: own })
+}
+
+/** Whether a tab's covers get stickers (or the default's, without one), re-rendering when it changes. */
+export function useCoverStickers(tab?: string): boolean {
+  const [on, setOn] = useState(() => coverStickers(tab))
+  useEffect(() => {
+    const changed = (): void => setOn(coverStickers(tab))
+    changed()
+    window.addEventListener(THEME_CHANGED_EVENT, changed)
+    return () => window.removeEventListener(THEME_CHANGED_EVENT, changed)
+  }, [tab])
+  return on
 }
 
 /** A tab's own layout (null: following the default), re-rendering when it changes. */

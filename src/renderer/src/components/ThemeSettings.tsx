@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { styleFor, SLATE_STYLES, THEME_STYLES, type ThemeId, type ThemeOptions, type ThemeStyle } from '../../../shared/theme'
 import { SelectRow } from '../music/LookOptions'
-import { currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setTabLayout, type TabLayout, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
+import { currentSlate, currentTheme, chooseTheme, type ListArt, setListArt, setSlate, setCoverStickers, setTabLayout, type TabLayout, useCoverStickers, THEME_CHANGED_EVENT, THEMES, useListArt, useTabLayout } from '../theme'
 import { RowSelect } from './RowSelect'
 import { ToggleRow } from './ToggleRow'
 
@@ -73,6 +73,11 @@ const TITLES: Choices<'titles'> = [
   { id: 'focused', name: 'Under the cursor' }
 ]
 
+const STICKERS: { on: boolean; name: string; detail: string }[] = [
+  { on: true, name: 'On', detail: 'A badge and its price on games’ covers. A tab’s Filters can set its own' },
+  { on: false, name: 'Off', detail: 'Covers as printed. Blank cases keep their stickers' }
+]
+
 const TAB_LAYOUTS: { id: TabLayout; name: string; detail: string }[] = [
   { id: 'sections', name: 'Sections', detail: 'Rows and grids down the page, the lists in a bar on the left' },
   { id: 'list', name: 'List', detail: 'One list of names, the selected game large with its art; left: lists, right: filters' }
@@ -91,6 +96,7 @@ export function ThemeSettings() {
   const [theme, setTheme] = useState(currentTheme)
   const [options, setOptions] = useState(currentSlate)
   const layout = useTabLayout()
+  const stickers = useCoverStickers()
   const art = useListArt()
   useEffect(() => {
     // Slate's saved options arrive a moment after start.
@@ -193,6 +199,26 @@ export function ThemeSettings() {
                   <span className="radio" aria-hidden="true" />
                   <span className="setting-name display">{a.name}</span>
                   <span className="setting-detail">{a.detail}</span>
+                </button>
+              ))}
+            </div>
+            {/* Henry's stickers on games' own covers (a badge and its price): the default; each tab's Filters can differ. */}
+            <h3 className="settings-heading display">Stickers</h3>
+            <div className="setting-list" data-focus-memory="settings-theme-stickers">
+              {STICKERS.map((o) => (
+                <button
+                  key={String(o.on)}
+                  className={`setting-row${stickers === o.on ? ' on' : ''}`}
+                  tabIndex={-1}
+                  role="radio"
+                  aria-checked={stickers === o.on}
+                  data-focusable=""
+                  data-select-sound="move"
+                  onClick={() => setCoverStickers(o.on)}
+                >
+                  <span className="radio" aria-hidden="true" />
+                  <span className="setting-name display">{o.name}</span>
+                  <span className="setting-detail">{o.detail}</span>
                 </button>
               ))}
             </div>
