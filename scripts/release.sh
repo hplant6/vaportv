@@ -24,6 +24,15 @@ current=$(node --input-type=module -e "import { sourceHash } from './scripts/pac
 VAPORTV_PUBLIC=1 npm run dist >/tmp/vaportv-release.log 2>&1 || { tail -20 /tmp/vaportv-release.log; exit 1; }
 # The public build must not carry the extras.
 if grep -q "duckduckgo.com" out/main/index.js; then echo "The build still has the extras in it; not publishing."; exit 1; fi
+# ScreenScraper's developer credentials (~/.config/vaportv/screenscraper-dev.json, see electron.vite.config.ts) go in
+# scrambled, never as plain text; without them the release just has no ScreenScraper scraper.
+SS_PASSWORD=$(node -e "const f=require('os').homedir()+'/.config/vaportv/screenscraper-dev.json';try{process.stdout.write(process.env.SCREENSCRAPER_DEVPASSWORD??require(f).devpassword??'')}catch{}")
+if [ -n "$SS_PASSWORD" ]; then
+  if grep -rqF -- "$SS_PASSWORD" out/; then echo "ScreenScraper's developer password is in the build as plain text; not publishing."; exit 1; fi
+  echo "ScreenScraper: developer credentials in (scrambled)"
+else
+  echo "ScreenScraper: no developer credentials, so no ScreenScraper scraper in this release"
+fi
 
 # The updater installs only what's signed with ~/.config/vaportv/update-key.pem.
 node scripts/sign-update.mjs dist/vaporTV.AppImage

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -12,11 +13,26 @@ const define = { __VAPORTV_EXTRAS__: JSON.stringify(process.env.VAPORTV_PUBLIC !
 const modelKeyFile = join(homedir(), '.config', 'vaportv', 'model-key')
 const modelKey = existsSync(modelKeyFile) ? readFileSync(modelKeyFile, 'utf8').trim() : ''
 
+// ScreenScraper's developer credentials, which only builds made on the author's machine carry: they live outside the
+// repo, in ~/.config/vaportv/screenscraper-dev.json ({ "devid": "…", "devpassword": "…" }), or in
+// $SCREENSCRAPER_DEVID / $SCREENSCRAPER_DEVPASSWORD. The build XORs them with a fresh random key so they're never
+// plain text in the app (see src/main/library/screenscraperDev.ts); null without them, and the scraper is off.
+function screenScraperDev(): { k: number[]; u: number[]; p: number[] } | null {
+  const file = join(homedir(), '.config', 'vaportv', 'screenscraper-dev.json')
+  const saved = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  const devid: string = process.env.SCREENSCRAPER_DEVID ?? saved.devid ?? ''
+  const devpassword: string = process.env.SCREENSCRAPER_DEVPASSWORD ?? saved.devpassword ?? ''
+  if (!devid || !devpassword) return null
+  const k = [...randomBytes(32)]
+  const xor = (text: string): number[] => [...Buffer.from(text, 'utf8')].map((b, i) => b ^ k[i % k.length])
+  return { k, u: xor(devid), p: xor(devpassword) }
+}
+
 // package.json's `dependencies` are left out of main's bundle and shipped as node_modules in
 // the AppImage, so only what main loads at runtime goes there (qrcode). Everything else is a
 // devDependency: Vite bundles it, and the AppImage doesn't carry a second copy.
 export default defineConfig({
-  main: { define },
+  main: { define: { ...define, __SS_DEV__: JSON.stringify(screenScraperDev()) } },
   preload: {
     build: {
       rollupOptions: {
