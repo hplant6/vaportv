@@ -411,7 +411,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
   const tvRef = useRef<TvKind | null>(null)
   const yearRef = useRef(year)
   yearRef.current = year
-  tvRef.current = media && !soloBoard ? tvFor(platform, year) : null
+  // The arcade cabinets stand whether or not the game has a clip (its screen dark without one): the old case-and-board
+  // scene never shows between them (Henry 2026-12-13).
+  const era = soloBoard ? null : tvFor(platform, year)
+  tvRef.current = era && (media || NO_CASE.has(era)) ? era : null
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -830,6 +833,8 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
       const era = soloRef.current ? null : tvFor(platformRef.current, yearRef.current)
       if (era) wantTv(era)
       if (kind) wantTv(kind)
+      // On the Arcade tab, both cabinets from the start: neither is waited for when the list moves between eras.
+      if (era && NO_CASE.has(era)) for (const cabinet of NO_CASE) wantTv(cabinet)
       if (era) wantConsole(sceneSystem(), era)
       // The set changes only once the scene's out (or straight away when it isn't in).
       // Another system (a tab changed) wanting another TV, or none: the old one goes at once rather than fading
@@ -842,6 +847,12 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
         dirty = true
       }
       tvSystemWas = tvSystem
+      // One cabinet for another (an older game, a newer one): straight across, the scene staying in.
+      if (tv && kind && tv.kind !== kind && NO_CASE.has(tv.kind) && NO_CASE.has(kind) && tvs.has(kind)) {
+        tv.object.visible = false
+        tv = tvs.get(kind)!
+        dirty = true
+      }
       if (kind && tvs.has(kind) && (tvMix === 0 || !tv)) tv = tvs.get(kind)!
       const tvWant = kind && tv?.kind === kind ? 1 : 0
       if (tvMix !== tvWant) {
