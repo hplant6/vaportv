@@ -260,6 +260,8 @@ interface Props {
   noConsole?: boolean
   /** Henry's stickers on a game's own cover (Settings → Theme → Stickers, or the tab's Filters); a blank case's either way. */
   stickers?: boolean
+  /** The TV scene even with no clip (yet): the screenshot or a dark screen, never the case alone (Henry 2026-12-13). */
+  tvScene?: boolean
 }
 
 /** How far the canvas runs past the frame the scene is laid out in (CSS .list-box), so shadows aren't cut off. */
@@ -395,7 +397,7 @@ export function BoxStage(props: Props) {
   return <BoxCanvas key={generation} {...props} />
 }
 
-function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true }: Props) {
+function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media = null, hidden = false, soloBoard = false, onScene, marquee, noConsole = false, stickers = true, tvScene = false }: Props) {
   const stickersRef = useRef(stickers)
   stickersRef.current = stickers
   const noConsoleRef = useRef(noConsole)
@@ -411,10 +413,10 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
   const tvRef = useRef<TvKind | null>(null)
   const yearRef = useRef(year)
   yearRef.current = year
-  // The arcade cabinets stand whether or not the game has a clip (its screen dark without one): the old case-and-board
-  // scene never shows between them (Henry 2026-12-13).
+  // The TV scene whether or not the game has a clip (yet), its screenshot or a dark screen instead, where the art asks for it
+  // (tvScene) and always for the arcade cabinets: the old case-and-board scene never shows between games (Henry 2026-12-13).
   const era = soloBoard ? null : tvFor(platform, year)
-  tvRef.current = era && (media || NO_CASE.has(era)) ? era : null
+  tvRef.current = era && (media || tvScene || NO_CASE.has(era)) ? era : null
   const hiddenRef = useRef(hidden)
   hiddenRef.current = hidden
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -496,7 +498,7 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
     const tvLoading = new Set<TvKind>()
     const tvShadows: { dispose: () => void }[] = []
     // Dev only: the stage's scene, to look into from the console.
-    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera }
+    if (import.meta.env.DEV) (window as unknown as { __stage: unknown }).__stage = { scene, tvs, consoles, camera, board: () => shown }
     let tv: TvSet | null = null
     /** Which sign the cabinet's marquee shows (its cabinet, board and logo). */
     let marqueeKey = ''
@@ -926,7 +928,9 @@ function BoxCanvas({ cover, blankCase = false, title = '', platform, year, media
           if (w && h) tv.fit(w / h)
         }
       }
-      if (shown) shown.group.visible = ease <= 0.5 && !holding
+      // The board on its own only when it's asked for (Game art: Video), or where there's no TV for it: a system with
+      // a TV shows its clip on the TV, never the old case-and-board scene while the TV comes in (Henry 2026-12-13).
+      if (shown) shown.group.visible = ease <= 0.5 && !holding && (soloRef.current || !tvFor(platformRef.current, yearRef.current))
       // An arcade cabinet's sign: the game's marquee, drawn once it changes (the cabinet's own until then).
       if (tv?.marquee) {
         const want = `${tv.kind}|${platformRef.current}|${marqueeRef.current ?? ''}`

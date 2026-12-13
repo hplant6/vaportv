@@ -57,6 +57,8 @@ export interface ListSelected {
   media: BoardMedia | null
   /** The board alone, larger (Game art: Video or Screenshot). */
   soloBoard: boolean
+  /** The console's scene even with no clip (Game art: Box art and video): the screenshot on its TV instead. */
+  tvScene?: boolean
   /** The game's release year (which arcade cabinet its clip plays on). */
   year?: number
   /** Its logo (ES-DE's marquee): an arcade game's, lit in its cabinet's sign. */
@@ -310,7 +312,7 @@ export function ListView<T extends Entry>({ placeKey, tab, items, logo, consoleN
       {/* The box and the video board, floating in 3D (BoxStage): put away while a panel's out. */}
       <div className="list-art">
         {art ? art(item, !!panel) : (
-          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard}
+          <BoxStage cover={selected.cover} blankCase={selected.blankCase} title={item?.title} platform={selected.caseKind} year={selected.year} marquee={selected.marquee} noConsole={selected.noConsole} stickers={stickers} media={selected.media} soloBoard={selected.soloBoard} tvScene={selected.tvScene}
             hidden={!!panel}
             onScene={setInScene}
           />
@@ -441,8 +443,10 @@ export function useGameSelected(item: RecentItem | null): ListSelected {
     cover: art === 'both' || art === 'poster' ? (item?.box ?? item?.cover) : undefined,
     blankCase: !!item && (art === 'both' || art === 'poster'),
     caseKind: item?.platform ?? '',
-    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video ? media : null,
+    // A game without a clip: its screenshot on the TV (Game art: Box art and video), rather than a dark screen.
+    media: art === 'poster' ? null : art === 'screenshot' ? shotMedia : media?.video || art === 'both' ? media : null,
     soloBoard: art === 'video',
+    tvScene: art === 'both',
     year: item?.year,
     marquee: d.logo,
     noConsole: art === 'screenshot',
