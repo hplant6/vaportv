@@ -6,6 +6,32 @@ so write for the people using it: what's new, what's fixed. Start a version's se
 as `## <version>` (as in package.json), then `### Added`, `### Fixed` or `### Changed`
 groups of `- ` points. Collect changes under `## Unreleased` until then.
 
+## 0.20.0
+
+### Added
+- **List view**: a third way to see a tab, beside rows and the grid, after ES-DE's Alpha theme. The names down the left, the selected game's facts above them, and on the right its case, standing on the stage beside the TV of its era (an 80s Hitachi, a Sony PVM, a flat screen) playing its clip, with the console itself on the floor. Left brings out your lists, right the Filters. Every tab has it: the consoles, Steam, Home, Video (films and shows as VHS tapes), Music (albums as LPs), Apps and More (the console turning).
+- **Sections or List, tab by tab**: Settings → Theme → Layout is the default, and each tab can go its own way (Settings → Tabs → View, the tab's Customize → View, or the Filters panel in List view).
+- **Real cases** in List view: DVD keep cases for disc systems and Steam, jewel cases for CD systems (Saturn's long box, PlayStation's and Dreamcast's clear trays), cardboard boxes for cartridge games, arcade boards and apps (the system's logo on the side), and Sega's clamshell for Genesis, 32X, Master System, Game Gear, Neo Geo and the Ataris, each in its real shape and size.
+- **Handhelds play the clip themselves**: Game Boy, Game Boy Color, the GBA SP, the DS Lite (across both screens), 3DS, Game Gear, Lynx, PSP, Vita and Switch.
+- **Arcade cabinets**: MAME's older games on a classic upright, the rest on an Egret cabinet, the game's marquee lit across the top.
+- A game with no cover gets a **blank case** (an empty keep case, a plain black box, a stock VHS sleeve, a white-label record), and a game with no clip plays its **console's old TV commercial**.
+- **Stickers**: blank cases carry a sticker, and games' own covers a badge and its price (Settings → Theme → Stickers, or tab by tab in the Filters).
+- **Favourites in List view**: "★ Favourite" first in the facts, and a gold star after each favourite's name.
+- **Game art**: show the clip, the screenshots on the TV, or both (Settings → Theme).
+- **Console games' details from ES-DE**: if you use ES-DE, its scraped descriptions, facts, covers, clips and screenshots are used.
+- **Steam trailers** for Steam games in List view.
+- **Neo Geo CD** and **PC-FX** tabs (RetroArch's NeoCD and Beetle PC-FX).
+- **Your consoles**: setup has a new slide, and Settings a new Consoles page, showing the games folder pistonTV found (EmuDeck's, or an Emulation/roms folder), which consoles have games and which emulator each still needs, with how to get EmuDeck if it isn't there. Choose a different folder there.
+- **Apps** has the left bar, sections and Customize, like the other tabs.
+- On a Steam Deck, Steam's games play on the Deck itself; elsewhere a Steam Machine turns beside the TV.
+- The video player has a subtitle font and background picker, and held arrows repeat.
+
+### Changed
+- Spotlight is gone; Settings → Home has the **Shelf**, with ES-DE's synopsis and facts, in both themes.
+- Tabs change with a slow fade.
+- Backdrops say how hard they work the system.
+- The photo screensaver shows square photos whole.
+
 ## 0.19.0
 
 ### Changed
