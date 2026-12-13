@@ -750,6 +750,19 @@ export interface Playlist {
 }
 
 /** What a file browser shows besides folders: audio (music), pictures and videos (backdrops), or everything (the Files app). */
+/** The games folder and the consoles found in it (Settings → Consoles). */
+export interface ConsoleStatus {
+  /** The folder holding a folder per console (roms/psx, roms/snes...). */
+  root: string
+  exists: boolean
+  /** Where it came from: chosen in Settings, EmuDeck's, found (an Emulation/roms folder), or none found (the default, missing). */
+  source: 'chosen' | 'emudeck' | 'found' | 'none'
+  /** EmuDeck's own roms folder, when EmuDeck is installed. */
+  emudeckRoot: string | null
+  /** Each console with games, whether its emulator's installed (it has a tab), and which emulator that is. */
+  systems: { tab: string; label: string; games: number; ready: boolean; emulator: string }[]
+}
+
 export type BrowseKind = 'audio' | 'backdrop' | 'video' | 'all'
 
 /** A place in the file browser (adding your own music or backdrops): a home folder, a drive, a subfolder, or a file. */
@@ -1509,6 +1522,12 @@ export interface SteamTvApi {
     onEvent(callback: (event: TranslatorEvent) => void): () => void
     /** A remote's Menu tapped while the screen is open: talk. */
     onTalk(callback: () => void): () => void
+  }
+  /** Your consoles (Settings → Consoles, first-run setup): the games folder and what's in it. */
+  consoles: {
+    status(): Promise<ConsoleStatus>
+    /** The games folder chosen, or null to find it again (EmuDeck's, else an Emulation/roms folder). */
+    setRoot(dir: string | null): Promise<void>
   }
   /** A game tab's sections as saved (its Customize window); undefined until they're first changed. */
   tabSections: {

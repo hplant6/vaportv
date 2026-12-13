@@ -396,6 +396,10 @@ const api: SteamTvApi = {
     return () => ipcRenderer.removeListener('spotlight:changed', listener)
   },
   esdeAvailable: () => ipcRenderer.invoke('esde:available'),
+  consoles: {
+    status: () => ipcRenderer.invoke('consoles:status'),
+    setRoot: (dir) => ipcRenderer.invoke('consoles:setRoot', dir)
+  },
   tabSections: {
     get: (tab) => ipcRenderer.invoke('tabSections:get', tab),
     set: (tab, sections) => ipcRenderer.invoke('tabSections:set', tab, sections)

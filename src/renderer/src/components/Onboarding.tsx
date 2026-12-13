@@ -9,6 +9,7 @@ import { PhoneUpload } from '../music/PhoneUpload'
 import { HOME_CHANGED_EVENT } from '../screens/Settings'
 import { ButtonIcon, DpadIcon, useControllerFamily } from './ButtonIcon'
 import { CLAUDE_EVENT } from './ClaudeApp'
+import { ConsoleSetup, consolesReady, FolderPicker } from './ConsoleSetup'
 import { FilePicker } from './FilePicker'
 import { OverStage } from './GooglePhotos'
 import { introDone } from './Intro'
@@ -21,8 +22,8 @@ import { openTerminal, TERMINAL_CLOSED_EVENT, TERMINAL_CLOSE_EVENT } from './Ter
 import { toast } from './Toast'
 
 // Onboarding (Henry, 2026-12-09; docs/onboarding-plan.md): pistonTV's first run, and Settings → Help
-// → Set up pistonTV after. Five slides, each one working rather than describing: Welcome (getting
-// around, the weather's place), art for your games (SteamGridDB), your videos (a share, a folder, a
+// → Set up pistonTV after. Six slides, each one working rather than describing: Welcome (getting
+// around, the weather's place), art for your games (SteamGridDB), your consoles (the games folder, EmuDeck), your videos (a share, a folder, a
 // media server), your music (a share, your phone, a drive) and Claude (installed in the Terminal,
 // in front of you, then signed in with your phone). Each says whether it's connected, checked as
 // it shows. Next (Skip while it isn't), Back, or Set up later to leave; B goes back a slide.
@@ -35,11 +36,11 @@ const INSTALL_CLAUDE = 'curl -fsSL https://claude.ai/install.sh | bash'
 const INSTALL_RUN = `${INSTALL_CLAUDE}; echo "pistonTV: install finished ($?)"`
 const INSTALL_DONE = /install finished \((\d+)\)/
 
-const SLIDES = ['welcome', 'art', 'video', 'music', 'claude'] as const
+const SLIDES = ['welcome', 'art', 'consoles', 'video', 'music', 'claude'] as const
 type Slide = (typeof SLIDES)[number]
 
 /** Another window over the slides: one at a time holds the cursor. */
-type Over = 'location' | 'key' | 'share-video' | 'folder-video' | 'share-music' | 'phone' | 'copy-music' | 'terminal' | null
+type Over = 'location' | 'key' | 'folder-games' | 'share-video' | 'folder-video' | 'share-music' | 'phone' | 'copy-music' | 'terminal' | null
 
 /** Each slide's state, for its badge: connected (and what), or not yet (null). */
 type Status = Record<Slide, string | null>
@@ -47,13 +48,14 @@ type Status = Record<Slide, string | null>
 const plural = (n: number, one: string): string => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
 async function readStatus(): Promise<Status> {
-  const [settings, location, folders, accounts, sources, claude] = await Promise.all([
+  const [settings, location, folders, accounts, sources, claude, consoles] = await Promise.all([
     window.steamtv.getSettings(),
     window.steamtv.location.get(),
     window.steamtv.media.localFolders().catch(() => []),
     window.steamtv.media.accounts().catch(() => []),
     window.steamtv.music.sources().catch(() => []),
-    window.steamtv.claude.status().catch(() => null)
+    window.steamtv.claude.status().catch(() => null),
+    window.steamtv.consoles.status().catch(() => null)
   ])
   const videoFolders = folders.filter((f) => !f.builtIn).length
   const songs = sources.reduce((n, s) => n + (s.included ? s.songs : 0), 0)
@@ -61,6 +63,7 @@ async function readStatus(): Promise<Status> {
   return {
     welcome: location.place ? `Weather for ${location.place}` : null,
     art: settings.steamGridDbKeyHint ? 'SteamGridDB connected' : null,
+    consoles: consolesReady(consoles),
     video: videos.length ? videos.join(' · ') : null,
     music: songs ? `${plural(songs, 'song')} in your library` : null,
     claude: claude?.installed && claude.signedIn ? 'Claude Code is signed in' : null
@@ -136,6 +139,7 @@ function Slides({ onClose }: { onClose: () => void }) {
           <div className="onboarding-body">
             {slide === 'welcome' && <WelcomeSlide onPlace={() => setOver('location')} />}
             {slide === 'art' && <ArtSlide connected={!!connected} onKey={() => setOver('key')} />}
+            {slide === 'consoles' && <ConsolesSlide onChoose={() => setOver('folder-games')} />}
             {slide === 'video' && <VideoSlide onShare={() => setOver('share-video')} onFolder={() => setOver('folder-video')} onChange={recheck} />}
             {slide === 'music' && <MusicSlide onShare={() => setOver('share-music')} onPhone={() => setOver('phone')} onCopy={() => setOver('copy-music')} />}
             {slide === 'claude' && <ClaudeSlide onInstall={() => setOver('terminal')} onInstalled={back} onReady={recheck} closing={onClose} />}
@@ -155,6 +159,11 @@ function Slides({ onClose }: { onClose: () => void }) {
         </OverStage>
       )}
       {over === 'key' && <KeyWindow onClose={back} />}
+      {over === 'folder-games' && (
+        <OverStage>
+          <FolderPicker onClose={back} />
+        </OverStage>
+      )}
       {over === 'share-video' && (
         <OverStage>
           <AddShare video onClose={back} />
@@ -303,7 +312,19 @@ function KeyWindow({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** 3. Your videos: a network share, a folder (a drive, this TV), or an Emby or Jellyfin server. */
+/** 3. Your consoles (Henry 2026-12-13): the games folder EmuDeck made (or one chosen), what's in it, and EmuDeck if it isn't here. */
+function ConsolesSlide({ onChoose }: { onChoose: () => void }) {
+  return (
+    <>
+      <Heading title="Your consoles">
+        Each console gets its own tab once it has games and its emulator. EmuDeck sets both up; pistonTV finds its folder, or choose your own.
+      </Heading>
+      <ConsoleSetup onChoose={onChoose} list={false} />
+    </>
+  )
+}
+
+/** 4. Your videos: a network share, a folder (a drive, this TV), or an Emby or Jellyfin server. */
 function VideoSlide({ onShare, onFolder, onChange }: { onShare: () => void; onFolder: () => void; onChange: () => void }) {
   // A server signed in to (from the embedded rows) changes the badge.
   useEffect(() => {
@@ -327,7 +348,7 @@ function VideoSlide({ onShare, onFolder, onChange }: { onShare: () => void; onFo
   )
 }
 
-/** 4. Your music: a network share, songs sent from a phone, or copied from a drive. */
+/** 5. Your music: a network share, songs sent from a phone, or copied from a drive. */
 function MusicSlide({ onShare, onPhone, onCopy }: { onShare: () => void; onPhone: () => void; onCopy: () => void }) {
   return (
     <>

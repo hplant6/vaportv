@@ -77,7 +77,7 @@ const DISC_PLATFORMS: Record<string, { load: Loader; root: (config: Config) => s
 }
 
 /** What each console opens in unless a game is moved, and the RetroArch core that is, if it's one. */
-const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
+export const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   switch: { name: 'Ryujinx' },
   ps3: { name: 'RPCS3' },
   ps4: { name: 'ShadPS4' },
@@ -112,6 +112,15 @@ const DEFAULT_EMULATORS: Record<string, { name: string; core?: string }> = {
   tgcd: { name: 'Beetle PCE', core: 'mednafen_pce' },
   mastersystem: { name: 'Genesis Plus GX', core: 'genesis_plus_gx' },
   jaguar: { name: 'BigPEmu' }
+}
+
+/** A console's emulator as Settings → Consoles names it: "DuckStation", "RetroArch (Flycast)". */
+export function emulatorName(tab: string): string {
+  if (tab === 'neogeo') return 'RetroArch (FinalBurn Neo)'
+  if (tab === 'arcade') return 'MAME and the arcade emulators'
+  const known = DEFAULT_EMULATORS[tab]
+  if (!known) return 'its emulator'
+  return known.core ? `RetroArch (${known.name})` : known.name
 }
 
 const platformOf = (id: string): string => id.slice(0, id.indexOf(':'))

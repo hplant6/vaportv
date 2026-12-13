@@ -9,7 +9,7 @@ import home from '../../fixtures/home.json'
 import { EXTRAS } from '../shared/build'
 import { DEFAULT_COMBOS, resolveCombos, resolveControls, resolveKeys, type Combos, type Controls, type KeyBinds } from '../shared/controls'
 import { sunTimes, type SunTimes } from '../shared/sun'
-import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
+import type { AppDetails, MediaChoice, MediaPlayback, MediaLibrary, MediaServer, MediaSort, PlaylistChoice, PlaylistPlace, SearchContext, GameOptions, SteamGameDetails, PlaceMatch, Playlist, TemperatureUnit, BackdropStyle, BrowseKind, ConsoleStatus, CustomBackdrop, DriveFolder, InstallOptions, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, BackdropTime, ClockCorners, ConsoleBackdropQuality, HomeData, LaunchKind, LayoutTab, VisualizerLook, CoverMotion, VisualizerPower, MusicKind, MusicVolume, PowerAction, RecentsTab, Settings, SteamLayout, TabArrangement, UpdateInfo, UpdateState, HideableTab, VoicePurpose, BugReportInput, TranslatorSettings, ThemeId, ThemeOptions } from '../shared/types'
 import { slateOptions } from '../shared/theme'
 import { clampLevel, LEVEL_FROM_VOLUME } from '../shared/musicLevel'
 import { configPath, loadConfig, recentsLayout, retireConsoleBackdrops, saveConfig, type Config } from './config'
@@ -69,7 +69,7 @@ import { cleanClockCorners } from '../shared/clock'
 import { handleArtScheme, registerArtScheme } from './library/art'
 import { dreamcastGames, fillDreamcastArt, loadDreamcastTab } from './library/dreamcastTab'
 import { fillN64Art, loadN64Tab, n64Games } from './library/n64Tab'
-import { deleteGame, gameOptions } from './library/gameOptions'
+import { deleteGame, emulatorName, gameOptions } from './library/gameOptions'
 import { fillSaturnArt, loadSaturnTab, saturnGames } from './library/saturnTab'
 import { fillNesArt, loadNesTab, nesGames } from './library/nesTab'
 import { fillSnesArt, loadSnesTab, snesGames } from './library/snesTab'
@@ -94,6 +94,7 @@ import { fillWiiUArt, loadWiiUTab, wiiUGames } from './library/wiiuTab'
 import { fillPsxArt, loadPsxTab, psxGames } from './library/psxTab'
 import { fillPspArt, loadPspTab, pspGames } from './library/pspTab'
 import { emulatorInstalled } from './library/emulators'
+import { emuDeckPaths, romRoot } from './library/emudeck'
 import type { EmulatedGame } from './library/emulated'
 import { fillGameCubeArt, gamecubeGames, loadGameCubeTab } from './library/gamecubeTab'
 import { fillPs2Art, loadPs2Tab, ps2Games } from './library/ps2Tab'
@@ -464,6 +465,44 @@ async function recordSteamShortcut(): Promise<void> {
   await writeFile(join(dir, 'steam-shortcut.env'), `STEAMTV_GAME_ID=${gameId}\nSTEAMTV_APPID=${STEAMTV_APPID}\n`).catch(() => {})
 }
 
+/** The console tabs, each with what finds its games (a tab shows once it has games and its emulator). */
+type ConsoleTab = Exclude<LayoutTab, 'steam' | 'media' | 'music'>
+const CONSOLE_GAMES: [ConsoleTab, (config: Config) => Promise<unknown[]>][] = [
+  ['switch', switchGames], ['ps2', ps2Games], ['psx', psxGames], ['psp', pspGames], ['ps3', ps3Games], ['ps4', ps4Games], ['psvita', vitaGames],
+  ['xbox', xboxGames], ['xbox360', xbox360Games], ['gamecube', gamecubeGames], ['wii', wiiGames], ['wiiu', wiiUGames],
+  ['dreamcast', dreamcastGames], ['saturn', saturnGames], ['n64', n64Games], ['nes', nesGames], ['snes', snesGames],
+  ['genesis', genesisGames], ['sega32x', sega32xGames], ['segacd', segaCdGames], ['mastersystem', masterSystemGames], ['gamegear', gameGearGames],
+  ['gb', gbGames], ['gbc', gbcGames], ['gba', gbaGames], ['nds', ndsGames], ['n3ds', n3dsGames], ['lynx', lynxGames],
+  ['tg16', tg16Games], ['pcfx', pcfxGames], ['jaguar', jaguarGames], ['atari7800', atari7800Games],
+  ['neogeo', neoGeoGames], ['neogeocd', neoGeoCdGames], ['arcade', arcadeTabGames]
+]
+
+/** How many games each console has (CONSOLE_GAMES' order); one that can't be read, none. */
+function consoleCounts(config: Config): Promise<number[]> {
+  return Promise.all(CONSOLE_GAMES.map(([, load]) => load(config).then((games) => games.length, () => 0)))
+}
+
+/** Settings → Consoles and first-run setup: the games folder, where it came from, and each console found in it. */
+ipcMain.handle('consoles:status', async (): Promise<ConsoleStatus> => {
+  const config = await loadConfig()
+  const root = romRoot(config)
+  const emudeckRoot = emuDeckPaths().romsPath ?? null
+  const exists = existsSync(root)
+  const source = config.romRoot ? 'chosen' : emudeckRoot && root === emudeckRoot ? 'emudeck' : exists ? 'found' : 'none'
+  const counts = await consoleCounts(config)
+  const label = (tab: string): string => TAB_LIST.find((t) => t.id === tab)?.label ?? tab
+  const systems = CONSOLE_GAMES.flatMap(([tab], i) =>
+    counts[i] > 0 ? [{ tab, label: label(tab), games: counts[i], ready: emulatorInstalled(config, tab), emulator: emulatorName(tab) }] : []
+  )
+  return { root, exists, source, emudeckRoot, systems }
+})
+
+ipcMain.handle('consoles:setRoot', async (_event, dir: unknown) => {
+  await saveConfig({ romRoot: typeof dir === 'string' && dir ? dir : undefined })
+  // The tabs again, from the new folder.
+  tabsCache = null
+})
+
 /** Tabs with nothing in them stay out of the nav; worked out at most this often. */
 const TABS_TTL = 60 * 1000
 let tabsCache: { at: number; tabs: Record<LayoutTab, boolean> } | null = null
@@ -472,52 +511,17 @@ async function availableTabs(config: Config): Promise<Record<LayoutTab, boolean>
   // Dev aid: STEAMTV_ALL_TABS=1 shows every tab, e.g. to see the More screen on a PC without the games.
   if (process.env.STEAMTV_ALL_TABS) return Object.fromEntries(TAB_LIST.filter((t) => t.id !== 'home' && t.id !== 'apps').map((t) => [t.id, true])) as Record<LayoutTab, boolean>
   if (tabsCache && Date.now() - tabsCache.at < TABS_TTL) return tabsCache.tabs
-  const has = (load: (c: Config) => Promise<unknown[]>): Promise<boolean> =>
-    load(config).then((games) => games.length > 0, () => false)
-  const [sw, ps2, psx, psp, ps3, xb, x360, gc, wii, wiiu, dc, sat, n64, nesHas, snesHas, genesisHas, sega32xHas, gbHas, gbcHas, gbaHas, lynxHas, ndsHas, n3dsHas, ggHas, segacdHas, tg16Has, smsHas, jagHas, a7800Has, ps4Has, vitaHas, neo, arc, neocdHas, pcfxHas] = await Promise.all([switchGames, ps2Games, psxGames, pspGames, ps3Games, xboxGames, xbox360Games, gamecubeGames, wiiGames, wiiUGames, dreamcastGames, saturnGames, n64Games, nesGames, snesGames, genesisGames, sega32xGames, gbGames, gbcGames, gbaGames, lynxGames, ndsGames, n3dsGames, gameGearGames, segaCdGames, tg16Games, masterSystemGames, jaguarGames, atari7800Games, ps4Games, vitaGames, neoGeoGames, arcadeTabGames, neoGeoCdGames, pcfxGames].map(has))
+  const counts = await consoleCounts(config)
   // A console tab needs its emulator as well as games.
-  const tabs = {
+  const consoles = Object.fromEntries(CONSOLE_GAMES.map(([tab], i) => [tab, counts[i] > 0 && emulatorInstalled(config, tab)])) as Record<ConsoleTab, boolean>
+  const tabs: Record<LayoutTab, boolean> = {
     steam: hasSteam(config),
     // Video: once a media server's signed in to (no asking the server: that's for the tab itself),
     // or there are videos in your folders (~/Videos, or one added).
     media: (await media.accounts(config)).length > 0 || (await localVideos.hasVideos().catch(() => false)),
     // Music: once there's somewhere with music (~/Music, a drive, a share).
     music: (await musicPlaces()).length > 0,
-    switch: sw && emulatorInstalled(config, 'switch'),
-    ps2: ps2 && emulatorInstalled(config, 'ps2'),
-    ps3: ps3 && emulatorInstalled(config, 'ps3'),
-    xbox: xb && emulatorInstalled(config, 'xbox'),
-    xbox360: x360 && emulatorInstalled(config, 'xbox360'),
-    gamecube: gc && emulatorInstalled(config, 'gamecube'),
-    wii: wii && emulatorInstalled(config, 'wii'),
-    dreamcast: dc && emulatorInstalled(config, 'dreamcast'),
-    saturn: sat && emulatorInstalled(config, 'saturn'),
-    n64: n64 && emulatorInstalled(config, 'n64'),
-    nes: nesHas && emulatorInstalled(config, 'nes'),
-    snes: snesHas && emulatorInstalled(config, 'snes'),
-    genesis: genesisHas && emulatorInstalled(config, 'genesis'),
-    sega32x: sega32xHas && emulatorInstalled(config, 'sega32x'),
-    gb: gbHas && emulatorInstalled(config, 'gb'),
-    gbc: gbcHas && emulatorInstalled(config, 'gbc'),
-    gba: gbaHas && emulatorInstalled(config, 'gba'),
-    lynx: lynxHas && emulatorInstalled(config, 'lynx'),
-    nds: ndsHas && emulatorInstalled(config, 'nds'),
-    n3ds: n3dsHas && emulatorInstalled(config, 'n3ds'),
-    gamegear: ggHas && emulatorInstalled(config, 'gamegear'),
-    segacd: segacdHas && emulatorInstalled(config, 'segacd'),
-    tg16: tg16Has && emulatorInstalled(config, 'tg16'),
-    mastersystem: smsHas && emulatorInstalled(config, 'mastersystem'),
-    jaguar: jagHas && emulatorInstalled(config, 'jaguar'),
-    atari7800: a7800Has && emulatorInstalled(config, 'atari7800'),
-    ps4: ps4Has && emulatorInstalled(config, 'ps4'),
-    psvita: vitaHas && emulatorInstalled(config, 'psvita'),
-    neogeo: neo && emulatorInstalled(config, 'neogeo'),
-    neogeocd: neocdHas && emulatorInstalled(config, 'neogeocd'),
-    pcfx: pcfxHas && emulatorInstalled(config, 'pcfx'),
-    wiiu: wiiu && emulatorInstalled(config, 'wiiu'),
-    psx: psx && emulatorInstalled(config, 'psx'),
-    psp: psp && emulatorInstalled(config, 'psp'),
-    arcade: arc && emulatorInstalled(config, 'arcade')
+    ...consoles
   }
   tabsCache = { at: Date.now(), tabs }
   return tabs

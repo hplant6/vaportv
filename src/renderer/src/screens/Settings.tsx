@@ -1,3 +1,4 @@
+import { ConsolesSettings } from '../components/ConsoleSetup'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setShelf, setShelfPicture, shelfOn, type ShelfPicture, THEME_CHANGED_EVENT, useEsde, useShelfPicture } from '../theme'
 import type { BackdropStyle, BackdropTime, RecentsTab, ScreensaverClockSpot, ScreensaverSources, ScreensaverStyle, MusicKind, Settings as SettingsData, SteamLayout } from '../../../shared/types'
@@ -153,12 +154,13 @@ const FAVORITES_LAYOUTS: { id: SteamLayout; name: string; detail: string }[] = [
 /** The included playlists, in the order Settings lists them before yours. */
 const INCLUDED_ORDER = ['retro', 'zabriskie']
 
-type Category = 'general' | 'theme' | 'tabs' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
+type Category = 'general' | 'theme' | 'tabs' | 'consoles' | 'home' | 'backdrop' | 'sounds' | 'performance' | 'screensaver' | 'controller' | 'wifi' | 'bluetooth' | 'artwork' | 'help'
 
 const CATEGORIES: { id: Category; name: string }[] = [
   { id: 'general', name: 'General' },
   { id: 'theme', name: 'Theme' },
   { id: 'tabs', name: 'Tabs' },
+  { id: 'consoles', name: 'Consoles' },
   { id: 'home', name: 'Home' },
   { id: 'backdrop', name: 'Backdrop' },
   { id: 'sounds', name: 'Audio' },
@@ -606,6 +608,7 @@ export function Settings({ onNavigate }: { onNavigate: (screen: Screen) => void 
     general: <GeneralSettings />,
     theme: <ThemeSettings />,
     tabs: <TabsSettings />,
+    consoles: <ConsolesSettings />,
     home: (
       <>
         <ShelfSettings />
