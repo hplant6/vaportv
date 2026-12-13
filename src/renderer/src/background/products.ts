@@ -103,12 +103,12 @@ const GENESIS: Product = {
 
 export const PRODUCTS: Partial<Record<string, Product>> = {
   apps: {
-    // The pistonTV website's retro CRT (Henry, 2026-12-11: the plasma TV on its stand, apps-tv.vtm,
-    // didn't suit). A copy of its own, so the website can change its TV. Its screen shows pistonTV's logo.
-    model: 'private/apps-crt.vtm',
+    // The Sony PVM the 90s consoles play on (Henry, 2026-12-13: the website's retro CRT had vaporTV's logo on it),
+    // pistonTV's logo on its screen (private/screen-apps-pistontv.jpg, from its full-colour logo). Its curved
+    // glass is mapped for a picture, so the image fills it.
+    model: 'private/tv-crt90.vtm',
     bloom: false,
-    // Its glass has no UVs for a picture (the website projects one flat, too): laid across it.
-    screen: { image: 'private/screen-apps.jpg', material: 'Screen' }
+    screen: { image: 'private/screen-apps-pistontv.jpg', material: 'CRT Screen', modelUv: true }
   },
   // The Video tab's bar turns a pile of VHS tapes.
   media: {

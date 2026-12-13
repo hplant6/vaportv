@@ -98,6 +98,7 @@ const ASSETS = [
   { from: 'screens/switch.jpg', to: 'screen-switch.jpg', name: 'Switch screen' },
   { from: 'screens/arcade.jpg', to: 'screen-arcade.jpg', name: 'Arcade cabinet screen' },
   { from: 'screens/apps.jpg', to: 'screen-apps.jpg', name: 'Apps TV screen' },
+  { from: 'screens/apps-pistontv.jpg', to: 'screen-apps-pistontv.jpg', name: 'Apps TV screen (pistonTV logo, on the Sony PVM)' },
   { from: 'screens/gameboy.jpg', to: 'screen-gameboy.jpg', name: 'Game Boy screen' },
   { from: 'screens/gameboycolor.jpg', to: 'screen-gameboycolor.jpg', name: 'Game Boy Color screen' },
   { from: 'screens/gba.jpg', to: 'screen-gba.jpg', name: 'Game Boy Advance screen' },
